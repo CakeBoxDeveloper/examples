@@ -79,7 +79,7 @@ body.theme-light {
   --text-muted:  #5a6070;
   --text-dim:    #9098aa;
   --border:        rgba(0, 0, 0, 0.09);
-  --border-accent: rgba(77, 175, 106, 0.4);
+  --border-accent: rgba(0, 0, 0, 0.15);
 
   --chat-bg:         #f0f1f5;
   --chat-footer:     #e4e5ec;
@@ -241,30 +241,14 @@ body.theme-light .section-scroll-btn { color: var(--text); }
   display: none;
 }
 
-/* Показываем тёмное видео в тёмной теме на мобильных */
+/* Показываем ТОЛЬКО canvas на мобильных */
 @media (max-width: 860px) {
   .matrix-canvas {
-    display: none !important;
+    display: block !important;
   }
   
   .hero__video {
-    display: block;
-  }
-  
-  body:not(.theme-light) .hero__video--dark {
-    opacity: 1;
-  }
-  
-  body.theme-light .hero__video--light {
-    opacity: 1;
-  }
-  
-  body:not(.theme-light) .hero__video--light {
-    opacity: 0;
-  }
-  
-  body.theme-light .hero__video--dark {
-    opacity: 0;
+    display: none !important;
   }
 }
 
@@ -1161,13 +1145,13 @@ body.theme-light .case-item__title { color: var(--text); }
 .contact__inner { width: 100%; padding-block: 32px; position: relative; z-index: 3; overflow: visible; }
 .contact__fg    { display: none; }
 
-/* Мобильные: летающие плитки показываем ТОЛЬКО если есть класс на body */
+/* Мобильные: летающие плитки показываем на главной */
 @media (max-width: 860px) {
   body.index-page #contact .contact__fg {
     display: block;
     position: absolute;
     inset: 0;
-    z-index: 1;
+    z-index: 0;
     pointer-events: none;
   }
 }
