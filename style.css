@@ -1348,9 +1348,9 @@ body:not(.theme-light) .cform__check:hover:not(:has(input:checked)) {
   border-color: rgba(77, 175, 106, 0.4);
 }
 body:not(.theme-light) .cform__check:has(input:checked) { 
-  border-color: rgba(77, 175, 106, 0.6);
-  background: rgba(77, 175, 106, 0.2);
-  color: #a8d8b8;
+  border-color: rgb(39, 70, 48);
+  background: rgb(39, 70, 48);
+  color: #88aa8e;
 }
 
 /* Светлая тема */
@@ -1364,9 +1364,24 @@ body.theme-light .cform__check:hover:not(:has(input:checked)) {
   border-color: rgba(0,0,0,0.22);
 }
 body.theme-light .cform__check:has(input:checked) {
-  background: rgba(0,0,0,0.12);
-  border-color: rgba(0,0,0,0.3);
-  color: #333;
+  background: #888;
+  border-color: #888;
+  color: #f2f3f7;
+}
+
+/* Мобильные: видимые selected состояния */
+@media (max-width: 860px) {
+  body:not(.theme-light) .cform__check:has(input:checked) { 
+    border-color: rgba(77, 175, 106, 0.6);
+    background: rgba(77, 175, 106, 0.2);
+    color: #a8d8b8;
+  }
+  
+  body.theme-light .cform__check:has(input:checked) {
+    background: rgba(0,0,0,0.12);
+    border-color: rgba(0,0,0,0.3);
+    color: #333;
+  }
 }
 
 .cform__check input { display: none; }
@@ -1455,173 +1470,63 @@ body.theme-light .cform__input-icon {
 
 .cform__submit {
   align-self: flex-start; width: 100%; padding: 15px 28px; font-size: 0.78rem;
-  position: relative; overflow: visible;
+  position: relative; overflow: hidden;
   display: flex; align-items: center; justify-content: center;
   gap: 8px; border-radius: 0 0 14px 14px;
-  background: transparent !important;
-  color: #a8c4a8;
-  border: none;
-  z-index: 1;
 }
-
-/* Прогрессивный блюр-фон для submit кнопки */
-.cform__submit::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: 0 0 14px 14px;
-  backdrop-filter: blur(32px);
-  -webkit-backdrop-filter: blur(32px);
-  background: linear-gradient(
-    to top,
-    rgba(33, 46, 34, 0.95) 0%,
-    rgba(33, 46, 34, 0.8) 30%,
-    rgba(33, 46, 34, 0.5) 60%,
-    rgba(33, 46, 34, 0) 100%
-  );
-  /* Более сильный размытие в самом низу */
-  mask-image: linear-gradient(
-    to top,
-    rgba(0, 0, 0, 1) 0%,
-    rgba(0, 0, 0, 0.9) 20%,
-    rgba(0, 0, 0, 0.6) 50%,
-    rgba(0, 0, 0, 0) 100%
-  );
-  -webkit-mask-image: linear-gradient(
-    to top,
-    rgba(0, 0, 0, 1) 0%,
-    rgba(0, 0, 0, 0.9) 20%,
-    rgba(0, 0, 0, 0.6) 50%,
-    rgba(0, 0, 0, 0) 100%
-  );
-  pointer-events: none;
-}
-
-/* Мобильные: упрощённый блюр для производительности */
-@media (max-width: 860px) {
-  .cform__submit::before {
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    background: linear-gradient(
-      to top,
-      rgba(33, 46, 34, 0.95) 0%,
-      rgba(33, 46, 34, 0.75) 40%,
-      rgba(33, 46, 34, 0) 100%
-    );
-  }
-}
-
-.cform__submit--green { background: transparent; color: #a8c4a8; }
-.cform__submit--green:hover { background: transparent; }
+.cform__submit--green { background: #212e22; color: #a8c4a8; }
+.cform__submit--green:hover { background: #2a3a2d; }
 .cform__submit--yellow {
   display: flex; align-items: center; justify-content: center;
   width: 100%; padding: 15px 28px; font-size: 0.78rem; font-weight: 800;
   letter-spacing: 0.04em; text-transform: uppercase;
-  background: transparent; color: #a8c4a8;
+  background: #212e22; color: #a8c4a8;
   border-radius: 0 0 14px 14px; border: none;
   border-top: none; cursor: pointer; flex-shrink: 0;
-  transition: color var(--ease);
-  position: relative;
-  z-index: 1;
+  transition: background var(--ease);
 }
-.cform__submit--yellow:hover { background: transparent; }
+.cform__submit--yellow:hover { background: #2a3a2d; }
 
-/* Светлая тема - кнопки с прогрессивным блюром */
-body.theme-light .cform__submit--green { 
-  background: transparent !important; 
-  color: #666 !important; 
-}
-body.theme-light .cform__submit--green:hover { 
-  background: transparent !important; 
-}
-body.theme-light .cform__submit--green::before {
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  background: linear-gradient(
-    to top,
-    rgba(228, 229, 236, 0.95) 0%,
-    rgba(228, 229, 236, 0.75) 40%,
-    rgba(228, 229, 236, 0) 100%
-  );
-}
+/* Светлая тема - кнопки серые */
+body.theme-light .cform__submit--green { background: #d4d5dc !important; color: #666 !important; }
+body.theme-light .cform__submit--green:hover { background: #c4c5cc !important; }
 body.theme-light .cform__submit.btn--primary,
-body.theme-light .cform__submit--green.btn--primary { 
-  background: transparent !important; 
-  color: #666 !important; 
-}
+body.theme-light .cform__submit--green.btn--primary { background: #d4d5dc !important; color: #666 !important; }
 body.theme-light .cform__submit.btn--primary:hover,
-body.theme-light .cform__submit--green.btn--primary:hover { 
-  background: transparent !important; 
-}
-body.theme-light .cform__submit--yellow { 
-  background: transparent !important; 
-  color: #666 !important; 
-}
-body.theme-light .cform__submit--yellow:hover { 
-  background: transparent !important; 
-}
-body.theme-light .cform__submit--yellow::before {
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  background: linear-gradient(
-    to top,
-    rgba(228, 229, 236, 0.95) 0%,
-    rgba(228, 229, 236, 0.75) 40%,
-    rgba(228, 229, 236, 0) 100%
-  );
-}
+body.theme-light .cform__submit--green.btn--primary:hover { background: #c4c5cc !important; }
+body.theme-light .cform__submit--yellow { background: #d4d5dc !important; color: #666 !important; }
+body.theme-light .cform__submit--yellow:hover { background: #c4c5cc !important; }
 
 /* Иконка кнопки в светлой теме - серая как текст */
 body.theme-light .cform__submit-icon { filter: brightness(0) opacity(0.4) !important; }
 .cform__submit.btn--primary,
 .cform__submit--green.btn--primary {
-  background: transparent; color: #a8c4a8;
+  background: #212e22; color: #a8c4a8;
   border-top: none; border-radius: 0 0 14px 14px;
-  position: relative;
-  z-index: 1;
 }
 .cform__submit.btn--primary:hover,
-.cform__submit--green.btn--primary:hover { background: transparent; }
+.cform__submit--green.btn--primary:hover { background: #2a3a2d; }
 
-/* Прогрессивный блюр для btn--primary в тёмной теме */
-.cform__submit.btn--primary::before,
-.cform__submit--green.btn--primary::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: 0 0 14px 14px;
-  backdrop-filter: blur(32px);
-  -webkit-backdrop-filter: blur(32px);
-  background: linear-gradient(
-    to top,
-    rgba(33, 46, 34, 0.95) 0%,
-    rgba(33, 46, 34, 0.8) 30%,
-    rgba(33, 46, 34, 0.5) 60%,
-    rgba(33, 46, 34, 0) 100%
-  );
-  mask-image: linear-gradient(
-    to top,
-    rgba(0, 0, 0, 1) 0%,
-    rgba(0, 0, 0, 0.9) 20%,
-    rgba(0, 0, 0, 0.6) 50%,
-    rgba(0, 0, 0, 0) 100%
-  );
-  -webkit-mask-image: linear-gradient(
-    to top,
-    rgba(0, 0, 0, 1) 0%,
-    rgba(0, 0, 0, 0.9) 20%,
-    rgba(0, 0, 0, 0.6) 50%,
-    rgba(0, 0, 0, 0) 100%
-  );
-  pointer-events: none;
-}
+.cform__submit-icon { flex-shrink: 0; filter: invert(76%) sepia(11%) saturate(805%) hue-rotate(69deg) brightness(93%) contrast(89%); }
+body.theme-light .cform__submit-icon { filter: brightness(0) opacity(0.75); }
 
-/* Мобильные: упрощённый блюр для btn--primary */
+/* Мобильные: прогрессивный блюр на кнопках отправки */
 @media (max-width: 860px) {
-  .cform__submit.btn--primary::before,
-  .cform__submit--green.btn--primary::before {
+  .cform__submit {
+    overflow: visible;
+    background: transparent !important;
+    color: #a8c4a8;
+    border: none;
+    z-index: 1;
+  }
+
+  /* Прогрессивный блюр-фон для submit кнопки */
+  .cform__submit::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: 0 0 14px 14px;
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
     background: linear-gradient(
@@ -1630,31 +1535,137 @@ body.theme-light .cform__submit-icon { filter: brightness(0) opacity(0.4) !impor
       rgba(33, 46, 34, 0.75) 40%,
       rgba(33, 46, 34, 0) 100%
     );
+    mask-image: linear-gradient(
+      to top,
+      rgba(0, 0, 0, 1) 0%,
+      rgba(0, 0, 0, 0.9) 20%,
+      rgba(0, 0, 0, 0.6) 50%,
+      rgba(0, 0, 0, 0) 100%
+    );
+    -webkit-mask-image: linear-gradient(
+      to top,
+      rgba(0, 0, 0, 1) 0%,
+      rgba(0, 0, 0, 0.9) 20%,
+      rgba(0, 0, 0, 0.6) 50%,
+      rgba(0, 0, 0, 0) 100%
+    );
+    pointer-events: none;
+  }
+
+  .cform__submit--green { background: transparent; color: #a8c4a8; }
+  .cform__submit--green:hover { background: transparent; }
+  
+  .cform__submit--yellow {
+    background: transparent; 
+    color: #a8c4a8;
+    transition: color var(--ease);
+    position: relative;
+    z-index: 1;
+  }
+  .cform__submit--yellow:hover { background: transparent; }
+
+  /* Светлая тема - мобильные с прогрессивным блюром */
+  body.theme-light .cform__submit--green { 
+    background: transparent !important; 
+    color: #666 !important; 
+  }
+  body.theme-light .cform__submit--green:hover { 
+    background: transparent !important; 
+  }
+  body.theme-light .cform__submit--green::before {
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    background: linear-gradient(
+      to top,
+      rgba(228, 229, 236, 0.95) 0%,
+      rgba(228, 229, 236, 0.75) 40%,
+      rgba(228, 229, 236, 0) 100%
+    );
+  }
+  
+  body.theme-light .cform__submit--yellow { 
+    background: transparent !important; 
+    color: #666 !important; 
+  }
+  body.theme-light .cform__submit--yellow:hover { 
+    background: transparent !important; 
+  }
+  body.theme-light .cform__submit--yellow::before {
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    background: linear-gradient(
+      to top,
+      rgba(228, 229, 236, 0.95) 0%,
+      rgba(228, 229, 236, 0.75) 40%,
+      rgba(228, 229, 236, 0) 100%
+    );
+  }
+
+  .cform__submit.btn--primary,
+  .cform__submit--green.btn--primary {
+    background: transparent;
+    color: #a8c4a8;
+    border-top: none;
+    border-radius: 0 0 14px 14px;
+    position: relative;
+    z-index: 1;
+  }
+  .cform__submit.btn--primary:hover,
+  .cform__submit--green.btn--primary:hover { 
+    background: transparent; 
+  }
+
+  .cform__submit.btn--primary::before,
+  .cform__submit--green.btn--primary::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: 0 0 14px 14px;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    background: linear-gradient(
+      to top,
+      rgba(33, 46, 34, 0.95) 0%,
+      rgba(33, 46, 34, 0.75) 40%,
+      rgba(33, 46, 34, 0) 100%
+    );
+    mask-image: linear-gradient(
+      to top,
+      rgba(0, 0, 0, 1) 0%,
+      rgba(0, 0, 0, 0.9) 20%,
+      rgba(0, 0, 0, 0.6) 50%,
+      rgba(0, 0, 0, 0) 100%
+    );
+    -webkit-mask-image: linear-gradient(
+      to top,
+      rgba(0, 0, 0, 1) 0%,
+      rgba(0, 0, 0, 0.9) 20%,
+      rgba(0, 0, 0, 0.6) 50%,
+      rgba(0, 0, 0, 0) 100%
+    );
+    pointer-events: none;
+  }
+
+  body.theme-light .cform__submit.btn--primary,
+  body.theme-light .cform__submit--green.btn--primary {
+    background: transparent;
+    color: #666;
+    border-top: none;
+    border-radius: 0 0 14px 14px;
+  }
+  body.theme-light .cform__submit.btn--primary::before,
+  body.theme-light .cform__submit--green.btn--primary::before {
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    background: linear-gradient(
+      to top,
+      rgba(228, 229, 236, 0.95) 0%,
+      rgba(228, 229, 236, 0.75) 40%,
+      rgba(228, 229, 236, 0) 100%
+    );
   }
 }
-
-/* Светлая тема: btn--primary с прогрессивным блюром */
-body.theme-light .cform__submit.btn--primary,
-body.theme-light .cform__submit--green.btn--primary {
-  background: transparent;
-  color: #666;
-  border-top: none;
-  border-radius: 0 0 14px 14px;
-}
-body.theme-light .cform__submit.btn--primary::before,
-body.theme-light .cform__submit--green.btn--primary::before {
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  background: linear-gradient(
-    to top,
-    rgba(228, 229, 236, 0.95) 0%,
-    rgba(228, 229, 236, 0.75) 40%,
-    rgba(228, 229, 236, 0) 100%
-  );
-}
-
-.cform__submit-icon { flex-shrink: 0; filter: invert(76%) sepia(11%) saturate(805%) hue-rotate(69deg) brightness(93%) contrast(89%); }
-body.theme-light .cform__submit-icon { filter: brightness(0) opacity(0.75); }
 
 /* Donate */
 .cform--donate { border-radius: 0; border-top: none; border-bottom: none; display: flex; flex-direction: column; padding: 0 !important; gap: 0; }
