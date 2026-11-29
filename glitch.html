@@ -407,6 +407,14 @@
         min-width: 40px;
       }
 
+      /* Таблица 2х3 на мобильных */
+      .tech__grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .tech__cell:nth-child(3n) { border-right: 1px solid var(--border-accent); }
+      .tech__cell:nth-child(even) { border-right: none; }
+      .tech__cell:nth-last-child(-n+2) { border-bottom: none; }
+
       /* Мобильный стиль для skeleton loader */
       .image-placeholder {
         aspect-ratio: 1 / 1;

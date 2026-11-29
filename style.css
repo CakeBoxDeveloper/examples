@@ -1143,17 +1143,22 @@ body.theme-light .case-item__title { color: var(--text); }
   padding-block: 48px; overflow: visible;
 }
 .contact__inner { width: 100%; padding-block: 32px; position: relative; z-index: 3; overflow: visible; }
-.contact__fg    { display: none; }
+.contact__fg    { 
+  display: none; 
+}
 
-/* Мобильные: летающие плитки показываем на главной */
-@media (max-width: 860px) {
-  body.index-page #contact .contact__fg {
-    display: block;
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-  }
+/* На главной показываем летающие плитки */
+#contact .contact__fg {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* На всех страницах кроме главной - скрыть плитки */
+body:not(.index-page) #contact .contact__fg {
+  display: none !important;
 }
 
 .orbit-canvas {
@@ -3224,4 +3229,70 @@ body.theme-light .send-btn:active {
   transform: none !important;
 }
   transform: none !important;
+}
+
+
+/* ══════════════════════════════════════════════════════════════
+   FLYING TILES: Hide on article pages, show on index only
+═══════════════════════════════════════════════════════════════ */
+body:not(.index-page) #contact .contact__fg {
+  display: none !important;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   FORM SUBMIT BUTTON: Progressive blur effect
+═══════════════════════════════════════════════════════════════ */
+.cform__submit::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  /* Gradient mask: strong blur at bottom, fading to top */
+  mask-image: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 1) 0%,
+    rgba(0, 0, 0, 0.9) 20%,
+    rgba(0, 0, 0, 0.5) 50%,
+    rgba(0, 0, 0, 0.1) 80%,
+    rgba(0, 0, 0, 0) 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 1) 0%,
+    rgba(0, 0, 0, 0.9) 20%,
+    rgba(0, 0, 0, 0.5) 50%,
+    rgba(0, 0, 0, 0.1) 80%,
+    rgba(0, 0, 0, 0) 100%
+  );
+  pointer-events: none;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   SELECTED BUTTON STYLES: Mobile-only styles for form controls
+═══════════════════════════════════════════════════════════════ */
+@media (max-width: 640px) {
+  /* Dark theme: teal background for selected buttons */
+  body:not(.theme-light) select::-webkit-listbox-background {
+    background: rgba(77, 175, 106, 0.2);
+  }
+  
+  body:not(.theme-light) select {
+    background-color: rgba(77, 175, 106, 0.2);
+  }
+  
+  body:not(.theme-light) select:focus {
+    background-color: rgba(77, 175, 106, 0.2);
+  }
+  
+  /* Light theme: gray background for selected buttons */
+  body.theme-light select {
+    background-color: rgba(0, 0, 0, 0.12);
+  }
+  
+  body.theme-light select:focus {
+    background-color: rgba(0, 0, 0, 0.12);
+  }
 }
