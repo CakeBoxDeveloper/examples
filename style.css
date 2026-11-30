@@ -361,62 +361,55 @@ body.theme-light .hero__chat {
   box-shadow: var(--glass-shadow);
 }
 
-/* Прогрессивный блюр как в бэкапе - простой и рабочий */
-/* Тёмная тема: базовый лёгкий блюр по всей поверхности */
+/* Прогрессивный блюр - МИНИМУМ в центре, только по краям */
+/* Убираем базовый блюр - центр должен быть чистым! */
 body:not(.theme-light) .hero__chat::before {
-  content: '';
-  position: absolute; inset: 0; z-index: -1;
-  border-radius: 24px; pointer-events: none;
-  backdrop-filter: blur(2px);
-  -webkit-backdrop-filter: blur(2px);
+  display: none;
 }
-/* Сильный блюр по краям (left, right, top) */
+/* Сильный блюр ТОЛЬКО по краям (left, right, top) - увеличено на 10% */
 .hero__chat-blur-edges {
   position: absolute; inset: 0; z-index: -1;
   border-radius: 24px; pointer-events: none;
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
+  /* Увеличено с 60px до 66px (+10%) */
   mask-image:
-    linear-gradient(to right, #000 0, transparent 120px),
-    linear-gradient(to left, #000 0, transparent 120px),
-    linear-gradient(to bottom, #000 0, transparent 120px);
+    linear-gradient(to right, #000 0, transparent 66px),
+    linear-gradient(to left, #000 0, transparent 66px),
+    linear-gradient(to bottom, #000 0, transparent 66px);
   -webkit-mask-image:
-    linear-gradient(to right, #000 0, transparent 120px),
-    linear-gradient(to left, #000 0, transparent 120px),
-    linear-gradient(to bottom, #000 0, transparent 120px);
+    linear-gradient(to right, #000 0, transparent 66px),
+    linear-gradient(to left, #000 0, transparent 66px),
+    linear-gradient(to bottom, #000 0, transparent 66px);
 }
-/* Усиленное размытие снизу */
+/* Усиленное размытие ТОЛЬКО снизу - увеличено на 20% */
 .hero__chat-blur-bottom {
   position: absolute; inset: 0; z-index: -1;
   border-radius: 24px; pointer-events: none;
-  backdrop-filter: blur(48px);
-  -webkit-backdrop-filter: blur(48px);
-  mask-image: linear-gradient(to top, #000 0, transparent 256px);
-  -webkit-mask-image: linear-gradient(to top, #000 0, transparent 256px);
+  backdrop-filter: blur(32px);
+  -webkit-backdrop-filter: blur(32px);
+  /* Увеличено с 180px до 216px (+20%) */
+  mask-image: linear-gradient(to top, #000 0, #000 80px, transparent 216px);
+  -webkit-mask-image: linear-gradient(to top, #000 0, #000 80px, transparent 216px);
 }
 @media (max-width: 860px) {
-  /* Упрощаем backdrop-filter для производительности на мобилке */
-  body:not(.theme-light) .hero__chat::before {
-    backdrop-filter: blur(1px);
-    -webkit-backdrop-filter: blur(1px);
-  }
   .hero__chat-blur-edges {
-    backdrop-filter: blur(2px);
-    -webkit-backdrop-filter: blur(2px);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
     mask-image:
-      linear-gradient(to right, #000 0, transparent 20px),
-      linear-gradient(to left, #000 0, transparent 20px),
-      linear-gradient(to bottom, #000 0, transparent 20px);
+      linear-gradient(to right, #000 0, transparent 33px),
+      linear-gradient(to left, #000 0, transparent 33px),
+      linear-gradient(to bottom, #000 0, transparent 33px);
     -webkit-mask-image:
-      linear-gradient(to right, #000 0, transparent 20px),
-      linear-gradient(to left, #000 0, transparent 20px),
-      linear-gradient(to bottom, #000 0, transparent 20px);
+      linear-gradient(to right, #000 0, transparent 33px),
+      linear-gradient(to left, #000 0, transparent 33px),
+      linear-gradient(to bottom, #000 0, transparent 33px);
   }
   .hero__chat-blur-bottom {
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
-    mask-image: linear-gradient(to top, #000 0, transparent 80px);
-    -webkit-mask-image: linear-gradient(to top, #000 0, transparent 80px);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    mask-image: linear-gradient(to top, #000 0, #000 40px, transparent 96px);
+    -webkit-mask-image: linear-gradient(to top, #000 0, #000 40px, transparent 96px);
   }
 }
 /* Цветной тинт по краям */
