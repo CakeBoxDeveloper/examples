@@ -2276,7 +2276,7 @@ body.theme-light .case-item {
   overflow: hidden;
 }
 
-/* Шиммер на кнопке дисклеймера */
+/* Шиммер на кнопке дисклеймера - поверх всего */
 .intro-btn::after {
   content: '';
   position: absolute;
@@ -2291,22 +2291,12 @@ body.theme-light .case-item {
     transparent
   );
   animation: shimmer 4s infinite;
-  z-index: 0;
+  z-index: 10;
+  pointer-events: none;
 }
 
 .intro-btn svg {
   flex-shrink: 0;
-  position: relative;
-  z-index: 1;
-}
-
-/* Текст кнопки поверх шиммера */
-.intro-btn {
-  position: relative;
-}
-.intro-btn > * {
-  position: relative;
-  z-index: 1;
 }
 
 /* ── СВЕТЛАЯ ТЕМА: всё серое ── */
