@@ -16,7 +16,7 @@
 ═══════════════════════ */
 :root {
   /* Colors */
-  --bg:          #080f09;
+  --bg:          #0a0a0a;
   --bg-alt:      #0c1a0e;
   --bg-card:     #101f12;
   --accent:      #4daf6a;
@@ -79,7 +79,7 @@ body.theme-light {
   --text-muted:  #5a6070;
   --text-dim:    #9098aa;
   --border:        rgba(0, 0, 0, 0.09);
-  --border-accent: rgba(0, 0, 0, 0.15);
+  --border-accent: rgba(77, 175, 106, 0.4);
 
   --chat-bg:         #f0f1f5;
   --chat-footer:     #e4e5ec;
@@ -143,21 +143,6 @@ body {
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
   transition: background-color 1.8s ease, color 1.8s ease;
-}
-
-/* Убираем клик-экшн рамку на всех элементах на мобильных */
-* {
-  -webkit-tap-highlight-color: transparent;
-  -webkit-touch-callout: none;
-}
-
-button, a, input, textarea, select {
-  -webkit-tap-highlight-color: transparent;
-  outline: none;
-}
-
-button:focus, a:focus, input:focus, textarea:focus {
-  outline: none;
 }
 img    { display: block; max-width: 100%; user-select: none; }
 a      { color: inherit; text-decoration: none; }
@@ -230,7 +215,7 @@ body.theme-light .section-scroll-btn { color: var(--text); }
   z-index: 1;
   display: none;
   opacity: 0;
-  transition: opacity 1.8s ease;
+  transition: opacity 0.6s ease;
 }
 
 .hero__video--dark {
@@ -241,14 +226,30 @@ body.theme-light .section-scroll-btn { color: var(--text); }
   display: none;
 }
 
-/* Показываем ТОЛЬКО canvas на мобильных */
+/* Показываем тёмное видео в тёмной теме на мобильных */
 @media (max-width: 860px) {
   .matrix-canvas {
-    display: block !important;
+    display: none !important;
   }
   
   .hero__video {
-    display: none !important;
+    display: block;
+  }
+  
+  body:not(.theme-light) .hero__video--dark {
+    opacity: 1;
+  }
+  
+  body.theme-light .hero__video--light {
+    opacity: 1;
+  }
+  
+  body:not(.theme-light) .hero__video--light {
+    opacity: 0;
+  }
+  
+  body.theme-light .hero__video--dark {
+    opacity: 0;
   }
 }
 
@@ -262,13 +263,14 @@ body.theme-light .section-scroll-btn { color: var(--text); }
   overflow-x: clip; overflow-y: visible;
   position: relative;
   padding-top: 48px; padding-bottom: 48px;
+  background: var(--bg);
 }
 /* Fade-out внизу hero — скрывает нижний край матрицы */
 .hero::after {
   content: '';
   position: absolute; bottom: 0; left: 0; right: 0;
   height: 120px;
-  background: linear-gradient(to bottom, transparent 0%, #08090f 50%, #08090f 100%);
+  background: linear-gradient(to bottom, transparent 0%, #0a0a0a 50%, #0a0a0a 100%);
   pointer-events: none; z-index: 2;
 }
 body.theme-light .hero::after {
@@ -751,8 +753,8 @@ body:not(.theme-light) .hero__chat-icon-btn:hover { color: #a8d8b8; }
    CASES SECTION
 ═══════════════════════ */
 .cases {
-  height: 100svh; padding: 0; background: var(--bg-alt);
-  border-top: 1px solid var(--border); position: relative;
+  height: 100svh; padding: 0; background: var(--bg);
+  position: relative;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   overflow: hidden;
 }
@@ -762,7 +764,7 @@ body:not(.theme-light) .hero__chat-icon-btn:hover { color: #a8d8b8; }
   position: absolute;
   inset: 0;
   z-index: 0;
-  display: grid;
+  display: none;
   grid-template-columns: repeat(auto-fill, 48px);
   grid-template-rows: repeat(auto-fill, 48px);
   gap: 0;
@@ -1137,40 +1139,17 @@ body.theme-light .case-item__title { color: var(--text); }
    CONTACT
 ═══════════════════════ */
 .contact {
-  min-height: 100svh; border-top: 1px solid var(--border);
+  min-height: 100svh;
   display: flex; align-items: center; justify-content: center;
   position: relative; z-index: 10; background: var(--bg);
   padding-block: 48px; overflow: visible;
 }
 .contact__inner { width: 100%; padding-block: 32px; position: relative; z-index: 3; overflow: visible; }
-.contact__fg    { 
-  display: none; 
-}
-
-/* На главной показываем летающие плитки */
-#contact .contact__fg {
-  display: block;
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-}
-
-/* На всех страницах кроме главной - скрыть плитки */
-body:not(.index-page) #contact .contact__fg {
-  display: none !important;
-}
+.contact__fg    { display: none; }
 
 .orbit-canvas {
   position: absolute; inset: 0; width: 100% !important; height: 100% !important;
   pointer-events: none; z-index: 0;
-}
-
-/* Скрываем боковые плитки на мобильных */
-@media (max-width: 860px) {
-  .orbit-canvas {
-    display: none !important;
-  }
 }
 
 /* Contact card stack */
@@ -1369,29 +1348,14 @@ body.theme-light .cform__check:has(input:checked) {
   color: #f2f3f7;
 }
 
-/* Мобильные: видимые selected состояния */
-@media (max-width: 860px) {
-  body:not(.theme-light) .cform__check:has(input:checked) { 
-    border-color: rgba(77, 175, 106, 0.6);
-    background: rgba(77, 175, 106, 0.2);
-    color: #a8d8b8;
-  }
-  
-  body.theme-light .cform__check:has(input:checked) {
-    background: rgba(102, 102, 102, 0.3);
-    border-color: rgba(102, 102, 102, 0.5);
-    color: #000;
-  }
-}
-
 .cform__check input { display: none; }
 
 .cform__input,
 .cform__textarea {
   background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--r);
-  color: #88aa8e; font: inherit; font-size: 0.88rem;
+  color: var(--text-muted); font: inherit; font-size: 0.88rem;
   padding: 11px 14px; outline: none; resize: vertical;
-  transition: border-color var(--ease), color var(--ease); width: 100%;
+  transition: border-color var(--ease); width: 100%;
 }
 /* Custom scrollbar для textarea */
 .cform__textarea::-webkit-scrollbar {
@@ -1426,13 +1390,11 @@ body.theme-light .cform__textarea {
 .cform__input::placeholder,
 .cform__textarea::placeholder { color: var(--text-dim); }
 .cform__input:focus,
-.cform__textarea:focus { border-color: var(--border-accent); color: #a8c4a8; }
+.cform__textarea:focus { border-color: var(--border-accent); color: var(--text); }
 body.theme-light .cform__input,
-body.theme-light .cform__textarea { color: #666; }
-body.theme-light .cform__input:focus,
-body.theme-light .cform__textarea:focus { color: #555; }
+body.theme-light .cform__textarea { color: #333; }
 body.theme-light .cform__input::placeholder,
-body.theme-light .cform__textarea::placeholder { color: #999; }
+body.theme-light .cform__textarea::placeholder { color: #777; }
 
 .cform__row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 
@@ -1509,128 +1471,6 @@ body.theme-light .cform__submit-icon { filter: brightness(0) opacity(0.4) !impor
 
 .cform__submit-icon { flex-shrink: 0; filter: invert(76%) sepia(11%) saturate(805%) hue-rotate(69deg) brightness(93%) contrast(89%); }
 body.theme-light .cform__submit-icon { filter: brightness(0) opacity(0.75); }
-
-/* Мобильные: прогрессивный блюр на кнопках отправки */
-@media (max-width: 860px) {
-  .cform__submit {
-    overflow: visible;
-    background: transparent !important;
-    color: #a8c4a8;
-    border: none;
-    z-index: 1;
-  }
-
-  /* Прогрессивный блюр-фон для submit кнопки */
-  .cform__submit::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: 0 0 14px 14px;
-    backdrop-filter: blur(24px);
-    -webkit-backdrop-filter: blur(24px);
-    /* Градиент маски: сильнее внизу, исчезает вверху */
-    mask-image: linear-gradient(
-      to top,
-      rgba(0, 0, 0, 1) 0%,
-      rgba(0, 0, 0, 0.9) 15%,
-      rgba(0, 0, 0, 0.5) 50%,
-      rgba(0, 0, 0, 0.1) 80%,
-      rgba(0, 0, 0, 0) 100%
-    );
-    -webkit-mask-image: linear-gradient(
-      to top,
-      rgba(0, 0, 0, 1) 0%,
-      rgba(0, 0, 0, 0.9) 15%,
-      rgba(0, 0, 0, 0.5) 50%,
-      rgba(0, 0, 0, 0.1) 80%,
-      rgba(0, 0, 0, 0) 100%
-    );
-    pointer-events: none;
-  }
-
-  .cform__submit--green { background: transparent; color: #a8c4a8; }
-  .cform__submit--green:hover { background: transparent; }
-  
-  .cform__submit--yellow {
-    background: transparent; 
-    color: #a8c4a8;
-    transition: color var(--ease);
-    position: relative;
-    z-index: 1;
-  }
-  .cform__submit--yellow:hover { background: transparent; }
-
-  /* Светлая тема - мобильные с тем же прогрессивным блюром */
-  body.theme-light .cform__submit { 
-    color: #666 !important; 
-  }
-  body.theme-light .cform__submit--green { 
-    background: transparent !important; 
-    color: #666 !important; 
-  }
-  body.theme-light .cform__submit--green:hover { 
-    background: transparent !important; 
-  }
-  
-  body.theme-light .cform__submit--yellow { 
-    background: transparent !important; 
-    color: #666 !important; 
-  }
-  body.theme-light .cform__submit--yellow:hover { 
-    background: transparent !important; 
-  }
-
-  .cform__submit.btn--primary,
-  .cform__submit--green.btn--primary {
-    background: transparent;
-    color: #a8c4a8;
-    border-top: none;
-    border-radius: 0 0 14px 14px;
-    position: relative;
-    z-index: 1;
-  }
-  .cform__submit.btn--primary:hover,
-  .cform__submit--green.btn--primary:hover { 
-    background: transparent; 
-  }
-
-  .cform__submit.btn--primary::before,
-  .cform__submit--green.btn--primary::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: 0 0 14px 14px;
-    backdrop-filter: blur(24px);
-    -webkit-backdrop-filter: blur(24px);
-    mask-image: linear-gradient(
-      to top,
-      rgba(0, 0, 0, 1) 0%,
-      rgba(0, 0, 0, 0.9) 15%,
-      rgba(0, 0, 0, 0.5) 50%,
-      rgba(0, 0, 0, 0.1) 80%,
-      rgba(0, 0, 0, 0) 100%
-    );
-    -webkit-mask-image: linear-gradient(
-      to top,
-      rgba(0, 0, 0, 1) 0%,
-      rgba(0, 0, 0, 0.9) 15%,
-      rgba(0, 0, 0, 0.5) 50%,
-      rgba(0, 0, 0, 0.1) 80%,
-      rgba(0, 0, 0, 0) 100%
-    );
-    pointer-events: none;
-  }
-
-  body.theme-light .cform__submit.btn--primary,
-  body.theme-light .cform__submit--green.btn--primary {
-    background: transparent;
-    color: #666;
-    border-top: none;
-    border-radius: 0 0 14px 14px;
-  }
-}
 
 /* Donate */
 .cform--donate { border-radius: 0; border-top: none; border-bottom: none; display: flex; flex-direction: column; padding: 0 !important; gap: 0; }
@@ -3229,70 +3069,4 @@ body.theme-light .send-btn:active {
   transform: none !important;
 }
   transform: none !important;
-}
-
-
-/* ══════════════════════════════════════════════════════════════
-   FLYING TILES: Hide on article pages, show on index only
-═══════════════════════════════════════════════════════════════ */
-body:not(.index-page) #contact .contact__fg {
-  display: none !important;
-}
-
-/* ══════════════════════════════════════════════════════════════
-   FORM SUBMIT BUTTON: Progressive blur effect
-═══════════════════════════════════════════════════════════════ */
-.cform__submit::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  /* Gradient mask: strong blur at bottom, fading to top */
-  mask-image: linear-gradient(
-    to top,
-    rgba(0, 0, 0, 1) 0%,
-    rgba(0, 0, 0, 0.9) 20%,
-    rgba(0, 0, 0, 0.5) 50%,
-    rgba(0, 0, 0, 0.1) 80%,
-    rgba(0, 0, 0, 0) 100%
-  );
-  -webkit-mask-image: linear-gradient(
-    to top,
-    rgba(0, 0, 0, 1) 0%,
-    rgba(0, 0, 0, 0.9) 20%,
-    rgba(0, 0, 0, 0.5) 50%,
-    rgba(0, 0, 0, 0.1) 80%,
-    rgba(0, 0, 0, 0) 100%
-  );
-  pointer-events: none;
-}
-
-/* ══════════════════════════════════════════════════════════════
-   SELECTED BUTTON STYLES: Mobile-only styles for form controls
-═══════════════════════════════════════════════════════════════ */
-@media (max-width: 640px) {
-  /* Dark theme: teal background for selected buttons */
-  body:not(.theme-light) select::-webkit-listbox-background {
-    background: rgba(77, 175, 106, 0.2);
-  }
-  
-  body:not(.theme-light) select {
-    background-color: rgba(77, 175, 106, 0.2);
-  }
-  
-  body:not(.theme-light) select:focus {
-    background-color: rgba(77, 175, 106, 0.2);
-  }
-  
-  /* Light theme: gray background for selected buttons */
-  body.theme-light select {
-    background-color: rgba(0, 0, 0, 0.12);
-  }
-  
-  body.theme-light select:focus {
-    background-color: rgba(0, 0, 0, 0.12);
-  }
 }
