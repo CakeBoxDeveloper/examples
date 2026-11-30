@@ -691,50 +691,33 @@ body.theme-light .binary-grid {
 
 .cases-folder__tab {
   flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 6px;
-  padding: 8px 10px; border: 2px solid transparent; border-radius: 12px;
-  background: transparent; color: var(--text-muted); cursor: pointer;
+  padding: 8px 10px; border: 1px solid var(--border); border-radius: 12px;
+  background: var(--bg-card); color: var(--text-muted); cursor: pointer;
   position: relative; overflow: hidden; white-space: nowrap;
-  transition: gap 0.25s ease, border-color 0.18s, color 0.18s, background 0.18s;
+  transition: gap 0.25s ease, border-width 0.18s, border-color 0.18s, color 0.18s, background 0.18s;
 }
-/* Тёмная тема: толстая рамка */
+/* Тёмная тема */
 body:not(.theme-light) .cases-folder__tab {
-  border: 2px solid rgba(77, 175, 106, 0.35);
-  background: transparent;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
   color: #88aa8e;
 }
 body:not(.theme-light) .cases-folder__tab.is-active {
   z-index: 3; gap: 7px;
-  color: #88aa8e;
-  background: rgb(39, 70, 48);
-  border-color: rgb(39, 70, 48);
+  color: var(--bg);
+  background: #88aa8e;
+  border: 2px solid #88aa8e;
 }
-body:not(.theme-light) .cases-folder__tab:hover:not(.is-active) { 
-  background: rgba(77, 175, 106, 0.05); 
-  border-color: rgba(77, 175, 106, 0.4);
-}
-/* Светлая тема: серые цвета, более светлый активный таб */
+/* Светлая тема */
 body.theme-light .cases-folder__tab {
-  border: 2px solid rgba(0,0,0,0.15);
-  background: transparent;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
   color: #666;
 }
 body.theme-light .cases-folder__tab.is-active {
-  background: #888;
-  border-color: #888;
-  color: #f2f3f7;
-}
-body.theme-light .cases-folder__tab:hover:not(.is-active) {
-  background: rgba(0,0,0,0.04);
-  border-color: rgba(0,0,0,0.22);
-}
-body.theme-light .cases-folder__tab.is-active {
-  background: #888;
-  border-color: #888;
-  color: #f2f3f7;
-}
-body.theme-light .cases-folder__tab:hover:not(.is-active) {
-  background: rgba(0,0,0,0.04);
-  border-color: rgba(0,0,0,0.22);
+  background: #666;
+  border: 2px solid #666;
+  color: var(--bg);
 }
 
 .cases-folder__tab-icon {
@@ -759,18 +742,18 @@ body.theme-light .cases-folder__tab:hover:not(.is-active) {
 /* Panel */
 .cases-folder__panel {
   flex: 1; background: var(--bg-card);
-  border: 2px solid transparent;
+  border: 1px solid var(--border);
   border-radius: 12px;
   overflow: clip;
   display: flex; flex-direction: column; position: relative; z-index: 1; min-height: 0;
 }
-/* Тёмная тема: зелёная рамка 2px */
+/* Тёмная тема */
 body:not(.theme-light) .cases-folder__panel {
-  border-color: rgba(77, 175, 106, 0.3);
+  border-color: var(--border);
 }
-/* Светлая тема: серая рамка 2px */
+/* Светлая тема */
 body.theme-light .cases-folder__panel {
-  border-color: rgba(0,0,0,0.15);
+  border-color: var(--border);
 }
 /* Убираем обёртку и cases-folder::after */
 .cases-folder__panel-wrap { display: contents; }
@@ -2145,7 +2128,7 @@ body.theme-light .case-item {
   bottom: 0;
   z-index: 20;
   background: var(--bg-card);
-  border: 1px solid var(--border-accent);
+  border: 1px solid var(--border);
   border-radius: 10px;
   display: flex;
   align-items: center;
@@ -2192,7 +2175,7 @@ body.theme-light .case-item {
   top: 12px;
   bottom: 12px;
   width: 1px;
-  background: linear-gradient(to bottom, var(--border-accent) 0%, rgba(77, 175, 106, 0.1) 100%);
+  background: linear-gradient(to bottom, var(--border) 0%, rgba(255, 255, 255, 0.05) 100%);
 }
 
 .think-tree__node {
@@ -2208,7 +2191,7 @@ body.theme-light .case-item {
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  border: 2px solid var(--border-accent);
+  border: 2px solid var(--border);
   background: var(--bg-card);
   margin-left: -20px;
   margin-top: 2px;
@@ -2247,7 +2230,7 @@ body.theme-light .case-item {
 .checkpoint__line {
   flex: 1;
   height: 1px;
-  background: linear-gradient(to right, transparent, var(--border-accent), transparent);
+  background: linear-gradient(to right, transparent, var(--border), transparent);
 }
 
 .checkpoint__badge {
@@ -2256,13 +2239,13 @@ body.theme-light .case-item {
   gap: 7px;
   padding: 5px 14px;
   border-radius: 20px;
-  border: 1px solid var(--border-accent);
+  border: 1px solid var(--border);
   background: var(--bg-card);
   font-size: 0.7rem;
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--accent);
+  color: var(--text-muted);
   white-space: nowrap;
 }
 
@@ -2284,16 +2267,11 @@ body.theme-light .case-item {
   letter-spacing: 0.06em;
   text-transform: uppercase;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: none;
   background: transparent;
-  border: 1px solid var(--border-accent);
-  color: var(--accent);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
   margin-top: auto;
-}
-
-.intro-btn:hover {
-  background: var(--bg-alt);
-  border-color: var(--accent);
 }
 
 .intro-btn svg {
@@ -2320,13 +2298,8 @@ body.theme-light .checkpoint__badge {
 }
 
 body.theme-light .intro-btn {
-  border-color: rgba(0, 0, 0, 0.2);
+  border-color: var(--border);
   color: var(--text);
-}
-
-body.theme-light .intro-btn:hover {
-  background: var(--bg-alt);
-  border-color: rgba(0, 0, 0, 0.3);
 }
 
 /* ═══════════════════════
