@@ -1057,13 +1057,9 @@ body.theme-light .contact__emoji {
 
 /* Тёмная тема */
 body:not(.theme-light) .cform__check {
-  border: 2px solid rgba(77, 175, 106, 0.35);
+  border: 1px solid var(--border);
   background: transparent;
   color: #88aa8e;
-}
-body:not(.theme-light) .cform__check:hover:not(:has(input:checked)) { 
-  background: rgba(77, 175, 106, 0.05); 
-  border-color: rgba(77, 175, 106, 0.4);
 }
 body:not(.theme-light) .cform__check:has(input:checked) { 
   border-color: rgb(39, 70, 48);
@@ -1073,13 +1069,9 @@ body:not(.theme-light) .cform__check:has(input:checked) {
 
 /* Светлая тема */
 body.theme-light .cform__check {
-  border: 2px solid rgba(0,0,0,0.15);
+  border: 1px solid var(--border);
   background: transparent;
   color: #666;
-}
-body.theme-light .cform__check:hover:not(:has(input:checked)) {
-  background: rgba(0,0,0,0.04);
-  border-color: rgba(0,0,0,0.22);
 }
 body.theme-light .cform__check:has(input:checked) {
   background: #888;
@@ -1230,7 +1222,7 @@ body.theme-light .donate__coin { color: var(--text); }
 .donate__copy {
   flex-shrink: 0; display: flex; align-items: center; justify-content: center;
   width: 26px; height: 26px; border-radius: 5px;
-  border: 1px solid var(--border-accent); color: var(--accent); background: transparent; cursor: pointer;
+  border: 1px solid var(--border); color: var(--accent); background: transparent; cursor: pointer;
   transition: none;
 }
 /* SVG-иконка копирования — зелёная через currentColor */
