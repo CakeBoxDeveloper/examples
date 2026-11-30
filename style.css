@@ -796,8 +796,8 @@ body.theme-light .cases-folder__panel {
 }
 .case-item:first-child { border-top: none; }
 .case-item:last-child  { border-bottom: none; }
-body:not(.theme-light) .case-item:hover { background: rgba(77,140,255,0.04); }
-body:not(.theme-light) .case-item:hover .case-item__title { color: var(--accent); }
+body:not(.theme-light) .case-item:hover { background: transparent; }
+body:not(.theme-light) .case-item:hover .case-item__title { color: var(--text); }
 /* Светлая тема: убираем hover */
 body.theme-light .case-item:hover { background: transparent; }
 body.theme-light .case-item:hover .case-item__title { color: var(--text); }
@@ -2272,10 +2272,41 @@ body.theme-light .case-item {
   border: 1px solid var(--border);
   color: var(--text-muted);
   margin-top: auto;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Шиммер на кнопке дисклеймера */
+.intro-btn::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--bg-card),
+    transparent
+  );
+  animation: shimmer 4s infinite;
+  z-index: 0;
 }
 
 .intro-btn svg {
   flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+}
+
+/* Текст кнопки поверх шиммера */
+.intro-btn {
+  position: relative;
+}
+.intro-btn > * {
+  position: relative;
+  z-index: 1;
 }
 
 /* ── СВЕТЛАЯ ТЕМА: всё серое ── */
