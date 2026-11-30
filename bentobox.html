@@ -233,260 +233,11 @@
     .page-loader.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
     .page-loader__lottie { width: 100px; height: 100px; filter: invert(60%) sepia(40%) saturate(400%) hue-rotate(calc(var(--hue) * 1deg - 30deg)) brightness(90%); }
 
-    /* ════════════════════════════════════════
-       ANIMATED TIMELINE STATUS (отдельная строка вне таблицы)
-    ════════════════════════════════════════ */
-    .timeline-status {
-      width: 100%;
-      max-width: 640px;
-      margin: 0 auto;
-      padding: 0;
-      display: flex;
-      align-items: stretch;
-      gap: 0;
-      position: relative;
-      height: auto;
-    }
-
-    .timeline-status__date-bubble {
-      flex-shrink: 0;
-      padding: 8px 14px;
-      background: hsl(var(--hue), 55%, 35%);
-      border: none;
-      font-size: 0.65rem;
-      font-weight: 600;
-      color: var(--bg);
-      white-space: nowrap;
-      position: relative;
-      z-index: 2;
-      display: flex;
-      align-items: center;
-    }
-
-    /* Левый пузырь - скругление только слева */
-    .timeline-status__date-bubble:first-child {
-      border-radius: 10px 0 0 10px;
-      border-right: none;
-    }
-
-    /* Правый пузырь - скругление только справа */
-    .timeline-status__date-bubble:last-child {
-      border-radius: 0 10px 10px 0;
-      border-left: none;
-    }
-
-    .timeline-status__center {
-      flex: 1;
-      display: flex;
-      align-items: stretch;
-      gap: 0;
-      position: relative;
-      min-width: 0;
-    }
-
-    .timeline-status__line {
-      flex: 1;
-      height: auto;
-      position: relative;
-      overflow: hidden;
-      align-self: stretch;
-      background: repeating-linear-gradient(
-        45deg,
-        hsl(var(--hue), 55%, 35%) 0,
-        hsl(var(--hue), 55%, 35%) 10px,
-        var(--border-accent) 10px,
-        var(--border-accent) 20px
-      );
-      background-size: 28.28px 28.28px; /* диагональ 20px при 45deg = 20*sqrt(2) ≈ 28.28px */
-      animation: stripes-move 2s infinite linear;
-    }
-
-    /* Фейдаут градиент: прозрачный в центре, сплошной светлый цвет у краёв */
-    .timeline-status__line::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      z-index: 1;
-      background: linear-gradient(
-        to right,
-        hsl(var(--hue), 55%, 35%) 0%,
-        transparent 20%,
-        transparent 80%,
-        hsl(var(--hue), 55%, 35%) 100%
-      );
-    }
-
-    @keyframes stripes-move {
-      0% {
-        background-position: 0 0;
-      }
-      100% {
-        background-position: 28.28px 0; /* движение вправо = положительный сдвиг */
-      }
-    }
-
-    .timeline-status__badge {
-      flex-shrink: 0;
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
-      padding: 7px 14px;
-      border-radius: 0;
-      font-size: 0.58rem;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      background: hsl(var(--hue), 55%, 35%);
-      color: var(--bg);
-      border: none;
-      position: relative;
-      z-index: 2;
-      white-space: nowrap;
-      overflow: hidden;
-    }
-
-    .timeline-status__badge--done {
-      background: hsl(120, 55%, 35%);
-      color: var(--bg);
-      border: none;
-    }
-
-    .timeline-status__badge--wip {
-      background: hsl(var(--hue), 55%, 35%);
-      color: var(--bg);
-      border: none;
-    }
-
-    /* ════════════════════════════════════════
-       IMAGE SKELETON LOADER
-    ════════════════════════════════════════ */
-    .article__img {
-      margin: 28px 0;
-    }
-
-    .image-placeholder {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      border-radius: 12px;
-      background-color: var(--bg-card);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      border: 1px solid var(--border);
-    }
-
-    .image-placeholder::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(
-        110deg,
-        transparent 22%,
-        hsla(var(--hue), 55%, 48%, 0.04) 48%,
-        hsla(var(--hue), 55%, 48%, 0.07) 50%,
-        hsla(var(--hue), 55%, 48%, 0.04) 52%,
-        transparent 78%
-      );
-      transform: translateX(-100%);
-      animation: placeholder-shimmer 1.8s infinite cubic-bezier(0.4, 0, 0.2, 1);
-      pointer-events: none;
-    }
-
-    .image-placeholder__icon {
-      width: 60%;
-      max-width: 180px;
-      height: 60%;
-      max-height: 180px;
-      color: var(--text-dim);
-      display: block;
-      position: relative;
-      z-index: 1;
-      opacity: 0.5;
-    }
-
-    @keyframes placeholder-shimmer {
-      0% {
-        transform: translateX(-100%);
-      }
-      100% {
-        transform: translateX(100%);
-      }
-    }
-
-    @media (max-width: 640px) {
-      .timeline-status {
-        padding: 24px 16px;
-        gap: 0;
-      }
-
-      .timeline-status__date-bubble {
-        padding: 6px 12px;
-        font-size: 0.72rem;
-      }
-
-      .timeline-status__badge {
-        font-size: 0.65rem;
-        padding: 5px 12px;
-      }
-
-      .timeline-status__shimmer {
-        width: 80px;
-      }
-    }
-
     @media (max-width: 480px) {
       :root { --block-w: calc(100vw - 32px); }
       .hero { padding: 16px 16px 8px; }
       .tech { padding: 0 16px 48px; }
       .article { padding: 0 16px 72px; }
-      
-      /* Таблица 2х3 на мобильных */
-      .tech__grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
-      .tech__cell:nth-child(3n) { border-right: 1px solid var(--border-accent); }
-      .tech__cell:nth-child(even) { border-right: none; }
-      .tech__cell:nth-last-child(-n+2) { border-bottom: none; }
-      
-      /* Timeline status остаётся горизонтальным на мобильных */
-      .timeline-status {
-        padding: 16px 12px;
-        gap: 8px;
-      }
-
-      .timeline-status__date-bubble {
-        padding: 6px 10px;
-        font-size: 0.6rem;
-        min-width: auto;
-      }
-
-      .timeline-status__center {
-        flex: 1;
-        min-width: 0;
-      }
-
-      .timeline-status__line {
-        min-width: 20px;
-      }
-      
-      .timeline-status__badge {
-        padding: 5px 10px;
-        font-size: 0.58rem;
-        white-space: nowrap;
-      }
-      
-      /* Все картинки по центру на мобильных */
-      .article__img {
-        margin: 24px 0;
-      }
-      
-      .image-placeholder {
-        aspect-ratio: 1 / 1;
-        border-radius: 20px;
-      }
     }
   </style>
 </head>
@@ -547,23 +298,13 @@
           <span class="tech__cell-val">GitHub Pages</span>
         </div>
       </div>
+      <div class="tech__status-wrap">
+        <div class="tech__status">
+          <span class="badge badge--wip">В работе</span>
+        </div>
+      </div>
     </div>
   </section>
-
-  <!-- Timeline Status (отдельная строка вне таблицы) -->
-  <div class="timeline-status">
-    <div class="timeline-status__date-bubble">Окт 2024</div>
-    
-    <div class="timeline-status__center">
-      <div class="timeline-status__line"></div>
-      
-      <span class="timeline-status__badge timeline-status__badge--wip">В работе</span>
-      
-      <div class="timeline-status__line"></div>
-    </div>
-
-    <div class="timeline-status__date-bubble">Мар 2027</div>
-  </div>
 
   <article class="article">
     <div class="article__inner">
@@ -579,31 +320,24 @@
       <p class="article__h1">Как это работает</p>
       <p>Одна верстка — несколько каналов. Открывается кнопкой из Telegram-бота, добавляется на рабочий стол как PWA, работает в браузере с ПК и мобильного. На главной: анимированный аватар кондитера, счётчики категорий и позиций, кнопки в каталог и соцсети.</p>
 
-      <div class="image-placeholder" role="img" aria-label="Загрузка изображения">
-        <svg class="image-placeholder__icon" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="23.5" cy="18.5" r="4.5" fill="currentColor"/>
-          <path d="M10.5 48 C7.5 48 5.8 44.6 7.6 42.2 L16.2 30.8 C18.1 28.3 21.8 28.3 23.7 30.8 L28.4 37 L35.2 24.4 C37.2 20.8 42.3 20.8 44.3 24.4 L55.4 42.2 C57 44.8 55.2 48 52.1 48 Z" fill="currentColor"/>
-        </svg>
-      </div>
-
       <!-- KremuaRecs1 — главный экран, по центру -->
-      <!-- <figure class="article__img article__img--center">
+      <figure class="article__img article__img--center">
         <div class="article__img-wrap">
           <video src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/main/kremua/KremuaRecs1.mp4"
                  autoplay muted loop playsinline preload="auto"></video>
         </div>
-      </figure> -->
+      </figure>
 
       <p>Весь визуальный язык построен на векторной эстетике и web3-эффектах: анимированные иконки, переходы с размытием, голографические обводки. Анимаций много — и большая часть это Lottie, но некоторые слишком сложные для экспорта, поэтому они отрендерены с альфа-каналом и сжаты в webm через VP8.</p>
 
       <!-- KremuaRecs2 — каталог, слева -->
-      <!-- <figure class="article__img article__img--left">
+      <figure class="article__img article__img--left">
         <div class="article__img-wrap">
           <video src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/main/kremua/KremuaRecs2.mp4"
                  autoplay muted loop playsinline preload="auto"></video>
         </div>
         <p class="article__img-caption-text">Каталог — 15 категорий, 26 начинок, сотни комбинаций. Каждая позиция открывает детальную страницу с фото, видео-превью и описанием вкуса.<br><br>Фильтры по категориям работают мгновенно — без перезагрузки, только анимация смены контента.</p>
-      </figure> -->
+      </figure>
 
       <div class="checkpoint">
         <div class="checkpoint__line"></div>
@@ -618,7 +352,7 @@
       <p>Конструктор позволяет собрать торт из нуля: выбрать начинку, добавки и размер. Итоговая комбинация отображается в реальном времени — цена пересчитывается при каждом шаге без обращения к серверу. В конце генерируется технический чертёж торта, который отправляется кондитеру одной кнопкой прямо из бота.</p>
 
       <!-- KremuaRecs4 — конструктор, справа -->
-      <!-- <figure class="article__img article__img--right">
+      <figure class="article__img article__img--right">
         <div class="article__img-caption-text">
           <p>Конструктор снижает нагрузку на владелицу и убирает уточняющие переписки — клиент сам собирает заказ, кондитер получает готовое техзадание.</p>
           <div class="think-tree" style="margin-top: 16px;">
@@ -649,7 +383,7 @@
           <video src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/main/kremua/KremuaRecs4.mp4"
                  autoplay muted loop playsinline preload="auto"></video>
         </div>
-      </figure> -->
+      </figure>
 
       <div class="checkpoint">
         <div class="checkpoint__line"></div>
@@ -658,13 +392,6 @@
           Механика промокодов
         </div>
         <div class="checkpoint__line"></div>
-      </div>
-
-      <div class="image-placeholder" role="img" aria-label="Загрузка изображения">
-        <svg class="image-placeholder__icon" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="23.5" cy="18.5" r="4.5" fill="currentColor"/>
-          <path d="M10.5 48 C7.5 48 5.8 44.6 7.6 42.2 L16.2 30.8 C18.1 28.3 21.8 28.3 23.7 30.8 L28.4 37 L35.2 24.4 C37.2 20.8 42.3 20.8 44.3 24.4 L55.4 42.2 C57 44.8 55.2 48 52.1 48 Z" fill="currentColor"/>
-        </svg>
       </div>
 
       <p class="article__h1">Купон: раз в день — бонус</p>
@@ -717,18 +444,18 @@ const isValid = decode(code, key) === today();</code></pre>
       </div>
 
       <!-- KremuaRecs3 — анимации, слева -->
-      <!-- <figure class="article__img article__img--left">
+      <figure class="article__img article__img--left">
         <div class="article__img-wrap">
           <video src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/main/kremua/KremuaRecs3.mp4"
                  autoplay muted loop playsinline preload="auto"></video>
         </div>
         <p class="article__img-caption-text">Каждая анимация создавалась под конкретный экран — не из стоков, не адаптированная. Всё нарисовано с нуля в After Effects под визуальный язык бренда.<br><br>Аватар кондитера на главной — один из рендеров. Слишком много эффектов для Lottie, поэтому пошли на рендер — выглядит как 3D, весит минимально.</p>
-      </figure> -->
+      </figure>
 
       <p>Всё это работает в рамках одной верстки — без отдельных версий для мобилки и десктопа, без нативных приложений, без лишних зависимостей.</p>
 
       <!-- KremuaRecs5 — ещё один экран, справа -->
-      <!-- <figure class="article__img article__img--right">
+      <figure class="article__img article__img--right">
         <div class="article__img-caption-text">
           <p>Верстка универсальная — одинаково хорошо смотрится на экране смартфона, планшета и монитора. Ни один элемент не выглядит «съехавшим» при переходе между платформами.</p>
           <p>Прирост аудитории шёл стабильно каждый день с момента запуска — без платной рекламы, только через сарафанное радио в чатах и промокодную механику.</p>
@@ -737,7 +464,7 @@ const isValid = decode(code, key) === today();</code></pre>
           <video src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/main/kremua/KremuaRecs5.mp4"
                  autoplay muted loop playsinline preload="auto"></video>
         </div>
-      </figure> -->
+      </figure>
 
       <div class="checkpoint">
         <div class="checkpoint__line"></div>
@@ -911,17 +638,6 @@ const isValid = decode(code, key) === today();</code></pre>
       const img = new Image(); img.crossOrigin = 'Anonymous'; img.src = svgUrl;
       let svgLoaded = false;
 
-      /**
-       * Ручная зона исключения (в пикселях текстуры 1024x1365).
-       * Экземпляры паттерна, которые хотя бы частично заходят в эту область, не отрисовываются.
-       */
-      const manualPatternExclusionZone = {
-        x: 230,
-        y: 300,
-        width: 564,
-        height: 750
-      };
-
       class Sparkle {
         constructor() { this.reset(); }
         reset() {
@@ -947,23 +663,15 @@ const isValid = decode(code, key) === today();</code></pre>
       }
       const sparkles = Array.from({length: 5}, () => new Sparkle());
 
-      /**
-       * Проверяет, пересекается ли прямоугольник отдельного экземпляра паттерна
-       * с ручной зоной исключения в центре карточки.
-       */
-      function isPatternItemMasked(x, y, w, h) {
-        const zone = manualPatternExclusionZone;
-        return (
-          x < zone.x + zone.width &&
-          x + w > zone.x &&
-          y < zone.y + zone.height &&
-          y + h > zone.y
-        );
-      }
-
       function drawBase() {
-        if (!patternReady) return;
+        if (!svgLoaded) return;
         const w = cvs.width, h = cvs.height;
+        patCtx.clearRect(0,0,w,h); patCtx.save();
+        patCtx.translate(w/2,h/2); patCtx.rotate(30*Math.PI/180);
+        const cell=180, nw=img.naturalWidth||cell, nh=img.naturalHeight||cell, ratio=nw/nh;
+        const iW=ratio>=1?cell:cell*ratio, iH=ratio>=1?cell/ratio:cell, gX=280, gY=280;
+        for (let r=-15;r<15;r++) for (let c=-12;c<12;c++) { const offX=(r%2!==0)?gX/2:0; patCtx.drawImage(img,c*gX+offX-iW/2,r*gY-iH/2,iW,iH); }
+        patCtx.restore();
         ctx.fillStyle=getHarmonicColor(hueShiftDeg,0.35,0.15); ctx.fillRect(0,0,w,h);
         ctx.save(); ctx.globalAlpha=0.08; ctx.drawImage(patCvs,0,0); ctx.restore();
         ctx.save();
@@ -1037,29 +745,36 @@ const isValid = decode(code, key) === today();</code></pre>
       const holoMat=new THREE.MeshBasicMaterial({map:holoTex,transparent:true,blending:THREE.NormalBlending,depthWrite:false});
       const holoMesh=new THREE.Mesh(holoGeo,holoMat); holoMesh.position.z=depth/2+0.016; card.add(holoMesh);
 
-      let patternReady = false;
       img.onload=function(){
-        svgLoaded=true;
-        // Отрисовываем паттерн ОДИН РАЗ после загрузки SVG
-        const w = patCvs.width, h = patCvs.height;
-        patCtx.clearRect(0,0,w,h); patCtx.save();
-        patCtx.translate(w/2,h/2); patCtx.rotate(-30*Math.PI/180);
-        const cell=180, nw=img.naturalWidth||cell, nh=img.naturalHeight||cell, ratio=nw/nh;
-        const iW=ratio>=1?cell:cell*ratio, iH=ratio>=1?cell/ratio:cell, gX=280, gY=280;
-        for (let r=-15;r<15;r++) for (let c=-12;c<12;c++) { 
-          const offX=(r%2!==0)?gX/2:0; 
-          const drawX = c * gX + offX - iW / 2;
-          const drawY = r * gY - iH / 2;
-          
-          // Пропускаем экземпляры, хотя бы частично задевающие маску
-          if (isPatternItemMasked(w / 2 + drawX, h / 2 + drawY, iW, iH)) continue;
-          
-          patCtx.drawImage(img,drawX,drawY,iW,iH); 
-        }
-        patCtx.restore();
-        patternReady = true;
-        drawBase();
+        svgLoaded=true; drawBase();
         const loader=new THREE.SVGLoader();
+        
+        // МАСКА - загружаем тот же SVG для формы
+        loader.load(svgUrl,(data)=>{
+          const svgMaskGroup=new THREE.Group();
+          const svgMaskMat=baseMat.clone();
+          
+          data.paths.forEach(path=>{
+            THREE.SVGLoader.createShapes(path).forEach(shape=>{
+              const g=new THREE.ShapeGeometry(shape); // плоский, без extrude
+              svgMaskGroup.add(new THREE.Mesh(g,svgMaskMat));
+            });
+          });
+          
+          const maskBox=new THREE.Box3().setFromObject(svgMaskGroup);
+          const maskCenter=maskBox.getCenter(new THREE.Vector3());
+          svgMaskGroup.children.forEach(c=>c.geometry.translate(-maskCenter.x,-maskCenter.y,0));
+          
+          const maskSize=new THREE.Vector3();
+          maskBox.getSize(maskSize);
+          const maskMaxDim=Math.max(maskSize.x,maskSize.y)||1;
+          const maskTargetSize=1.5; // 150%
+          const maskScale=maskTargetSize/maskMaxDim;
+          svgMaskGroup.scale.set(maskScale,-maskScale,1);
+          svgMaskGroup.position.set(0,0.12,depth/2+0.02);
+          
+          card.add(svgMaskGroup);
+        });
         
         // ЛОГО - экструдированный 3D
         loader.load(svgUrl,(data)=>{
@@ -1071,7 +786,7 @@ const isValid = decode(code, key) === today();</code></pre>
           logoGroup.children.forEach(c=>c.geometry.translate(-center.x,-center.y,-center.z));
           const size=new THREE.Vector3(); box.getSize(size);
           const maxDim=Math.max(size.x,size.y)||1, targetSize=1.1, s=targetSize/maxDim;
-          logoGroup.scale.set(s,-s,s); logoGroup.position.set(0,0.12,depth/2+0.04); logoGroup.rotation.z = 30 * Math.PI / 180; card.add(logoGroup);
+          logoGroup.scale.set(s,-s,s); logoGroup.position.set(0,0.12,depth/2+0.04); card.add(logoGroup);
         });
       };
 
@@ -1082,22 +797,8 @@ const isValid = decode(code, key) === today();</code></pre>
       wrap.addEventListener('mousedown',onDown); window.addEventListener('mousemove',onMove); window.addEventListener('mouseup',onUp);
       wrap.addEventListener('touchstart',onDown,{passive:true}); window.addEventListener('touchmove',onMove,{passive:true}); window.addEventListener('touchend',onUp);
 
-      // Intersection Observer для паузы анимации когда карточка не видна
-      let isCardVisible = true;
-      let animationId = null;
-      const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-          isCardVisible = entry.isIntersecting;
-        });
-      }, { threshold: 0 });
-      observer.observe(wrap);
-
       function animate(){
-        if (!isCardVisible) {
-          animationId = requestAnimationFrame(animate);
-          return;
-        }
-        animationId = requestAnimationFrame(animate); shimmerOffset+=0.012; if(shimmerOffset>2.0)shimmerOffset=-1.0;
+        requestAnimationFrame(animate); shimmerOffset+=0.012; if(shimmerOffset>2.0)shimmerOffset=-1.0;
         drawBase(); baseMat.color.set(getHarmonicColor(hueShiftDeg,0.35,0.15)); idle+=0.015;
         const atX=isDrag?tRX:Math.sin(idle*0.8)*0.12, atY=isDrag?tRY:Math.cos(idle*0.6)*0.18, lf=isDrag?0.15:0.05;
         cRX+=(atX-cRX)*lf; cRY+=(atY-cRY)*lf;
