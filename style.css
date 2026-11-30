@@ -320,40 +320,27 @@ body.theme-light .section-scroll-btn { color: var(--text); }
   position: relative; width: 100%; border-radius: 25px; padding: 1px;
   background: transparent;
   box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+  /* Liquid Glass tint для тёмной темы */
+  --lg-tint: rgba(255, 255, 255, 0.07);
+  --lg-solid: #111714;
 }
 body.theme-light .hero__chat-wrap {
   box-shadow: 0 12px 40px rgba(0,0,0,0.12);
+  /* Liquid Glass tint для светлой темы */
+  --lg-tint: rgba(0, 0, 0, 0.05);
+  --lg-solid: #f0f1f5;
 }
 /* Пассивная рамка в светлой теме через outline — не ломает backdrop */
 body.theme-light .hero__chat-wrap {
   outline: 1px solid rgba(0, 0, 0, 0.13);
   outline-offset: -1px;
 }
-/* Анимированная рамка — только 1.3px контур, без засветки внутри */
+/* Анимированная рамка ОТКЛЮЧЕНА для WebGL эффекта */
 .hero__chat-wrap::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 25px;
-  padding: 2.6px;
-  background: conic-gradient(
-    from var(--gradient-angle),
-    transparent,
-    #4daf6a 16%, #a8d8b8 32%, #4daf6a 48%, transparent 64%
-  );
-  animation: gradient-angle 6s linear infinite;
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  mask-composite: exclude;
-  pointer-events: none;
-  z-index: 3;
+  display: none;
 }
 body.theme-light .hero__chat-wrap::after {
-  background: conic-gradient(
-    from var(--gradient-angle),
-    transparent, #aaaaaa 16%, #dddddd 32%, #aaaaaa 48%, transparent 64%
-  );
+  display: none;
 }
 @keyframes gradient-angle { to { --gradient-angle: 360deg; } }
 
@@ -365,16 +352,16 @@ body.theme-light .hero__chat-wrap::after {
   overflow: hidden;
   display: flex; flex-direction: column;
   position: relative;
-  box-shadow: 
-    inset 0 0 0 1.3px color-mix(in srgb, var(--accent) 5%, transparent);
+  z-index: 10; /* Поверх эффекта liquid glass */
+  /* Возвращаем объёмную стеклянную рамку */
+  box-shadow: var(--glass-shadow);
 }
 /* Светлая тема: упрощённая рамка */
 body.theme-light .hero__chat {
-  box-shadow: 
-    inset 0 0 0 1.3px color-mix(in srgb, #000 5%, transparent);
+  box-shadow: var(--glass-shadow);
 }
 
-/* Прогрессивный блюр как в index(51) */
+/* Прогрессивный блюр как в бэкапе - простой и рабочий */
 /* Тёмная тема: базовый лёгкий блюр по всей поверхности */
 body:not(.theme-light) .hero__chat::before {
   content: '';
@@ -398,8 +385,6 @@ body:not(.theme-light) .hero__chat::before {
     linear-gradient(to left, #000 0, transparent 120px),
     linear-gradient(to bottom, #000 0, transparent 120px);
 }
-  /* ��������� ����� ����� ��� ��������� */
-/* Усиленное размытие снизу (увеличено) */
 /* Усиленное размытие снизу */
 .hero__chat-blur-bottom {
   position: absolute; inset: 0; z-index: -1;
@@ -431,9 +416,6 @@ body:not(.theme-light) .hero__chat::before {
     backdrop-filter: blur(6px);
     -webkit-backdrop-filter: blur(6px);
     mask-image: linear-gradient(to top, #000 0, transparent 80px);
-    -webkit-mask-image: linear-gradient(to top, #000 0, transparent 80px);
-  }
-}
     -webkit-mask-image: linear-gradient(to top, #000 0, transparent 80px);
   }
 }
