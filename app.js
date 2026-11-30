@@ -95,12 +95,58 @@
 })();
 
 /* ── Scroll buttons ── */
-document.getElementById('scrollBtn')?.addEventListener('click', () => {
-  document.getElementById('cases')?.scrollIntoView({ behavior: 'smooth' });
-});
-document.getElementById('orderBtn')?.addEventListener('click', () => {
-  document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
-});
+(function() {
+  const scrollBtn = document.getElementById('scrollBtn');
+  const orderBtn = document.getElementById('orderBtn');
+  const heroSection = document.getElementById('hero');
+  const casesSection = document.getElementById('cases');
+  
+  // Скрываем кнопку при клике
+  if (scrollBtn) {
+    scrollBtn.addEventListener('click', () => {
+      scrollBtn.style.opacity = '0';
+      scrollBtn.style.pointerEvents = 'none';
+      document.getElementById('cases')?.scrollIntoView({ behavior: 'smooth' });
+    });
+  }
+  
+  if (orderBtn) {
+    orderBtn.addEventListener('click', () => {
+      orderBtn.style.opacity = '0';
+      orderBtn.style.pointerEvents = 'none';
+      document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
+    });
+  }
+  
+  // Скрываем кнопки по мере скролла через IntersectionObserver
+  if (scrollBtn && heroSection) {
+    const heroObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        // Если hero секция покинула viewport (проскроллили вниз)
+        if (!entry.isIntersecting && entry.boundingClientRect.top < 0) {
+          scrollBtn.style.opacity = '0';
+          scrollBtn.style.pointerEvents = 'none';
+        }
+      });
+    }, { threshold: 0.1 });
+    
+    heroObserver.observe(heroSection);
+  }
+  
+  if (orderBtn && casesSection) {
+    const casesObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        // Если cases секция покинула viewport (проскроллили вниз)
+        if (!entry.isIntersecting && entry.boundingClientRect.top < 0) {
+          orderBtn.style.opacity = '0';
+          orderBtn.style.pointerEvents = 'none';
+        }
+      });
+    }, { threshold: 0.1 });
+    
+    casesObserver.observe(casesSection);
+  }
+})();
 
 /* ═══════════════════════════════════════
    CASES FOLDER TABS
@@ -488,9 +534,6 @@ window.addEventListener('DOMContentLoaded', () => {
   const MOON = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/></svg>`;
 
   function apply(theme) {
-    const startTime = performance.now();
-    console.log(`🎨 Theme change started: ${theme} at ${startTime.toFixed(2)}ms`);
-    
     if (theme === 'light') {
       body.classList.add('theme-light');
       if (btn) { btn.innerHTML = MOON; btn.title = 'Тёмная тема'; }
@@ -504,13 +547,6 @@ window.addEventListener('DOMContentLoaded', () => {
       dayBtn.classList.toggle('hero__chat-mode-btn--active',   theme === 'light');
       nightBtn.classList.toggle('hero__chat-mode-btn--active', theme !== 'light');
     }
-
-    // Логируем когда CSS transition должен завершиться
-    const transitionDuration = 600; // 0.6s из CSS
-    setTimeout(() => {
-      const endTime = performance.now();
-      console.log(`✅ CSS transition completed at ${endTime.toFixed(2)}ms (duration: ${(endTime - startTime).toFixed(2)}ms)`);
-    }, transitionDuration);
   }
 
   // Тема по времени — без localStorage, только сессия
@@ -555,7 +591,6 @@ window.addEventListener('DOMContentLoaded', () => {
 
   // Цвета зависят от темы
   let lastTheme = null;
-  let canvasChangeStartTime = null;
   
   function getTheme() {
     return document.body.classList.contains('theme-light') ? 'light' : 'dark';
@@ -563,18 +598,6 @@ window.addEventListener('DOMContentLoaded', () => {
 
   function palette() {
     const currentTheme = getTheme();
-    
-    // Логируем первую смену темы
-    if (lastTheme !== null && lastTheme !== currentTheme) {
-      canvasChangeStartTime = performance.now();
-      console.log(`🖼️ Canvas theme change detected: ${currentTheme} at ${canvasChangeStartTime.toFixed(2)}ms`);
-      
-      // Через небольшое время проверяем завершение
-      setTimeout(() => {
-        const endTime = performance.now();
-        console.log(`✅ Canvas change completed at ${endTime.toFixed(2)}ms (instant, duration: ${(endTime - canvasChangeStartTime).toFixed(2)}ms)`);
-      }, 100);
-    }
     lastTheme = currentTheme;
     
     if (currentTheme === 'light') return {
@@ -699,7 +722,6 @@ window.addEventListener('DOMContentLoaded', () => {
     const currentThemeState = document.body.classList.contains('theme-light');
     if (currentThemeState !== lastThemeState) {
       lastThemeState = currentThemeState;
-      console.log('🔄 Theme changed, forcing canvas clear and redraw');
       
       // ПОЛНОСТЬЮ очищаем canvas НЕПРОЗРАЧНЫМ фоном (убираем наложение)
       ctx.fillStyle = currentThemeState ? '#f2f3f7' : '#0a0a0a';
