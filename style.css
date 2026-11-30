@@ -69,7 +69,6 @@
 
   /* Block width — единая ширина для hero, cases, contact */
   --block-w: calc((100vw - 80px) / 3);
-  --block-w-hero: calc(var(--block-w) * 0.90); /* -10% для hero чата */
   --folder-h: calc(100svh - 160px);
 }
 
@@ -285,7 +284,7 @@ body.theme-light .hero::after {
 }
 
 .hero__center {
-  width: var(--block-w-hero);
+  width: var(--block-w);
   min-width: 240px; max-width: 480px;
   display: flex; flex-direction: column;
   align-items: center;
@@ -1803,7 +1802,7 @@ body.theme-light .case-item {
     align-items: center; justify-content: center;
   }
   .hero__center {
-    width: var(--block-w-hero); max-width: var(--block-w-hero);
+    width: var(--block-w); max-width: var(--block-w);
     min-width: 0; padding-inline: 0; flex: none;
   }
   .hero__chat {
