@@ -1127,6 +1127,8 @@ body.theme-light .cform__input,
 body.theme-light .cform__textarea { color: #333; }
 body.theme-light .cform__input::placeholder,
 body.theme-light .cform__textarea::placeholder { color: #777; }
+body.theme-light .cform__input:focus,
+body.theme-light .cform__textarea:focus { border-color: rgba(0, 0, 0, 0.3); }
 
 .cform__row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 
@@ -2861,4 +2863,14 @@ body.theme-light .cform__submit--yellow::after {
 /* Сохраняем пробелы в тексте кнопки */
 .send-btn .send-btn__text span {
   white-space: pre;
+}
+
+/* Замена текста кнопки "ОТПРАВИТЬ" на "ОТПРАВИТЬ СООБЩЕНИЕ" в форме обратной связи */
+/* Скрываем оригинальный текст и показываем новый через ::before */
+.cstack__card:nth-child(2) .send-btn .send-btn__text {
+  font-size: 0;
+}
+.cstack__card:nth-child(2) .send-btn .send-btn__text::before {
+  content: 'ОТПРАВИТЬ СООБЩЕНИЕ';
+  font-size: 0.78rem;
 }
