@@ -693,16 +693,22 @@ window.addEventListener('DOMContentLoaded', () => {
   if (calm) { for (let i = 0; i < 30; i++) draw(); }
   else start(); // всегда работает, не зависит от viewport
 
-  // Принудительная перерисовка при смене темы
+  // Принудительная перерисовка при смене темы (только при реальной смене)
+  let lastThemeState = document.body.classList.contains('theme-light');
   const themeObserver = new MutationObserver(() => {
-    console.log('🔄 Theme changed, forcing canvas redraw');
-    // Полностью очищаем canvas фоном текущей темы
-    const p = palette();
-    ctx.fillStyle = p.bg;
-    ctx.fillRect(0, 0, w, h);
-    // Перерисовываем все символы с новыми цветами
-    for (const d of drops) {
-      drawCol(d);
+    const currentThemeState = document.body.classList.contains('theme-light');
+    if (currentThemeState !== lastThemeState) {
+      lastThemeState = currentThemeState;
+      console.log('🔄 Theme changed, forcing canvas clear and redraw');
+      
+      // ПОЛНОСТЬЮ очищаем canvas НЕПРОЗРАЧНЫМ фоном (убираем наложение)
+      ctx.fillStyle = currentThemeState ? '#f2f3f7' : '#0a0a0a';
+      ctx.fillRect(0, 0, w, h);
+      
+      // Перерисовываем символы с новыми цветами
+      for (const d of drops) {
+        drawCol(d);
+      }
     }
   });
   themeObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });
