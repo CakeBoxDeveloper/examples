@@ -488,10 +488,9 @@ window.addEventListener('DOMContentLoaded', () => {
   const MOON = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/></svg>`;
 
   function apply(theme) {
-    document.documentElement.classList.add('theme-switching');
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      document.documentElement.classList.remove('theme-switching');
-    }));
+    const startTime = performance.now();
+    console.log(`🎨 Theme change started: ${theme} at ${startTime.toFixed(2)}ms`);
+    
     if (theme === 'light') {
       body.classList.add('theme-light');
       if (btn) { btn.innerHTML = MOON; btn.title = 'Тёмная тема'; }
@@ -505,6 +504,13 @@ window.addEventListener('DOMContentLoaded', () => {
       dayBtn.classList.toggle('hero__chat-mode-btn--active',   theme === 'light');
       nightBtn.classList.toggle('hero__chat-mode-btn--active', theme !== 'light');
     }
+
+    // Логируем когда CSS transition должен завершиться
+    const transitionDuration = 600; // 0.6s из CSS
+    setTimeout(() => {
+      const endTime = performance.now();
+      console.log(`✅ CSS transition completed at ${endTime.toFixed(2)}ms (duration: ${(endTime - startTime).toFixed(2)}ms)`);
+    }, transitionDuration);
   }
 
   // Тема по времени — без localStorage, только сессия
@@ -548,12 +554,30 @@ window.addEventListener('DOMContentLoaded', () => {
   const STEP    = 1000 / FPS;
 
   // Цвета зависят от темы
+  let lastTheme = null;
+  let canvasChangeStartTime = null;
+  
   function getTheme() {
     return document.body.classList.contains('theme-light') ? 'light' : 'dark';
   }
 
   function palette() {
-    if (getTheme() === 'light') return {
+    const currentTheme = getTheme();
+    
+    // Логируем первую смену темы
+    if (lastTheme !== null && lastTheme !== currentTheme) {
+      canvasChangeStartTime = performance.now();
+      console.log(`🖼️ Canvas theme change detected: ${currentTheme} at ${canvasChangeStartTime.toFixed(2)}ms`);
+      
+      // Через небольшое время проверяем завершение
+      setTimeout(() => {
+        const endTime = performance.now();
+        console.log(`✅ Canvas change completed at ${endTime.toFixed(2)}ms (instant, duration: ${(endTime - canvasChangeStartTime).toFixed(2)}ms)`);
+      }, 100);
+    }
+    lastTheme = currentTheme;
+    
+    if (currentTheme === 'light') return {
       bg:     'rgba(240,241,245,0.25)', // светлый fade
       white:  'rgba(60,60,70,1.0)',     // голова — тёмно-серая
       bright: 'rgba(90,95,110,0.85)',
@@ -561,7 +585,7 @@ window.addEventListener('DOMContentLoaded', () => {
       dim:    'rgba(170,175,185,0.35)',
     };
     return {
-      bg:     'rgba(8,9,15,0.2)',
+      bg:     'rgba(10,10,10,0.2)',
       white:  'rgba(230,255,240,1.0)',
       bright: 'rgba(0,255,100,0.9)',
       mid:    'rgba(0,200,70,0.65)',
@@ -599,7 +623,7 @@ window.addEventListener('DOMContentLoaded', () => {
     cols  = Math.ceil(w / COL_GAP);
     drops = Array.from({ length: cols }, (_, i) => makeCol(i * COL_GAP));
     // Заливаем фон
-    ctx.fillStyle = '#08090f';
+    ctx.fillStyle = '#0a0a0a';
     ctx.fillRect(0, 0, w, h);
   }
 
@@ -668,6 +692,20 @@ window.addEventListener('DOMContentLoaded', () => {
   size();
   if (calm) { for (let i = 0; i < 30; i++) draw(); }
   else start(); // всегда работает, не зависит от viewport
+
+  // Принудительная перерисовка при смене темы
+  const themeObserver = new MutationObserver(() => {
+    console.log('🔄 Theme changed, forcing canvas redraw');
+    // Полностью очищаем canvas фоном текущей темы
+    const p = palette();
+    ctx.fillStyle = p.bg;
+    ctx.fillRect(0, 0, w, h);
+    // Перерисовываем все символы с новыми цветами
+    for (const d of drops) {
+      drawCol(d);
+    }
+  });
+  themeObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });
 
   let t;
   addEventListener('resize', () => {
