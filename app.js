@@ -584,7 +584,7 @@ window.addEventListener('DOMContentLoaded', () => {
   // Символы как в rain.py
   const CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$&*+-=/<>|ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝ'.split('');
 
-  const CELL    = 26;         // размер ячейки px
+  const CELL    = 26.325;     // размер ячейки px (+1.25%)
   const COL_GAP = CELL * 2;   // шаг колонок — каждая вторая, не накладываются
   const FPS     = 20;         // ~как sleep(0.05) в rain.py
   const STEP    = 1000 / FPS;
@@ -644,7 +644,10 @@ window.addEventListener('DOMContentLoaded', () => {
     ctx.font         = 'bold ' + CELL + 'px ui-monospace, Menlo, monospace';
     ctx.textBaseline = 'top';
     cols  = Math.ceil(w / COL_GAP);
-    drops = Array.from({ length: cols }, (_, i) => makeCol(i * COL_GAP));
+    // Центрируем сетку колонок
+    const totalWidth = (cols - 1) * COL_GAP;
+    const offset = (w - totalWidth) / 2;
+    drops = Array.from({ length: cols }, (_, i) => makeCol(offset + i * COL_GAP));
     // Заливаем фон
     ctx.fillStyle = '#0a0a0a';
     ctx.fillRect(0, 0, w, h);

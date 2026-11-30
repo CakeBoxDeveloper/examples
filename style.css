@@ -828,7 +828,7 @@ body.theme-light .case-item__title { color: var(--text); }
 /* FADE OVERLAYS для cases */
 .cases__fade-top,
 .cases__fade-bot {
-  position: absolute; left: 0; right: 0; height: 56px;
+  position: absolute; left: 0; right: 0; height: 150px;
   pointer-events: none; z-index: 1; transition: opacity 0.25s ease;
 }
 .cases__fade-top { 
@@ -909,7 +909,28 @@ body.theme-light .case-item__title { color: var(--text); }
 .cstack__card[data-pos="right"]  { z-index: 5;  transform: translateX(120px)  translateY(44px) scale(0.827); transform-origin: top center; opacity: 1; cursor: pointer; }
 
 /* Form */
-.cform__wrap { display: flex; flex-direction: column; }
+.cform__wrap { 
+  display: flex; flex-direction: column; 
+  position: relative;
+}
+/* Градиент фона под кнопкой - продолжение карточки */
+.cform__wrap::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 150px;
+  pointer-events: none;
+  z-index: 0;
+  border-radius: 0 0 14px 14px;
+  background: linear-gradient(
+    to top,
+    var(--bg-card) 0%,
+    var(--bg-card) 40%,
+    transparent 100%
+  );
+}
 .cform__header {
   display: flex; align-items: center; justify-content: space-between;
   padding: 14px 20px; background: var(--bg-card);
@@ -1016,7 +1037,7 @@ body.theme-light .contact__emoji {
 .cform:has(.cform__btn-wrap) {
   padding-bottom: 0;
 }
-.cform__group { display: flex; flex-direction: column; gap: 8px; border: none; padding: 0; margin: 0; }
+.cform__group { display: flex; flex-direction: column; gap: 8px; border: none; padding: 0; margin: 0; position: relative; }
 .cform__legend,
 .cform__label { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--text-muted); }
 
@@ -1031,6 +1052,7 @@ body.theme-light .contact__emoji {
   color: var(--text-muted); 
   user-select: none;
   background: transparent;
+  position: relative; /* Для корректного отображения */
 }
 
 /* Тёмная тема */
@@ -1073,6 +1095,7 @@ body.theme-light .cform__check:has(input:checked) {
   color: var(--text-muted); font: inherit; font-size: 0.88rem;
   padding: 11px 14px; outline: none; resize: vertical;
   transition: border-color var(--ease); width: 100%;
+  position: relative; /* Для корректного отображения */
 }
 /* Custom scrollbar для textarea */
 .cform__textarea::-webkit-scrollbar {
@@ -1147,46 +1170,35 @@ body.theme-light .cform__input-icon {
   filter: brightness(0) opacity(0.35);
 }
 
+/* Кнопки форм - всегда прозрачные, без фона, без закруглений */
 .cform__submit {
   align-self: flex-start; width: 100%; padding: 15px 28px; font-size: 0.78rem;
-  position: relative; overflow: hidden;
-  display: flex; align-items: center; justify-content: center;
-  gap: 8px; border-radius: 0 0 14px 14px;
+  position: relative; display: flex; align-items: center; justify-content: center;
+  gap: 8px; border-radius: 0;
+  background: none; color: #a8c4a8;
+  border: none; cursor: pointer;
+  transition: none; z-index: 1;
 }
-.cform__submit--green { background: #212e22; color: #a8c4a8; }
-.cform__submit--green:hover { background: #2a3a2d; }
-.cform__submit--yellow {
-  display: flex; align-items: center; justify-content: center;
-  width: 100%; padding: 15px 28px; font-size: 0.78rem; font-weight: 800;
-  letter-spacing: 0.04em; text-transform: uppercase;
-  background: #212e22; color: #a8c4a8;
-  border-radius: 0 0 14px 14px; border: none;
-  border-top: none; cursor: pointer; flex-shrink: 0;
-  transition: background var(--ease);
+.cform__submit--green,
+.cform__submit--yellow,
+.cform__submit.btn--primary {
+  background: none; color: #a8c4a8;
+  border-radius: 0;
 }
-.cform__submit--yellow:hover { background: #2a3a2d; }
 
-/* Светлая тема - кнопки серые */
-body.theme-light .cform__submit--green { background: #d4d5dc !important; color: #666 !important; }
-body.theme-light .cform__submit--green:hover { background: #c4c5cc !important; }
-body.theme-light .cform__submit.btn--primary,
-body.theme-light .cform__submit--green.btn--primary { background: #d4d5dc !important; color: #666 !important; }
-body.theme-light .cform__submit.btn--primary:hover,
-body.theme-light .cform__submit--green.btn--primary:hover { background: #c4c5cc !important; }
-body.theme-light .cform__submit--yellow { background: #d4d5dc !important; color: #666 !important; }
-body.theme-light .cform__submit--yellow:hover { background: #c4c5cc !important; }
-
-/* Иконка кнопки в светлой теме - серая как текст */
-body.theme-light .cform__submit-icon { filter: brightness(0) opacity(0.4) !important; }
-.cform__submit.btn--primary,
-.cform__submit--green.btn--primary {
-  background: #212e22; color: #a8c4a8;
-  border-top: none; border-radius: 0 0 14px 14px;
+/* Светлая тема */
+body.theme-light .cform__submit,
+body.theme-light .cform__submit--green,
+body.theme-light .cform__submit--yellow,
+body.theme-light .cform__submit.btn--primary {
+  background: none; color: #666;
 }
-.cform__submit.btn--primary:hover,
-.cform__submit--green.btn--primary:hover { background: #2a3a2d; }
 
-.cform__submit-icon { flex-shrink: 0; filter: invert(76%) sepia(11%) saturate(805%) hue-rotate(69deg) brightness(93%) contrast(89%); }
+/* Иконки кнопок */
+.cform__submit-icon {
+  flex-shrink: 0;
+  filter: invert(76%) sepia(11%) saturate(805%) hue-rotate(69deg) brightness(93%) contrast(89%);
+}
 body.theme-light .cform__submit-icon { filter: brightness(0) opacity(0.75); }
 
 /* Donate */
@@ -1219,18 +1231,15 @@ body.theme-light .donate__coin { color: var(--text); }
   flex-shrink: 0; display: flex; align-items: center; justify-content: center;
   width: 26px; height: 26px; border-radius: 5px;
   border: 1px solid var(--border-accent); color: var(--accent); background: transparent; cursor: pointer;
-  transition: border-color 0.28s ease, color 0.28s ease, background 0.28s ease;
+  transition: none;
 }
 /* SVG-иконка копирования — зелёная через currentColor */
-.donate__copy svg { opacity: 0.75; transition: opacity 0.18s; }
+.donate__copy svg { opacity: 0.75; }
 /* IMG-иконка QR — зелёная через filter */
 .donate__copy img {
-  display: block; opacity: 0.75; transition: opacity 0.18s, filter 0.28s ease;
+  display: block; opacity: 0.75;
   filter: invert(55%) sepia(60%) saturate(500%) hue-rotate(100deg) brightness(100%);
 }
-.donate__copy:hover { border-color: var(--border-accent); background: var(--accent-dim); }
-.donate__copy:hover img,
-.donate__copy:hover svg { opacity: 1; }
 
 /* Тёмная тема: copied — инверсия: фон = цвет акцента, рамка = фон карточки */
 .donate__copy.copied {
@@ -1904,11 +1913,15 @@ body.theme-light .case-item {
     padding-bottom: 14px;
   }
 
-  /* Кнопки отправки — скругление совпадает с карточкой (14px) */
+  /* Кнопки отправки — без закруглений, без фона */
   .contact-folder__page .cform__submit,
   .contact-folder__page .cform__submit--green.btn--primary,
   .contact-folder__page .cform__submit--yellow {
-    border-radius: 0 0 14px 14px;
+    border-radius: 0;
+    background: none;
+    border: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
 
   /* Донат на мобиле — скрываем QR-кнопку, только копировать */
@@ -1979,14 +1992,15 @@ body.theme-light .case-item {
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
   }
+  /* Светлая тема: кнопки без фона */
   body.theme-light .contact-folder__page .cform__submit,
   body.theme-light .contact-folder__page .cform__submit--yellow,
   body.theme-light .contact-folder__page .cform__submit--green.btn--primary {
-    background: rgba(255, 255, 255, 0.6) !important;
-    border: 1px solid rgba(0, 0, 0, 0.2) !important;
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    border-radius: 4px !important;
+    background: none;
+    border: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border-radius: 0;
   }
   /* Убираем все внутренние горизонтальные границы */
   .contact-folder__page .cform__group,
@@ -2369,8 +2383,9 @@ body.theme-light .intro-btn:hover {
   -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
   background: transparent;
-  color: #a8c4a8 !important;
-  opacity: 1 !important;
+  color: #a8c4a8;
+  opacity: 1;
+  z-index: 1;
 }
 
 /* Светлая тема - кнопки серые */
@@ -2698,53 +2713,31 @@ body:not(.theme-light) .donate__send-btn::after {
   z-index: 1;
 }
 
-/* Светлая тема: базовый цвет кнопки */
+/* Светлая тема: базовый цвет кнопки - прозрачный */
 body.theme-light .cform__submit,
 body.theme-light .cform__submit--yellow,
 body.theme-light .cform__submit--green,
 body.theme-light .cform__submit.btn--primary,
 body.theme-light .send-btn {
-  background: #d4d5dc !important;
+  background: transparent;
 }
 
-/* Градиент-подложка которая заходит на карточку */
+/* Градиент-подложка которая заходит на карточку - ПОЛНОСТЬЮ ОТКЛЮЧЕН, используется ::after на cform__wrap */
 .cform__submit::before,
 .cform__submit--yellow::before,
 .cform__submit--green::before,
 .cform__submit.btn--primary::before,
 .send-btn::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 200%; /* Растягиваем вверх в 2 раза */
-  z-index: -1;
-  border-radius: inherit;
-  pointer-events: none;
-  /* Градиент от цвета кнопки внизу к цвету карточки вверху */
-  background: linear-gradient(
-    to top,
-    #212e22 0%,
-    #1c2a1c 30%,
-    #18241a 50%,
-    var(--bg-card) 100%
-  );
+  content: none; /* Убираем псевдоэлемент полностью */
 }
 
-/* Светлая тема: градиент от светлого цвета кнопки */
+/* Светлая тема: градиент от светлого цвета кнопки - ОТКЛЮЧЕН */
 body.theme-light .cform__submit::before,
 body.theme-light .cform__submit--yellow::before,
 body.theme-light .cform__submit--green::before,
 body.theme-light .cform__submit.btn--primary::before,
 body.theme-light .send-btn::before {
-  background: linear-gradient(
-    to top,
-    #d4d5dc 0%,
-    #dcdde2 30%,
-    #e5e6ea 50%,
-    var(--bg-card) 100%
-  );
+  content: none; /* Убираем псевдоэлемент полностью */
 }
 
 /* Убираем ВСЕ hover и active эффекты */
@@ -2783,4 +2776,97 @@ body.theme-light .send-btn:active {
 .cform__submit--yellow.is-back:hover,
 .cform__submit--yellow.is-back:active {
   transform: none !important;
+}
+
+/* Убираем hover у кнопки назад в donate */
+.cform__submit--yellow.is-back {
+  cursor: default !important;
+}
+
+.cform__submit--yellow.is-back:hover,
+.cform__submit--yellow.is-back:active {
+  transform: none !important;
+}
+
+/* ═══════════════════════
+   DISABLE HOVER FOR ALL SUBMIT BUTTONS + GRADIENT
+═══════════════════════ */
+/* Убираем фон у всех кнопок отправки */
+.cform__submit,
+.cform__submit--yellow,
+.cform__submit--green,
+.cform__submit.btn--primary,
+.send-btn,
+#donateFooter {
+  background: transparent !important;
+  padding-top: 10px !important;
+  padding-bottom: 15px !important;
+}
+
+/* Шрифт и стиль для надписи "СПАСИБО ЗА ПОДДЕРЖКУ" как у других кнопок */
+.cform__submit--yellow {
+  font-weight: 800 !important;
+  letter-spacing: 0.04em !important;
+  text-transform: uppercase !important;
+  position: relative;
+  overflow: hidden;
+  color: var(--text-muted) !important;
+}
+
+/* Шиммер - полоса света поверх текста */
+.cform__submit--yellow::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--bg-card),
+    transparent
+  );
+  animation: shimmer 4s infinite;
+}
+
+/* Светлая тема - шиммер цвета фона карточки */
+body.theme-light .cform__submit--yellow {
+  color: #666 !important;
+}
+
+body.theme-light .cform__submit--yellow::after {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--bg-card),
+    transparent
+  );
+}
+
+@keyframes shimmer {
+  0% {
+    left: -100%;
+  }
+  100% {
+    left: 200%;
+  }
+}
+
+/* Ограничиваем шиммер границами карточки */
+.cstack__card {
+  overflow: hidden !important;
+}
+.cform--donate {
+  overflow: hidden !important;
+}
+
+/* Градиент под кнопками - продолжение карточки */
+.cform__wrap::after {
+  display: block !important;
+}
+
+/* Сохраняем пробелы в тексте кнопки */
+.send-btn .send-btn__text span {
+  white-space: pre;
 }
