@@ -69,6 +69,7 @@
 
   /* Block width — единая ширина для hero, cases, contact */
   --block-w: calc((100vw - 80px) / 3);
+  --block-w-hero: calc(var(--block-w) * 0.90); /* -10% для hero чата */
   --folder-h: calc(100svh - 160px);
 }
 
@@ -284,7 +285,7 @@ body.theme-light .hero::after {
 }
 
 .hero__center {
-  width: var(--block-w);
+  width: var(--block-w-hero);
   min-width: 240px; max-width: 480px;
   display: flex; flex-direction: column;
   align-items: center;
@@ -317,30 +318,19 @@ body.theme-light .section-scroll-btn { color: var(--text); }
 }
 
 .hero__chat-wrap {
-  position: relative; width: 100%; border-radius: 25px; padding: 1px;
-  background: transparent;
-  box-shadow: 0 24px 60px rgba(0,0,0,0.45);
-  /* Liquid Glass tint для тёмной темы */
-  --lg-tint: rgba(255, 255, 255, 0.07);
-  --lg-solid: #111714;
+  position: relative;
+  width: 100%;
+  border-radius: 96px;
+  corner-shape: squircle;
+  overflow: hidden;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  transition: box-shadow 0.45s ease;
 }
+
 body.theme-light .hero__chat-wrap {
-  box-shadow: 0 12px 40px rgba(0,0,0,0.12);
-  /* Liquid Glass tint для светлой темы */
-  --lg-tint: rgba(0, 0, 0, 0.05);
-  --lg-solid: #f0f1f5;
-}
-/* Пассивная рамка в светлой теме через outline — не ломает backdrop */
-body.theme-light .hero__chat-wrap {
-  outline: 1px solid rgba(0, 0, 0, 0.13);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.12);
+  outline: 1px solid rgba(0, 0, 0, 0.12);
   outline-offset: -1px;
-}
-/* Анимированная рамка ОТКЛЮЧЕНА для WebGL эффекта */
-.hero__chat-wrap::after {
-  display: none;
-}
-body.theme-light .hero__chat-wrap::after {
-  display: none;
 }
 @keyframes gradient-angle { to { --gradient-angle: 360deg; } }
 
@@ -348,141 +338,57 @@ body.theme-light .hero__chat-wrap::after {
   width: 100%;
   height: calc(100svh - 160px); max-height: 640px; min-height: 400px;
   background: transparent;
-  border: none; border-radius: 24px;
+  border: none;
+  border-radius: 96px;
+  corner-shape: squircle;
   overflow: hidden;
-  display: flex; flex-direction: column;
+  display: flex;
+  flex-direction: column;
   position: relative;
-  z-index: 10; /* Поверх эффекта liquid glass */
-  /* Возвращаем объёмную стеклянную рамку */
-  box-shadow: var(--glass-shadow);
-}
-/* Светлая тема: упрощённая рамка */
-body.theme-light .hero__chat {
-  box-shadow: 
-    var(--glass-shadow),
-    inset 0 0 0 2px rgba(240, 241, 245, 0.95);
+  z-index: 10;
+  isolation: isolate;
+  /* УБРАЛИ glass-shadow — только WebGL эффект */
 }
 
-/* Прогрессивный блюр - лёгкий в центре, сильный у краёв */
-/* Лёгкий базовый блюр в центре */
-body:not(.theme-light) .hero__chat::before {
-  content: '';
-  position: absolute; inset: 0; z-index: -2;
-  border-radius: 24px; pointer-events: none;
-  backdrop-filter: blur(1.5px);
-  -webkit-backdrop-filter: blur(1.5px);
+/* WebGL liquid glass canvas под контентом */
+.glass-gl {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  display: block;
+  border-radius: inherit;
+  corner-shape: inherit;
+  pointer-events: none;
 }
-/* Усиленный блюр ТОЛЬКО по краям (left, right, top) - стянуто максимально */
-.hero__chat-blur-edges {
-  position: absolute; inset: 0; z-index: -1;
-  border-radius: 24px; pointer-events: none;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  /* Увеличено с 40px до 80px */
-  mask-image:
-    linear-gradient(to right, #000 0, transparent 80px),
-    linear-gradient(to left, #000 0, transparent 80px),
-    linear-gradient(to bottom, #000 0, transparent 80px);
-  -webkit-mask-image:
-    linear-gradient(to right, #000 0, transparent 80px),
-    linear-gradient(to left, #000 0, transparent 80px),
-    linear-gradient(to bottom, #000 0, transparent 80px);
-}
-/* Сильное размытие ТОЛЬКО снизу - стянуто и усилено */
-.hero__chat-blur-bottom {
-  position: absolute; inset: 0; z-index: -1;
-  border-radius: 24px; pointer-events: none;
-  backdrop-filter: blur(45px);
-  -webkit-backdrop-filter: blur(45px);
-  /* Стянуто с 180px до 150px */
-  mask-image: linear-gradient(to top, #000 0, #000 70px, transparent 150px);
-  -webkit-mask-image: linear-gradient(to top, #000 0, #000 70px, transparent 150px);
-}
-@media (max-width: 860px) {
-  .hero__chat-blur-edges {
-    backdrop-filter: blur(3px);
-    -webkit-backdrop-filter: blur(3px);
-    mask-image:
-      linear-gradient(to right, #000 0, transparent 33px),
-      linear-gradient(to left, #000 0, transparent 33px),
-      linear-gradient(to bottom, #000 0, transparent 33px);
-    -webkit-mask-image:
-      linear-gradient(to right, #000 0, transparent 33px),
-      linear-gradient(to left, #000 0, transparent 33px),
-      linear-gradient(to bottom, #000 0, transparent 33px);
-  }
-  .hero__chat-blur-bottom {
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    mask-image: linear-gradient(to top, #000 0, #000 40px, transparent 96px);
-    -webkit-mask-image: linear-gradient(to top, #000 0, #000 40px, transparent 96px);
-  }
-}
-/* Цветной тинт по краям */
-.hero__chat-tint {
-  position: absolute; inset: 0; z-index: -1;
-  border-radius: 24px; pointer-events: none;
-  background: hsl(var(--hue), 55%, 45%);
-  opacity: 0.05;
-  mask-image:
-    linear-gradient(to right, #000 0, transparent 30px),
-    linear-gradient(to left, #000 0, transparent 30px),
-    linear-gradient(to bottom, #000 0, transparent 30px);
-  -webkit-mask-image:
-    linear-gradient(to right, #000 0, transparent 30px),
-    linear-gradient(to left, #000 0, transparent 30px),
-    linear-gradient(to bottom, #000 0, transparent 30px);
-}
-/* Цветное внутреннее свечение (зелёное) — по контуру фигуры */
+
+/* Внутренняя тень для объёма */
 body:not(.theme-light) .hero__chat::after {
   content: '';
-  position: absolute; inset: 0; z-index: -1;
-  border-radius: 24px; pointer-events: none;
-  box-shadow: 
-    inset 0 0 30px 0px rgba(77, 175, 106, 0.075),
-    inset 0 0 60px 10px rgba(77, 175, 106, 0.0375),
-    inset 0 -120px 180px -40px rgba(77, 175, 106, 0.06),
-    inset 0 -60px 100px 0px rgba(77, 175, 106, 0.045);
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 96px;
+  corner-shape: squircle;
+  pointer-events: none;
+  box-shadow: inset 0 0 18px 0 rgba(0, 0, 0, 0.28);
 }
-/* Светлая тема: белое свечение */
+
 body.theme-light .hero__chat::after {
   content: '';
-  position: absolute; inset: 0; z-index: -1;
-  border-radius: 24px; pointer-events: none;
-  box-shadow: 
-    inset 0 0 30px 0px rgba(255, 255, 255, 0.4),
-    inset 0 0 60px 10px rgba(255, 255, 255, 0.2),
-    inset 0 -120px 180px -40px rgba(255, 255, 255, 0.32),
-    inset 0 -60px 100px 0px rgba(255, 255, 255, 0.24);
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 96px;
+  corner-shape: squircle;
+  pointer-events: none;
+  box-shadow: inset 0 0 24px 0 rgba(255, 255, 255, 0.35);
 }
-/* Светлая тема — прозрачный центр + видимый градиент снизу */
+
+/* Светлая тема: упрощённая рамка */
 body.theme-light .hero__chat {
-  background: transparent;
-  position: relative;
-}
-/* Градиент-подложка от низа к центру */
-body.theme-light .hero__chat::before {
-  content: '';
-  position: absolute; inset: 0; z-index: -1;
-  border-radius: 24px; pointer-events: none;
-  background: linear-gradient(
-    to top,
-    rgba(220, 225, 232, 0.95) 0%,
-    rgba(230, 235, 242, 0.7) 20%,
-    rgba(240, 245, 250, 0.3) 50%,
-    transparent 100%
-  );
-}
-body.theme-light .hero__chat-tint {
-  display: none;
-}
-body.theme-light .hero__chat-greeting {
-  background: #d8d9e0;
-  border-color: rgba(0,0,0,0.09);
-}
-body.theme-light .hero__chat-tag {
-  background: #d0d1d9;
-  border-color: rgba(0,0,0,0.1);
+  /* Убрали glass-shadow */
 }
 
 /* Chat body */
@@ -527,18 +433,16 @@ body.theme-light .hero__chat-icon {
   text-align: center; width: fit-content; max-width: 100%;
 }
 .hero__chat-greeting p { margin: 0; }
-/* Светлая тема: видимая обводка + backdrop */
-body.theme-light .hero__chat-greeting {
-  background: rgba(255, 255, 255, 0.5);
-  border: 1px solid rgba(0, 0, 0, 0.12);
-  backdrop-filter: blur(8px) saturate(150%);
-  -webkit-backdrop-filter: blur(8px) saturate(150%);
-}
 /* Тёмная тема: зелёный текст на полупрозрачной подложке */
 body:not(.theme-light) .hero__chat-greeting {
-  background: rgba(77, 175, 106, 0.08);
-  border-color: rgba(77, 175, 106, 0.2);
-  color: #a8d8b8;
+  background: rgba(77, 175, 106, 0.09);
+  border-color: rgba(77, 175, 106, 0.22);
+  color: #b8e0c4;
+}
+/* Светлая тема: видимая обводка + backdrop */
+body.theme-light .hero__chat-greeting {
+  background: rgba(255, 255, 255, 0.58);
+  border-color: rgba(0, 0, 0, 0.12);
 }
 
 /* Tags */
@@ -556,27 +460,26 @@ body:not(.theme-light) .hero__chat-greeting {
   cursor: default; white-space: nowrap; flex-shrink: 0;
   transition: border-color 0.18s, color 0.18s;
 }
-.hero__chat-tag:hover { border-color: var(--accent); color: var(--accent); }
-body.theme-light .hero__chat-tag:hover { border-color: #555; color: #333; }
+.hero__chat-tag:hover { border-color: var(--accent); color: var(--text); }
 .hero__chat-tag svg { flex-shrink: 0; opacity: 0.6; transition: opacity 0.18s; }
 .hero__chat-tag:hover svg { opacity: 1; }
-/* Светлая тема: видимая обводка + backdrop */
-body.theme-light .hero__chat-tag {
-  background: rgba(255, 255, 255, 0.5);
-  border: 1px solid rgba(0, 0, 0, 0.12);
-  backdrop-filter: blur(8px) saturate(150%);
-  -webkit-backdrop-filter: blur(8px) saturate(150%);
-}
 /* Тёмная тема: зелёный текст на полупрозрачной подложке */
 body:not(.theme-light) .hero__chat-tag {
   background: rgba(77, 175, 106, 0.08);
   border-color: rgba(77, 175, 106, 0.2);
   color: #a8d8b8;
 }
+/* Светлая тема: видимая обводка + backdrop */
+body.theme-light .hero__chat-tag {
+  background: rgba(255, 255, 255, 0.55);
+  border-color: rgba(0, 0, 0, 0.12);
+  color: #4a5060;
+}
+body.theme-light .hero__chat-tag:hover { border-color: #555; color: #333; }
 
 /* Chat footer */
 .hero__chat-footer {
-  padding: 0 12px 12px; background: transparent; flex-shrink: 0;
+  padding: 0 18px 20px; background: transparent; flex-shrink: 0;
   position: relative; z-index: 10;
 }
 .hero__chat-box {
@@ -776,172 +679,6 @@ body.theme-light .binary-grid {
 .disclaimer__badge--wip  { background: rgba(240,192,0,0.12);  color: #f0c000; border: 1px solid rgba(240,192,0,0.3); }
 .disclaimer__badge--nda  { background: rgba(255,82,82,0.12);  color: #ff5252; border: 1px solid rgba(255,82,82,0.3); }
 
-/* Intro overlay */
-.cases-folder__intro {
-  position: absolute;
-  inset: 0;
-  z-index: 10;
-  background: var(--bg-card);
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  padding: 40px 32px 32px;
-  transition: opacity 0.3s ease;
-  border-radius: 12px;
-}
-.cases-folder__intro.is-hidden {
-  opacity: 0;
-  pointer-events: none;
-}
-/* Светлая тема: убираем стеклянные эффекты, рамка 2px */
-body.theme-light .cases-folder__intro {
-  border: 2px solid rgba(0,0,0,0.15);
-}
-.cases-folder__intro-header {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-.cases-folder__intro-icon {
-  width: 56px;
-  height: 56px;
-  flex-shrink: 0;
-  color: #88aa8e;
-}
-/* Светлая тема: серая иконка */
-body.theme-light .cases-folder__intro-icon {
-  color: #666;
-}
-.cases-folder__intro-title {
-  font-size: 1.35rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  margin: 0;
-  color: #88aa8e;
-}
-/* Светлая тема: тёмный заголовок */
-body.theme-light .cases-folder__intro-title {
-  color: #666;
-}
-.cases-folder__intro-desc {
-  font-size: 0.88rem;
-  line-height: 1.65;
-  margin: 0;
-  color: #88aa8e;
-}
-/* Светлая тема: серый текст */
-body.theme-light .cases-folder__intro-desc {
-  color: #666;
-}
-/* Think Tree стиль для списка */
-.cases-folder__intro-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  flex: 1;
-  position: relative;
-  padding-left: 20px;
-}
-.cases-folder__intro-list::before {
-  content: '';
-  position: absolute;
-  left: 7px;
-  top: 12px;
-  bottom: 12px;
-  width: 1px;
-  background: linear-gradient(to bottom, rgba(77, 175, 106, 0.35) 0%, rgba(77, 175, 106, 0.1) 100%);
-}
-body.theme-light .cases-folder__intro-list::before {
-  background: linear-gradient(to bottom, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0.05) 100%);
-}
-.cases-folder__intro-item {
-  display: flex;
-  align-items: flex-start;
-  gap: 14px;
-  padding: 10px 0;
-  position: relative;
-}
-.cases-folder__intro-item:first-child {
-  padding-top: 0;
-}
-.cases-folder__intro-dot {
-  flex-shrink: 0;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  border: 2px solid rgba(77, 175, 106, 0.35);
-  background: var(--bg-card);
-  margin-left: -20px;
-  margin-top: 2px;
-  position: relative;
-  z-index: 1;
-}
-body.theme-light .cases-folder__intro-dot {
-  border-color: rgba(0,0,0,0.2);
-  background: #e4e5ec;
-}
-.cases-folder__intro-dot--view {
-  background: rgba(77, 175, 106, 0.35);
-  border-color: rgba(77, 175, 106, 0.35);
-}
-body.theme-light .cases-folder__intro-dot--view {
-  background: #888;
-  border-color: #888;
-}
-.cases-folder__intro-dot--wip {
-  background: rgba(240, 192, 0, 0.35);
-  border-color: rgba(240, 192, 0, 0.35);
-}
-body.theme-light .cases-folder__intro-dot--wip {
-  background: #f0c000;
-  border-color: #f0c000;
-}
-.cases-folder__intro-dot--nda {
-  background: rgba(255, 82, 82, 0.35);
-  border-color: rgba(255, 82, 82, 0.35);
-}
-body.theme-light .cases-folder__intro-dot--nda {
-  background: #ff5252;
-  border-color: #ff5252;
-}
-.cases-folder__intro-item-text {
-  font-size: 0.85rem;
-  line-height: 1.6;
-  flex: 1;
-  color: #88aa8e;
-}
-body.theme-light .cases-folder__intro-item-text {
-  color: #666;
-}
-.cases-folder__intro-item-text strong {
-  color: #a8d8b8;
-  font-weight: 600;
-}
-body.theme-light .cases-folder__intro-item-text strong {
-  color: #333;
-  font-weight: 600;
-}
-.cases-folder__intro-btn {
-  width: 100%;
-  padding: 14px 28px;
-  background: var(--accent);
-  color: #fff;
-  border: none;
-  border-radius: var(--r);
-  font-size: 0.82rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition: background 0.25s ease;
-  margin-top: auto;
-}
-.cases-folder__intro-btn:hover {
-  background: #3a9458;
-}
 
 /* ── Folder tabs ── */
 .cases-folder {
@@ -2066,7 +1803,7 @@ body.theme-light .case-item {
     align-items: center; justify-content: center;
   }
   .hero__center {
-    width: var(--block-w); max-width: var(--block-w);
+    width: var(--block-w-hero); max-width: var(--block-w-hero);
     min-width: 0; padding-inline: 0; flex: none;
   }
   .hero__chat {
@@ -2589,27 +2326,26 @@ body.theme-light .intro-btn:hover {
    OVERRIDE: Увеличенное скругление hero-чата
 ═══════════════════════ */
 .hero .hero__chat-wrap {
-  border-radius: 40px;
-}
-.hero .hero__chat-wrap::after {
-  border-radius: 40px;
+  border-radius: 96px;
+  corner-shape: squircle;
 }
 .hero .hero__chat {
-  border-radius: 40px;
+  border-radius: 96px;
+  corner-shape: squircle;
 }
 .hero .hero__chat::before,
 .hero .hero__chat::after {
-  border-radius: 40px;
+  border-radius: 96px;
+  corner-shape: squircle;
 }
-.hero .hero__chat-blur-edges,
-.hero .hero__chat-blur-bottom,
-.hero .hero__chat-tint {
-  border-radius: 40px;
+.hero .glass-gl {
+  border-radius: 96px;
+  corner-shape: squircle;
 }
 
 /* Поднимаем футер чуть выше от нижнего края */
 .hero .hero__chat-footer {
-  padding-bottom: 16px;
+  padding-bottom: 24px;
 }
 
 /* ═══════════════════════
@@ -3047,7 +2783,5 @@ body.theme-light .send-btn:active {
 
 .cform__submit--yellow.is-back:hover,
 .cform__submit--yellow.is-back:active {
-  transform: none !important;
-}
   transform: none !important;
 }

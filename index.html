@@ -327,10 +327,8 @@
       <div class="hero__center">
         <div class="hero__chat-wrap">
         <div class="hero__chat" id="wireTarget">
-          <!-- Эффекты прозрачной карточки с цветным блюром -->
-          <div class="hero__chat-blur-edges" aria-hidden="true"></div>
-          <div class="hero__chat-blur-bottom" aria-hidden="true"></div>
-          <div class="hero__chat-tint" aria-hidden="true"></div>
+          <!-- WebGL liquid glass с дисперсией -->
+          <canvas class="glass-gl" id="glassGL" aria-hidden="true"></canvas>
 
           <!-- Тело: логотип + приветствие -->
           <div class="hero__chat-body">
@@ -884,3 +882,201 @@
 
 </body>
 </html>
+
+<script>
+/* ── Жидкое стекло: SDF рамки → нормаль фаски → refract по Снеллу для R/G/B ── */
+(function () {
+  var cv = document.getElementById('glassGL');
+  var bg = document.getElementById('matrixCanvas');
+  var hero = document.getElementById('hero');
+  var chat = document.getElementById('wireTarget');
+  if (!cv || !bg || !hero || !chat) return;
+  var gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false });
+  if (!gl) { cv.style.display = 'none'; return; }
+
+  var VS = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+  var FS = [
+    'precision highp float;',
+    'uniform sampler2D uTex;',
+    'uniform vec2 uSize, uOff, uHero;',
+    'uniform float uDpr, uRadius, uTintA, uRim, uN;',
+    'uniform vec3 uTint, uRimCol;',
+    'const float BEZEL = 70.0;  // ширина зоны преломления, px',
+    'const float THICK  = 50.0;  // сила преломления (искажения), px',
+    'const float BMAX = 4.7;    // блюр у самой кромки, px (радиус размытия)',
+    'const float BZONE = 120.0; // ширина зоны прогрессивного блюра, px',
+    'const float DTHICK = 70.0;  // сила разведения RGB-каналов (дисперсия), px',
+    'const float IOR   = 1.45;  // показатель преломления',
+    'const float DISP  = 0.08;  // разброс IOR между R и B (дисперсия)',
+    'const float DZONE = 340.0;  // ширина зоны дисперсии, px',
+    'const float RZONE = 138.0;  // ширина зоны внутреннего свечения, px',
+    'float sdBox(vec2 p, vec2 h, float r){',
+    '  // суперэллипс n=4 (как corner-shape: squircle): кривизна растёт плавно от 0 → G2',
+    '  vec2 q = abs(p) - h + r;',
+    '  vec2 w = max(q, 0.0);',
+    '  float S = pow(w.x, uN) + pow(w.y, uN);',
+    '  if (S < 1e-8) return min(max(q.x, q.y), 0.0) - r;',
+    '  float s = pow(S, 1.0 / uN);',
+    '  return (s - r) * pow(s, uN - 1.0) / length(pow(w, vec2(uN - 1.0)));',
+    '}',
+    '// поле «вложенных контуров»: уровень f = то же окно, сжатое на f px с тем же радиусом угла.',
+    '// Решаем ||max(a+f,0)||_n = r методом Ньютона (f в [r-max(a)-0.16r, r-max(a)]) — без складок в углах',
+    'float fld(vec2 c, vec2 hs){',
+    '  vec2 a = abs(c) - (hs - uRadius);',
+    '  float f = uRadius - max(a.x, a.y);',
+    '  for (int i = 0; i < 4; i++) {',
+    '    vec2 X = max(a + f, 0.0);',
+    '    float phi = pow(X.x, uN) + pow(X.y, uN) - pow(uRadius, uN);',
+    '    float dphi = uN * (pow(X.x, uN - 1.0) + pow(X.y, uN - 1.0));',
+    '    f -= phi / max(dphi, 1e-4);',
+    '  }',
+    '  return f;',
+    '}',
+    '// производная профиля фаски h(t) = (1-(1-t)^4)^(1/4)',
+    'float dprof(float t){',
+    '  float a = 1.0 - clamp(t, 0.004, 1.0);',
+    '  float a3 = a * a * a;',
+    '  return pow(1.0 - a3 * a, -0.75) * a3;',
+    '}',
+    'float gRot;',
+    'float blurCh(vec2 p, float rad, vec3 m){',
+    '  float s = 0.0;',
+    '  for (int i = 0; i < 12; i++) {',
+    '    float fi = float(i);',
+    '    float a = fi * 2.39996 + gRot;',
+    '    float r = sqrt((fi + 0.5) / 12.0) * rad;',
+    '    s += dot(texture2D(uTex, (uOff + p + vec2(cos(a), sin(a)) * r) / uHero).rgb, m);',
+    '  }',
+    '  return s / 12.0;',
+    '}',
+    'vec2 off(vec3 n, float ior, float th){',
+    '  vec3 r = refract(vec3(0.0, 0.0, -1.0), n, 1.0 / ior);',
+    '  return r.xy / -r.z * th;',
+    '}',
+    'void main(){',
+    '  vec2 q = vec2(gl_FragCoord.x, uSize.y * uDpr - gl_FragCoord.y) / uDpr;',
+    '  gRot = 6.2831853 * fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));',
+    '  vec2 c = q - uSize * 0.5;',
+    '  vec2 hs = uSize * 0.5;',
+    '  float depth = -sdBox(c, hs, uRadius);',
+    '  float D = fld(c, hs);',
+    '  vec2 g = vec2(',
+    '    fld(c - vec2(1., 0.), hs) - fld(c + vec2(1., 0.), hs),',
+    '    fld(c - vec2(0., 1.), hs) - fld(c + vec2(0., 1.), hs));',
+    '  g /= max(length(g), 1e-4);',
+    '  float lim = min(hs.x, hs.y) - uRadius;',
+    '  float fade = 1.0 - smoothstep(0.55 * lim, lim, D);',
+    '  float fadeD = 1.0 - smoothstep(0.9 * lim, 1.5 * lim, D);',
+    '  float t = D / BEZEL;',
+    '  float slope = (t < 1.0 ? 0.9 * dprof(t) : 0.0) * fade;',
+    '  vec3 n = normalize(vec3(g * slope, 1.0));',
+    '  float tD = D / DZONE;',
+    '  vec3 nD = normalize(vec3(g * (tD < 1.0 ? 0.9 * dprof(tD) : 0.0) * fadeD, 1.0));',
+    '  float tR = D / RZONE;',
+    '  float sR = (tR < 1.0 ? 0.9 * dprof(tR) : 0.0) * fade;',
+    '  // прогрессивный блюр: по кромке и к низу окна',
+    '  float bk = 1.0 - smoothstep(0.0, min(BZONE, lim), D);',
+    '  float low = smoothstep(uSize.y * 0.6, uSize.y, q.y);',
+    '  float rad = BMAX * bk * bk + 8.0 * low * low;',
+    '  vec2 oG = off(n, IOR, THICK);',
+    '  vec2 oR = oG + off(nD, IOR - DISP, DTHICK) - off(nD, IOR, DTHICK);',
+    '  vec2 oB = oG + off(nD, IOR + DISP, DTHICK) - off(nD, IOR, DTHICK);',
+    '  vec3 col = vec3(',
+    '    blurCh(q + oR, rad, vec3(1., 0., 0.)),',
+    '    blurCh(q + oG, rad, vec3(0., 1., 0.)),',
+    '    blurCh(q + oB, rad, vec3(0., 0., 1.)));',
+    '  // блик по кромке (свет сверху-слева) + тонкая линия края',
+    '  vec2 L = normalize(vec2(-0.55, -0.83));',
+    '  float rim = 1.0 - 1.0 / sqrt(1.0 + sR * sR);',
+    '  float spec = rim * (0.3 + 0.7 * max(dot(g, L), 0.0) + 0.35 * max(dot(g, -L), 0.0));',
+    '  float line = 1.0 - smoothstep(0.0, 1.4, depth);',
+    '  col = mix(col, uTint, uTintA);',
+    '  col += (spec + 0.12 * line) * uRim * uRimCol;',
+    '  float a = clamp(0.5 + depth * uDpr, 0.0, 1.0);',
+    '  gl_FragColor = vec4(col * a, a);',
+    '}'
+  ].join('\n');
+
+  function sh(type, code) {
+    var s = gl.createShader(type);
+    gl.shaderSource(s, code);
+    gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { console.error(gl.getShaderInfoLog(s)); return null; }
+    return s;
+  }
+  var vs = sh(gl.VERTEX_SHADER, VS), fs = sh(gl.FRAGMENT_SHADER, FS);
+  if (!vs || !fs) { cv.style.display = 'none'; return; }
+  var pr = gl.createProgram();
+  gl.attachShader(pr, vs); gl.attachShader(pr, fs);
+  gl.linkProgram(pr); gl.useProgram(pr);
+
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  var loc = gl.getAttribLocation(pr, 'p');
+  gl.enableVertexAttribArray(loc);
+  gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+  var u = {};
+  ['uTex', 'uSize', 'uOff', 'uHero', 'uDpr', 'uRadius', 'uTint', 'uTintA', 'uRim', 'uRimCol', 'uN'].forEach(function (k) {
+    u[k] = gl.getUniformLocation(pr, k);
+  });
+
+  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.uniform1i(u.uTex, 0);
+
+  // G2-контур: squircle = суперэллипс n=4; без corner-shape браузер режет круглым радиусом → n=2
+  var SQ = !!(window.CSS && CSS.supports && CSS.supports('corner-shape', 'squircle'));
+  var dirty = true;
+
+  function layout() {
+    var cr = chat.getBoundingClientRect();
+    var hr = hero.getBoundingClientRect();
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = Math.max(1, Math.round(cr.width * dpr));
+    cv.height = Math.max(1, Math.round(cr.height * dpr));
+    gl.viewport(0, 0, cv.width, cv.height);
+    gl.uniform2f(u.uSize, cr.width, cr.height);
+    gl.uniform2f(u.uOff, cr.left - hr.left, cr.top - hr.top);
+    gl.uniform2f(u.uHero, hr.width, hr.height);
+    gl.uniform1f(u.uDpr, dpr);
+    gl.uniform1f(u.uN, SQ ? 4.0 : 2.0);
+    gl.uniform1f(u.uRadius, parseFloat(getComputedStyle(chat).borderTopLeftRadius) || 40);
+    dirty = true;
+  }
+
+  function theme() {
+    var light = document.body.classList.contains('theme-light');
+    gl.uniform3f(u.uTint, light ? 0.95 : 0.02, light ? 0.96 : 0.06, light ? 0.98 : 0.04);
+    gl.uniform1f(u.uTintA, light ? 0.22 : 0.30);
+    gl.uniform1f(u.uRim, light ? 0.135 : 0.09);
+    gl.uniform3f(u.uRimCol, light ? 1.0 : 0.45, 1.0, light ? 1.0 : 0.62);
+    dirty = true;
+  }
+
+  layout();
+  theme();
+  if (window.ResizeObserver) {
+    var ro = new ResizeObserver(layout);
+    ro.observe(chat);
+    ro.observe(hero);
+  }
+  window.addEventListener('resize', layout);
+  new MutationObserver(theme).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+
+  var last = 0;
+  function frame(now) {
+    if (dirty || now - last >= 48) {
+      last = now;
+      dirty = false;
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bg);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
