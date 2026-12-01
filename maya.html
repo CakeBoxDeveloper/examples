@@ -142,11 +142,215 @@
     .page-loader.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
     .page-loader__lottie { width: 100px; height: 100px; filter: invert(60%) sepia(40%) saturate(400%) hue-rotate(calc(var(--hue) * 1deg - 30deg)) brightness(90%); }
 
+    /* ════════════════════════════════════════
+       ANIMATED TIMELINE STATUS (отдельная строка вне таблицы)
+    ════════════════════════════════════════ */
+    .timeline-status {
+      width: 100%;
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 0;
+      display: flex;
+      align-items: stretch;
+      gap: 0;
+      position: relative;
+      height: auto;
+    }
+
+    .timeline-status__date-bubble {
+      flex-shrink: 0;
+      padding: 8px 14px;
+      background: hsl(180, 55%, 35%);
+      border: none;
+      font-size: 0.65rem;
+      font-weight: 600;
+      color: var(--bg);
+      white-space: nowrap;
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+    }
+
+    /* Левый пузырь - скругление только слева */
+    .timeline-status__date-bubble:first-child {
+      border-radius: 10px 0 0 10px;
+      border-right: none;
+    }
+
+    /* Правый пузырь - скругление только справа */
+    .timeline-status__date-bubble:last-child {
+      border-radius: 0 10px 10px 0;
+      border-left: none;
+    }
+
+    .timeline-status__center {
+      flex: 1;
+      display: flex;
+      align-items: stretch;
+      gap: 0;
+      position: relative;
+      min-width: 0;
+    }
+
+    .timeline-status__line {
+      flex: 1;
+      height: auto;
+      position: relative;
+      overflow: hidden;
+      align-self: stretch;
+      background: repeating-linear-gradient(
+        45deg,
+        hsl(180, 55%, 35%) 0,
+        hsl(180, 55%, 35%) 10px,
+        var(--border-accent) 10px,
+        var(--border-accent) 20px
+      );
+      background-size: 28.28px 28.28px;
+      animation: stripes-move 2s infinite linear;
+    }
+
+    /* Фейдаут градиент: прозрачный в центре, сплошной цвет у краёв */
+    .timeline-status__line::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      background: linear-gradient(
+        to right,
+        hsl(180, 55%, 35%) 0%,
+        transparent 20%,
+        transparent 80%,
+        hsl(180, 55%, 35%) 100%
+      );
+    }
+
+    @keyframes stripes-move {
+      0% {
+        background-position: 0 0;
+      }
+      100% {
+        background-position: 28.28px 0;
+      }
+    }
+
+    .timeline-status__badge {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 7px 14px;
+      border-radius: 0;
+      font-size: 0.58rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: hsl(180, 55%, 35%);
+      color: var(--bg);
+      border: none;
+      position: relative;
+      z-index: 2;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .timeline-status__badge--done {
+      background: hsl(180, 55%, 35%);
+      color: var(--bg);
+      border: none;
+    }
+
+    .timeline-status__badge--wip {
+      background: hsl(180, 55%, 35%);
+      color: var(--bg);
+      border: none;
+    }
+
+    @media (max-width: 640px) {
+      .timeline-status {
+        padding: 24px 16px;
+        gap: 16px;
+      }
+
+      .timeline-status__date-bubble {
+        padding: 6px 12px;
+        font-size: 0.72rem;
+      }
+
+      .timeline-status__badge {
+        font-size: 0.65rem;
+        padding: 5px 12px;
+      }
+    }
+
+    /* IMAGE SKELETON LOADER */
+    .image-placeholder {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 12px;
+      background-color: var(--bg-card);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 24px 0;
+    }
+
+    .image-placeholder::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      animation: placeholder-shimmer 1.8s infinite;
+      background: linear-gradient(
+        110deg,
+        transparent 22%,
+        hsla(var(--hue), 55%, 55%, 0.12) 48%,
+        transparent 74%
+      );
+      transform: translateX(-100%);
+    }
+
+    @keyframes placeholder-shimmer {
+      0% {
+        transform: translateX(-100%);
+      }
+      100% {
+        transform: translateX(100%);
+      }
+    }
+
+    .image-placeholder__icon {
+      width: 60%;
+      height: 60%;
+      opacity: 0.5;
+      position: relative;
+      z-index: 1;
+      fill: var(--text-dim);
+    }
+
     @media (max-width: 480px) {
       :root { --block-w: calc(100vw - 32px); }
       .hero { padding: 16px 16px 8px; }
       .tech { padding: 0 16px 48px; }
       .article { padding: 0 16px 72px; }
+      
+      /* Таблица 2х3 на мобильных */
+      .tech__grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .tech__cell:nth-child(3n) { border-right: 1px solid var(--border-accent); }
+      .tech__cell:nth-child(2n) { border-right: none; }
+      .tech__cell:nth-last-child(-n+2) { border-bottom: none; }
+
+      /* Мобильный стиль для skeleton loader */
+      .image-placeholder {
+        aspect-ratio: 1 / 1;
+        border-radius: 20px;
+        margin: 16px 0;
+      }
     }
   </style>
 </head>
@@ -209,13 +413,18 @@
           <span class="tech__cell-val">Arnold · V-Ray</span>
         </div>
       </div>
-      <div class="tech__status-wrap">
-        <div class="tech__status">
-          <span class="badge badge--done">Актуально</span>
-        </div>
-      </div>
     </div>
   </section>
+
+  <div class="timeline-status">
+    <div class="timeline-status__date-bubble">Дек 2024</div>
+    <div class="timeline-status__center">
+      <div class="timeline-status__line"></div>
+      <span class="timeline-status__badge timeline-status__badge--done">Актуально</span>
+      <div class="timeline-status__line"></div>
+    </div>
+    <div class="timeline-status__date-bubble">Фев 2025</div>
+  </div>
 
   <article class="article">
     <div class="article__inner">
@@ -233,6 +442,13 @@
       </div>
 
       <p class="article__h1">Основные этапы работы</p>
+
+      <div class="image-placeholder" role="img" aria-label="Загрузка изображения">
+        <svg class="image-placeholder__icon" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="23.5" cy="18.5" r="4.5" fill="currentColor"/>
+          <path d="M10.5 48 C7.5 48 5.8 44.6 7.6 42.2 L16.2 30.8 C18.1 28.3 21.8 28.3 23.7 30.8 L28.4 37 L35.2 24.4 C37.2 20.8 42.3 20.8 44.3 24.4 L55.4 42.2 C57 44.8 55.2 48 52.1 48 Z" fill="currentColor"/>
+        </svg>
+      </div>
 
       <div class="think-tree">
         <div class="think-tree__node think-tree__node--done">
@@ -443,6 +659,18 @@
       const svgUrl = 'https://raw.githubusercontent.com/CakeBoxDeveloper/examples/342f465d59350c1b5846e26dc3922642163be4fe/maya-ewu1lp115nawqxstrdwva.svg';
       const img = new Image(); img.crossOrigin = 'Anonymous'; img.src = svgUrl;
       let svgLoaded = false;
+      let patternReady = false;
+
+/**
+       * Ручная зона исключения (в пикселях текстуры 1024x1365).
+       * Экземпляры паттерна, которые хотя бы частично заходят в эту область, не отрисовываются.
+       */
+      const manualPatternExclusionZone = {
+        x: 230,
+        y: 300,
+        width: 564,
+        height: 750
+      };
 
       class Sparkle {
         constructor() { this.reset(); }
@@ -469,16 +697,25 @@
       }
       const sparkles = Array.from({length: 5}, () => new Sparkle());
 
+/**
+       * Проверяет, пересекается ли прямоугольник отдельного экземпляра паттерна
+       * с ручной зоной исключения в центре карточки.
+       */
+      function isPatternItemMasked(x, y, w, h) {
+        const zone = manualPatternExclusionZone;
+        return (
+          x < zone.x + zone.width &&
+          x + w > zone.x &&
+          y < zone.y + zone.height &&
+          y + h > zone.y
+        );
+      }
+
       function drawBase() {
-        if (!svgLoaded) return;
+        if (!patternReady) return;
         const w = cvs.width, h = cvs.height;
-        patCtx.clearRect(0,0,w,h); patCtx.save();
-        patCtx.translate(w/2,h/2); patCtx.rotate(30*Math.PI/180);
-        const cell=180, nw=img.naturalWidth||cell, nh=img.naturalHeight||cell, ratio=nw/nh;
-        const iW=ratio>=1?cell:cell*ratio, iH=ratio>=1?cell/ratio:cell, gX=280, gY=280;
-        for (let r=-15;r<15;r++) for (let c=-12;c<12;c++) { const offX=(r%2!==0)?gX/2:0; patCtx.drawImage(img,c*gX+offX-iW/2,r*gY-iH/2,iW,iH); }
-        patCtx.restore();
         ctx.fillStyle=getHarmonicColor(hueShiftDeg,0.35,0.15); ctx.fillRect(0,0,w,h);
+        ctx.save(); ctx.globalAlpha=0.08; ctx.drawImage(patCvs,0,0); ctx.restore();
         ctx.save(); ctx.globalAlpha=0.08; ctx.drawImage(patCvs,0,0); ctx.restore();
         ctx.save();
         const cr=30; ctx.beginPath();
@@ -552,35 +789,35 @@
       const holoMesh=new THREE.Mesh(holoGeo,holoMat); holoMesh.position.z=depth/2+0.016; card.add(holoMesh);
 
       img.onload=function(){
-        svgLoaded=true; drawBase();
+        svgLoaded=true;
+        
+        // Отрисовываем паттерн один раз
+        const w = patCvs.width, h = patCvs.height;
+        patCtx.clearRect(0,0,w,h);
+        patCtx.save();
+        patCtx.translate(w/2,h/2);
+        patCtx.rotate(-30*Math.PI/180);
+        const cell=180, nw=img.naturalWidth||cell, nh=img.naturalHeight||cell, ratio=nw/nh;
+        const iW=ratio>=1?cell:cell*ratio, iH=ratio>=1?cell/ratio:cell, gX=280, gY=280;
+        for (let r=-15;r<15;r++) {
+          for (let c=-12;c<12;c++) { 
+            const offX=(r%2!==0)?gX/2:0; 
+            const drawX = c * gX + offX - iW / 2;
+            const drawY = r * gY - iH / 2;
+            
+            // Проверяем маску с абсолютными координатами
+            if (isPatternItemMasked(w / 2 + drawX, h / 2 + drawY, iW, iH)) continue;
+            
+            patCtx.drawImage(img,drawX,drawY,iW,iH); 
+          }
+        }
+        patCtx.restore();
+        patternReady = true;
+        
+        drawBase();
         const loader=new THREE.SVGLoader();
         
-        // МАСКА - загружаем тот же SVG для формы
-        loader.load(svgUrl,(data)=>{
-          const svgMaskGroup=new THREE.Group();
-          const svgMaskMat=baseMat.clone();
-          
-          data.paths.forEach(path=>{
-            THREE.SVGLoader.createShapes(path).forEach(shape=>{
-              const g=new THREE.ShapeGeometry(shape); // плоский, без extrude
-              svgMaskGroup.add(new THREE.Mesh(g,svgMaskMat));
-            });
-          });
-          
-          const maskBox=new THREE.Box3().setFromObject(svgMaskGroup);
-          const maskCenter=maskBox.getCenter(new THREE.Vector3());
-          svgMaskGroup.children.forEach(c=>c.geometry.translate(-maskCenter.x,-maskCenter.y,0));
-          
-          const maskSize=new THREE.Vector3();
-          maskBox.getSize(maskSize);
-          const maskMaxDim=Math.max(maskSize.x,maskSize.y)||1;
-          const maskTargetSize=1.5; // 150%
-          const maskScale=maskTargetSize/maskMaxDim;
-          svgMaskGroup.scale.set(maskScale,-maskScale,1);
-          svgMaskGroup.position.set(0,0.12,depth/2+0.02);
-          
-          card.add(svgMaskGroup);
-        });
+        
         
         // ЛОГО - экструдированный 3D
         loader.load(svgUrl,(data)=>{
@@ -592,7 +829,7 @@
           logoGroup.children.forEach(c=>c.geometry.translate(-center.x,-center.y,-center.z));
           const size=new THREE.Vector3(); box.getSize(size);
           const maxDim=Math.max(size.x,size.y)||1, targetSize=1.1, s=targetSize/maxDim;
-          logoGroup.scale.set(s,-s,s); logoGroup.position.set(0,0.12,depth/2+0.04); card.add(logoGroup);
+          logoGroup.scale.set(s,-s,s); logoGroup.position.set(0,0.12,depth/2+0.04); logoGroup.rotation.z = 30 * Math.PI / 180; card.add(logoGroup);
         });
       };
 
