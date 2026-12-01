@@ -169,13 +169,13 @@
 
   /* ── Строим плитки ── */
   var tiles = [];
-  var plateIdx = 0;
 
   for (var row = 0; row < (IS_MOBILE ? ACTUAL_ROWS : ROWS); row++) {
     for (var col = 0; col < (IS_MOBILE ? ACTUAL_COLS : COLS); col++) {
       if (!IS_MOBILE && row === 1 && (col === 1 || col === 2)) continue;
 
-      var idx  = (plateIdx++) % PLATES.length;
+      // Случайный выбор модели для разброса
+      var idx  = Math.floor(Math.random() * PLATES.length);
       var data = plateData[idx];
       if (!data) {
         for (var fi = 0; fi < plateData.length; fi++) {

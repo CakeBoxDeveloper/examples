@@ -108,6 +108,88 @@
     'position:fixed;inset:0;z-index:9500;pointer-events:none;' +
     'backdrop-filter:url(#' + ID + ');-webkit-backdrop-filter:url(#' + ID + ');';
 
+  // ── Слой компенсации кликов ─────────────────────────────
+  var clickLayer = document.createElement('div');
+  clickLayer.setAttribute('aria-hidden', 'true');
+  clickLayer.style.cssText =
+    'position:fixed;inset:0;z-index:9501;pointer-events:auto;';
+
+  // Функция обратного преобразования координат (только Y)
+  function undistortY(screenY) {
+    if (!enabled || permanentlyDisabled || k === 0 || !isDesktop()) return screenY;
+    
+    var H = window.innerHeight;
+    var halfH = H / 2;
+    var currentK = k * animationProgress;
+    
+    // Нормализуем координату (-1..1)
+    var y = (screenY / H) * 2 - 1;
+    
+    // Вычисляем r2 (используем только Y, т.к. X в центре)
+    var r2 = (y * y) / 2;
+    
+    // Обратное преобразование: компенсируем искажение
+    var f = -currentK * (1 - r2);
+    var distortedY = y + y * f;
+    
+    // Возвращаем в пиксели
+    return (distortedY + 1) / 2 * H;
+  }
+
+  // Перехватываем клики и компенсируем искажение
+  clickLayer.addEventListener('click', function(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    
+    // Компенсируем только Y
+    var correctedY = undistortY(e.clientY);
+    
+    // Временно отключаем слой, чтобы найти реальный элемент
+    clickLayer.style.pointerEvents = 'none';
+    var realTarget = document.elementFromPoint(e.clientX, correctedY);
+    clickLayer.style.pointerEvents = 'auto';
+    
+    if (realTarget) {
+      // Создаём синтетический клик на реальном элементе
+      var syntheticEvent = new MouseEvent('click', {
+        bubbles: true,
+        cancelable: true,
+        view: window,
+        clientX: e.clientX,
+        clientY: correctedY,
+        screenX: e.screenX,
+        screenY: e.screenY
+      });
+      realTarget.dispatchEvent(syntheticEvent);
+    }
+  }, true);
+
+  // Также компенсируем hover
+  var lastHoverTarget = null;
+  clickLayer.addEventListener('mousemove', function(e) {
+    var correctedY = undistortY(e.clientY);
+    
+    clickLayer.style.pointerEvents = 'none';
+    var realTarget = document.elementFromPoint(e.clientX, correctedY);
+    clickLayer.style.pointerEvents = 'auto';
+    
+    if (realTarget !== lastHoverTarget) {
+      if (lastHoverTarget) {
+        lastHoverTarget.dispatchEvent(new MouseEvent('mouseout', {
+          bubbles: true,
+          view: window
+        }));
+      }
+      if (realTarget) {
+        realTarget.dispatchEvent(new MouseEvent('mouseover', {
+          bubbles: true,
+          view: window
+        }));
+      }
+      lastHoverTarget = realTarget;
+    }
+  });
+
   // ── Карта смещения ──────────────────────────────────────
   // Центр слегка «раздувается», на границе экрана смещение = 0,
   // поэтому фильтр никогда не берёт пиксели из-за края вьюпорта.
@@ -117,6 +199,7 @@
 
     var off = !enabled || permanentlyDisabled || k === 0 || !isDesktop();
     overlay.style.display = off ? 'none' : '';
+    clickLayer.style.display = off ? 'none' : '';
     if (off) return;
 
     var mw = MAP_W;
@@ -231,6 +314,7 @@
   function mount() {
     document.body.appendChild(svg);
     document.body.appendChild(overlay);
+    document.body.appendChild(clickLayer);
     build();
     
     // Запускаем наблюдение за прелоадером
