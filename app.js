@@ -70,7 +70,7 @@
       var cx = r.left + r.width  / 2;
       var cy = r.top  + r.height / 2;
       
-      console.log('[APP.JS] loaderGrowing dispatch at', performance.now().toFixed(2), 'ms');
+      console.log('[APP.JS] Lottie transform start at', performance.now().toFixed(2), 'ms');
       
       loaderLottie.style.transition =
         'width 0.18s cubic-bezier(0.4,0,0.2,1),' +
@@ -84,8 +84,11 @@
       
       console.log('[APP.JS] Lottie transform applied at', performance.now().toFixed(2), 'ms');
       
-      // Сигнализируем barrel.js что началась анимация увеличения
-      document.dispatchEvent(new CustomEvent('loaderGrowing'));
+      // Запускаем barrel через 250ms (после завершения анимации лотти)
+      setTimeout(function() {
+        console.log('[APP.JS] loaderGrowing dispatch at', performance.now().toFixed(2), 'ms');
+        document.dispatchEvent(new CustomEvent('loaderGrowing'));
+      }, 250);
     }
 
     // Шаг 2: после роста — лоадер уходит fade

@@ -105,7 +105,7 @@
   var overlay = document.createElement('div');
   overlay.setAttribute('aria-hidden', 'true');
   overlay.style.cssText =
-    'position:fixed;inset:0;z-index:8999;pointer-events:none;' +
+    'position:fixed;inset:0;z-index:9500;pointer-events:none;' +
     'backdrop-filter:url(#' + ID + ');-webkit-backdrop-filter:url(#' + ID + ');';
 
   // ── Карта смещения ──────────────────────────────────────
@@ -196,7 +196,7 @@
 
   // ── Анимация появления эффекта ──────────────────────────
   var animationStartTime = 0;
-  var animationDuration = 1800; // 1.8 секунды плавной анимации
+  var animationDuration = 0; // Мгновенное появление
   var animating = false;
 
   function animateIn() {
@@ -204,51 +204,19 @@
     
     console.log('[BARREL.JS] animateIn() called at', performance.now().toFixed(2), 'ms');
     
-    animating = true;
-    animationStartTime = performance.now();
+    // Мгновенно устанавливаем полную силу
+    animationProgress = 1;
+    build();
     
-    function step() {
-      if (!animating) return;
-      
-      var elapsed = performance.now() - animationStartTime;
-      animationProgress = Math.min(1, elapsed / animationDuration);
-      
-      // Easing: ease-out cubic для плавности
-      animationProgress = 1 - Math.pow(1 - animationProgress, 3);
-      
-      build();
-      
-      if (animationProgress < 1) {
-        requestAnimationFrame(step);
-      } else {
-        animating = false;
-        console.log('[BARREL.JS] Barrel animation completed at', performance.now().toFixed(2), 'ms');
-      }
-    }
-    
-    requestAnimationFrame(step);
+    console.log('[BARREL.JS] Barrel instantly applied at', performance.now().toFixed(2), 'ms');
   }
 
   // ── Слушаем исчезновение прелоадера ─────────────────────
   function watchLoader() {
-    // Слушаем кастомное событие от app.js когда начинается увеличение лотти
-    var eventFired = false;
-    document.addEventListener('loaderGrowing', function () {
-      console.log('[BARREL.JS] loaderGrowing received at', performance.now().toFixed(2), 'ms');
-      if (!eventFired && !animating && animationProgress === 0) {
-        eventFired = true;
-        console.log('[BARREL.JS] Starting barrel animation at', performance.now().toFixed(2), 'ms');
-        animateIn();
-      }
-    });
-
-    // Фоллбэк: если событие не пришло за 5 секунд, запускаем принудительно
-    setTimeout(function () {
-      if (animationProgress === 0) {
-        console.log('[BARREL.JS] Fallback: forcing barrel animation at', performance.now().toFixed(2), 'ms');
-        animateIn();
-      }
-    }, 5000);
+    // Запускаем эффект сразу при загрузке
+    animationProgress = 1;
+    build();
+    console.log('[BARREL.JS] Barrel active from page load at', performance.now().toFixed(2), 'ms');
   }
 
   // Отслеживание видимости вкладки
