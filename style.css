@@ -754,6 +754,7 @@ body:not(.theme-light) .cases-folder__panel {
 /* Светлая тема */
 body.theme-light .cases-folder__panel {
   border-color: var(--border);
+  background: #e4e5ec !important;
 }
 /* Убираем обёртку и cases-folder::after */
 .cases-folder__panel-wrap { display: contents; }
@@ -776,7 +777,7 @@ body.theme-light .cases-folder__panel {
 /* List page header */
 .cases-folder__page-header {
   display: flex; align-items: center; justify-content: space-between;
-  padding: 14px 20px; background: #161a2a;
+  padding: 14px 20px; background: var(--bg-card);
   border-bottom: 1px solid var(--border); flex-shrink: 0;
 }
 .cases-folder__page-title { font-size: 0.95rem; font-weight: 700; letter-spacing: -0.01em; }
@@ -2321,6 +2322,11 @@ body.theme-light .checkpoint__badge {
 body.theme-light .intro-btn {
   border-color: var(--border);
   color: var(--text);
+}
+
+/* Intro overlay в светлой теме */
+body.theme-light .cases-folder__intro {
+  background: #e4e5ec !important;
 }
 
 /* ═══════════════════════
