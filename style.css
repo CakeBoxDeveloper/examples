@@ -853,6 +853,11 @@ body.theme-light .case-item__title { color: var(--text); }
   pointer-events: none; z-index: 0;
 }
 
+.sd-cards-canvas {
+  position: absolute; inset: 0; width: 100% !important; height: 100% !important;
+  pointer-events: none; z-index: 0;
+}
+
 /* Contact card stack */
 .cstack {
   position: relative;
