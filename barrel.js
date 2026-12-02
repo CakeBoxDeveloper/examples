@@ -13,7 +13,7 @@
 
   // Сила эффекта (0.03 едва заметно, 0.06 лёгкий, 0.12 заметный)
   var DEFAULT_K = 0.09;
-  var DEFAULT_BLUR = 0.4;
+  var DEFAULT_BLUR = 0.6;    // размытие в физических пикселях
   var DEFAULT_GRAIN = 0.05;   // непрозрачность зерна, 0 = выключено
 
   // Только Chromium: там backdrop-filter принимает url(#filter)
@@ -83,6 +83,11 @@
            window.innerWidth >= MIN_WIDTH;
   }
 
+  // ── Применение размытия с учётом DPR ────────────────────
+  function applyBlur() {
+    feBlur.setAttribute('stdDeviation', (blur / (window.devicePixelRatio || 1)).toFixed(3));
+  }
+
   // ── Генератор тайла шума ────────────────────────────────
   function makeNoiseTile() {
     var size = 64;
@@ -129,6 +134,7 @@
   var feBlur = document.createElementNS(NS, 'feGaussianBlur');
   feBlur.setAttribute('in', 'disp');
   feBlur.setAttribute('stdDeviation', blur);
+  applyBlur(); // применяем DPR-адаптированное размытие
 
   filter.appendChild(feImg);
   filter.appendChild(feDisp);
@@ -338,6 +344,7 @@
     feImg.setAttribute('height', H);
     feImg.setAttribute('href', cv.toDataURL('image/png'));
     
+    applyBlur(); // обновляем размытие при пересборке
     applyProgress();
   }
 
@@ -376,7 +383,7 @@
 
   window.EdelBarrel = {
     set: function (v) { k = +v || 0; build(); },
-    blur: function (v) { blur = Math.max(0, +v || 0); feBlur.setAttribute('stdDeviation', blur); },
+    blur: function (v) { blur = Math.max(0, +v || 0); applyBlur(); },
     grain: function (v) { grain = Math.max(0, +v || 0); grainLayer.style.opacity = grain; build(); },
     setProgress: function (p) {
       animationProgress = Math.max(0, Math.min(1, +p || 0));
@@ -395,6 +402,20 @@
         }
       }
     },
-    off: function () { enabled = false; build(); }
+    off: function () { enabled = false; build(); },
+    info: function () {
+      var o = {
+        dpr: window.devicePixelRatio,
+        w: innerWidth,
+        h: innerHeight,
+        k: k,
+        blurDevicePx: blur,
+        stdDeviationCss: blur / (window.devicePixelRatio || 1),
+        mapW: MAP_W,
+        fullScale: fullScale
+      };
+      console.log(o);
+      return o;
+    }
   };
 })();

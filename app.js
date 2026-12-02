@@ -17,6 +17,24 @@
     document.body.classList.add('theme-light');
   }
 
+  function lerp(a, b, e) { return a + (b - a) * e; }
+
+  // Плавная смена цвета лоадер-лотти на цвет hero-лотти.
+  // Конечные значения (e = 1) должны совпадать с CSS-фильтром .hero__chat-icon:
+  // ночью: invert(55%) sepia(60%) saturate(600%) hue-rotate(100deg) brightness(115%);
+  // днём: brightness(0) invert(20%).
+  // Если цвет hero в CSS поменяется, обновить здесь.
+  function loaderFilter(e) {
+    if (isDaytime) {
+      return 'brightness(0) invert(' + lerp(0, 0.2, e) + ') opacity(' + lerp(0.55, 1, e) + ')';
+    }
+    return 'invert(' + lerp(45, 55, e) + '%) ' +
+           'sepia(' + lerp(15, 60, e) + '%) ' +
+           'saturate(' + lerp(300, 600, e) + '%) ' +
+           'hue-rotate(' + lerp(90, 100, e) + 'deg) ' +
+           'brightness(' + lerp(85, 115, e) + '%)';
+  }
+
   var SMALL = 110; // начальный размер
   var LARGE = 220; // финальный размер (совпадает с hero)
 
@@ -73,6 +91,7 @@
     function frame(now) {
       var t = Math.min(1, Math.max(0, (now - t0) / DURATION)), e = ease(t);
       loaderLottie.style.transform = 'scale(' + (1 + e * (LARGE / SMALL - 1)) + ')';
+      loaderLottie.style.filter = loaderFilter(e);
       loaderEl.style.setProperty('--bg-a', String(1 - e));
       if (window.EdelBarrel) window.EdelBarrel.setProgress(e);
       if (t < 1) { requestAnimationFrame(frame); return; }
