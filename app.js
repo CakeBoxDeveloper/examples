@@ -1,6 +1,27 @@
 /* Portfolio — app.js */
 
 /* ═══════════════════════════════════════
+   VISIBILITY TRACKER
+═══════════════════════════════════════ */
+(function() {
+  window.__vis = { hero: false, cases: false, contact: false };
+  var observer = new IntersectionObserver(function(entries) {
+    entries.forEach(function(entry) {
+      var id = entry.target.id;
+      if (id && window.__vis.hasOwnProperty(id)) {
+        window.__vis[id] = entry.isIntersecting;
+        window.dispatchEvent(new CustomEvent('edel:vis', { detail: window.__vis }));
+      }
+    });
+  }, { rootMargin: '200px 0px' });
+  
+  ['hero', 'cases', 'contact'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) observer.observe(el);
+  });
+})();
+
+/* ═══════════════════════════════════════
    LOADER
 ═══════════════════════════════════════ */
 (function () {
@@ -313,6 +334,9 @@ window.addEventListener('DOMContentLoaded', () => {
   const target = document.getElementById('wireTarget');
   const dots   = Array.from(document.querySelectorAll('.hero .wire-dot'));
 
+  let rafWire = 0;
+  let liveWire = false;
+
   function resize() {
     const hero = canvas.parentElement;
     canvas.width  = hero.offsetWidth;
@@ -339,9 +363,16 @@ window.addEventListener('DOMContentLoaded', () => {
   }
 
   function draw() {
+    // ⚡ ПАУЗА если hero не виден
+    if (!window.__vis || !window.__vis.hero) {
+      if (liveWire) { liveWire = false; cancelAnimationFrame(rafWire); }
+      return;
+    }
+    if (!liveWire) liveWire = true;
+
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    if (!target) { requestAnimationFrame(draw); return; }
+    if (!target) { rafWire = requestAnimationFrame(draw); return; }
 
     const T = getCenter(target);
 
@@ -392,20 +423,32 @@ window.addEventListener('DOMContentLoaded', () => {
       ctx.fill();
     });
 
-    requestAnimationFrame(draw);
+    rafWire = requestAnimationFrame(draw);
   }
 
   draw();
 });
 
-/* ── Lottie ── */
+/* ── Lottie стрелки — пауза когда hero не виден ── */
 const LOTTIE_URL = 'https://raw.githubusercontent.com/CakeBoxDeveloper/examples/main/Scroll%20down.json';
 window.addEventListener('DOMContentLoaded', () => {
+  const arrows = {};
   ['lottieArrow1L','lottieArrow1R','lottieArrow2L','lottieArrow2R'].forEach(id => {
     const el = document.getElementById(id);
     if (!el || typeof lottie === 'undefined') return;
-    lottie.loadAnimation({ container: el, renderer: 'svg', loop: true, autoplay: true, path: LOTTIE_URL });
+    const anim = lottie.loadAnimation({ container: el, renderer: 'svg', loop: true, autoplay: false, path: LOTTIE_URL });
+    arrows[id] = anim;
   });
+  
+  // ⚡ Управление паузой по видимости
+  function updateArrows() {
+    const visible = window.__vis && window.__vis.hero;
+    Object.values(arrows).forEach(anim => {
+      if (visible) anim.play(); else anim.pause();
+    });
+  }
+  window.addEventListener('edel:vis', updateArrows);
+  updateArrows();
 });
 
 /* ═══════════════════════════════════════
@@ -624,8 +667,9 @@ window.addEventListener('DOMContentLoaded', () => {
   const FPS     = 20;         // ~как sleep(0.05) в rain.py
   const STEP    = 1000 / FPS;
 
-  // Цвета зависят от темы
+  // Цвета зависят от темы — кешируем палитру
   let lastTheme = null;
+  let cachedPalette = null;
   
   function getTheme() {
     return document.body.classList.contains('theme-light') ? 'light' : 'dark';
@@ -633,29 +677,35 @@ window.addEventListener('DOMContentLoaded', () => {
 
   function palette() {
     const currentTheme = getTheme();
+    if (lastTheme === currentTheme && cachedPalette) return cachedPalette;
     lastTheme = currentTheme;
     
-    if (currentTheme === 'light') return {
-      bg:     'rgba(240,241,245,0.25)', // светлый fade
-      white:  'rgba(60,60,70,1.0)',     // голова — тёмно-серая
-      bright: 'rgba(90,95,110,0.85)',
-      mid:    'rgba(130,135,150,0.6)',
-      dim:    'rgba(170,175,185,0.35)',
-    };
-    return {
-      bg:     'rgba(10,10,10,0.2)',
-      white:  'rgba(230,255,240,1.0)',
-      bright: 'rgba(0,255,100,0.9)',
-      mid:    'rgba(0,200,70,0.65)',
-      dim:    'rgba(0,120,40,0.35)',
-    };
+    if (currentTheme === 'light') {
+      cachedPalette = {
+        bg:     'rgba(240,241,245,0.25)',
+        white:  'rgba(60,60,70,1.0)',
+        bright: 'rgba(90,95,110,0.85)',
+        mid:    'rgba(130,135,150,0.6)',
+        dim:    'rgba(170,175,185,0.35)',
+      };
+    } else {
+      cachedPalette = {
+        bg:     'rgba(10,10,10,0.2)',
+        white:  'rgba(230,255,240,1.0)',
+        bright: 'rgba(0,255,100,0.9)',
+        mid:    'rgba(0,200,70,0.65)',
+        dim:    'rgba(0,120,40,0.35)',
+      };
+    }
+    return cachedPalette;
   }
 
   let w = 0, h = 0, dpr = 1, cols = 0, drops = [];
   let raf = 0, live = false, last = 0;
+  let cachedRows = 0; // кешируем rows()
 
   const pick = () => CHARS[(Math.random() * CHARS.length) | 0];
-  const rows = () => Math.ceil(h / CELL);
+  const rows = () => cachedRows;
 
   function makeCol(x) {
     const r = rows();
@@ -678,6 +728,7 @@ window.addEventListener('DOMContentLoaded', () => {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.font         = 'bold ' + CELL + 'px ui-monospace, Menlo, monospace';
     ctx.textBaseline = 'top';
+    cachedRows = Math.ceil(h / CELL); // кешируем rows
     cols  = Math.ceil(w / COL_GAP);
     // Центрируем сетку колонок
     const totalWidth = (cols - 1) * COL_GAP;
@@ -699,19 +750,20 @@ window.addEventListener('DOMContentLoaded', () => {
       d.chars[ri] = pick();
     }
     // Сброс колонки
-    const r = rows();
-    if (d.head - d.length > r) {
-      d.head   = -(Math.random() * r / 2 | 0);
-      d.length = 6 + (Math.random() * Math.max(1, r / 2) | 0);
+    if (d.head - d.length > cachedRows) {
+      d.head   = -(Math.random() * cachedRows / 2 | 0);
+      d.length = 6 + (Math.random() * Math.max(1, cachedRows / 2) | 0);
       d.speed  = Math.random() < 0.75 ? 1 : 2;
-      d.chars  = Array.from({ length: r + 4 }, pick);
+      d.chars  = Array.from({ length: cachedRows + 4 }, pick);
     }
   }
 
   function drawCol(d) {
-    const r = rows();
     const p = palette();
-    for (let row = 0; row < r; row++) {
+    // Оптимизация: не проходим все rows, только видимый хвост
+    const start = Math.max(0, d.head - d.length);
+    const end   = Math.min(cachedRows, d.head + 3);
+    for (let row = start; row < end; row++) {
       const dist = d.head - row;
       const y    = row * CELL;
       const ch   = d.chars[row] || ' ';
@@ -743,16 +795,25 @@ window.addEventListener('DOMContentLoaded', () => {
   }
 
   function frame(now) {
+    // ⚡ ПАУЗА если hero не виден
+    const heroVisible = window.__vis && window.__vis.hero;
+    if (!heroVisible) {
+      if (live) { live = false; cancelAnimationFrame(raf); }
+      raf = requestAnimationFrame(frame); // продолжаем проверять
+      return;
+    }
+    if (!live) { live = true; last = now; } // возобновили — сброс таймера
+    
     if (now - last >= STEP) { last = now; draw(); }
-    if (live) raf = requestAnimationFrame(frame);
+    raf = requestAnimationFrame(frame);
   }
 
-  const start = () => { if (!live && !calm) { live = true; raf = requestAnimationFrame(frame); } };
-  const stop  = () => { /* не останавливаем — мигание при скролле */ };
+  const start = () => { if (!live && !calm) { raf = requestAnimationFrame(frame); } };
+  const stop  = () => { if (live) { live = false; cancelAnimationFrame(raf); } };
 
   size();
   if (calm) { for (let i = 0; i < 30; i++) draw(); }
-  else start(); // всегда работает, не зависит от viewport
+  else start();
 
   // Принудительная перерисовка при смене темы (только при реальной смене)
   let lastThemeState = document.body.classList.contains('theme-light');
@@ -804,7 +865,7 @@ window.addEventListener('DOMContentLoaded', () => {
     container: el,
     renderer: 'svg',
     loop: true,
-    autoplay: true,
+    autoplay: false, // ⚡ контролируем вручную
     path: 'https://raw.githubusercontent.com/CakeBoxDeveloper/examples/main/Edelweiss.json',
   });
 
@@ -824,7 +885,22 @@ window.addEventListener('DOMContentLoaded', () => {
   // Разрешаем mouse-driven после скрытия лоадера
   document.addEventListener('loaderDone', function () {
     mouseEnabled = true;
+    updatePlayState(); // стартуем если hero виден
   });
+  
+  // ⚡ Управление паузой по видимости
+  function updatePlayState() {
+    const visible = window.__vis && window.__vis.hero;
+    if (!visible) {
+      anim.pause();
+      isHovering = false;
+      clearTimeout(resumeTimer);
+    } else if (mouseEnabled && !isHovering) {
+      anim.play();
+    }
+  }
+  window.addEventListener('edel:vis', updatePlayState);
+  updatePlayState();
 
   // Радиус зоны реакции вокруг центра лотти (px)
   var RADIUS = 160;
@@ -836,6 +912,7 @@ window.addEventListener('DOMContentLoaded', () => {
 
   document.addEventListener('mousemove', function (e) {
     if (!totalFrames || !mouseEnabled) return;
+    if (!window.__vis || !window.__vis.hero) return; // ⚡ skip когда !visible
     var c = getCenterOf(el);
     var dx = e.clientX - c.x;
     var dy = e.clientY - c.y;
@@ -858,7 +935,7 @@ window.addEventListener('DOMContentLoaded', () => {
         isHovering = false;
         // Плавный возврат к автоплею через 300ms
         resumeTimer = setTimeout(function () {
-          anim.play();
+          if (window.__vis && window.__vis.hero) anim.play(); // ⚡ только если виден
         }, 300);
       }
     }

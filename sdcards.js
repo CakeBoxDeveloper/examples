@@ -170,6 +170,12 @@
   /* ── Строим плитки ── */
   var tiles = [];
 
+  var flipPool = [];
+  function nextFlip() {
+    if (!flipPool.length) flipPool = Math.random() < 0.5 ? [true, false] : [false, true];
+    return flipPool.pop();
+  }
+
   for (var row = 0; row < (IS_MOBILE ? ACTUAL_ROWS : ROWS); row++) {
     for (var col = 0; col < (IS_MOBILE ? ACTUAL_COLS : COLS); col++) {
       if (!IS_MOBILE && row === 1 && (col === 1 || col === 2)) continue;
@@ -194,12 +200,15 @@
       mesh.scale.set(ts / md, ts / md, ts / md);
       scene.add(mesh);
 
+      var backRotX = PLATES[idx].rotX !== undefined ? PLATES[idx].rotX : Math.PI;
+      var showFront = nextFlip();
+
       tiles.push({
         mesh:       mesh,
         col:        col,
         row:        row,
         z:          z,
-        baseRotX:   PLATES[idx].rotX !== undefined ? PLATES[idx].rotX : Math.PI,
+        baseRotX:   showFront ? backRotX + Math.PI : backRotX,
         baseRotZ:   PLATES[idx].rotZ !== undefined ? PLATES[idx].rotZ : 0,
         phase:      Math.random() * Math.PI * 2,
         phaseRot:   (Math.random() - 0.5) * Math.PI / 18,
@@ -207,11 +216,13 @@
         tiltXPhase: Math.random() * Math.PI * 2,
         tiltYPhase: Math.random() * Math.PI * 2,
         orbitDir:   Math.random() < 0.5 ? 1 : -1,
+        showFront:  showFront,
       });
     }
   }
 
   console.log('[sdcards] Created', tiles.length, 'tiles');
+  console.log('[sdcards] лицом:', tiles.filter(function (t) { return t.showFront; }).length, 'из', tiles.length);
 
   /* ── Перекраска при смене темы (как у плиток) ── */
   function recolorAll() {
@@ -248,7 +259,19 @@
   /* ── Анимация ── */
   var lastTs = null;
   console.log('[sdcards] Starting animation loop');
+    /* ── Анимация с паузой по видимости ── */
+  var lastTs = null;
+  var rafSD = 0;
+  var liveSD = false;
+  
   function animate(ts) {
+    // ⚡ ПАУЗА если cases не виден
+    if (!window.__vis || !window.__vis.cases) {
+      if (liveSD) { liveSD = false; cancelAnimationFrame(rafSD); }
+      return;
+    }
+    if (!liveSD) { liveSD = true; lastTs = null; } // возобновили — сброс таймера
+    
     if (lastTs === null) lastTs = ts;
     var dt = Math.min(ts - lastTs, 50);
     lastTs = ts;
@@ -299,8 +322,9 @@
     }
 
     renderer.render(scene, cam);
-    requestAnimationFrame(animate);
+    rafSD = requestAnimationFrame(animate);
   }
+  rafSD = requestAnimationFrame(animate);
   requestAnimationFrame(animate);
 
 })();

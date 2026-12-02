@@ -41,22 +41,37 @@
   <section class="hero" id="hero">
     <canvas id="wireCanvas" class="wire-canvas" aria-hidden="true"></canvas>
     <canvas id="matrixCanvas" class="matrix-canvas" aria-hidden="true"></canvas>
-    <video id="heroVideoDark" class="hero__video hero__video--dark" autoplay muted loop playsinline preload="auto" aria-hidden="true">
+    <video id="heroVideoDark" class="hero__video hero__video--dark" muted loop playsinline preload="none" aria-hidden="true">
       <source src="https://github.com/CakeBoxDeveloper/examples/raw/main/Dark.webm" type="video/webm">
     </video>
-    <video id="heroVideoLight" class="hero__video hero__video--light" autoplay muted loop playsinline preload="auto" aria-hidden="true">
+    <video id="heroVideoLight" class="hero__video hero__video--light" muted loop playsinline preload="none" aria-hidden="true">
       <source src="https://github.com/CakeBoxDeveloper/examples/raw/main/Light.webm" type="video/webm">
     </video>
     <script>
-    // Управление видео-фонами при смене темы
+    // ⚡ Управление видео-фонами: загрузка только на мобиле, пауза когда не видно
     (function() {
       const videoDark = document.getElementById('heroVideoDark');
       const videoLight = document.getElementById('heroVideoLight');
+      let loaded = false;
+      
+      function isMobile() {
+        return window.innerWidth <= 860;
+      }
       
       function updateHeroVideo() {
         const isLight = document.body.classList.contains('theme-light');
+        const mobile = isMobile();
+        const heroVisible = window.__vis && window.__vis.hero;
         
-        if (window.innerWidth <= 860) {
+        if (mobile && !loaded) {
+          // Загружаем видео только на мобиле
+          if (videoDark && !videoDark.src) videoDark.load();
+          if (videoLight && !videoLight.src) videoLight.load();
+          loaded = true;
+        }
+        
+        if (mobile && heroVisible) {
+          // Играем нужное видео только когда секция видна
           if (isLight) {
             if (videoDark) videoDark.pause();
             if (videoLight) videoLight.play().catch(() => {});
@@ -64,6 +79,10 @@
             if (videoLight) videoLight.pause();
             if (videoDark) videoDark.play().catch(() => {});
           }
+        } else {
+          // Останавливаем если desktop или секция не видна
+          if (videoDark) videoDark.pause();
+          if (videoLight) videoLight.pause();
         }
       }
       
@@ -76,6 +95,9 @@
       
       // Слушаем ресайз для переключения desktop/mobile
       window.addEventListener('resize', updateHeroVideo);
+      
+      // Слушаем видимость секции hero
+      setInterval(updateHeroVideo, 500);
     })();
     </script>
     <div class="hero__vignette" aria-hidden="true"></div>

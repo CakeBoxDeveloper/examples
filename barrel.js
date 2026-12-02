@@ -198,22 +198,9 @@
     'mix-blend-mode:overlay;opacity:' + grain + ';';
 
   // Анимация покадрового «дрожания» шума
-  var grainInterval = null;
-  function startGrainAnimation() {
-    if (grainInterval) return;
-    grainInterval = setInterval(function() {
-      if (document.visibilityState !== 'visible') return;
-      var rx = Math.floor(Math.random() * 33);  // 0..32
-      var ry = Math.floor(Math.random() * 33);
-      grainLayer.style.transform = 'translate(' + (-rx) + 'px, ' + (-ry) + 'px)';
-    }, 80); // ~12 FPS
-  }
-  function stopGrainAnimation() {
-    if (grainInterval) {
-      clearInterval(grainInterval);
-      grainInterval = null;
-    }
-  }
+  // ⚡ Grain ОТКЛЮЧЁН (грузит процессор)
+  function startGrainAnimation() { /* disabled */ }
+  function stopGrainAnimation() { /* disabled */ }
 
   var CLEAR_W   = 0.12;
   var CLEAR_H   = 0.10;
@@ -294,32 +281,37 @@
   }, true);
 
   var lastHoverTarget = null;
+  var rafThrottle = 0; // ⚡ rAF throttle для mousemove
   clickLayer.addEventListener('mousemove', function(e) {
-    var c = undistort(e.clientX, e.clientY);
-    
-    clickLayer.style.pointerEvents = 'none';
-    var realTarget = document.elementFromPoint(c.x, c.y);
-    clickLayer.style.pointerEvents = 'auto';
-    
-    if (realTarget) {
-      clickLayer.style.cursor = getComputedStyle(realTarget).cursor;
-    }
-    
-    if (realTarget !== lastHoverTarget) {
-      if (lastHoverTarget) {
-        lastHoverTarget.dispatchEvent(new MouseEvent('mouseout', {
-          bubbles: true,
-          view: window
-        }));
-      }
+    if (rafThrottle) return;
+    rafThrottle = requestAnimationFrame(function() {
+      rafThrottle = 0;
+      var c = undistort(e.clientX, e.clientY);
+      
+      clickLayer.style.pointerEvents = 'none';
+      var realTarget = document.elementFromPoint(c.x, c.y);
+      clickLayer.style.pointerEvents = 'auto';
+      
       if (realTarget) {
-        realTarget.dispatchEvent(new MouseEvent('mouseover', {
-          bubbles: true,
-          view: window
-        }));
+        clickLayer.style.cursor = getComputedStyle(realTarget).cursor;
       }
-      lastHoverTarget = realTarget;
-    }
+      
+      if (realTarget !== lastHoverTarget) {
+        if (lastHoverTarget) {
+          lastHoverTarget.dispatchEvent(new MouseEvent('mouseout', {
+            bubbles: true,
+            view: window
+          }));
+        }
+        if (realTarget) {
+          realTarget.dispatchEvent(new MouseEvent('mouseover', {
+            bubbles: true,
+            view: window
+          }));
+        }
+        lastHoverTarget = realTarget;
+      }
+    });
   });
 
   clickLayer.addEventListener('wheel', function(e) {
@@ -348,7 +340,7 @@
     var vis = eff > 0 && enabled && !permanentlyDisabled && k !== 0 && isDesktop();
     overlay.style.display = vis ? '' : 'none';
     clickLayer.style.display = vis ? '' : 'none';
-    grainLayer.style.display = (vis && grain > 0) ? '' : 'none';
+    grainLayer.style.display = 'none'; // ⚡ grain отключён
     feDisp.setAttribute('scale', (fullScale * eff).toFixed(3));
   }
 
@@ -372,12 +364,10 @@
     var off = !enabled || permanentlyDisabled || k === 0 || !isDesktop();
     overlay.style.display = off ? 'none' : '';
     clickLayer.style.display = off ? 'none' : '';
-    grainLayer.style.display = (off || grain === 0) ? 'none' : '';
+    grainLayer.style.display = 'none'; // ⚡ grain отключён
     if (off) {
-      stopGrainAnimation();
       return;
     }
-    if (grain > 0) startGrainAnimation();
     else stopGrainAnimation();
 
     var mw = MAP_W;
