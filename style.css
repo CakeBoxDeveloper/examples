@@ -2128,17 +2128,62 @@ body.theme-light .case-item {
 /* ═══════════════════════
    CASES FOLDER — INTRO OVERLAY
 ═══════════════════════ */
-/* Когда intro перемещается в планшет, убираем position: absolute */
+/* Когда intro перемещается в планшет — полноэкранный оверлей */
+#tabletScreen { position: relative; }
+
 #tabletScreen .cases-folder__intro {
-  position: static !important;
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 50;
   border: none !important;
-  border-radius: 0 !important;
-  padding: 40px 30px;
-  inset: auto !important;
-  top: auto !important;
-  left: auto !important;
-  right: auto !important;
-  bottom: auto !important;
+  border-radius: 18px !important;
+  padding: 20px 22px;
+  background: var(--bg-card);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+#tabletScreen .cases-folder__intro.is-hidden { opacity: 0; pointer-events: none; }
+
+#tabletScreen .intro-content {
+  gap: 6px;
+}
+
+#tabletScreen .intro-text {
+  font-size: 0.72rem;
+  margin: 0 0 10px 0;
+  line-height: 1.5;
+}
+
+#tabletScreen .think-tree {
+  margin: 0 0 12px 0;
+  padding-left: 16px;
+  gap: 0;
+}
+
+#tabletScreen .think-tree__node {
+  padding: 5px 0;
+  gap: 10px;
+}
+
+#tabletScreen .think-tree__label {
+  font-size: 0.8rem;
+}
+
+#tabletScreen .think-tree__desc {
+  font-size: 0.7rem;
+  line-height: 1.5;
+}
+
+#tabletScreen .checkpoint {
+  margin-bottom: 10px !important;
+}
+
+#tabletScreen .checkpoint__badge {
+  font-size: 0.68rem;
+  padding: 4px 12px;
 }
 
 .cases-folder__intro {

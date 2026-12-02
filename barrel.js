@@ -13,7 +13,7 @@
 
   // Сила эффекта (0.03 едва заметно, 0.06 лёгкий, 0.12 заметный)
   var DEFAULT_K = 0.09;
-  var DEFAULT_BLUR = 0.6;    // размытие в физических пикселях
+  var DEFAULT_BLUR = 0;      // размытие краёв в физ. пикселях; 0 = выкл. Для теста: ?blur=0.6
   var DEFAULT_GRAIN = 0.05;   // непрозрачность зерна, 0 = выключено
 
   // Только Chromium: там backdrop-filter принимает url(#filter)
@@ -35,8 +35,10 @@
   var enabled = true;
   var permanentlyDisabled = false; // флаг для блокировки после низкого FPS
   var animationProgress = 0; // 0 = эффект выключен, 1 = полная сила
+  var strength = 1; // множитель силы (для смены в зависимости от секции)
   var fullScale = 1; // полная сила масштаба фильтра
   var fpsStarted = false; // флаг для запуска FPS-трекера только после анимации
+  var fpsGuardOn = new URLSearchParams(location.search).get('fpsguard') === '1'; // защита FPS по умолчанию ВЫКЛЮЧЕНА, ?fpsguard=1 включает
 
   // ── FPS-трекер ──────────────────────────────────────────
   var fpsSamples = [];
@@ -61,11 +63,15 @@
       if (now - fpsStartTime >= 3000) {
         var avgFps = fpsSamples.reduce(function (a, b) { return a + b; }, 0) / fpsSamples.length;
         
-        if (avgFps < 40) {
-          // Низкий FPS - отключаем навсегда
-          permanentlyDisabled = true;
-          EdelBarrel.off();
-          return;
+        if (avgFps < 30) {
+          if (blur > 0) {
+            blur = 0;
+            applyBlur();
+          } else {
+            permanentlyDisabled = true;
+            EdelBarrel.off();
+            return;
+          }
         }
 
         // Сбрасываем для следующего замера
@@ -85,7 +91,9 @@
 
   // ── Применение размытия с учётом DPR ────────────────────
   function applyBlur() {
-    feBlur.setAttribute('stdDeviation', (blur / (window.devicePixelRatio || 1)).toFixed(3));
+    var stdDev = (blur / (window.devicePixelRatio || 1)).toFixed(3);
+    feBlur.setAttribute('stdDeviation', stdDev);
+    feOuter.setAttribute('in', blur > 0 ? 'blurred' : 'disp');
   }
 
   // ── Генератор тайла шума ────────────────────────────────
@@ -133,12 +141,40 @@
 
   var feBlur = document.createElementNS(NS, 'feGaussianBlur');
   feBlur.setAttribute('in', 'disp');
-  feBlur.setAttribute('stdDeviation', blur);
-  applyBlur(); // применяем DPR-адаптированное размытие
+  feBlur.setAttribute('edgeMode', 'duplicate');
+  feBlur.setAttribute('result', 'blurred');
+
+  var feMask = document.createElementNS(NS, 'feImage');
+  feMask.setAttribute('preserveAspectRatio', 'none');
+  feMask.setAttribute('result', 'mask');
+
+  var feOuter = document.createElementNS(NS, 'feComposite');
+  feOuter.setAttribute('in2', 'mask');
+  feOuter.setAttribute('operator', 'in');
+  feOuter.setAttribute('result', 'outer');
+
+  var feInner = document.createElementNS(NS, 'feComposite');
+  feInner.setAttribute('in', 'SourceGraphic');
+  feInner.setAttribute('in2', 'mask');
+  feInner.setAttribute('operator', 'out');
+  feInner.setAttribute('result', 'inner');
+
+  var feMix = document.createElementNS(NS, 'feComposite');
+  feMix.setAttribute('in', 'inner');
+  feMix.setAttribute('in2', 'outer');
+  feMix.setAttribute('operator', 'arithmetic');
+  feMix.setAttribute('k1', '0');
+  feMix.setAttribute('k2', '1');
+  feMix.setAttribute('k3', '1');
+  feMix.setAttribute('k4', '0');
 
   filter.appendChild(feImg);
   filter.appendChild(feDisp);
   filter.appendChild(feBlur);
+  filter.appendChild(feMask);
+  filter.appendChild(feOuter);
+  filter.appendChild(feInner);
+  filter.appendChild(feMix);
   svg.appendChild(filter);
 
   // ── Оверлей ─────────────────────────────────────────────
@@ -181,49 +217,56 @@
     }
   }
 
-  // Функция обратного преобразования координат (только Y)
-  function undistortY(screenY) {
-    if (!enabled || permanentlyDisabled || k === 0 || !isDesktop()) return screenY;
-    
-    var H = window.innerHeight;
-    var halfH = H / 2;
-    var currentK = k * animationProgress;
-    
-    // Нормализуем координату (-1..1)
-    var y = (screenY / H) * 2 - 1;
-    
-    // Вычисляем r2 (используем только Y, т.к. X в центре)
-    var r2 = (y * y) / 2;
-    
-    // Обратное преобразование: компенсируем искажение
-    var f = -currentK * (1 - r2);
-    var distortedY = y + y * f;
-    
-    // Возвращаем в пиксели
-    return (distortedY + 1) / 2 * H;
+  var CLEAR_W = 0.30;     // ширина чистой зоны (0.30 = центральные 30% ширины)
+  var CLEAR_H = 0.55;     // высота чистой зоны (0.55 = центральные 55% высоты)
+  var FEATHER = 0.15;     // плавное нарастание искажения за пределами зоны
+  function ramp(a, c) {
+    var t = Math.min(1, Math.max(0, (a - c) / (FEATHER * 2)));
+    return t * t * (3 - 2 * t);
+  }
+  function weightX(x) { return ramp(Math.abs(x), CLEAR_W); }
+  function weightY(y) { return ramp(Math.abs(y), CLEAR_H); }
+  var MASK_EDGE = 0.01;
+  function centerMaskAlpha(x, y) {
+    var dist = Math.max(Math.abs(x) - CLEAR_W, Math.abs(y) - CLEAR_H);
+    var t = Math.min(1, Math.max(0, dist / MASK_EDGE));
+    return t * t * (3 - 2 * t);
   }
 
-  // Перехватываем клики и компенсируем искажение
+  function undistort(screenX, screenY) {
+    if (!enabled || permanentlyDisabled || k === 0 || !isDesktop()) {
+      return { x: screenX, y: screenY };
+    }
+    var W = document.documentElement.clientWidth;
+    var H = window.innerHeight;
+    var currentK = k * animationProgress * strength;
+    var x = (screenX / W) * 2 - 1;
+    var y = (screenY / H) * 2 - 1;
+    var r2 = (x * x + y * y) / 2;
+    var f = -currentK * (1 - r2);
+    return {
+      x: (x + x * f * weightX(x) + 1) / 2 * W,
+      y: (y + y * f * weightY(y) + 1) / 2 * H
+    };
+  }
+
   clickLayer.addEventListener('click', function(e) {
     e.preventDefault();
     e.stopPropagation();
     
-    // Компенсируем только Y
-    var correctedY = undistortY(e.clientY);
+    var c = undistort(e.clientX, e.clientY);
     
-    // Временно отключаем слой, чтобы найти реальный элемент
     clickLayer.style.pointerEvents = 'none';
-    var realTarget = document.elementFromPoint(e.clientX, correctedY);
+    var realTarget = document.elementFromPoint(c.x, c.y);
     clickLayer.style.pointerEvents = 'auto';
     
     if (realTarget) {
-      // Создаём синтетический клик на реальном элементе
       var syntheticEvent = new MouseEvent('click', {
         bubbles: true,
         cancelable: true,
         view: window,
-        clientX: e.clientX,
-        clientY: correctedY,
+        clientX: c.x,
+        clientY: c.y,
         screenX: e.screenX,
         screenY: e.screenY
       });
@@ -231,13 +274,12 @@
     }
   }, true);
 
-  // Также компенсируем hover
   var lastHoverTarget = null;
   clickLayer.addEventListener('mousemove', function(e) {
-    var correctedY = undistortY(e.clientY);
+    var c = undistort(e.clientX, e.clientY);
     
     clickLayer.style.pointerEvents = 'none';
-    var realTarget = document.elementFromPoint(e.clientX, correctedY);
+    var realTarget = document.elementFromPoint(c.x, c.y);
     clickLayer.style.pointerEvents = 'auto';
     
     if (realTarget !== lastHoverTarget) {
@@ -259,16 +301,17 @@
 
   // ── Применение прогресса анимации ───────────────────────
   function applyProgress() {
-    var vis = animationProgress > 0 && enabled && !permanentlyDisabled && k !== 0 && isDesktop();
+    var eff = animationProgress * strength;
+    var vis = eff > 0 && enabled && !permanentlyDisabled && k !== 0 && isDesktop();
     overlay.style.display = vis ? '' : 'none';
     clickLayer.style.display = vis ? '' : 'none';
     grainLayer.style.display = (vis && grain > 0) ? '' : 'none';
-    feDisp.setAttribute('scale', (fullScale * animationProgress).toFixed(3));
+    feDisp.setAttribute('scale', (fullScale * eff).toFixed(3));
   }
 
   // ── Запуск FPS-трекера один раз после анимации ──────────
   function startFpsOnce() {
-    if (fpsStarted || permanentlyDisabled || !enabled || !isDesktop()) return;
+    if (fpsStarted || permanentlyDisabled || !enabled || !fpsGuardOn || !isDesktop()) return;
     fpsStarted = true;
     fpsSamples = [];
     fpsStartTime = 0;
@@ -309,7 +352,7 @@
         x = (i + 0.5) / mw * 2 - 1;
         r2 = (x * x + y * y) / 2;
         f = -currentK * (1 - r2);
-        maxPx = Math.max(maxPx, Math.abs(x * f * halfW), Math.abs(y * f * halfH));
+        maxPx = Math.max(maxPx, Math.abs(x * f * weightX(x) * halfW), Math.abs(y * f * weightY(y) * halfH));
       }
     }
     fullScale = Math.max(1, maxPx * 2);
@@ -326,8 +369,8 @@
         x = (i + 0.5) / mw * 2 - 1;
         r2 = (x * x + y * y) / 2;
         f = -currentK * (1 - r2);
-        d[p++] = Math.round((0.5 + (x * f * halfW) / fullScale) * 255);
-        d[p++] = Math.round((0.5 + (y * f * halfH) / fullScale) * 255);
+        d[p++] = Math.round((0.5 + (x * f * weightX(x) * halfW) / fullScale) * 255);
+        d[p++] = Math.round((0.5 + (y * f * weightY(y) * halfH) / fullScale) * 255);
         d[p++] = 128;
         d[p++] = 255;
       }
@@ -344,7 +387,28 @@
     feImg.setAttribute('height', H);
     feImg.setAttribute('href', cv.toDataURL('image/png'));
     
-    applyBlur(); // обновляем размытие при пересборке
+    // Генерация маски для композитинга
+    var mc = document.createElement('canvas');
+    mc.width = mw; mc.height = mh;
+    var mctx = mc.getContext('2d');
+    var mimg = mctx.createImageData(mw, mh);
+    var md = mimg.data, q = 0;
+    for (j = 0; j < mh; j++) {
+      y = (j + 0.5) / mh * 2 - 1;
+      for (i = 0; i < mw; i++) {
+        x = (i + 0.5) / mw * 2 - 1;
+        md[q++] = 0; md[q++] = 0; md[q++] = 0;
+        md[q++] = Math.round(centerMaskAlpha(x, y) * 255);
+      }
+    }
+    mctx.putImageData(mimg, 0, 0);
+    feMask.setAttribute('x', 0);
+    feMask.setAttribute('y', 0);
+    feMask.setAttribute('width', W);
+    feMask.setAttribute('height', H);
+    feMask.setAttribute('href', mc.toDataURL('image/png'));
+    
+    applyBlur();
     applyProgress();
   }
 
@@ -390,11 +454,12 @@
       applyProgress();
       if (animationProgress >= 1) setTimeout(startFpsOnce, 1000);
     },
+    setStrength: function () {},
     on: function () { 
       if (!permanentlyDisabled) {
         enabled = true;
         build();
-        if (isDesktop()) {
+        if (fpsGuardOn && isDesktop()) {
           fpsSamples = [];
           fpsStartTime = 0;
           lastFrameTime = 0;
@@ -412,7 +477,11 @@
         blurDevicePx: blur,
         stdDeviationCss: blur / (window.devicePixelRatio || 1),
         mapW: MAP_W,
-        fullScale: fullScale
+        fullScale: fullScale,
+        enabled: enabled,
+        progress: animationProgress,
+        permanentlyDisabled: permanentlyDisabled,
+        fpsGuard: fpsGuardOn
       };
       console.log(o);
       return o;

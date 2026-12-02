@@ -423,7 +423,7 @@
     var introEl = screenEl.querySelector('#casesFolderIntro');
     var panel = screenEl.querySelector('.cases-folder__panel');
     
-    if (dismissBtn && introEl && panel) {
+    if (dismissBtn && introEl) {
       console.log('[tablet.js] Dismiss button found after render');
       dismissBtn.addEventListener('click', function(e) {
         console.log('[tablet.js] Dismiss button clicked');
@@ -434,8 +434,8 @@
         introEl.classList.add('is-hidden');
         setTimeout(function() {
           introEl.style.display = 'none';
-          panel.style.display = 'flex';
-          console.log('[tablet.js] Panel shown');
+          if (panel) panel.style.display = 'flex';
+          console.log('[tablet.js] Intro hidden, panel shown');
         }, 300);
       });
     }
