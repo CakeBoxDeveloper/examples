@@ -2928,3 +2928,49 @@ body.theme-light .cform__submit--yellow::after {
   content: 'ОТПРАВИТЬ СООБЩЕНИЕ';
   font-size: 0.78rem;
 }
+
+
+/* ═══════════════════════
+   LOADER
+═══════════════════════ */
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  background: transparent;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  pointer-events: all;
+  transition: opacity 0.25s ease;
+}
+
+.loader::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #060c07;
+  opacity: var(--bg-a, 1);
+}
+
+.loader.loader--day::before {
+  background: #f2f3f7;
+}
+
+.loader__lottie {
+  transition: none;
+  transform-origin: center center;
+  z-index: 1;
+  position: absolute;
+  width: 110px;
+  height: 110px;
+}
+
+.loader.is-hiding {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.loader.is-hidden {
+  display: none;
+}

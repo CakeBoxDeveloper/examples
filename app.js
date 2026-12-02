@@ -64,44 +64,32 @@
     if (dismissed) return;
     dismissed = true;
 
-    // Шаг 1: лотти вырастает до финального размера на месте hero
-    var r = heroLottie ? heroLottie.getBoundingClientRect() : null;
-    if (r) {
-      var cx = r.left + r.width  / 2;
-      var cy = r.top  + r.height / 2;
-      
-      console.log('[APP.JS] Lottie transform start at', performance.now().toFixed(2), 'ms');
-      
-      loaderLottie.style.transition =
-        'width 0.18s cubic-bezier(0.4,0,0.2,1),' +
-        'height 0.18s cubic-bezier(0.4,0,0.2,1),' +
-        'left 0.18s cubic-bezier(0.4,0,0.2,1),' +
-        'top 0.18s cubic-bezier(0.4,0,0.2,1)';
-      loaderLottie.style.width  = LARGE + 'px';
-      loaderLottie.style.height = LARGE + 'px';
-      loaderLottie.style.left   = (cx - LARGE / 2) + 'px';
-      loaderLottie.style.top    = (cy - LARGE / 2) + 'px';
-      
-      console.log('[APP.JS] Lottie transform applied at', performance.now().toFixed(2), 'ms');
-      
-      // Запускаем barrel через 250ms (после завершения анимации лотти)
-      setTimeout(function() {
-        console.log('[APP.JS] loaderGrowing dispatch at', performance.now().toFixed(2), 'ms');
-        document.dispatchEvent(new CustomEvent('loaderGrowing'));
-      }, 250);
-    }
+    var DURATION = 600;
+    function ease(t) { return t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2; }
 
-    // Шаг 2: после роста — лоадер уходит fade
-    setTimeout(function () {
+    if (heroLottie) heroLottie.style.opacity = '0';
+
+    var t0 = performance.now();
+    function frame(now) {
+      var t = Math.min(1, Math.max(0, (now - t0) / DURATION)), e = ease(t);
+      loaderLottie.style.transform = 'scale(' + (1 + e * (LARGE / SMALL - 1)) + ')';
+      loaderEl.style.setProperty('--bg-a', String(1 - e));
+      if (window.EdelBarrel) window.EdelBarrel.setProgress(e);
+      if (t < 1) { requestAnimationFrame(frame); return; }
+
+      if (heroLottie) {
+        heroLottie.style.transition = 'opacity .2s';
+        heroLottie.style.opacity = '';
+      }
+
       loaderEl.classList.add('is-hiding');
-
-      // Шаг 3: полное скрытие
       setTimeout(function () {
         loaderEl.classList.add('is-hidden');
         loaderAnim.destroy();
         document.dispatchEvent(new CustomEvent('loaderDone'));
-      }, 280);
-    }, 200);
+      }, 260);
+    }
+    requestAnimationFrame(frame);
   }
 })();
 

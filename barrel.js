@@ -35,6 +35,8 @@
   var enabled = true;
   var permanentlyDisabled = false; // флаг для блокировки после низкого FPS
   var animationProgress = 0; // 0 = эффект выключен, 1 = полная сила
+  var fullScale = 1; // полная сила масштаба фильтра
+  var fpsStarted = false; // флаг для запуска FPS-трекера только после анимации
 
   // ── FPS-трекер ──────────────────────────────────────────
   var fpsSamples = [];
@@ -249,6 +251,25 @@
     }
   });
 
+  // ── Применение прогресса анимации ───────────────────────
+  function applyProgress() {
+    var vis = animationProgress > 0 && enabled && !permanentlyDisabled && k !== 0 && isDesktop();
+    overlay.style.display = vis ? '' : 'none';
+    clickLayer.style.display = vis ? '' : 'none';
+    grainLayer.style.display = (vis && grain > 0) ? '' : 'none';
+    feDisp.setAttribute('scale', (fullScale * animationProgress).toFixed(3));
+  }
+
+  // ── Запуск FPS-трекера один раз после анимации ──────────
+  function startFpsOnce() {
+    if (fpsStarted || permanentlyDisabled || !enabled || !isDesktop()) return;
+    fpsStarted = true;
+    fpsSamples = [];
+    fpsStartTime = 0;
+    lastFrameTime = 0;
+    requestAnimationFrame(checkFPS);
+  }
+
   // ── Карта смещения ──────────────────────────────────────
   // Центр слегка «раздувается», на границе экрана смещение = 0,
   // поэтому фильтр никогда не берёт пиксели из-за края вьюпорта.
@@ -271,8 +292,8 @@
     var mh = Math.max(2, Math.round(MAP_W * H / W));
     var halfW = W / 2, halfH = H / 2;
 
-    // Применяем прогресс анимации к силе эффекта
-    var currentK = k * animationProgress;
+    // Строим карту на полной силе
+    var currentK = k;
 
     // проход 1: максимальное смещение в px → масштаб фильтра
     var maxPx = 0, x, y, r2, f, i, j;
@@ -285,7 +306,7 @@
         maxPx = Math.max(maxPx, Math.abs(x * f * halfW), Math.abs(y * f * halfH));
       }
     }
-    var scale = Math.max(1, maxPx * 2);
+    fullScale = Math.max(1, maxPx * 2);
 
     // проход 2: кодируем смещение в R (x) и G (y)
     var cv = document.createElement('canvas');
@@ -299,8 +320,8 @@
         x = (i + 0.5) / mw * 2 - 1;
         r2 = (x * x + y * y) / 2;
         f = -currentK * (1 - r2);
-        d[p++] = Math.round((0.5 + (x * f * halfW) / scale) * 255);
-        d[p++] = Math.round((0.5 + (y * f * halfH) / scale) * 255);
+        d[p++] = Math.round((0.5 + (x * f * halfW) / fullScale) * 255);
+        d[p++] = Math.round((0.5 + (y * f * halfH) / fullScale) * 255);
         d[p++] = 128;
         d[p++] = 255;
       }
@@ -316,7 +337,8 @@
     feImg.setAttribute('width', W);
     feImg.setAttribute('height', H);
     feImg.setAttribute('href', cv.toDataURL('image/png'));
-    feDisp.setAttribute('scale', scale.toFixed(3));
+    
+    applyProgress();
   }
 
   var t;
@@ -324,31 +346,6 @@
     clearTimeout(t);
     t = setTimeout(build, 150);
   });
-
-  // ── Анимация появления эффекта ──────────────────────────
-  var animationStartTime = 0;
-  var animationDuration = 0; // Мгновенное появление
-  var animating = false;
-
-  function animateIn() {
-    if (!enabled || !isDesktop() || permanentlyDisabled) return;
-    
-    console.log('[BARREL.JS] animateIn() called at', performance.now().toFixed(2), 'ms');
-    
-    // Мгновенно устанавливаем полную силу
-    animationProgress = 1;
-    build();
-    
-    console.log('[BARREL.JS] Barrel instantly applied at', performance.now().toFixed(2), 'ms');
-  }
-
-  // ── Слушаем исчезновение прелоадера ─────────────────────
-  function watchLoader() {
-    // Запускаем эффект сразу при загрузке
-    animationProgress = 1;
-    build();
-    console.log('[BARREL.JS] Barrel active from page load at', performance.now().toFixed(2), 'ms');
-  }
 
   // Отслеживание видимости вкладки
   document.addEventListener('visibilitychange', function () {
@@ -369,13 +366,10 @@
     document.body.appendChild(grainLayer);
     build();
     
-    // Запускаем наблюдение за прелоадером
-    watchLoader();
-    
-    // Запускаем FPS-трекер только если эффект включен и мы на десктопе
-    if (enabled && isDesktop() && !permanentlyDisabled) {
-      requestAnimationFrame(checkFPS);
-    }
+    // Страховка: если анимация не запустилась за 10 секунд, включаем принудительно
+    setTimeout(function () {
+      if (animationProgress === 0) window.EdelBarrel.setProgress(1);
+    }, 10000);
   }
   if (document.body) mount();
   else document.addEventListener('DOMContentLoaded', mount);
@@ -384,6 +378,11 @@
     set: function (v) { k = +v || 0; build(); },
     blur: function (v) { blur = Math.max(0, +v || 0); feBlur.setAttribute('stdDeviation', blur); },
     grain: function (v) { grain = Math.max(0, +v || 0); grainLayer.style.opacity = grain; build(); },
+    setProgress: function (p) {
+      animationProgress = Math.max(0, Math.min(1, +p || 0));
+      applyProgress();
+      if (animationProgress >= 1) startFpsOnce();
+    },
     on: function () { 
       if (!permanentlyDisabled) {
         enabled = true;
