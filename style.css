@@ -299,7 +299,7 @@ body.theme-light .hero::after {
 
 /* ── Section scroll button ── */
 .section-scroll-btn {
-  position: absolute; bottom: 0; left: 0; right: 0; z-index: 4;
+  position: absolute; bottom: 24px; left: 0; right: 0; z-index: 4;
   display: flex; align-items: center; justify-content: center;
   gap: 12px; padding: 20px var(--pg);
   border: none; font: inherit; color: var(--accent);
@@ -434,7 +434,7 @@ body.theme-light .hero__chat-icon {
   border: 1px solid var(--chat-border); border-radius: 10px;
   padding: 12px 14px; background: var(--chat-input-bg);
   font-size: 0.75rem; line-height: 1.6; color: var(--chat-text);
-  text-align: center; width: fit-content; max-width: 100%;
+  text-align: center; width: 100%; max-width: 100%;
 }
 .hero__chat-greeting p { margin: 0; }
 /* Тёмная тема: зелёный текст на полупрозрачной подложке */
@@ -641,9 +641,9 @@ body:not(.theme-light) .hero__chat-icon-btn:hover { color: #a8d8b8; }
    CASES SECTION
 ═══════════════════════ */
 .cases {
-  height: 100svh; padding: 0; background: var(--bg);
+  height: 100svh; padding: 60px 0 0 0; background: var(--bg);
   position: relative;
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
   overflow: hidden;
 }
 
