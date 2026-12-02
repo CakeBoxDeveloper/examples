@@ -388,7 +388,7 @@
     setProgress: function (p) {
       animationProgress = Math.max(0, Math.min(1, +p || 0));
       applyProgress();
-      if (animationProgress >= 1) startFpsOnce();
+      if (animationProgress >= 1) setTimeout(startFpsOnce, 1000);
     },
     on: function () { 
       if (!permanentlyDisabled) {

@@ -82,33 +82,50 @@
     if (dismissed) return;
     dismissed = true;
 
-    var DURATION = 600;
-    function ease(t) { return t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2; }
+    // прогрев barrel: слой фильтра создаётся и декодирует карту ДО старта анимации
+    if (window.EdelBarrel) window.EdelBarrel.setProgress(0.001);
 
-    if (heroLottie) heroLottie.style.opacity = '0';
+    setTimeout(run, 150);
 
-    var t0 = performance.now();
-    function frame(now) {
-      var t = Math.min(1, Math.max(0, (now - t0) / DURATION)), e = ease(t);
-      loaderLottie.style.transform = 'scale(' + (1 + e * (LARGE / SMALL - 1)) + ')';
-      loaderLottie.style.filter = loaderFilter(e);
-      loaderEl.style.setProperty('--bg-a', String(1 - e));
-      if (window.EdelBarrel) window.EdelBarrel.setProgress(e);
-      if (t < 1) { requestAnimationFrame(frame); return; }
+    function run() {
+      var hero = window.__heroLottieAnim;
 
-      if (heroLottie) {
-        heroLottie.style.transition = 'opacity .2s';
-        heroLottie.style.opacity = '';
-      }
+      loaderAnim.pause();
+      var total = loaderAnim.totalFrames || 1;
+      var f0 = loaderAnim.currentFrame || 0;
+      var fps = loaderAnim.frameRate || 30;
+      var DURATION = 600;
+      var dSec = DURATION / 1000;
+      var V0 = 3;    // скорость лоадера в прелоадере
+      var V1 = 0.5;  // скорость hero-лотти
 
-      loaderEl.classList.add('is-hiding');
-      setTimeout(function () {
-        loaderEl.classList.add('is-hidden');
-        loaderAnim.destroy();
+      function ease(t) { return t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2; }
+      function phaseAt(t) { return f0 + fps * dSec * (V0 * t + (V1 - V0) * t * t / 2); }
+
+      if (heroLottie) heroLottie.style.opacity = '0';
+
+      var t0 = performance.now();
+      function frame(now) {
+        var t = Math.min(1, Math.max(0, (now - t0) / DURATION)), e = ease(t);
+        loaderLottie.style.transform = 'scale(' + (1 + e * (LARGE / SMALL - 1)) + ')';
+        loaderLottie.style.filter = loaderFilter(e);
+        loaderEl.style.setProperty('--bg-a', String(1 - e));
+        if (window.EdelBarrel) window.EdelBarrel.setProgress(Math.max(e, 0.001));
+        var ph = phaseAt(t) % total;
+        loaderAnim.goToAndStop(ph, true);
+        if (t < 1) { requestAnimationFrame(frame); return; }
+
+        if (hero) hero.goToAndPlay(ph, true);   // тот же кадр, что у лоадера
+        if (heroLottie) { heroLottie.style.transition = 'none'; heroLottie.style.opacity = ''; }
+        loaderEl.style.visibility = 'hidden';
         document.dispatchEvent(new CustomEvent('loaderDone'));
-      }, 260);
+        setTimeout(function () {
+          loaderEl.classList.add('is-hidden');
+          loaderAnim.destroy();
+        }, 400);
+      }
+      requestAnimationFrame(frame);
     }
-    requestAnimationFrame(frame);
   }
 })();
 
@@ -790,6 +807,8 @@ window.addEventListener('DOMContentLoaded', () => {
     autoplay: true,
     path: 'https://raw.githubusercontent.com/CakeBoxDeveloper/examples/main/Edelweiss.json',
   });
+
+  window.__heroLottieAnim = anim;
 
   anim.setSpeed(0.5); // пассивная — вдвое медленнее лоадера
 

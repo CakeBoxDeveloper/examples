@@ -104,16 +104,19 @@ body.theme-light {
 ═══════════════════════ */
 .loader {
   position: fixed; inset: 0; z-index: 9000;
-  background: #060c07;
   display: flex; align-items: flex-start; justify-content: center;
   pointer-events: all;
   transition: opacity 0.25s ease;
 }
-.loader.loader--day {
-  background: #f2f3f7;
+.loader::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(6, 12, 7, var(--bg-a, 1));
+  pointer-events: none;
 }
-.loader.loader--day .loader__lottie {
-  filter: brightness(0) opacity(0.55);
+.loader--day::before {
+  background: rgba(242, 243, 247, var(--bg-a, 1));
 }
 .loader__lottie {
   position: absolute; /* позиционируем через JS */
@@ -122,10 +125,9 @@ body.theme-light {
   filter: invert(45%) sepia(15%) saturate(300%) hue-rotate(90deg) brightness(85%);
   /* transform-origin по центру — рост из центра */
   transform-origin: center center;
-  transition: width 0.18s cubic-bezier(0.4,0,0.2,1),
-              height 0.18s cubic-bezier(0.4,0,0.2,1),
-              top 0.18s cubic-bezier(0.4,0,0.2,1),
-              left 0.18s cubic-bezier(0.4,0,0.2,1);
+}
+.loader.loader--day .loader__lottie {
+  filter: brightness(0) opacity(0.55);
 }
 .loader.is-hiding { opacity: 0; pointer-events: none; }
 .loader.is-hidden { display: none; }
