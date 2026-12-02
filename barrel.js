@@ -249,6 +249,26 @@
     };
   }
 
+  clickLayer.addEventListener('mousedown', function(e) {
+    var c = undistort(e.clientX, e.clientY);
+    clickLayer.style.pointerEvents = 'none';
+    var realTarget = document.elementFromPoint(c.x, c.y);
+    clickLayer.style.pointerEvents = 'auto';
+    if (realTarget) {
+      var focusable = realTarget.closest('input, textarea, select, [contenteditable="true"]');
+      if (focusable && !focusable.disabled && !focusable.readOnly) {
+        e.preventDefault();
+        focusable.focus({preventScroll: true});
+        if ((focusable.tagName === 'INPUT' && (focusable.type === 'text' || focusable.type === 'email' || focusable.type === 'tel')) || focusable.tagName === 'TEXTAREA') {
+          if (document.activeElement !== focusable) {
+            var len = focusable.value.length;
+            focusable.setSelectionRange(len, len);
+          }
+        }
+      }
+    }
+  }, true);
+
   clickLayer.addEventListener('click', function(e) {
     e.preventDefault();
     e.stopPropagation();
@@ -281,6 +301,10 @@
     var realTarget = document.elementFromPoint(c.x, c.y);
     clickLayer.style.pointerEvents = 'auto';
     
+    if (realTarget) {
+      clickLayer.style.cursor = getComputedStyle(realTarget).cursor;
+    }
+    
     if (realTarget !== lastHoverTarget) {
       if (lastHoverTarget) {
         lastHoverTarget.dispatchEvent(new MouseEvent('mouseout', {
@@ -297,6 +321,26 @@
       lastHoverTarget = realTarget;
     }
   });
+
+  clickLayer.addEventListener('wheel', function(e) {
+    var c = undistort(e.clientX, e.clientY);
+    clickLayer.style.pointerEvents = 'none';
+    var realTarget = document.elementFromPoint(c.x, c.y);
+    clickLayer.style.pointerEvents = 'auto';
+    if (realTarget) {
+      var scrollable = realTarget;
+      while (scrollable && scrollable !== document.body) {
+        var style = getComputedStyle(scrollable);
+        var overflowY = style.overflowY;
+        if ((overflowY === 'auto' || overflowY === 'scroll') && scrollable.scrollHeight > scrollable.clientHeight) {
+          scrollable.scrollTop += e.deltaY;
+          e.preventDefault();
+          return;
+        }
+        scrollable = scrollable.parentElement;
+      }
+    }
+  }, {passive: false});
 
   // ── Применение прогресса анимации ───────────────────────
   function applyProgress() {

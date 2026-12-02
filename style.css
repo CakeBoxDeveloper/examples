@@ -70,6 +70,9 @@
   /* Block width — единая ширина для hero, cases, contact */
   --block-w: calc((100vw - 80px) / 3);
   --folder-h: calc(100svh - 160px);
+  --cstack-blur: 2px;
+  --hero-chat-h: calc(100svh - 220px);
+  --cstack-h: 470px;
 }
 
 /* ── Светлая тема ── */
@@ -337,7 +340,7 @@ body.theme-light .hero__chat-wrap {
 
 .hero__chat {
   width: 100%;
-  height: calc(100svh - 160px); max-height: 640px; min-height: 400px;
+  height: var(--hero-chat-h); max-height: 600px; min-height: 400px;
   background: transparent;
   border: none;
   border-radius: 96px;
@@ -396,7 +399,7 @@ body.theme-light .hero__chat {
 .hero__chat-body {
   flex: 1; display: flex; flex-direction: column;
   align-items: center; justify-content: center;
-  gap: 12px; padding: 20px 20px 60px; min-height: 0; text-align: center;
+  gap: 10px; padding: 24px 20px 56px; min-height: 0; text-align: center;
   position: relative;
 }
 /* Скрываем градиент футера (временно) */
@@ -864,17 +867,19 @@ body.theme-light .case-item__title { color: var(--text); }
 .cstack {
   position: relative;
   width: var(--block-w); min-width: 240px; max-width: 480px;
-  margin-inline: auto; height: 510px;
+  margin-inline: auto; height: var(--cstack-h);
 }
 .cstack__card {
-  position: absolute; top: 0; left: 0; width: 100%; height: 510px;
+  position: absolute; top: 0; left: 0; width: 100%; height: var(--cstack-h);
   border-radius: 14px; 
-  will-change: transform, opacity;
-  transition: transform 0.45s cubic-bezier(0.4,0,0.2,1), opacity 0.45s ease, box-shadow 0.45s ease;
+  will-change: transform, opacity, filter;
+  transition: transform 0.225s cubic-bezier(0.4,0,0.2,1), opacity 0.225s ease, box-shadow 0.225s ease, filter 0.225s cubic-bezier(0.4,0,0.2,1);
   box-shadow: 0 8px 32px rgba(0,0,0,0.5); 
   cursor: pointer; 
   transform-origin: top center;
-  overflow: hidden; /* скругление применяется ко всему содержимому */
+  overflow: hidden;
+  pointer-events: auto;
+  isolation: isolate;
 }
 .cstack__card .cform__wrap { 
   height: 100%; 
@@ -895,9 +900,9 @@ body.theme-light .case-item__title { color: var(--text); }
 /* donate внутри cstack — не скроллим, слайдер сам управляет */
 .cstack__card .cform--donate { overflow-y: visible; }
 
-.cstack__card[data-pos="center"] { z-index: 10; transform: translateX(0) scale(1); opacity: 1; cursor: default; box-shadow: 0 16px 48px rgba(0,0,0,0.6); }
-.cstack__card[data-pos="left"]   { z-index: 5;  transform: translateX(-120px) translateY(44px) scale(0.827); transform-origin: top center; opacity: 1; cursor: pointer; }
-.cstack__card[data-pos="right"]  { z-index: 5;  transform: translateX(120px)  translateY(44px) scale(0.827); transform-origin: top center; opacity: 1; cursor: pointer; }
+.cstack__card[data-pos="center"] { z-index: 10; transform: translateX(0) scale(1); opacity: 1; cursor: default; box-shadow: 0 16px 48px rgba(0,0,0,0.6); filter: blur(0); }
+.cstack__card[data-pos="left"]   { z-index: 5;  transform: translateX(-120px) translateY(44px) scale(0.827); transform-origin: top center; opacity: 1; cursor: pointer; filter: blur(var(--cstack-blur)); }
+.cstack__card[data-pos="right"]  { z-index: 5;  transform: translateX(120px)  translateY(44px) scale(0.827); transform-origin: top center; opacity: 1; cursor: pointer; filter: blur(var(--cstack-blur)); }
 
 /* Form */
 .cform__wrap { 
@@ -1020,9 +1025,9 @@ body.theme-light .contact__emoji {
 }
 
 .cform {
-  display: flex; flex-direction: column; gap: 16px;
+  display: flex; flex-direction: column; gap: 12px;
   background: var(--bg-card); border: none;
-  border-top: none; border-radius: 0; padding: 20px; position: relative;
+  border-top: none; border-radius: 0; padding: 16px 20px; position: relative;
 }
 /* Если есть кнопка — убираем нижний padding (кнопка сама несёт отступ) */
 .cform:has(.cform__btn-wrap) {
@@ -1199,7 +1204,7 @@ body.theme-light .cform__submit-icon { filter: brightness(0) opacity(0.75); }
 }
 .donate__cell {
   display: flex; align-items: center; justify-content: space-between;
-  gap: 8px; padding: 9px 12px;
+  gap: 8px; padding: 7px 12px;
   background: rgba(255,255,255,0.04); border: 1px solid var(--border); border-radius: var(--r);
 }
 .donate__cell--wide { grid-column: 1 / -1; }
@@ -1638,7 +1643,7 @@ body.theme-light .dl-lottie-wrap {
 /* feedbackForm — форма растягивается, textarea заполняет всё */
 #feedbackForm { flex: 1; display: flex; flex-direction: column; min-height: 0; }
 .cform__group--grow { flex: 1; display: flex; flex-direction: column; min-height: 0; }
-.cform__textarea--grow { flex: 1; resize: none; min-height: 60px; max-height: 180px; scrollbar-width: none; }
+.cform__textarea--grow { flex: 1; resize: none; min-height: 50px; max-height: 160px; scrollbar-width: none; }
 .cform__textarea--grow::-webkit-scrollbar { display: none; }
 
 /* Фикс: cform__wrap у feedback — сплошной фон без дыр */
@@ -2152,7 +2157,7 @@ body.theme-light .case-item {
 }
 
 #tabletScreen .intro-text {
-  font-size: 0.72rem;
+  font-size: 0.84rem;
   margin: 0 0 10px 0;
   line-height: 1.5;
 }
@@ -2164,16 +2169,16 @@ body.theme-light .case-item {
 }
 
 #tabletScreen .think-tree__node {
-  padding: 5px 0;
+  padding: 7px 0;
   gap: 10px;
 }
 
 #tabletScreen .think-tree__label {
-  font-size: 0.8rem;
+  font-size: 0.95rem;
 }
 
 #tabletScreen .think-tree__desc {
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   line-height: 1.5;
 }
 
@@ -2182,8 +2187,23 @@ body.theme-light .case-item {
 }
 
 #tabletScreen .checkpoint__badge {
-  font-size: 0.68rem;
-  padding: 4px 12px;
+  font-size: 0.85rem;
+  padding: 6px 16px;
+}
+
+#tabletScreen .checkpoint__badge svg {
+  width: 15px;
+  height: 15px;
+}
+
+#tabletScreen .intro-btn {
+  font-size: 0.9rem;
+  padding: 13px 20px;
+}
+
+#tabletScreen .intro-btn svg {
+  width: 17px;
+  height: 17px;
 }
 
 .cases-folder__intro {
@@ -2218,7 +2238,7 @@ body.theme-light .case-item {
 
 /* Описание */
 .intro-text {
-  font-size: 0.82rem;
+  font-size: 0.92rem;
   color: var(--text-muted);
   line-height: 1.6;
   margin: 0 0 20px 0;
@@ -2307,7 +2327,7 @@ body.theme-light .case-item {
   border-radius: 20px;
   border: 1px solid var(--border);
   background: var(--bg-card);
-  font-size: 0.7rem;
+  font-size: 0.78rem;
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -2328,7 +2348,7 @@ body.theme-light .case-item {
   gap: 8px;
   padding: 10px 20px;
   border-radius: var(--r);
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -2789,7 +2809,6 @@ body:not(.theme-light) .donate__send-btn::after {
 /* Разрешаем градиенту выходить за пределы */
 .cform__wrap,
 .cform__btn-wrap,
-.cstack__card,
 .contact-folder__page {
   overflow: visible !important;
 }
@@ -2950,10 +2969,10 @@ body.theme-light .cform__submit--yellow::after {
 
 /* Ограничиваем шиммер границами карточки */
 .cstack__card {
-  overflow: hidden !important;
+  overflow: hidden;
 }
 .cform--donate {
-  overflow: hidden !important;
+  overflow: hidden;
 }
 
 /* Градиент под кнопками - продолжение карточки */

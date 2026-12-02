@@ -457,7 +457,7 @@ window.addEventListener('DOMContentLoaded', () => {
         order = [order[1], order[2], order[0]];
       }
       applyLayout();
-      setTimeout(updateHeight, 520);
+      setTimeout(updateHeight, 260);
     });
   });
 
