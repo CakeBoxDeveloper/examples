@@ -11,11 +11,10 @@
     return;
   }
 
-  // Находим контейнер и окно
+  // Находим контейнер
   var folderEl = document.getElementById('casesFolder');
-  var introEl = document.getElementById('casesFolderIntro');
-  if (!folderEl || !introEl) {
-    console.warn('[tablet.js] Required elements not found');
+  if (!folderEl) {
+    console.warn('[tablet.js] casesFolder not found');
     return;
   }
 
@@ -66,71 +65,71 @@
     'width:' + SCREEN_W + 'px;height:' + SCREEN_H + 'px;' +
     'border-radius:18px;overflow:hidden;' +
     'background:var(--bg-card);' +
+    'padding:20px;box-sizing:border-box;' +
     'backface-visibility:hidden;pointer-events:auto;';
 
-  // Переносим intro внутрь экрана
-  console.log('[tablet.js] Moving intro into screen, current parent:', introEl.parentElement);
-  console.log('[tablet.js] Intro display:', window.getComputedStyle(introEl).display);
-  console.log('[tablet.js] Intro opacity:', window.getComputedStyle(introEl).opacity);
+  // Переносим ВЕСЬ folder внутрь screenEl (включая табы и панель)
+  console.log('[tablet.js] Moving entire folder into screen');
   
-  // Принудительно сбрасываем все positioning стили
-  introEl.style.cssText = 
-    'position: static !important;' +
-    'width: 100% !important;' +
-    'height: 100% !important;' +
-    'border-radius: 0 !important;' +
-    'border: none !important;' +
-    'display: flex !important;' +
-    'opacity: 1 !important;' +
-    'inset: auto !important;' +
-    'top: auto !important;' +
-    'left: auto !important;' +
-    'right: auto !important;' +
-    'bottom: auto !important;' +
-    'padding: 40px 30px;' +
-    'background: var(--bg-card);' +
-    'align-items: center;' +
-    'justify-content: center;';
+  // Сохраняем родителя folder
+  var casesSection = folderEl.parentElement;
   
-  introEl.classList.remove('is-hidden');
+  // Клонируем содержимое folder
+  var folderContent = folderEl.innerHTML;
   
-  screenEl.appendChild(introEl);
-  
-  console.log('[tablet.js] Intro moved, new parent:', introEl.parentElement);
-  console.log('[tablet.js] Intro children count:', introEl.children.length);
-  console.log('[tablet.js] Intro first child:', introEl.children[0]);
-  console.log('[tablet.js] Intro computed styles:', {
-    display: window.getComputedStyle(introEl).display,
-    width: window.getComputedStyle(introEl).width,
-    height: window.getComputedStyle(introEl).height,
-    opacity: window.getComputedStyle(introEl).opacity,
-    visibility: window.getComputedStyle(introEl).visibility
-  });
-
-  /* ── Обработчик кнопки "ОТКРЫТЬ ПРОЕКТЫ" ── */
-  // Ищем кнопку внутри intro (она была перенесена вместе с ним)
-  var dismissBtn = introEl.querySelector('#casesFolderIntroDismiss') || document.getElementById('casesFolderIntroDismiss');
-  if (dismissBtn) {
-    console.log('[tablet.js] Dismiss button found:', dismissBtn);
-    dismissBtn.addEventListener('click', function(e) {
-      console.log('[tablet.js] Dismiss button clicked');
-      e.preventDefault();
-      e.stopPropagation();
-      introEl.classList.add('is-hidden');
-      setTimeout(function() {
-        introEl.style.display = 'none';
-      }, 300);
-    });
-  } else {
-    console.warn('[tablet.js] Dismiss button not found! Trying querySelector...');
-    // Последняя попытка — ищем по классу
-    var allButtons = introEl.querySelectorAll('button');
-    console.log('[tablet.js] All buttons in intro:', allButtons);
-  }
-
-  // Вставляем stage в folder
+  // Очищаем folder и заменяем на stage
   folderEl.innerHTML = '';
   folderEl.appendChild(stage);
+  
+  // Вставляем содержимое в screenEl
+  screenEl.innerHTML = folderContent;
+  
+  console.log('[tablet.js] Folder content moved to screen');
+
+  // ── Логика переключения табов ──
+  var tabs = screenEl.querySelectorAll('.cases-folder__tab');
+  var pages = screenEl.querySelectorAll('.cases-folder__page');
+  
+  tabs.forEach(function(tab) {
+    tab.addEventListener('click', function() {
+      var idx = parseInt(tab.getAttribute('data-idx'), 10);
+      
+      // Убираем активный класс у всех табов и страниц
+      tabs.forEach(function(t) { t.classList.remove('is-active'); });
+      pages.forEach(function(p) { p.classList.remove('is-active'); });
+      
+      // Добавляем активный класс к выбранному табу и странице
+      tab.classList.add('is-active');
+      if (pages[idx]) {
+        pages[idx].classList.add('is-active');
+      }
+      
+      console.log('[tablet.js] Tab switched to:', idx);
+    });
+  });
+
+  // ── Обработчики для кнопок "СМОТРЕТЬ" ──
+  var caseButtons = screenEl.querySelectorAll('.case-item__btn');
+  caseButtons.forEach(function(btn) {
+    btn.addEventListener('click', function(e) {
+      e.preventDefault();
+      var onclick = btn.getAttribute('onclick');
+      if (onclick) {
+        // Извлекаем URL из onclick="window.location.href='...'"
+        var match = onclick.match(/window\.location\.href\s*=\s*['"]([^'"]+)['"]/);
+        if (match && match[1]) {
+          window.location.href = match[1];
+          console.log('[tablet.js] Navigating to:', match[1]);
+        }
+      }
+    });
+  });
+
+  // ── Убираем градиент фейдаута для ПК ──
+  var fadeTop = screenEl.querySelectorAll('.cases__fade-top');
+  var fadeBot = screenEl.querySelectorAll('.cases__fade-bot');
+  fadeTop.forEach(function(el) { el.style.display = 'none'; });
+  fadeBot.forEach(function(el) { el.style.display = 'none'; });
 
   /* ── Рендереры ── */
   var gl = new THREE.WebGLRenderer({ alpha: true, antialias: true });
@@ -417,6 +416,30 @@
   var screenObj = new THREE.CSS3DObject(screenEl);
   screenObj.position.z = FRONT + 2;
   cssTablet.add(screenObj);
+  
+  /* ── Обработчик кнопки "ОТКРЫТЬ ПРОЕКТЫ" (после добавления в DOM) ── */
+  setTimeout(function() {
+    var dismissBtn = screenEl.querySelector('#casesFolderIntroDismiss');
+    var introEl = screenEl.querySelector('#casesFolderIntro');
+    var panel = screenEl.querySelector('.cases-folder__panel');
+    
+    if (dismissBtn && introEl && panel) {
+      console.log('[tablet.js] Dismiss button found after render');
+      dismissBtn.addEventListener('click', function(e) {
+        console.log('[tablet.js] Dismiss button clicked');
+        e.preventDefault();
+        e.stopPropagation();
+        
+        // Скрываем intro
+        introEl.classList.add('is-hidden');
+        setTimeout(function() {
+          introEl.style.display = 'none';
+          panel.style.display = 'flex';
+          console.log('[tablet.js] Panel shown');
+        }, 300);
+      });
+    }
+  }, 100);
 
   /* ── Смена темы ── */
   function updateTheme() {

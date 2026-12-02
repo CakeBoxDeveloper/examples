@@ -13,6 +13,8 @@
 
   // Сила эффекта (0.03 едва заметно, 0.06 лёгкий, 0.12 заметный)
   var DEFAULT_K = 0.09;
+  var DEFAULT_BLUR = 0.4;
+  var DEFAULT_GRAIN = 0.05;   // непрозрачность зерна, 0 = выключено
 
   // Только Chromium: там backdrop-filter принимает url(#filter)
   var brands = (navigator.userAgentData && navigator.userAgentData.brands) || [];
@@ -20,12 +22,16 @@
   if (!isChromium) return;
 
   var MIN_WIDTH = 900;       // минимальная ширина окна
-  var MAP_W = 256;           // ширина карты смещения (растягивается на экран)
+  var MAP_W = 1024;          // ширина карты смещения (растягивается на экран)
   var NS = 'http://www.w3.org/2000/svg';
   var ID = 'edel-barrel-filter';
 
   var param = parseFloat(new URLSearchParams(location.search).get('barrel'));
   var k = isNaN(param) ? DEFAULT_K : param;
+  var blurParam = parseFloat(new URLSearchParams(location.search).get('blur'));
+  var blur = isNaN(blurParam) ? DEFAULT_BLUR : blurParam;
+  var grainParam = parseFloat(new URLSearchParams(location.search).get('grain'));
+  var grain = isNaN(grainParam) ? DEFAULT_GRAIN : grainParam;
   var enabled = true;
   var permanentlyDisabled = false; // флаг для блокировки после низкого FPS
   var animationProgress = 0; // 0 = эффект выключен, 1 = полная сила
@@ -75,6 +81,26 @@
            window.innerWidth >= MIN_WIDTH;
   }
 
+  // ── Генератор тайла шума ────────────────────────────────
+  function makeNoiseTile() {
+    var size = 64;
+    var cv = document.createElement('canvas');
+    cv.width = size;
+    cv.height = size;
+    var ctx = cv.getContext('2d');
+    var img = ctx.createImageData(size, size);
+    var d = img.data;
+    for (var i = 0; i < d.length; i += 4) {
+      var gray = Math.floor(Math.random() * 256);
+      d[i] = gray;
+      d[i + 1] = gray;
+      d[i + 2] = gray;
+      d[i + 3] = 255;
+    }
+    ctx.putImageData(img, 0, 0);
+    return cv.toDataURL('image/png');
+  }
+
   // ── SVG-фильтр ──────────────────────────────────────────
   var svg = document.createElementNS(NS, 'svg');
   svg.setAttribute('aria-hidden', 'true');
@@ -96,9 +122,15 @@
   feDisp.setAttribute('in2', 'map');
   feDisp.setAttribute('xChannelSelector', 'R');
   feDisp.setAttribute('yChannelSelector', 'G');
+  feDisp.setAttribute('result', 'disp');
+
+  var feBlur = document.createElementNS(NS, 'feGaussianBlur');
+  feBlur.setAttribute('in', 'disp');
+  feBlur.setAttribute('stdDeviation', blur);
 
   filter.appendChild(feImg);
   filter.appendChild(feDisp);
+  filter.appendChild(feBlur);
   svg.appendChild(filter);
 
   // ── Оверлей ─────────────────────────────────────────────
@@ -113,6 +145,33 @@
   clickLayer.setAttribute('aria-hidden', 'true');
   clickLayer.style.cssText =
     'position:fixed;inset:0;z-index:9501;pointer-events:auto;';
+
+  // ── Слой анимированного зерна ───────────────────────────
+  var noiseTile = makeNoiseTile();
+  var grainLayer = document.createElement('div');
+  grainLayer.setAttribute('aria-hidden', 'true');
+  grainLayer.style.cssText =
+    'position:fixed;inset:-32px;z-index:9502;pointer-events:none;' +
+    'background-image:url(' + noiseTile + ');background-size:64px 64px;' +
+    'mix-blend-mode:overlay;opacity:' + grain + ';';
+
+  // Анимация покадрового «дрожания» шума
+  var grainInterval = null;
+  function startGrainAnimation() {
+    if (grainInterval) return;
+    grainInterval = setInterval(function() {
+      if (document.visibilityState !== 'visible') return;
+      var rx = Math.floor(Math.random() * 33);  // 0..32
+      var ry = Math.floor(Math.random() * 33);
+      grainLayer.style.transform = 'translate(' + (-rx) + 'px, ' + (-ry) + 'px)';
+    }, 80); // ~12 FPS
+  }
+  function stopGrainAnimation() {
+    if (grainInterval) {
+      clearInterval(grainInterval);
+      grainInterval = null;
+    }
+  }
 
   // Функция обратного преобразования координат (только Y)
   function undistortY(screenY) {
@@ -200,7 +259,13 @@
     var off = !enabled || permanentlyDisabled || k === 0 || !isDesktop();
     overlay.style.display = off ? 'none' : '';
     clickLayer.style.display = off ? 'none' : '';
-    if (off) return;
+    grainLayer.style.display = (off || grain === 0) ? 'none' : '';
+    if (off) {
+      stopGrainAnimation();
+      return;
+    }
+    if (grain > 0) startGrainAnimation();
+    else stopGrainAnimation();
 
     var mw = MAP_W;
     var mh = Math.max(2, Math.round(MAP_W * H / W));
@@ -234,23 +299,6 @@
         x = (i + 0.5) / mw * 2 - 1;
         r2 = (x * x + y * y) / 2;
         f = -currentK * (1 - r2);
-        d[p++] = Math.round((0.5 + (x * f * halfW) / scale) * 255);
-        d[p++] = Math.round((0.5 + (y * f * halfH) / scale) * 255);
-        d[p++] = 128;
-        d[p++] = 255;
-      }
-    }
-    ctx.putImageData(img, 0, 0);
-    cv.width = mw; cv.height = mh;
-    var ctx = cv.getContext('2d');
-    var img = ctx.createImageData(mw, mh);
-    var d = img.data, p = 0;
-    for (j = 0; j < mh; j++) {
-      y = (j + 0.5) / mh * 2 - 1;
-      for (i = 0; i < mw; i++) {
-        x = (i + 0.5) / mw * 2 - 1;
-        r2 = (x * x + y * y) / 2;
-        f = -k * (1 - r2);
         d[p++] = Math.round((0.5 + (x * f * halfW) / scale) * 255);
         d[p++] = Math.round((0.5 + (y * f * halfH) / scale) * 255);
         d[p++] = 128;
@@ -308,6 +356,9 @@
       fpsSamples = [];
       fpsStartTime = 0;
       lastFrameTime = 0;
+      if (enabled && isDesktop() && grain > 0) startGrainAnimation();
+    } else {
+      stopGrainAnimation();
     }
   });
 
@@ -315,6 +366,7 @@
     document.body.appendChild(svg);
     document.body.appendChild(overlay);
     document.body.appendChild(clickLayer);
+    document.body.appendChild(grainLayer);
     build();
     
     // Запускаем наблюдение за прелоадером
@@ -330,6 +382,8 @@
 
   window.EdelBarrel = {
     set: function (v) { k = +v || 0; build(); },
+    blur: function (v) { blur = Math.max(0, +v || 0); feBlur.setAttribute('stdDeviation', blur); },
+    grain: function (v) { grain = Math.max(0, +v || 0); grainLayer.style.opacity = grain; build(); },
     on: function () { 
       if (!permanentlyDisabled) {
         enabled = true;
