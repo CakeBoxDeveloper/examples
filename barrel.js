@@ -11,8 +11,7 @@
 (function () {
   'use strict';
 
-  // Сила эффекта (0.03 едва заметно, 0.06 лёгкий, 0.12 заметный)
-  var DEFAULT_K = 0.09;
+  var DEFAULT_K = 0.12;   // 0.03 едва заметно, 0.09 лёгкий, 0.15 заметный, 0.20 сильный
   var DEFAULT_BLUR = 0;      // размытие краёв в физ. пикселях; 0 = выкл. Для теста: ?blur=0.6
   var DEFAULT_GRAIN = 0.05;   // непрозрачность зерна, 0 = выключено
 
@@ -35,7 +34,6 @@
   var enabled = true;
   var permanentlyDisabled = false; // флаг для блокировки после низкого FPS
   var animationProgress = 0; // 0 = эффект выключен, 1 = полная сила
-  var strength = 1; // множитель силы (для смены в зависимости от секции)
   var fullScale = 1; // полная сила масштаба фильтра
   var fpsStarted = false; // флаг для запуска FPS-трекера только после анимации
   var fpsGuardOn = new URLSearchParams(location.search).get('fpsguard') === '1'; // защита FPS по умолчанию ВЫКЛЮЧЕНА, ?fpsguard=1 включает
@@ -217,15 +215,16 @@
     }
   }
 
-  var CLEAR_W = 0.30;     // ширина чистой зоны (0.30 = центральные 30% ширины)
-  var CLEAR_H = 0.55;     // высота чистой зоны (0.55 = центральные 55% высоты)
-  var FEATHER = 0.15;     // плавное нарастание искажения за пределами зоны
-  function ramp(a, c) {
-    var t = Math.min(1, Math.max(0, (a - c) / (FEATHER * 2)));
+  var CLEAR_W   = 0.12;
+  var CLEAR_H   = 0.10;
+  var FEATHER_X = 0.65;
+  var FEATHER_Y = 0.90;
+  function ramp(a, c, width) {
+    var t = Math.min(1, Math.max(0, (a - c) / width));
     return t * t * (3 - 2 * t);
   }
-  function weightX(x) { return ramp(Math.abs(x), CLEAR_W); }
-  function weightY(y) { return ramp(Math.abs(y), CLEAR_H); }
+  function weightX(x) { return ramp(Math.abs(x), CLEAR_W, FEATHER_X); }
+  function weightY(y) { return ramp(Math.abs(y), CLEAR_H, FEATHER_Y); }
   var MASK_EDGE = 0.01;
   function centerMaskAlpha(x, y) {
     var dist = Math.max(Math.abs(x) - CLEAR_W, Math.abs(y) - CLEAR_H);
@@ -239,7 +238,7 @@
     }
     var W = document.documentElement.clientWidth;
     var H = window.innerHeight;
-    var currentK = k * animationProgress * strength;
+    var currentK = k * animationProgress;
     var x = (screenX / W) * 2 - 1;
     var y = (screenY / H) * 2 - 1;
     var r2 = (x * x + y * y) / 2;
@@ -301,7 +300,7 @@
 
   // ── Применение прогресса анимации ───────────────────────
   function applyProgress() {
-    var eff = animationProgress * strength;
+    var eff = animationProgress;
     var vis = eff > 0 && enabled && !permanentlyDisabled && k !== 0 && isDesktop();
     overlay.style.display = vis ? '' : 'none';
     clickLayer.style.display = vis ? '' : 'none';
@@ -454,7 +453,6 @@
       applyProgress();
       if (animationProgress >= 1) setTimeout(startFpsOnce, 1000);
     },
-    setStrength: function () {},
     on: function () { 
       if (!permanentlyDisabled) {
         enabled = true;
