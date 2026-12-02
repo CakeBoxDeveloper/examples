@@ -419,7 +419,7 @@
     @media (max-width: 640px) {
       .timeline-status {
         padding: 24px 16px;
-        gap: 0;
+        gap: 16px;
       }
 
       .timeline-status__date-bubble {
@@ -448,34 +448,27 @@
         grid-template-columns: repeat(2, 1fr);
       }
       .tech__cell:nth-child(3n) { border-right: 1px solid var(--border-accent); }
-      .tech__cell:nth-child(even) { border-right: none; }
+      .tech__cell:nth-child(2n) { border-right: none; }
       .tech__cell:nth-last-child(-n+2) { border-bottom: none; }
       
-      /* Timeline status остаётся горизонтальным на мобильных */
       .timeline-status {
-        padding: 16px 12px;
-        gap: 8px;
+        flex-direction: column;
+        gap: 16px;
+        padding: 20px 16px;
       }
 
       .timeline-status__date-bubble {
-        padding: 6px 10px;
-        font-size: 0.6rem;
-        min-width: auto;
+        width: auto;
+        text-align: center;
       }
 
       .timeline-status__center {
-        flex: 1;
-        min-width: 0;
+        width: 100%;
+        order: -1;
       }
 
       .timeline-status__line {
-        min-width: 20px;
-      }
-      
-      .timeline-status__badge {
-        padding: 5px 10px;
-        font-size: 0.58rem;
-        white-space: nowrap;
+        min-width: 40px;
       }
       
       /* Все картинки по центру на мобильных */
