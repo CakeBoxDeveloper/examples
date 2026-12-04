@@ -963,13 +963,13 @@ body.theme-light .cform__header {
 .cform__header--yellow {
   background: var(--bg-card);
   border-bottom: none;
-  border-radius: 14px 14px 0 0; /* Явное скругление */
+  border-radius: var(--r-card) var(--r-card) 0 0;
 }
 body.theme-light .cform__header--green,
 body.theme-light .cform__header--yellow {
   background: #e4e5ec;
   border-bottom: none;
-  border-radius: 14px 14px 0 0; /* Явное скругление в светлой теме */
+  border-radius: var(--r-card) var(--r-card) 0 0;
 }
 /* Светлая тема: donate */
 body.theme-light .donate__cell {

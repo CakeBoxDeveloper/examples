@@ -960,11 +960,31 @@
   new MutationObserver(theme).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 
   var last = 0;
+  var isMobile = function() { return window.innerWidth <= 860; };
+  
+  function getTextureSource() {
+    if (!isMobile()) return bg;
+    // На мобильных берём активное видео
+    var isLight = document.body.classList.contains('theme-light');
+    var videoId = isLight ? 'heroVideoLight' : 'heroVideoDark';
+    var video = document.getElementById(videoId);
+    if (video && video.readyState >= 2) return video;
+    return null; // Fallback: без текстуры
+  }
+  
   function frame(now) {
     if (dirty || now - last >= 48) {
       last = now;
       dirty = false;
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bg);
+      
+      var source = getTextureSource();
+      if (source) {
+        try {
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
+        } catch (e) {
+          // SecurityError или видео не готово — рисуем без текстуры (тонировка фона)
+        }
+      }
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
     requestAnimationFrame(frame);
