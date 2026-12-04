@@ -841,6 +841,8 @@ window.addEventListener('DOMContentLoaded', () => {
 
   function start() {
     if (live || calm) return;
+    // ⚡ Не запускать на мобильных
+    if (window.innerWidth <= 860) return;
     const heroVisible = window.__vis && window.__vis.hero;
     const tabVisible = document.visibilityState === 'visible';
     if (!heroVisible || !tabVisible) return;
