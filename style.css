@@ -219,14 +219,19 @@ body.theme-light .section-scroll-btn { color: var(--text); }
   display: none;
   opacity: 0;
   transition: opacity 0.6s ease;
+  transform: translateZ(0);
+  will-change: opacity;
+  background-color: #0a0a0a;
 }
 
 .hero__video--dark {
   display: none;
+  background-color: #0a0a0a;
 }
 
 .hero__video--light {
   display: none;
+  background-color: #f0f1f5;
 }
 
 /* Показываем тёмное видео в тёмной теме на мобильных */
@@ -237,6 +242,7 @@ body.theme-light .section-scroll-btn { color: var(--text); }
   
   .hero__video {
     display: block;
+    transition: none;
   }
   
   body:not(.theme-light) .hero__video--dark {
@@ -267,6 +273,11 @@ body.theme-light .section-scroll-btn { color: var(--text); }
   position: relative;
   padding-top: 48px; padding-bottom: 48px;
   background: var(--bg);
+  background-color: #0a0a0a;
+}
+/* Светлая тема hero background */
+body.theme-light .hero {
+  background-color: #f0f1f5;
 }
 /* Fade-out внизу hero — скрывает нижний край матрицы */
 .hero::after {
@@ -1051,39 +1062,43 @@ body.theme-light .contact__emoji {
 .cform__checks { display: flex; flex-wrap: wrap; gap: 8px; }
 .cform__check {
   display: flex; align-items: center; gap: 8px; padding: 8px 14px;
-  border: 2px solid var(--border-accent); 
+  border: 1px solid var(--border); 
   border-radius: var(--r); 
   cursor: pointer;
-  transition: border-color 0.18s, background 0.18s, color 0.18s;
+  transition: border-color 0.15s, background 0.15s, color 0.15s;
   font-size: 0.82rem; 
   color: var(--text-muted); 
   user-select: none;
   background: transparent;
-  position: relative; /* Для корректного отображения */
+  position: relative;
 }
 
 /* Тёмная тема */
 body:not(.theme-light) .cform__check {
-  border: 1px solid var(--border);
+  border-color: var(--border);
   background: transparent;
   color: #88aa8e;
 }
 body:not(.theme-light) .cform__check:has(input:checked) { 
-  border-color: rgb(39, 70, 48);
-  background: rgb(39, 70, 48);
-  color: #88aa8e;
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--bg);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
 /* Светлая тема */
 body.theme-light .cform__check {
-  border: 1px solid var(--border);
+  border-color: var(--border);
   background: transparent;
   color: #666;
 }
 body.theme-light .cform__check:has(input:checked) {
-  background: #888;
-  border-color: #888;
-  color: #f2f3f7;
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--bg);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
 .cform__check input { display: none; }
@@ -1152,6 +1167,15 @@ body.theme-light .cform__textarea:focus { border-color: rgba(0, 0, 0, 0.3); }
 }
 body.theme-light .cform__check-icon {
   filter: brightness(0) opacity(0.45);
+}
+/* Выбранная кнопка — иконка цвета фона страницы */
+body:not(.theme-light) .cform__check:has(input:checked) .cform__check-icon {
+  filter: brightness(0);
+  opacity: 1;
+}
+body.theme-light .cform__check:has(input:checked) .cform__check-icon {
+  filter: brightness(0) invert(1);
+  opacity: 1;
 }
 
 /* Input с иконкой справа */
@@ -1812,11 +1836,11 @@ body.theme-light .case-item {
     align-items: center; justify-content: center;
   }
   .hero__center {
-    width: var(--block-w); max-width: var(--block-w);
+    width: calc(var(--block-w) * 0.95); max-width: calc(var(--block-w) * 0.95);
     min-width: 0; padding-inline: 0; flex: none;
   }
   .hero__chat {
-    height: calc(100svh - 180px); min-height: 360px; max-height: none;
+    height: calc((100svh - 180px) * 0.95); min-height: calc(360px * 0.95); max-height: none;
   }
   /* Тулбар — убираем scaleX, был кривой на мобиле */
   .hero__chat-box {
@@ -1917,6 +1941,11 @@ body.theme-light .case-item {
     box-shadow: inset 1px 0 0 var(--border-accent), inset -1px 0 0 var(--border-accent), inset 0 1px 0 var(--border-accent);
     margin-bottom: -1px;
     padding-bottom: 14px;
+  }
+
+  /* Светлая тема — серые табы */
+  body.theme-light .contact-folder__tab.is-active {
+    box-shadow: inset 1px 0 0 rgba(0,0,0,0.2), inset -1px 0 0 rgba(0,0,0,0.2), inset 0 1px 0 rgba(0,0,0,0.2);
   }
 
   /* Кнопки отправки — без закруглений, без фона */
@@ -2053,8 +2082,8 @@ body.theme-light .case-item {
     border-color: rgba(0, 0, 0, 0.15);
   }
   body.theme-light .contact-folder__tab.is-active {
-    background: rgba(255, 255, 255, 0.7) !important;
-    border-color: rgba(0, 0, 0, 0.25) !important;
+    background: rgba(255, 255, 255, 0.7);
+    border-color: rgba(0, 0, 0, 0.25);
   }
   .contact-folder__tab-icon {
     width: 18px; height: 18px; flex-shrink: 0; object-fit: contain;
@@ -2076,24 +2105,28 @@ body.theme-light .case-item {
   }
   .contact-folder__tab.is-active .contact-folder__tab-label { max-width: 160px; opacity: 1; }
 
-  /* Чекбоксы категорий и мессенджеров — frosted glass */
+  /* Чекбоксы категорий и мессенджеров — эффект дырки */
   .contact-folder__page .cform__check {
-    background: rgba(77, 175, 106, 0.1) !important;
-    border: 1px solid rgba(77, 175, 106, 0.25) !important;
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--border);
+    background: transparent;
   }
   .contact-folder__page .cform__check:has(input:checked) {
-    background: rgba(77, 175, 106, 0.18) !important;
-    border-color: rgba(77, 175, 106, 0.4) !important;
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--bg);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
   body.theme-light .contact-folder__page .cform__check {
-    background: rgba(255, 255, 255, 0.5) !important;
-    border: 1px solid rgba(0, 0, 0, 0.15) !important;
+    border: 1px solid rgba(0, 0, 0, 0.15);
+    background: transparent;
   }
   body.theme-light .contact-folder__page .cform__check:has(input:checked) {
-    background: rgba(255, 255, 255, 0.7) !important;
-    border-color: rgba(0, 0, 0, 0.25) !important;
+    background: var(--text);
+    border-color: var(--text);
+    color: var(--bg);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
 
   /* ── Панель — простая обводка вместо glass-shadow ── */
@@ -2105,6 +2138,7 @@ body.theme-light .case-item {
   }
   body.theme-light .contact-folder__panel {
     border-color: rgba(0,0,0,0.15);
+    background: #e4e4e4;
   }
   .contact-folder__page { display: none; flex-direction: column; flex: 1; min-height: 0; }
   .contact-folder__page.is-active { display: flex; }
@@ -2125,18 +2159,6 @@ body.theme-light .case-item {
   /* Убираем border-radius у cform__header внутри folder */
   .contact-folder__page .cform__header {
     border-radius: 0;
-  }
-
-  /* Светлая тема — серые табы и панель */
-  body.theme-light .contact-folder__tab {
-    background: #e4e4e4;
-  }
-  body.theme-light .contact-folder__tab.is-active {
-    background: #e4e4e4;
-  }
-  body.theme-light .contact-folder__panel {
-    background: #e4e4e4;
-    border-color: #d0d0d0;
   }
 }
 
@@ -3068,4 +3090,82 @@ body.theme-light .cform__submit--yellow::after {
   80% { transform: translate(-19px, -24px); }
   90% { transform: translate(-8px, -17px); }
   100% { transform: translate(-28px, -11px); }
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════
+   GLASS CARDS (experimental)
+   
+   Лёгкий CSS-вариант стеклянного эффекта для карточек.
+   Удалить этот блок целиком чтобы откатить изменения.
+═══════════════════════════════════════════════════════════════════ */
+
+/* ── Общие стили стекла ── */
+.contact-folder__panel,
+.cstack__card,
+.card {
+  background: linear-gradient(
+    135deg,
+    rgba(77, 175, 106, 0.06) 0%,
+    rgba(255, 255, 255, 0.05) 100%
+  );
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 0 0 18px rgba(255, 255, 255, 0.05),
+    0 8px 32px rgba(0, 0, 0, 0.3);
+}
+
+/* Светлая тема — мягче */
+body.theme-light .contact-folder__panel,
+body.theme-light .cstack__card,
+body.theme-light .card {
+  background: rgba(255, 255, 255, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow: 
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 0 12px rgba(255, 255, 255, 0.3),
+    0 4px 16px rgba(0, 0, 0, 0.1),
+    0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+
+/* Мобильные — только один контейнер с backdrop-filter */
+@media (max-width: 860px) {
+  .contact-folder__panel {
+    backdrop-filter: blur(12px) saturate(140%);
+    -webkit-backdrop-filter: blur(12px) saturate(140%);
+  }
+  
+  .cform__check,
+  .contact-folder__tab {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+/* ── Градиентный подсвет за карточками (опционально) ── */
+.contact-folder {
+  position: relative;
+}
+.contact-folder::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(77, 175, 106, 0.08) 0%,
+    transparent 60%
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
+body.theme-light .contact-folder::before {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(0, 0, 0, 0.03) 0%,
+    transparent 60%
+  );
 }

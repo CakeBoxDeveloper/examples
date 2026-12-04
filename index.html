@@ -7,7 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/31a84ffdfe125dd9756dadd19d72da85ce18bd6a/EdelFav.svg" />
   <!-- Скролл в топ до рендера — убирает восстановление позиции браузером -->
   <script>history.scrollRestoration='manual';window.scrollTo(0,0);</script>
-  <link rel="stylesheet" href="style.css?v=125" />
+  <link rel="stylesheet" href="style.css?v=126" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
@@ -48,20 +48,31 @@
       <source src="https://github.com/CakeBoxDeveloper/examples/raw/main/Light.webm" type="video/webm">
     </video>
     <script>
-    // ⚡ Управление видео-фонами: загрузка только на мобиле, пауза когда не видно
+    // ⚡ Управление видео-фонами: IntersectionObserver + отложенная пауза
     (function() {
       const videoDark = document.getElementById('heroVideoDark');
       const videoLight = document.getElementById('heroVideoLight');
+      const hero = document.getElementById('hero');
       let loaded = false;
+      let pauseTimeout = null;
+      let isHeroVisible = false;
       
       function isMobile() {
         return window.innerWidth <= 860;
       }
       
-      function updateHeroVideo() {
+      function getCurrentVideo() {
         const isLight = document.body.classList.contains('theme-light');
+        return isLight ? videoLight : videoDark;
+      }
+      
+      function getInactiveVideo() {
+        const isLight = document.body.classList.contains('theme-light');
+        return isLight ? videoDark : videoLight;
+      }
+      
+      function updateHeroVideo() {
         const mobile = isMobile();
-        const heroVisible = window.__vis && window.__vis.hero;
         
         if (mobile && !loaded) {
           // Загружаем видео только на мобиле
@@ -70,34 +81,68 @@
           loaded = true;
         }
         
-        if (mobile && heroVisible) {
-          // Играем нужное видео только когда секция видна
-          if (isLight) {
-            if (videoDark) videoDark.pause();
-            if (videoLight) videoLight.play().catch(() => {});
-          } else {
-            if (videoLight) videoLight.pause();
-            if (videoDark) videoDark.play().catch(() => {});
-          }
-        } else {
-          // Останавливаем если desktop или секция не видна
+        if (!mobile) {
+          // На десктопе останавливаем оба
           if (videoDark) videoDark.pause();
           if (videoLight) videoLight.pause();
+          return;
         }
+        
+        const activeVideo = getCurrentVideo();
+        const inactiveVideo = getInactiveVideo();
+        
+        // Останавливаем неактивное видео для темы
+        if (inactiveVideo) inactiveVideo.pause();
+        
+        if (isHeroVisible) {
+          // Hero виден: отменяем отложенную паузу и запускаем
+          if (pauseTimeout) {
+            clearTimeout(pauseTimeout);
+            pauseTimeout = null;
+          }
+          if (activeVideo && activeVideo.paused) {
+            activeVideo.style.opacity = '0';
+            activeVideo.play().catch(() => {});
+            // Показываем когда готово
+            const showVideo = () => {
+              activeVideo.style.opacity = '1';
+              activeVideo.removeEventListener('playing', showVideo);
+              activeVideo.removeEventListener('timeupdate', showVideo);
+            };
+            activeVideo.addEventListener('playing', showVideo);
+            activeVideo.addEventListener('timeupdate', showVideo);
+          }
+        } else {
+          // Hero не виден: ставим паузу с задержкой
+          if (!pauseTimeout) {
+            pauseTimeout = setTimeout(() => {
+              if (activeVideo) activeVideo.pause();
+              pauseTimeout = null;
+            }, 1500);
+          }
+        }
+      }
+      
+      // IntersectionObserver для hero
+      if (hero && 'IntersectionObserver' in window) {
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            isHeroVisible = entry.isIntersecting;
+            updateHeroVideo();
+          });
+        }, { rootMargin: '300px 0px' });
+        observer.observe(hero);
       }
       
       // Запуск при загрузке
       updateHeroVideo();
       
       // Слушаем изменения класса theme-light на body
-      const observer = new MutationObserver(updateHeroVideo);
-      observer.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+      const themeObserver = new MutationObserver(updateHeroVideo);
+      themeObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });
       
       // Слушаем ресайз для переключения desktop/mobile
       window.addEventListener('resize', updateHeroVideo);
-      
-      // Слушаем видимость секции hero
-      setInterval(updateHeroVideo, 500);
     })();
     </script>
     <div class="hero__vignette" aria-hidden="true"></div>
