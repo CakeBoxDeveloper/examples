@@ -791,9 +791,20 @@ body.theme-light .cases-folder__panel {
 /* Cases list */
 .cases__list {
   display: flex; flex-direction: column; flex: 1;
-  overflow-y: auto; scrollbar-width: none; -ms-overflow-style: none; min-height: 0;
+  overflow-y: auto; scrollbar-width: auto; min-height: 0;
 }
-.cases__list::-webkit-scrollbar { display: none; }
+
+.cases__list::-webkit-scrollbar { width: 8px; }
+.cases__list::-webkit-scrollbar-track { background: transparent; margin: 6px 0; }
+.cases__list::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 10px; }
+.cases__list::-webkit-scrollbar-thumb:hover { background: #3a9458; }
+body.theme-light .cases__list::-webkit-scrollbar-thumb { background: #888; }
+body.theme-light .cases__list::-webkit-scrollbar-thumb:hover { background: #666; }
+
+@supports (-moz-appearance: none) {
+  .cases__list { scrollbar-width: thin; scrollbar-color: var(--accent) transparent; }
+  body.theme-light .cases__list { scrollbar-color: #888 transparent; }
+}
 
 .case-item {
   display: flex; align-items: center;
@@ -2134,7 +2145,15 @@ body.theme-light .case-item {
    CASES FOLDER — INTRO OVERLAY
 ═══════════════════════ */
 /* Когда intro перемещается в планшет — полноэкранный оверлей */
-#tabletScreen { position: relative; }
+#tabletScreen { position: relative; display: flex; flex-direction: column; }
+
+#tabletScreen .cases-folder__tabs { flex-shrink: 0; }
+
+#tabletScreen .cases-folder__panel { flex: 0 1 auto; min-height: 0; }
+
+#tabletScreen .cases-folder__page.is-active { flex: 1 1 auto; min-height: 0; }
+
+#tabletScreen .cases__list { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
 
 #tabletScreen .cases-folder__intro {
   position: absolute !important;

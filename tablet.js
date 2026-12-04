@@ -108,6 +108,25 @@
     });
   });
 
+  // ── Обработчик wheel для вертикального скролла списка проектов ──
+  var WHEEL_CAPTURE_ALWAYS = false; // true: над планшетом колесо никогда не скроллит страницу, даже если список короткий
+  screenEl.addEventListener('wheel', function (e) {
+    var list = e.target.closest ? e.target.closest('.cases__list') : null;
+    if (!list) {
+      var all = screenEl.querySelectorAll('.cases-folder__page.is-active .cases__list');
+      list = all.length ? all[0] : null;
+    }
+    if (!list) return;
+
+    var max = list.scrollHeight - list.clientHeight;
+    if (max <= 1 && !WHEEL_CAPTURE_ALWAYS) return; // нечего скроллить внутри: страница скроллится как обычно
+
+    var dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+    e.preventDefault();
+    e.stopPropagation();
+    if (max > 1) list.scrollTop = Math.max(0, Math.min(max, list.scrollTop + dy));
+  }, { passive: false });
+
   // ── Обработчики для кнопок "СМОТРЕТЬ" ──
   var caseButtons = screenEl.querySelectorAll('.case-item__btn');
   caseButtons.forEach(function(btn) {

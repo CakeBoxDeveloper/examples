@@ -1,5 +1,7 @@
 /* Portfolio — app.js */
 
+window.__HERO_SPEED = 1; // скорость hero-лотти; лоадер плавно замедляется до неё
+
 /* ═══════════════════════════════════════
    VISIBILITY TRACKER
 ═══════════════════════════════════════ */
@@ -118,7 +120,7 @@
       var DURATION = 600;
       var dSec = DURATION / 1000;
       var V0 = 3;    // скорость лоадера в прелоадере
-      var V1 = 0.5;  // скорость hero-лотти
+      var V1 = window.__HERO_SPEED || 1;  // скорость hero-лотти
 
       function ease(t) { return t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2; }
       function phaseAt(t) { return f0 + fps * dSec * (V0 * t + (V1 - V0) * t * t / 2); }
@@ -938,7 +940,7 @@ window.addEventListener('DOMContentLoaded', () => {
 
   window.__heroLottieAnim = anim;
 
-  anim.setSpeed(0.5); // пассивная — вдвое медленнее лоадера
+  anim.setSpeed(window.__HERO_SPEED); // скорость hero-лотти
 
   var isHovering = false;
   var totalFrames = 0;
