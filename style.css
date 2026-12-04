@@ -1892,6 +1892,11 @@ body.theme-light .case-item {
     margin-left: 0;
     white-space: nowrap;
   }
+
+  /* Intro overlay — скролл если контент не влезает */
+  .cases-folder__intro {
+    overflow-y: auto;
+  }
   .contact { overflow: hidden; padding-block: 60px; }
   .contact__inner {
     padding-block: 0;
@@ -2176,14 +2181,15 @@ body.theme-light .case-item {
 }
 
 #tabletScreen .intro-text {
-  font-size: 0.84rem;
+  font-size: clamp(0.92rem, 0.85rem + 0.3vw, 1.02rem);
   margin: 0 0 10px 0;
-  line-height: 1.5;
+  line-height: 1.55;
 }
 
 #tabletScreen .think-tree {
+  --tt-pad: 22px;
   margin: 0 0 12px 0;
-  padding-left: 16px;
+  padding-left: var(--tt-pad);
   gap: 0;
 }
 
@@ -2193,11 +2199,11 @@ body.theme-light .case-item {
 }
 
 #tabletScreen .think-tree__label {
-  font-size: 0.95rem;
+  font-size: clamp(1rem, 0.95rem + 0.3vw, 1.1rem);
 }
 
 #tabletScreen .think-tree__desc {
-  font-size: 0.8rem;
+  font-size: clamp(0.86rem, 0.82rem + 0.25vw, 0.95rem);
   line-height: 1.5;
 }
 
@@ -2216,7 +2222,7 @@ body.theme-light .case-item {
 }
 
 #tabletScreen .intro-btn {
-  font-size: 0.9rem;
+  font-size: 0.95rem;
   padding: 13px 20px;
 }
 
@@ -2257,29 +2263,32 @@ body.theme-light .case-item {
 
 /* Описание */
 .intro-text {
-  font-size: 0.92rem;
+  font-size: clamp(0.92rem, 0.85rem + 0.3vw, 1.02rem);
   color: var(--text-muted);
-  line-height: 1.6;
+  line-height: 1.55;
   margin: 0 0 20px 0;
 }
 
 /* Think Tree (список с чекпоинтами) */
 .think-tree {
+  --tt-dot: 16px;
+  --tt-pad: 22px;
+  --tt-line: 1px;
   margin: 0 0 24px 0;
   display: flex;
   flex-direction: column;
   gap: 0;
   position: relative;
-  padding-left: 20px;
+  padding-left: var(--tt-pad);
 }
 
 .think-tree::before {
   content: '';
   position: absolute;
-  left: 7px;
-  top: 12px;
-  bottom: 12px;
-  width: 1px;
+  left: calc(var(--tt-dot) / 2 - var(--tt-line) / 2);
+  top: calc(10px + 4px + var(--tt-dot) / 2);
+  bottom: calc(10px + 4px + var(--tt-dot) / 2);
+  width: var(--tt-line);
   background: linear-gradient(to bottom, var(--border) 0%, rgba(255, 255, 255, 0.05) 100%);
 }
 
@@ -2293,13 +2302,14 @@ body.theme-light .case-item {
 
 .think-tree__dot {
   flex-shrink: 0;
-  width: 14px;
-  height: 14px;
+  width: var(--tt-dot);
+  height: var(--tt-dot);
+  box-sizing: border-box;
   border-radius: 50%;
   border: 2px solid var(--border);
   background: var(--bg-card);
-  margin-left: -20px;
-  margin-top: 2px;
+  margin-left: calc(var(--tt-pad) * -1);
+  margin-top: 4px;
   position: relative;
   z-index: 1;
 }
@@ -2309,17 +2319,17 @@ body.theme-light .case-item {
 }
 
 .think-tree__label {
-  font-size: 0.88rem;
+  font-size: clamp(1rem, 0.95rem + 0.3vw, 1.1rem);
   font-weight: 600;
   color: var(--text-muted);
   line-height: 1.4;
 }
 
 .think-tree__desc {
-  font-size: 0.78rem;
+  font-size: clamp(0.86rem, 0.82rem + 0.25vw, 0.95rem);
   color: var(--text-muted);
   margin-top: 3px;
-  line-height: 1.6;
+  line-height: 1.5;
 }
 
 /* Checkpoint (заголовок с линиями) */
@@ -2367,37 +2377,21 @@ body.theme-light .case-item {
   gap: 8px;
   padding: 10px 20px;
   border-radius: var(--r);
-  font-size: 0.8rem;
+  font-size: 0.95rem;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   cursor: pointer;
-  transition: none;
-  background: transparent;
-  border: 1px solid var(--border);
-  color: var(--text-muted);
+  transition: opacity 0.15s ease;
+  background: var(--text-muted);
+  border: 1px solid var(--text-muted);
+  color: var(--bg-card);
   margin-top: auto;
   position: relative;
-  overflow: hidden;
 }
 
-/* Шиммер на кнопке дисклеймера - поверх всего */
-.intro-btn::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 50%;
-  height: 100%;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    var(--bg-card),
-    transparent
-  );
-  animation: shimmer 4s infinite;
-  z-index: 10;
-  pointer-events: none;
+.intro-btn:hover {
+  opacity: 0.9;
 }
 
 .intro-btn svg {
@@ -2424,8 +2418,9 @@ body.theme-light .checkpoint__badge {
 }
 
 body.theme-light .intro-btn {
-  border-color: var(--border);
-  color: var(--text);
+  background: #666;
+  border-color: #666;
+  color: var(--bg-card);
 }
 
 /* Intro overlay в светлой теме */

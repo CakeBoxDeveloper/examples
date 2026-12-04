@@ -401,15 +401,16 @@
 
   var homeRing = new THREE.Mesh(new THREE.TorusGeometry(26, 4.5, 20, 64), plastic);
   homeRing.position.set(0, chinY, FRONT + 1);
+  
+  // Выпуклая кнопка вместо плоского цилиндра
   var homeDisk = new THREE.Mesh(
-    new THREE.CylinderGeometry(22, 22, 4, 48),
+    new THREE.SphereGeometry(22, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2),
     plastic
   );
-  homeDisk.rotation.x = Math.PI / 2;
-  homeDisk.position.set(0, chinY, FRONT + 1);
-  var homeIcon = new THREE.Mesh(new THREE.BoxGeometry(14, 14, 2), darkGloss);
-  homeIcon.position.set(0, chinY, FRONT + 3.2);
-  shell.add(homeRing, homeDisk, homeIcon);
+  homeDisk.rotation.x = Math.PI;
+  homeDisk.position.set(0, chinY, FRONT + 2);
+  
+  shell.add(homeRing, homeDisk);
 
   var dotGeo = new THREE.CircleGeometry(3.4, 16);
   [-1, 1].forEach(function (side) {
