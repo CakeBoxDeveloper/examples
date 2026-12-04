@@ -460,6 +460,11 @@
     if (glowEdgeMesh) {
       glowEdgeMesh.material.opacity = light ? 0 : 0.28;
     }
+    
+    // Рендерим сразу, даже если вне экрана
+    if (typeof renderOnce === 'function') {
+      renderOnce();
+    }
   }
   
   new MutationObserver(updateTheme).observe(document.body, {
@@ -492,23 +497,35 @@
   var TAU = Math.PI * 2;
   var running = true;
   var t0 = performance.now();
+  var lastRender = 0;
+  var TABLET_FPS = 30;
+  var TABLET_STEP = 1000 / TABLET_FPS - 1;
+
+  function renderOnce() {
+    gl.render(scene, camera);
+    css.render(cssScene, camera);
+    if (typeof lastRender !== 'undefined') {
+      lastRender = performance.now();
+    }
+  }
 
   function frame(now) {
-    if (running) {
-      var t = (now - t0) / 1000;
-      var rx = Math.sin(TAU * t / PERIOD.x) * TILT.x * D2R;
-      var ry = Math.sin(TAU * t / PERIOD.y + 1.3) * TILT.y * D2R;
-      var rz = Math.sin(TAU * t / PERIOD.z + 2.6) * TILT.z * D2R;
-      var py = Math.sin(TAU * t / 8) * FLOAT_AMP;
+    var t = (now - t0) / 1000;
+    var rx = Math.sin(TAU * t / PERIOD.x) * TILT.x * D2R;
+    var ry = Math.sin(TAU * t / PERIOD.y + 1.3) * TILT.y * D2R;
+    var rz = Math.sin(TAU * t / PERIOD.z + 2.6) * TILT.z * D2R;
+    var py = Math.sin(TAU * t / 8) * FLOAT_AMP;
 
-      tablet.rotation.set(rx, ry, rz);
-      tablet.position.y = py;
-      cssTablet.rotation.set(rx, ry, rz);
-      cssTablet.position.y = py;
+    tablet.rotation.set(rx, ry, rz);
+    tablet.position.y = py;
+    cssTablet.rotation.set(rx, ry, rz);
+    cssTablet.position.y = py;
 
-      gl.render(scene, camera);
-      css.render(cssScene, camera);
+    // Рендер только если running И прошло достаточно времени И вкладка видима
+    if (running && !document.hidden && now - lastRender >= TABLET_STEP) {
+      renderOnce();
     }
+    
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
@@ -516,8 +533,13 @@
   /* ── Пауза вне экрана ── */
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(function (e) {
+      var wasRunning = running;
       running = e[0].isIntersecting;
-    }).observe(stage);
+      // Если стал видимым, рендерим сразу
+      if (running && !wasRunning) {
+        renderOnce();
+      }
+    }, { rootMargin: '300px 0px' }).observe(stage);
   }
 
   console.log('[tablet.js] Initialized successfully');

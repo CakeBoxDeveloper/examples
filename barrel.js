@@ -206,6 +206,15 @@
   var CLEAR_H   = 0.10;
   var FEATHER_X = 0.65;
   var FEATHER_Y = 0.90;
+  
+  var HOLE_MAX_PX = 3;
+  var HOLE_AX = 0.35;
+  var HOLE_AY = 0.5;
+  var holeParam = parseFloat(new URLSearchParams(location.search).get('hole'));
+  if (!isNaN(holeParam)) HOLE_MAX_PX = holeParam;
+  
+  var holeW = 0, holeH = 0; // размеры дыры в пикселях
+  
   function ramp(a, c, width) {
     var t = Math.min(1, Math.max(0, (a - c) / width));
     return t * t * (3 - 2 * t);
@@ -219,28 +228,40 @@
     return t * t * (3 - 2 * t);
   }
 
-  function undistort(screenX, screenY) {
-    if (!enabled || permanentlyDisabled || k === 0 || !isDesktop()) {
-      return { x: screenX, y: screenY };
-    }
+  function undistortWith(screenX, screenY, kEff) {
     var W = document.documentElement.clientWidth;
     var H = window.innerHeight;
-    var currentK = k * animationProgress;
     var x = (screenX / W) * 2 - 1;
     var y = (screenY / H) * 2 - 1;
     var r2 = (x * x + y * y) / 2;
-    var f = -currentK * (1 - r2);
+    var f = -kEff * (1 - r2);
     return {
       x: (x + x * f * weightX(x) + 1) / 2 * W,
       y: (y + y * f * weightY(y) + 1) / 2 * H
     };
   }
 
+  function undistort(screenX, screenY) {
+    if (!enabled || permanentlyDisabled || k === 0 || !isDesktop()) {
+      return { x: screenX, y: screenY };
+    }
+    var currentK = k * animationProgress;
+    return undistortWith(screenX, screenY, currentK);
+  }
+  
+  function realTargetAt(x, y) {
+    var list = document.elementsFromPoint(x, y);
+    for (var i = 0; i < list.length; i++) {
+      var el = list[i];
+      if (el === clickLayer || el === overlay || el === grainLayer || el === svg) continue;
+      return el;
+    }
+    return null;
+  }
+
   clickLayer.addEventListener('mousedown', function(e) {
     var c = undistort(e.clientX, e.clientY);
-    clickLayer.style.pointerEvents = 'none';
-    var realTarget = document.elementFromPoint(c.x, c.y);
-    clickLayer.style.pointerEvents = 'auto';
+    var realTarget = realTargetAt(c.x, c.y);
     if (realTarget) {
       var focusable = realTarget.closest('input, textarea, select, [contenteditable="true"]');
       if (focusable && !focusable.disabled && !focusable.readOnly) {
@@ -261,10 +282,7 @@
     e.stopPropagation();
     
     var c = undistort(e.clientX, e.clientY);
-    
-    clickLayer.style.pointerEvents = 'none';
-    var realTarget = document.elementFromPoint(c.x, c.y);
-    clickLayer.style.pointerEvents = 'auto';
+    var realTarget = realTargetAt(c.x, c.y);
     
     if (realTarget) {
       var syntheticEvent = new MouseEvent('click', {
@@ -281,22 +299,34 @@
   }, true);
 
   var lastHoverTarget = null;
-  var rafThrottle = 0; // ⚡ rAF throttle для mousemove
+  var lastCursor = '';
+  var lastMouseX = 0, lastMouseY = 0;
+  var rafThrottle = 0;
+  
   clickLayer.addEventListener('mousemove', function(e) {
+    // Пропуск если сдвиг < 2px
+    var dx = e.clientX - lastMouseX;
+    var dy = e.clientY - lastMouseY;
+    if (Math.abs(dx) < 2 && Math.abs(dy) < 2) return;
+    lastMouseX = e.clientX;
+    lastMouseY = e.clientY;
+    
     if (rafThrottle) return;
     rafThrottle = requestAnimationFrame(function() {
       rafThrottle = 0;
       var c = undistort(e.clientX, e.clientY);
+      var realTarget = realTargetAt(c.x, c.y);
       
-      clickLayer.style.pointerEvents = 'none';
-      var realTarget = document.elementFromPoint(c.x, c.y);
-      clickLayer.style.pointerEvents = 'auto';
-      
-      if (realTarget) {
-        clickLayer.style.cursor = getComputedStyle(realTarget).cursor;
-      }
-      
+      // Обновляем курсор только при смене элемента
       if (realTarget !== lastHoverTarget) {
+        if (realTarget) {
+          var cursor = getComputedStyle(realTarget).cursor;
+          if (cursor !== lastCursor) {
+            clickLayer.style.cursor = cursor;
+            lastCursor = cursor;
+          }
+        }
+        
         if (lastHoverTarget) {
           lastHoverTarget.dispatchEvent(new MouseEvent('mouseout', {
             bubbles: true,
@@ -316,9 +346,7 @@
 
   clickLayer.addEventListener('wheel', function(e) {
     var c = undistort(e.clientX, e.clientY);
-    clickLayer.style.pointerEvents = 'none';
-    var realTarget = document.elementFromPoint(c.x, c.y);
-    clickLayer.style.pointerEvents = 'auto';
+    var realTarget = realTargetAt(c.x, c.y);
     if (realTarget) {
       var scrollable = realTarget;
       while (scrollable && scrollable !== document.body) {
@@ -366,6 +394,9 @@
     clickLayer.style.display = off ? 'none' : '';
     grainLayer.style.display = 'none'; // ⚡ grain отключён
     if (off) {
+      holeW = 0;
+      holeH = 0;
+      clickLayer.style.clipPath = '';
       return;
     }
     else stopGrainAnimation();
@@ -441,6 +472,39 @@
     feMask.setAttribute('height', H);
     feMask.setAttribute('href', mc.toDataURL('image/png'));
     
+    // Расчёт дыры методом бисекции
+    var sLow = 0, sHigh = 1, s = 0;
+    for (var iter = 0; iter < 20; iter++) {
+      s = (sLow + sHigh) / 2;
+      var hx = s * HOLE_AX * W / 2;
+      var hy = s * HOLE_AY * H / 2;
+      var cornerX = halfW + hx;
+      var cornerY = halfH + hy;
+      var undist = undistortWith(cornerX, cornerY, currentK);
+      var dist = Math.sqrt((cornerX - undist.x) * (cornerX - undist.x) + (cornerY - undist.y) * (cornerY - undist.y));
+      if (dist <= HOLE_MAX_PX) {
+        sLow = s;
+      } else {
+        sHigh = s;
+      }
+    }
+    
+    holeW = 2 * sLow * HOLE_AX * W / 2;
+    holeH = 2 * sLow * HOLE_AY * H / 2;
+    
+    if (sLow > 0) {
+      var L = Math.round(halfW - holeW / 2);
+      var R = Math.round(halfW + holeW / 2);
+      var T = Math.round(halfH - holeH / 2);
+      var B = Math.round(halfH + holeH / 2);
+      clickLayer.style.clipPath = 'polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ' +
+        L + 'px ' + T + 'px, ' + L + 'px ' + B + 'px, ' + R + 'px ' + B + 'px, ' + R + 'px ' + T + 'px, ' + L + 'px ' + T + 'px)';
+    } else {
+      holeW = 0;
+      holeH = 0;
+      clickLayer.style.clipPath = '';
+    }
+    
     applyBlur();
     applyProgress();
   }
@@ -513,7 +577,9 @@
         enabled: enabled,
         progress: animationProgress,
         permanentlyDisabled: permanentlyDisabled,
-        fpsGuard: fpsGuardOn
+        fpsGuard: fpsGuardOn,
+        holeW: holeW,
+        holeH: holeH
       };
       console.log(o);
       return o;

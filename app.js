@@ -336,6 +336,9 @@ window.addEventListener('DOMContentLoaded', () => {
 
   let rafWire = 0;
   let liveWire = false;
+  let lastWireFrame = 0;
+  const WIRE_FPS = 30;
+  const WIRE_STEP = 1000 / WIRE_FPS;
 
   function resize() {
     const hero = canvas.parentElement;
@@ -345,8 +348,7 @@ window.addEventListener('DOMContentLoaded', () => {
   resize();
   window.addEventListener('resize', resize);
 
-  function getCenter(el) {
-    const heroRect = canvas.parentElement.getBoundingClientRect();
+  function getCenter(el, heroRect) {
     const r = el.getBoundingClientRect();
     return {
       x: r.left - heroRect.left + r.width  / 2,
@@ -362,28 +364,27 @@ window.addEventListener('DOMContentLoaded', () => {
     return `rgba(${r},${g},${b},${a})`;
   }
 
-  function draw() {
-    // ⚡ ПАУЗА если hero не виден
-    if (!window.__vis || !window.__vis.hero) {
-      if (liveWire) { liveWire = false; cancelAnimationFrame(rafWire); }
+  function draw(now) {
+    if (!liveWire) return;
+    
+    // Ограничение до 30 FPS
+    if (now - lastWireFrame < WIRE_STEP) {
+      rafWire = requestAnimationFrame(draw);
       return;
     }
-    if (!liveWire) liveWire = true;
+    lastWireFrame = now;
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
     if (!target) { rafWire = requestAnimationFrame(draw); return; }
 
-    const T = getCenter(target);
+    // Вычисляем heroRect один раз на кадр
+    const heroRect = canvas.parentElement.getBoundingClientRect();
+    const T = getCenter(target, heroRect);
 
     dots.forEach(dot => {
-      const heroRect = canvas.parentElement.getBoundingClientRect();
-      const r = dot.getBoundingClientRect();
       /* Точка привязки — верх карточки, по центру */
-      const D = {
-        x: r.left - heroRect.left + r.width / 2,
-        y: r.top  - heroRect.top  + r.height / 2,
-      };
+      const D = getCenter(dot, heroRect);
       const color = dot.dataset.wireColor || '#4d8cff';
 
       const plugH = 20;
@@ -425,8 +426,28 @@ window.addEventListener('DOMContentLoaded', () => {
 
     rafWire = requestAnimationFrame(draw);
   }
+  
+  function startWire() {
+    if (liveWire) return;
+    const heroVisible = window.__vis && window.__vis.hero;
+    if (!heroVisible) return;
+    liveWire = true;
+    lastWireFrame = performance.now();
+    rafWire = requestAnimationFrame(draw);
+  }
+  
+  function stopWire() {
+    if (!liveWire) return;
+    liveWire = false;
+    cancelAnimationFrame(rafWire);
+  }
 
-  draw();
+  window.addEventListener('edel:vis', () => {
+    if (window.__vis && window.__vis.hero) startWire();
+    else stopWire();
+  });
+
+  startWire();
 });
 
 /* ── Lottie стрелки — пауза когда hero не виден ── */
@@ -666,6 +687,7 @@ window.addEventListener('DOMContentLoaded', () => {
   const COL_GAP = CELL * 2;   // шаг колонок — каждая вторая, не накладываются
   const FPS     = 20;         // ~как sleep(0.05) в rain.py
   const STEP    = 1000 / FPS;
+  const RAIN_DPR = 1;         // ограничение DPR
 
   // Цвета зависят от темы — кешируем палитру
   let lastTheme = null;
@@ -722,7 +744,7 @@ window.addEventListener('DOMContentLoaded', () => {
   function size() {
     const r = root.getBoundingClientRect();
     w = r.width; h = r.height;
-    dpr = Math.min(devicePixelRatio || 1, 2);
+    dpr = Math.min(devicePixelRatio || 1, RAIN_DPR);
     cv.width  = Math.round(w * dpr);
     cv.height = Math.round(h * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -758,62 +780,109 @@ window.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  function drawCol(d) {
-    const p = palette();
-    // Оптимизация: не проходим все rows, только видимый хвост
-    const start = Math.max(0, d.head - d.length);
-    const end   = Math.min(cachedRows, d.head + 3);
-    for (let row = start; row < end; row++) {
-      const dist = d.head - row;
-      const y    = row * CELL;
-      const ch   = d.chars[row] || ' ';
-
-      if (dist === 0) {
-        ctx.fillStyle = p.white;
-        ctx.fillText(ch, d.x, y);
-      } else if (dist > 0 && dist <= 2) {
-        ctx.fillStyle = p.bright;
-        ctx.fillText(ch, d.x, y);
-      } else if (dist > 0 && dist <= d.length / 2) {
-        ctx.fillStyle = p.mid;
-        ctx.fillText(ch, d.x, y);
-      } else if (dist > 0 && dist <= d.length) {
-        ctx.fillStyle = p.dim;
-        ctx.fillText(ch, d.x, y);
-      }
-    }
-  }
-
   function draw() {
     const p = palette();
     ctx.fillStyle = p.bg;
     ctx.fillRect(0, 0, w, h);
+    
+    // Группируем символы по цвету
+    const white = [], bright = [], mid = [], dim = [];
+    
     for (const d of drops) {
       stepCol(d);
-      drawCol(d);
+      const start = Math.max(0, d.head - d.length);
+      const end   = Math.min(cachedRows, d.head + 3);
+      for (let row = start; row < end; row++) {
+        const dist = d.head - row;
+        const y    = row * CELL;
+        const ch   = d.chars[row] || ' ';
+        const item = { ch, x: d.x, y };
+        
+        if (dist === 0) {
+          white.push(item);
+        } else if (dist > 0 && dist <= 2) {
+          bright.push(item);
+        } else if (dist > 0 && dist <= d.length / 2) {
+          mid.push(item);
+        } else if (dist > 0 && dist <= d.length) {
+          dim.push(item);
+        }
+      }
+    }
+    
+    // Рисуем батчами
+    if (white.length) {
+      ctx.fillStyle = p.white;
+      white.forEach(s => ctx.fillText(s.ch, s.x, s.y));
+    }
+    if (bright.length) {
+      ctx.fillStyle = p.bright;
+      bright.forEach(s => ctx.fillText(s.ch, s.x, s.y));
+    }
+    if (mid.length) {
+      ctx.fillStyle = p.mid;
+      mid.forEach(s => ctx.fillText(s.ch, s.x, s.y));
+    }
+    if (dim.length) {
+      ctx.fillStyle = p.dim;
+      dim.forEach(s => ctx.fillText(s.ch, s.x, s.y));
     }
   }
 
+  let startTimeout = null;
+  
   function frame(now) {
-    // ⚡ ПАУЗА если hero не виден
-    const heroVisible = window.__vis && window.__vis.hero;
-    if (!heroVisible) {
-      if (live) { live = false; cancelAnimationFrame(raf); }
-      raf = requestAnimationFrame(frame); // продолжаем проверять
-      return;
-    }
-    if (!live) { live = true; last = now; } // возобновили — сброс таймера
-    
+    if (!live) return;
     if (now - last >= STEP) { last = now; draw(); }
     raf = requestAnimationFrame(frame);
   }
 
-  const start = () => { if (!live && !calm) { raf = requestAnimationFrame(frame); } };
-  const stop  = () => { if (live) { live = false; cancelAnimationFrame(raf); } };
+  function start() {
+    if (live || calm) return;
+    const heroVisible = window.__vis && window.__vis.hero;
+    const tabVisible = document.visibilityState === 'visible';
+    if (!heroVisible || !tabVisible) return;
+    
+    if (startTimeout) clearTimeout(startTimeout);
+    startTimeout = setTimeout(() => {
+      startTimeout = null;
+      // Повторная проверка перед запуском
+      if (!live && window.__vis && window.__vis.hero && document.visibilityState === 'visible') {
+        live = true;
+        last = performance.now();
+        raf = requestAnimationFrame(frame);
+      }
+    }, 250);
+  }
+  
+  function stop() {
+    if (startTimeout) {
+      clearTimeout(startTimeout);
+      startTimeout = null;
+    }
+    if (live) {
+      live = false;
+      cancelAnimationFrame(raf);
+    }
+  }
 
   size();
-  if (calm) { for (let i = 0; i < 30; i++) draw(); }
-  else start();
+  if (calm) {
+    for (let i = 0; i < 30; i++) draw();
+  } else {
+    // Слушатели видимости
+    window.addEventListener('edel:vis', () => {
+      if (window.__vis && window.__vis.hero) start();
+      else stop();
+    });
+    
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') start();
+      else stop();
+    });
+    
+    start();
+  }
 
   // Принудительная перерисовка при смене темы (только при реальной смене)
   let lastThemeState = document.body.classList.contains('theme-light');
@@ -827,9 +896,7 @@ window.addEventListener('DOMContentLoaded', () => {
       ctx.fillRect(0, 0, w, h);
       
       // Перерисовываем символы с новыми цветами
-      for (const d of drops) {
-        drawCol(d);
-      }
+      if (live || calm) draw();
     }
   });
   themeObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });

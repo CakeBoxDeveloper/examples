@@ -159,8 +159,23 @@
     rim.intensity = isLight() ? 0 : 0.35;
   }
   updateLights();
-  new MutationObserver(function() { updateLights(); recolorAll(); })
-    .observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  
+  function renderOnce() {
+    if (renderer && scene && cam) {
+      renderer.render(scene, cam);
+    }
+  }
+  
+  new MutationObserver(function() { 
+    updateLights(); 
+    if (typeof recolorAll === 'function') {
+      recolorAll();
+    }
+    // Рендерим сразу после смены темы, если плитки созданы
+    if (tiles && tiles.length > 0) {
+      renderOnce();
+    }
+  }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 
   /* ── Загружаем GLB ── */
   console.log('[sdcards] Starting to load', PLATES.length, 'plates');
@@ -258,73 +273,103 @@
 
   /* ── Анимация ── */
   var lastTs = null;
-  console.log('[sdcards] Starting animation loop');
-    /* ── Анимация с паузой по видимости ── */
-  var lastTs = null;
   var rafSD = 0;
   var liveSD = false;
+  var lastSDRender = 0;
+  const SD_FPS = 30;
+  const SD_STEP = 1000 / SD_FPS - 1;
+  
+  console.log('[sdcards] Starting animation loop');
   
   function animate(ts) {
-    // ⚡ ПАУЗА если cases не виден
-    if (!window.__vis || !window.__vis.cases) {
-      if (liveSD) { liveSD = false; cancelAnimationFrame(rafSD); }
-      return;
-    }
-    if (!liveSD) { liveSD = true; lastTs = null; } // возобновили — сброс таймера
+    if (!liveSD) return;
     
     if (lastTs === null) lastTs = ts;
     var dt = Math.min(ts - lastTs, 50);
     lastTs = ts;
 
-    var W2 = sec.offsetWidth, H2 = sec.offsetHeight;
-    var activeCols = IS_MOBILE ? ACTUAL_COLS : COLS;
-    var activeRows = IS_MOBILE ? ACTUAL_ROWS : ROWS;
-    var cellW = W2 / activeCols, cellH = H2 / activeRows;
+    // Ограничение до 30 FPS
+    if (ts - lastSDRender >= SD_STEP) {
+      lastSDRender = ts;
+      
+      var W2 = sec.offsetWidth, H2 = sec.offsetHeight;
+      var activeCols = IS_MOBILE ? ACTUAL_COLS : COLS;
+      var activeRows = IS_MOBILE ? ACTUAL_ROWS : ROWS;
+      var cellW = W2 / activeCols, cellH = H2 / activeRows;
 
-    tiles.forEach(function(t) {
-      t.phase      += ORBIT_SPD  * dt * t.orbitDir;
-      t.swayPhase  += SWAY_SPD   * dt;
-      t.tiltXPhase += TILT_X_SPD * dt;
-      t.tiltYPhase += TILT_Y_SPD * dt;
+      tiles.forEach(function(t) {
+        t.phase      += ORBIT_SPD  * dt * t.orbitDir;
+        t.swayPhase  += SWAY_SPD   * dt;
+        t.tiltXPhase += TILT_X_SPD * dt;
+        t.tiltYPhase += TILT_Y_SPD * dt;
 
-      var cx = cellW * t.col + cellW * 0.5 - W2 / 2;
-      var cy = H2 / 2 - (cellH * t.row + cellH * 0.5);
-      var r  = ORBIT_R * (0.6 + t.z * 0.7);
+        var cx = cellW * t.col + cellW * 0.5 - W2 / 2;
+        var cy = H2 / 2 - (cellH * t.row + cellH * 0.5);
+        var r  = ORBIT_R * (0.6 + t.z * 0.7);
 
-      var px = cx + Math.cos(t.phase) * r;
-      var py = cy + Math.sin(t.phase) * r;
+        var px = cx + Math.cos(t.phase) * r;
+        var py = cy + Math.sin(t.phase) * r;
 
-      t.mesh.position.set(px, py, t.z * 20 - 10);
-      t.mesh.rotation.z = t.baseRotZ + t.phaseRot + Math.sin(t.swayPhase) * SWAY_AMP;
-      t.mesh.rotation.x = t.baseRotX + Math.sin(t.tiltXPhase) * TILT_AMP;
-      t.mesh.rotation.y = Math.sin(t.tiltYPhase) * TILT_AMP;
-    });
+        t.mesh.position.set(px, py, t.z * 20 - 10);
+        t.mesh.rotation.z = t.baseRotZ + t.phaseRot + Math.sin(t.swayPhase) * SWAY_AMP;
+        t.mesh.rotation.x = t.baseRotX + Math.sin(t.tiltXPhase) * TILT_AMP;
+        t.mesh.rotation.y = Math.sin(t.tiltYPhase) * TILT_AMP;
+      });
 
-    /* ── Коллижн ── */
-    var MIN_DIST = window.innerWidth < 860 ? 38 : 52;
-    for (var i = 0; i < tiles.length; i++) {
-      for (var j = i + 1; j < tiles.length; j++) {
-        var a = tiles[i].mesh.position;
-        var b = tiles[j].mesh.position;
-        var dx = a.x - b.x;
-        var dy = a.y - b.y;
-        var dist = Math.sqrt(dx * dx + dy * dy);
-        if (dist < MIN_DIST && dist > 0.001) {
-          var overlap = (MIN_DIST - dist) * 0.5;
-          var nx = dx / dist;
-          var ny = dy / dist;
-          a.x += nx * overlap;
-          a.y += ny * overlap;
-          b.x -= nx * overlap;
-          b.y -= ny * overlap;
+      /* ── Коллижн ── */
+      var MIN_DIST = window.innerWidth < 860 ? 38 : 52;
+      for (var i = 0; i < tiles.length; i++) {
+        for (var j = i + 1; j < tiles.length; j++) {
+          var a = tiles[i].mesh.position;
+          var b = tiles[j].mesh.position;
+          var dx = a.x - b.x;
+          var dy = a.y - b.y;
+          var dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < MIN_DIST && dist > 0.001) {
+            var overlap = (MIN_DIST - dist) * 0.5;
+            var nx = dx / dist;
+            var ny = dy / dist;
+            a.x += nx * overlap;
+            a.y += ny * overlap;
+            b.x -= nx * overlap;
+            b.y -= ny * overlap;
+          }
         }
       }
-    }
 
-    renderer.render(scene, cam);
+      renderer.render(scene, cam);
+    }
+    
     rafSD = requestAnimationFrame(animate);
   }
-  rafSD = requestAnimationFrame(animate);
-  requestAnimationFrame(animate);
+  
+  function startSD() {
+    if (liveSD) return;
+    var casesVisible = window.__vis && window.__vis.cases;
+    var tabVisible = document.visibilityState === 'visible';
+    if (!casesVisible || !tabVisible) return;
+    liveSD = true;
+    lastTs = null;
+    lastSDRender = performance.now();
+    rafSD = requestAnimationFrame(animate);
+  }
+  
+  function stopSD() {
+    if (!liveSD) return;
+    liveSD = false;
+    cancelAnimationFrame(rafSD);
+  }
+  
+  window.addEventListener('edel:vis', function() {
+    if (window.__vis && window.__vis.cases) startSD();
+    else stopSD();
+  });
+  
+  document.addEventListener('visibilitychange', function() {
+    if (document.visibilityState === 'visible') startSD();
+    else stopSD();
+  });
+  
+  startSD();
 
 })();
