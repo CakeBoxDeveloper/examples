@@ -185,12 +185,19 @@ window.__HERO_SPEED = 1; // скорость hero-лотти; лоадер пл�
   const heroSection = document.getElementById('hero');
   const casesSection = document.getElementById('cases');
   
+  function goTo(id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    if (window.EdelBarrel && typeof window.EdelBarrel.scrollTo === 'function') window.EdelBarrel.scrollTo(el);
+    else el.scrollIntoView({ behavior: 'smooth' });
+  }
+  
   // Скрываем кнопку при клике
   if (scrollBtn) {
     scrollBtn.addEventListener('click', () => {
       scrollBtn.style.opacity = '0';
       scrollBtn.style.pointerEvents = 'none';
-      document.getElementById('cases')?.scrollIntoView({ behavior: 'smooth' });
+      goTo('cases');
     });
   }
   
@@ -198,7 +205,7 @@ window.__HERO_SPEED = 1; // скорость hero-лотти; лоадер пл�
     orderBtn.addEventListener('click', () => {
       orderBtn.style.opacity = '0';
       orderBtn.style.pointerEvents = 'none';
-      document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
+      goTo('contact');
     });
   }
   

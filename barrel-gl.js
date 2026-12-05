@@ -123,6 +123,48 @@
   var rafRunning = false;
   var originalBodyChildren = []; // для отката DOM
 
+  var blurPx = 0; // motion blur при скролле
+  var scrollAnim = null;
+
+  // ═══════════════════════════════════════════════════════════
+  // ИНЛАЙН ВНЕШНИХ ИЗОБРАЖЕНИЙ (для Canvas API)
+  // ═══════════════════════════════════════════════════════════
+
+  var imgCache = {};
+
+  function toDataUrl(url) {
+    if (imgCache[url]) return imgCache[url];
+
+    imgCache[url] = fetch(url, { mode: 'cors' })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.blob(); })
+      .then(function (b) {
+        if (/\.svg(\?|$)/i.test(url)) b = new Blob([b], { type: 'image/svg+xml' });
+        return new Promise(function (res, rej) {
+          var fr = new FileReader();
+          fr.onload = function () { res(fr.result); };
+          fr.onerror = rej;
+          fr.readAsDataURL(b);
+        });
+      });
+
+    return imgCache[url];
+  }
+
+  function inlineExternalImages() {
+    Array.prototype.forEach.call(contentWrap.querySelectorAll('img'), function (img) {
+      var src = img.getAttribute('src');
+      if (!src || src.indexOf('data:') === 0 || img.dataset.edelInlined) return;
+
+      var u = new URL(src, location.href);
+      if (u.origin === location.origin && location.protocol !== 'file:') return;
+
+      img.dataset.edelInlined = '1';
+
+      toDataUrl(u.href).then(function (d) { img.src = d; })
+        .catch(function (e) { console.warn('[barrel-gl] img inline failed', u.href, e); });
+    });
+  }
+
   // ═══════════════════════════════════════════════════════════
   // ПЕРЕСТРОЙКА DOM
   // ═══════════════════════════════════════════════════════════
@@ -332,7 +374,7 @@
 
     var fs = '#version 300 es\nprecision highp float;\n' +
       'in vec2 v; out vec4 o; uniform sampler2D t;\n' +
-      'uniform float k, cw, ch, fx, fy, on;\n' +
+      'uniform float k, cw, ch, fx, fy, on, mb;\n' +
       'void main(){\n' +
       '  vec2 uv = v;\n' +
       '  if (on > .5) {\n' +
@@ -344,7 +386,16 @@
       '    vec2 s = p + p*f*vec2(wx, wy);\n' +
       '    uv = s*.5+.5;\n' +
       '  }\n' +
-      '  o = vec4(texture(t, uv).rgb, 1.);\n' +
+      '  vec3 c;\n' +
+      '  if (mb > .0001) {\n' +
+      '    c = vec3(0.);\n' +
+      '    for (int i = 0; i < 16; i++) {\n' +
+      '      float f = (float(i) + .5) / 16. - .5;\n' +
+      '      c += texture(t, vec2(uv.x, clamp(uv.y + f*mb, 0., 1.))).rgb;\n' +
+      '    }\n' +
+      '    c /= 16.;\n' +
+      '  } else c = texture(t, uv).rgb;\n' +
+      '  o = vec4(c, 1.);\n' +
       '}';
 
     function compileShader(type, src) {
@@ -392,6 +443,7 @@
     program.uFX = gl.getUniformLocation(program, 'fx');
     program.uFY = gl.getUniformLocation(program, 'fy');
     program.uOn = gl.getUniformLocation(program, 'on');
+    program.uMB = gl.getUniformLocation(program, 'mb');
     program.uTex = gl.getUniformLocation(program, 't');
 
     // Текстура
@@ -462,6 +514,7 @@
         gl.uniform1f(program.uFX, FEATHER_X);
         gl.uniform1f(program.uFY, FEATHER_Y);
         gl.uniform1f(program.uOn, enabled ? 1 : 0);
+        gl.uniform1f(program.uMB, blurPx / Math.max(1, stage.clientHeight));
         
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
@@ -691,6 +744,62 @@
   }
 
   // ═══════════════════════════════════════════════════════════
+  // SMOOTH SCROLL С MOTION BLUR
+  // ═══════════════════════════════════════════════════════════
+
+  function easeInOutCubic(t) { return t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2; }
+
+  function cancelScrollAnim() {
+    if (scrollAnim) { cancelAnimationFrame(scrollAnim); scrollAnim = null; }
+    blurPx = 0; dirty = true;
+  }
+
+  function smoothScrollTo(target, opts) {
+    opts = opts || {};
+    var el = typeof target === 'string' ? document.querySelector(target) : target;
+    if (!el) return;
+
+    var startY = window.pageYOffset;
+    var maxY = document.documentElement.scrollHeight - window.innerHeight;
+    var endY = Math.max(0, Math.min(maxY, el.getBoundingClientRect().top + startY));
+
+    var dist = endY - startY;
+    if (Math.abs(dist) < 2) return;
+
+    var dur = opts.duration || Math.max(900, Math.min(1800, 600 + Math.abs(dist) * 0.5));
+    var maxBlur = opts.maxBlur != null ? opts.maxBlur : 80;
+
+    var t0 = performance.now(), prevY = startY, prevT = t0, smoothV = 0;
+
+    cancelScrollAnim();
+
+    function step(now) {
+      var p = Math.min(1, (now - t0) / dur);
+      var y = startY + dist * easeInOutCubic(p);
+
+      window.scrollTo({ top: y, behavior: 'instant' });   // html{scroll-behavior:smooth} в CSS, поэтому instant обязателен
+
+      var v = Math.abs(y - prevY) / Math.max(1, now - prevT);   // px/ms
+      smoothV += (v - smoothV) * 0.35;
+      blurPx = Math.min(maxBlur, smoothV * 25);
+
+      prevY = y; prevT = now;
+
+      dirty = true;
+
+      if (p < 1) scrollAnim = requestAnimationFrame(step);
+      else { scrollAnim = null; blurPx = 0; dirty = true; }
+    }
+
+    scrollAnim = requestAnimationFrame(step);
+  }
+
+  // пользователь вмешался — прервать анимацию
+  ['wheel', 'touchstart', 'keydown'].forEach(function (ev) {
+    window.addEventListener(ev, function () { if (scrollAnim) cancelScrollAnim(); }, { passive: true });
+  });
+
+  // ═══════════════════════════════════════════════════════════
   // ПУБЛИЧНЫЙ API
   // ═══════════════════════════════════════════════════════════
 
@@ -736,7 +845,9 @@
         '\nk: ' + k.toFixed(3) +
         '\nprogress: ' + animationProgress.toFixed(2) +
         '\nenabled: ' + enabled;
-    }
+    },
+
+    scrollTo: smoothScrollTo
   };
 
   // ═══════════════════════════════════════════════════════════
@@ -757,6 +868,7 @@
   function init() {
     try {
       rebuildDOM();
+      inlineExternalImages();
 
       if (!initWebGL()) {
         throw new Error('WebGL initialization failed');
@@ -767,6 +879,9 @@
       syncScroll();
       setupEvents();
       startRAF();
+
+      // Перерисовка при подгрузке изображений
+      contentWrap.addEventListener('load', function () { dirty = true; }, true);
 
       // Синхронизация скролла
       window.addEventListener('scroll', syncScroll, { passive: true });
