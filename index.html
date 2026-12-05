@@ -18,6 +18,220 @@
   <script src="barrel.js?v=28" defer></script>
   <script src="orbit3d.js" defer></script>
   <script src="sdcards.js" defer></script>
+  <script src="glass.js" defer></script>
+  <script defer>
+/* ════════════════════════════════════════════════════════════════
+   Мобильная версия (≤860px): стеклянный дизайн для кейсов/заявок
+════════════════════════════════════════════════════════════════ */
+(function() {
+  'use strict';
+  
+  if (window.innerWidth > 860) return;
+  
+  let casesGlass, contactGlass;
+  let casesComp, contactComp;
+  let casesLastW = 0, casesLastH = 0;
+  let contactLastW = 0, contactLastH = 0;
+  
+  function isLight() {
+    return document.body.classList.contains('theme-light');
+  }
+  
+  // ══════ CASES COMPOSITE ══════
+  function initCasesComposite() {
+    const sec = document.querySelector('.cases');
+    if (!sec) return null;
+    
+    const c = document.createElement('canvas');
+    c.id = 'casesCompositeCanvas';
+    c.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none;z-index:0;';
+    sec.appendChild(c);
+    
+    const ctx = c.getContext('2d', { alpha: false });
+    
+    function update() {
+      const r = sec.getBoundingClientRect();
+      const w = Math.round(r.width * 0.75);
+      const h = Math.round(r.height * 0.75);
+      
+      // Изменяем размер только при реальном изменении
+      if (w !== casesLastW || h !== casesLastH) {
+        c.width = w;
+        c.height = h;
+        casesLastW = w;
+        casesLastH = h;
+      }
+      
+      ctx.fillStyle = isLight() ? '#f2f3f7' : '#0a0a0a';
+      ctx.fillRect(0, 0, c.width, c.height);
+      
+      const sd = document.getElementById('sdCardsCanvas');
+      if (sd && sd.width > 0) {
+        const sdr = sd.getBoundingClientRect();
+        const sx = (sdr.left - r.left) * 0.75;
+        const sy = (sdr.top - r.top) * 0.75;
+        ctx.drawImage(sd, sx, sy, sdr.width * 0.75, sdr.height * 0.75);
+      }
+      
+      if (casesGlass) casesGlass.markDirty();
+    }
+    
+    window.addEventListener('sdcards:rendered', update);
+    new MutationObserver(update).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    
+    update();
+    return c;
+  }
+  
+  // ══════ CONTACT COMPOSITE ══════
+  function initContactComposite() {
+    const sec = document.querySelector('.contact');
+    if (!sec) return null;
+    
+    const c = document.createElement('canvas');
+    c.id = 'contactCompositeCanvas';
+    c.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none;z-index:0;';
+    sec.appendChild(c);
+    
+    const ctx = c.getContext('2d', { alpha: false });
+    
+    function update() {
+      const r = sec.getBoundingClientRect();
+      const w = Math.round(r.width * 0.75);
+      const h = Math.round(r.height * 0.75);
+      
+      // Изменяем размер только при реальном изменении
+      if (w !== contactLastW || h !== contactLastH) {
+        c.width = w;
+        c.height = h;
+        contactLastW = w;
+        contactLastH = h;
+      }
+      
+      ctx.fillStyle = isLight() ? '#f2f3f7' : '#0a0a0a';
+      ctx.fillRect(0, 0, c.width, c.height);
+      
+      const orb = document.getElementById('orbitCanvas');
+      if (orb && orb.width > 0) {
+        const or = orb.getBoundingClientRect();
+        const sx = (or.left - r.left) * 0.75;
+        const sy = (or.top - r.top) * 0.75;
+        ctx.drawImage(orb, sx, sy, or.width * 0.75, or.height * 0.75);
+      }
+      
+      if (contactGlass) contactGlass.markDirty();
+    }
+    
+    window.addEventListener('orbit:rendered', update);
+    new MutationObserver(update).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    
+    update();
+    return c;
+  }
+  
+  // ══════ CASES GLASS ══════
+  function initCasesGlass() {
+    const sec = document.querySelector('.cases');
+    const folder = document.getElementById('casesFolder');
+    if (!sec || !folder) return;
+    
+    casesComp = initCasesComposite();
+    if (!casesComp) return;
+    
+    casesGlass = window.createGlassLayer({
+      section: sec,
+      getSource: () => casesComp,
+      getShapes: () => {
+        const shapes = [];
+        const sr = sec.getBoundingClientRect();
+        
+        const panel = folder.querySelector('.cases-folder__panel');
+        if (panel && getComputedStyle(panel).display !== 'none') {
+          shapes.push({ el: panel });
+        }
+        
+        // ВСЕ пилюли, кроме активной
+        const tabs = folder.querySelectorAll('.cases-folder__tab:not(.is-active)');
+        tabs.forEach(tab => {
+          if (getComputedStyle(tab).display !== 'none') {
+            shapes.push({ el: tab });
+          }
+        });
+        
+        return shapes;
+      }
+    });
+    
+    // Следим за сменой активного таба
+    const tabsContainer = folder.querySelector('.cases-folder__tabs');
+    if (tabsContainer) {
+      tabsContainer.addEventListener('click', () => {
+        setTimeout(() => casesGlass.markDirty(), 0);
+      });
+    }
+    
+    casesGlass.start();
+  }
+  
+  // ══════ CONTACT GLASS ══════
+  function initContactGlass() {
+    const sec = document.querySelector('.contact');
+    const folder = document.getElementById('contactFolder');
+    if (!sec || !folder) return;
+    
+    contactComp = initContactComposite();
+    if (!contactComp) return;
+    
+    contactGlass = window.createGlassLayer({
+      section: sec,
+      getSource: () => contactComp,
+      getShapes: () => {
+        const shapes = [];
+        const sr = sec.getBoundingClientRect();
+        
+        const panel = folder.querySelector('.contact-folder__panel');
+        if (panel && getComputedStyle(panel).display !== 'none') {
+          shapes.push({ el: panel });
+        }
+        
+        // ВСЕ пилюли, кроме активной
+        const tabs = folder.querySelectorAll('.contact-folder__tab:not(.is-active)');
+        tabs.forEach(tab => {
+          if (getComputedStyle(tab).display !== 'none') {
+            shapes.push({ el: tab });
+          }
+        });
+        
+        return shapes;
+      }
+    });
+    
+    // Следим за сменой активного таба
+    const tabsContainer = folder.querySelector('.contact-folder__tabs');
+    if (tabsContainer) {
+      tabsContainer.addEventListener('click', () => {
+        setTimeout(() => contactGlass.markDirty(), 0);
+      });
+    }
+    
+    contactGlass.start();
+  }
+  
+  // ══════ INIT ══════
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+  
+  function init() {
+    setTimeout(() => {
+      initCasesGlass();
+      initContactGlass();
+    }, 200);
+  }
+})();
+  </script>
   <script src="tablet.js?v=1" defer></script>
   <script src="reasoning_fix.js?v=2" defer></script>
   <script src="send_button.js" defer></script>

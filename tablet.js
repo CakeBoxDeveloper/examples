@@ -2,6 +2,9 @@
 (function () {
   'use strict';
 
+  // Мобильные устройства — не инициализировать планшет
+  if (window.innerWidth <= 860) return;
+
   // Только десктоп с WebGL
   if (!window.WebGLRenderingContext) return;
   

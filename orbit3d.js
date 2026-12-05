@@ -241,36 +241,24 @@
     cam.updateProjectionMatrix();
   });
 
-  /* ── Анимация с паузой по видимости ── */
+  /* ── Анимация с паузой по видимості ── */
   var lastTs = null;
   var rafOrbit = 0;
   var liveOrbit = false;
   
-  function animate(ts) {
-    // ⚡ ПАУЗА если cases не виден
-    if (!window.__vis || !window.__vis.cases) {
-      if (liveOrbit) { liveOrbit = false; cancelAnimationFrame(rafOrbit); }
-      return;
-    }
-    if (!liveOrbit) { liveOrbit = true; lastTs = null; } // возобновили — сброс таймера
-    
-    if (lastTs === null) lastTs = ts;
-    var dt = Math.min(ts - lastTs, 50);
-    lastTs = ts;
-
+  function updatePositions(dt) {
     var W2 = sec.offsetWidth, H2 = sec.offsetHeight;
     var activeCols = IS_MOBILE ? ACTUAL_COLS : COLS;
     var activeRows = IS_MOBILE ? ACTUAL_ROWS : ROWS;
     var cellW = W2 / activeCols, cellH = H2 / activeRows;
 
-    // На мобиле не зажимаем — плитки гуляют свободно
-    var isMob = IS_MOBILE;
-
     tiles.forEach(function(t) {
-      t.phase      += ORBIT_SPD  * dt * t.orbitDir;
-      t.swayPhase  += SWAY_SPD   * dt;
-      t.tiltXPhase += TILT_X_SPD * dt;
-      t.tiltYPhase += TILT_Y_SPD * dt;
+      if (dt > 0) {
+        t.phase      += ORBIT_SPD  * dt * t.orbitDir;
+        t.swayPhase  += SWAY_SPD   * dt;
+        t.tiltXPhase += TILT_X_SPD * dt;
+        t.tiltYPhase += TILT_Y_SPD * dt;
+      }
 
       var cx = cellW * t.col + cellW * 0.5 - W2 / 2;
       var cy = H2 / 2 - (cellH * t.row + cellH * 0.5);
@@ -305,11 +293,53 @@
         }
       }
     }
+  }
+  
+  function animate(ts) {
+    if (!liveOrbit) return;
+    
+    if (lastTs === null) lastTs = ts;
+    var dt = Math.min(ts - lastTs, 50);
+    lastTs = ts;
 
+    updatePositions(dt);
     renderer.render(scene, cam);
     window.dispatchEvent(new CustomEvent('orbit:rendered'));
+    
     rafOrbit = requestAnimationFrame(animate);
   }
-  rafOrbit = requestAnimationFrame(animate);
+  
+  function startOrbit() {
+    if (liveOrbit) return;
+    var contactVisible = window.__vis && window.__vis.contact;
+    var tabVisible = document.visibilityState === 'visible';
+    if (!contactVisible || !tabVisible) return;
+    liveOrbit = true;
+    lastTs = null;
+    rafOrbit = requestAnimationFrame(animate);
+  }
+  
+  function stopOrbit() {
+    if (!liveOrbit) return;
+    liveOrbit = false;
+    cancelAnimationFrame(rafOrbit);
+  }
+  
+  window.addEventListener('edel:vis', function() {
+    if (window.__vis && window.__vis.contact) startOrbit();
+    else stopOrbit();
+  });
+  
+  document.addEventListener('visibilitychange', function() {
+    if (document.visibilityState === 'visible') startOrbit();
+    else stopOrbit();
+  });
+  
+  // Первый кадр сразу
+  updatePositions(0);
+  renderer.render(scene, cam);
+  window.dispatchEvent(new CustomEvent('orbit:rendered'));
+  
+  startOrbit();
 
 })();
