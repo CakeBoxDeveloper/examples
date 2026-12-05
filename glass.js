@@ -57,7 +57,9 @@
       'precision highp float;',
       'uniform sampler2D uTex;',
       'uniform vec2 uSize, uOff, uHero, uOrigin, uCanvas;',
+      'uniform vec4 uA, uB;', // NEW: панель и таб внутри bbox
       'uniform float uDpr, uRadius, uTintA, uRim, uN, uK;',
+      'uniform float uRA, uRB, uMerge, uKs, uKB;', // NEW: радиусы, флаг merge, сглаживание, uK для таба
       'uniform vec3 uTint, uRimCol;',
       
       'float sdBox(vec2 p, vec2 h, float r){',
@@ -69,16 +71,21 @@
       '  return (s - r) * pow(s, uN - 1.0) / length(pow(w, vec2(uN - 1.0)));',
       '}',
       
-      'float fld(vec2 c, vec2 hs){',
-      '  vec2 a = abs(c) - (hs - uRadius);',
-      '  float f = uRadius - max(a.x, a.y);',
+      'float fld(vec2 c, vec2 hs, float r){',
+      '  vec2 a = abs(c) - (hs - r);',
+      '  float f = r - max(a.x, a.y);',
       '  for (int i = 0; i < 4; i++) {',
       '    vec2 X = max(a + f, 0.0);',
-      '    float phi = pow(X.x, uN) + pow(X.y, uN) - pow(uRadius, uN);',
+      '    float phi = pow(X.x, uN) + pow(X.y, uN) - pow(r, uN);',
       '    float dphi = uN * (pow(X.x, uN - 1.0) + pow(X.y, uN - 1.0));',
       '    f -= phi / max(dphi, 1e-4);',
       '  }',
       '  return f;',
+      '}',
+      
+      'float smax(float a, float b, float k){',
+      '  float h = max(k - abs(a - b), 0.0) / k;',
+      '  return max(a, b) + h * h * k * 0.25;',
       '}',
       
       'float dprof(float t){',
@@ -106,33 +113,48 @@
       '}',
       
       'void main(){',
-      '  float BEZEL = 70.0 * uK;',
-      '  float THICK = 50.0 * uK;',
-      '  float BMAX = 4.7 * uK;',
-      '  float BZONE = 120.0 * uK;',
-      '  float DTHICK = 70.0 * uK;',
-      '  float IOR = 1.45;',
-      '  float DISP = 0.08;',
-      '  float DZONE = 340.0 * uK;',
-      '  float RZONE = 138.0 * uK;',
-      
       '  vec2 fc = gl_FragCoord.xy;',
       '  vec2 q = vec2(fc.x, uCanvas.y * uDpr - fc.y) / uDpr - uOrigin;',
       '  gRot = 6.2831853 * fract(52.9829189 * fract(dot(fc, vec2(0.06711056, 0.00583715))));',
-      '  vec2 c = q - uSize * 0.5;',
-      '  vec2 hs = uSize * 0.5;',
-      '  float depth = -sdBox(c, hs, uRadius);',
       
-      '  float D = fld(c, hs);',
+      '  float DA = fld(q - (uA.xy + uA.zw * 0.5), uA.zw * 0.5, uRA);',
+      '  float DB = -1e4;',
+      '  if (uMerge > 0.5 && q.y < uB.y + uB.w + uKs * 2.0) {',
+      '    DB = fld(q - (uB.xy + uB.zw * 0.5), uB.zw * 0.5, uRB);',
+      '  }',
+      '  float D = smax(DA, DB, uKs);',
+      
       '  vec2 g = vec2(',
-      '    fld(c - vec2(1., 0.), hs) - fld(c + vec2(1., 0.), hs),',
-      '    fld(c - vec2(0., 1.), hs) - fld(c + vec2(0., 1.), hs)',
+      '    smax(fld((q - vec2(1., 0.)) - (uA.xy + uA.zw * 0.5), uA.zw * 0.5, uRA),',
+      '         (uMerge > 0.5 ? fld((q - vec2(1., 0.)) - (uB.xy + uB.zw * 0.5), uB.zw * 0.5, uRB) : -1e4), uKs)',
+      '    - smax(fld((q + vec2(1., 0.)) - (uA.xy + uA.zw * 0.5), uA.zw * 0.5, uRA),',
+      '           (uMerge > 0.5 ? fld((q + vec2(1., 0.)) - (uB.xy + uB.zw * 0.5), uB.zw * 0.5, uRB) : -1e4), uKs),',
+      '    smax(fld((q - vec2(0., 1.)) - (uA.xy + uA.zw * 0.5), uA.zw * 0.5, uRA),',
+      '         (uMerge > 0.5 ? fld((q - vec2(0., 1.)) - (uB.xy + uB.zw * 0.5), uB.zw * 0.5, uRB) : -1e4), uKs)',
+      '    - smax(fld((q + vec2(0., 1.)) - (uA.xy + uA.zw * 0.5), uA.zw * 0.5, uRA),',
+      '           (uMerge > 0.5 ? fld((q + vec2(0., 1.)) - (uB.xy + uB.zw * 0.5), uB.zw * 0.5, uRB) : -1e4), uKs)',
       '  );',
       '  g /= max(length(g), 1e-4);',
       
-      '  float lim = max(min(hs.x, hs.y) - uRadius, 0.25 * min(hs.x, hs.y));',
+      '  vec2 c = q - uSize * 0.5;',
+      '  vec2 hs = uA.zw * 0.5;',
+      '  float depth = smax(-sdBox(q - (uA.xy + uA.zw * 0.5), uA.zw * 0.5, uRA),',
+      '                     (uMerge > 0.5 ? -sdBox(q - (uB.xy + uB.zw * 0.5), uB.zw * 0.5, uRB) : -1e4), uKs);',
+      
+      '  float lim = max(min(hs.x, hs.y) - uRA, 0.25 * min(hs.x, hs.y));',
       '  float fade = 1.0 - smoothstep(0.55 * lim, lim, D);',
       '  float fadeD = 1.0 - smoothstep(0.9 * lim, 1.5 * lim, D);',
+      
+      '  float uKl = mix(uK, uKB, smoothstep(-uKs, uKs, DB - DA));',
+      '  float BEZEL = 70.0 * uKl;',
+      '  float THICK = 50.0 * uKl;',
+      '  float BMAX = 4.7 * uKl;',
+      '  float BZONE = 120.0 * uKl;',
+      '  float DTHICK = 70.0 * uKl;',
+      '  float IOR = 1.45;',
+      '  float DISP = 0.08;',
+      '  float DZONE = 340.0 * uKl;',
+      '  float RZONE = 138.0 * uKl;',
       
       '  float t = D / BEZEL;',
       '  float slope = (t < 1.0 ? 0.9 * dprof(t) : 0.0) * fade;',
@@ -212,7 +234,7 @@
     
     // Uniforms
     const u = {};
-    ['uTex','uSize','uOff','uHero','uOrigin','uCanvas','uDpr','uRadius','uTint','uTintA','uRim','uRimCol','uN','uK'].forEach(k => {
+    ['uTex','uSize','uOff','uHero','uOrigin','uCanvas','uDpr','uRadius','uTint','uTintA','uRim','uRimCol','uN','uK','uA','uB','uRA','uRB','uMerge','uKs','uKB'].forEach(k => {
       u[k] = gl.getUniformLocation(prog, k);
     });
     
@@ -289,21 +311,79 @@
       for (const shape of shapes) {
         if (!shape.el) continue;
         
-        const r = shape.el.getBoundingClientRect();
-        const sx = r.left - sr.left;
-        const sy = r.top - sr.top;
-        const sw = r.width;
-        const sh = r.height;
+        const panelRect = shape.el.getBoundingClientRect();
+        let bbox, panelRelative, tabRelative = null, radiusPanel, radiusTab = 0, isMerge = false;
+        
+        if (shape.merge && shape.merge.getBoundingClientRect) {
+          // Объединённая фигура: панель + активный таб
+          isMerge = true;
+          
+          const tabRect = shape.merge.getBoundingClientRect();
+          const panelRadius = parseFloat(getComputedStyle(shape.el).borderTopLeftRadius) || 0;
+          const ov = panelRadius; // overlap
+          
+          // Продлеваем таб вниз
+          const tabExt = {
+            left: tabRect.left,
+            top: tabRect.top,
+            width: tabRect.width,
+            height: tabRect.height + ov,
+            right: tabRect.right,
+            bottom: tabRect.bottom + ov
+          };
+          
+          // bbox = объединение panelRect и tabExt
+          bbox = {
+            left: Math.min(panelRect.left, tabExt.left),
+            top: Math.min(panelRect.top, tabExt.top),
+            right: Math.max(panelRect.right, tabExt.right),
+            bottom: Math.max(panelRect.bottom, tabExt.bottom)
+          };
+          bbox.width = bbox.right - bbox.left;
+          bbox.height = bbox.bottom - bbox.top;
+          
+          // Позиции внутри bbox
+          panelRelative = {
+            x: panelRect.left - bbox.left,
+            y: panelRect.top - bbox.top,
+            w: panelRect.width,
+            h: panelRect.height
+          };
+          
+          tabRelative = {
+            x: tabExt.left - bbox.left,
+            y: tabExt.top - bbox.top,
+            w: tabExt.width,
+            h: tabExt.height
+          };
+          
+          radiusPanel = Math.min(panelRadius, Math.min(panelRect.width, panelRect.height) / 2);
+          
+          const tabStyle = getComputedStyle(shape.merge);
+          let tabRadius = parseFloat(tabStyle.borderTopLeftRadius) || 0;
+          // Ограничиваем по исходной высоте 44px (до продления)
+          tabRadius = Math.min(tabRadius, 44 / 2, tabRect.width / 2);
+          radiusTab = tabRadius;
+          
+        } else {
+          // Одиночная фигура (без merge) — работает как раньше
+          bbox = panelRect;
+          panelRelative = { x: 0, y: 0, w: panelRect.width, h: panelRect.height };
+          const r = parseFloat(getComputedStyle(shape.el).borderTopLeftRadius) || 0;
+          radiusPanel = Math.min(r, Math.min(panelRect.width, panelRect.height) / 2);
+        }
+        
+        const sx = bbox.left - sr.left;
+        const sy = bbox.top - sr.top;
+        const sw = bbox.width;
+        const sh = bbox.height;
         
         if (sw <= 0 || sh <= 0) continue;
         
-        // Читаем радиус из CSS
-        let radius = parseFloat(getComputedStyle(shape.el).borderTopLeftRadius) || 0;
-        // Ограничиваем для полностью скруглённых (border-radius: 999px)
-        radius = Math.min(radius, Math.min(sw, sh) / 2);
-        
         const REF = 360;
-        const uK = Math.max(0.12, Math.min(1.0, Math.min(sw, sh) / REF));
+        const uKpanel = Math.max(0.12, Math.min(1.0, Math.min(panelRect.width, panelRect.height) / REF));
+        const uKtab = 0.12; // Как у обычных пилюль
+        const uKs = 12; // Базовое сглаживание
         
         gl.viewport(
           Math.round(sx * dpr), 
@@ -323,8 +403,26 @@
         gl.uniform2f(u.uSize, sw, sh);
         gl.uniform2f(u.uOff, sx, sy);
         gl.uniform2f(u.uOrigin, sx, sy);
-        gl.uniform1f(u.uRadius, radius);
-        gl.uniform1f(u.uK, uK);
+        gl.uniform1f(u.uK, uKpanel);
+        gl.uniform1f(u.uKB, uKtab);
+        gl.uniform1f(u.uKs, uKs);
+        
+        // uA = панель внутри bbox
+        gl.uniform4f(u.uA, panelRelative.x, panelRelative.y, panelRelative.w, panelRelative.h);
+        gl.uniform1f(u.uRA, radiusPanel);
+        
+        if (isMerge && tabRelative) {
+          gl.uniform1f(u.uMerge, 1.0);
+          gl.uniform4f(u.uB, tabRelative.x, tabRelative.y, tabRelative.w, tabRelative.h);
+          gl.uniform1f(u.uRB, radiusTab);
+        } else {
+          gl.uniform1f(u.uMerge, 0.0);
+          gl.uniform4f(u.uB, 0, 0, 0, 0);
+          gl.uniform1f(u.uRB, 0);
+        }
+        
+        // Обратная совместимость: старые uniform для фигур без merge
+        gl.uniform1f(u.uRadius, radiusPanel);
         
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
         
@@ -357,7 +455,7 @@
         resizeObs.observe(section);
       }
       
-      // ResizeObserver для каждой формы
+      // ResizeObserver для каждой формы и merge
       const shapes = getShapes ? getShapes() : [];
       shapes.forEach(shape => {
         if (!shape.el || shapeObservers.some(o => o.el === shape.el)) return;
@@ -368,6 +466,16 @@
         });
         obs.observe(shape.el);
         shapeObservers.push({ el: shape.el, obs });
+        
+        // Наблюдаем за merge, если есть
+        if (shape.merge && shape.merge.getBoundingClientRect) {
+          const obsM = new ResizeObserver(() => {
+            dirty = true;
+            render();
+          });
+          obsM.observe(shape.merge);
+          shapeObservers.push({ el: shape.merge, obs: obsM });
+        }
       });
       
       render();

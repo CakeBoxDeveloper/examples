@@ -146,8 +146,10 @@
         const sr = sec.getBoundingClientRect();
         
         const panel = folder.querySelector('.cases-folder__panel');
+        const active = folder.querySelector('.cases-folder__tab.is-active');
+        
         if (panel && getComputedStyle(panel).display !== 'none') {
-          shapes.push({ el: panel });
+          shapes.push({ el: panel, merge: active || null });
         }
         
         // ВСЕ пилюли, кроме активной
@@ -162,11 +164,39 @@
       }
     });
     
-    // Следим за сменой активного таба
+    // Следим за сменой активного таба — RAF-цикл для анимации слияния
     const tabsContainer = folder.querySelector('.cases-folder__tabs');
+    let rafTimer = 0;
+    let rafId = 0;
+    
     if (tabsContainer) {
-      tabsContainer.addEventListener('click', () => {
-        setTimeout(() => casesGlass.markDirty(), 0);
+      tabsContainer.addEventListener('click', (e) => {
+        if (!e.target.closest('.cases-folder__tab')) return;
+        
+        // Останавливаем предыдущий цикл
+        if (rafId) cancelAnimationFrame(rafId);
+        clearTimeout(rafTimer);
+        
+        const start = performance.now();
+        const duration = 400;
+        
+        function loop() {
+          casesGlass.markDirty();
+          
+          if (performance.now() - start < duration) {
+            rafId = requestAnimationFrame(loop);
+          } else {
+            rafId = 0;
+          }
+        }
+        
+        rafId = requestAnimationFrame(loop);
+        
+        // Страховка по таймеру
+        rafTimer = setTimeout(() => {
+          if (rafId) cancelAnimationFrame(rafId);
+          rafId = 0;
+        }, duration + 50);
       });
     }
     
@@ -190,8 +220,10 @@
         const sr = sec.getBoundingClientRect();
         
         const panel = folder.querySelector('.contact-folder__panel');
+        const active = folder.querySelector('.contact-folder__tab.is-active');
+        
         if (panel && getComputedStyle(panel).display !== 'none') {
-          shapes.push({ el: panel });
+          shapes.push({ el: panel, merge: active || null });
         }
         
         // ВСЕ пилюли, кроме активной
@@ -206,11 +238,39 @@
       }
     });
     
-    // Следим за сменой активного таба
+    // Следим за сменой активного таба — RAF-цикл для анимации слияния
     const tabsContainer = folder.querySelector('.contact-folder__tabs');
+    let rafTimer = 0;
+    let rafId = 0;
+    
     if (tabsContainer) {
-      tabsContainer.addEventListener('click', () => {
-        setTimeout(() => contactGlass.markDirty(), 0);
+      tabsContainer.addEventListener('click', (e) => {
+        if (!e.target.closest('.contact-folder__tab')) return;
+        
+        // Останавливаем предыдущий цикл
+        if (rafId) cancelAnimationFrame(rafId);
+        clearTimeout(rafTimer);
+        
+        const start = performance.now();
+        const duration = 400;
+        
+        function loop() {
+          contactGlass.markDirty();
+          
+          if (performance.now() - start < duration) {
+            rafId = requestAnimationFrame(loop);
+          } else {
+            rafId = 0;
+          }
+        }
+        
+        rafId = requestAnimationFrame(loop);
+        
+        // Страховка по таймеру
+        rafTimer = setTimeout(() => {
+          if (rafId) cancelAnimationFrame(rafId);
+          rafId = 0;
+        }, duration + 50);
       });
     }
     
