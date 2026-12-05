@@ -113,6 +113,9 @@ body.theme-light {
 /* ═══════════════════════
    LOADER
 ═══════════════════════ */
+/* ═══════════════════════
+   LOADER
+═══════════════════════ */
 .loader {
   position: fixed; inset: 0; z-index: 9000;
   display: flex; align-items: flex-start; justify-content: center;
@@ -131,10 +134,10 @@ body.theme-light {
 }
 .loader__lottie {
   position: absolute; /* позиционируем через JS */
-  width: 110px; height: 110px;
+  width: var(--loader-size, 110px);
+  height: var(--loader-size, 110px);
   flex-shrink: 0;
   filter: invert(45%) sepia(15%) saturate(300%) hue-rotate(90deg) brightness(85%);
-  /* transform-origin по центру — рост из центра */
   transform-origin: center center;
 }
 .loader.loader--day .loader__lottie {
@@ -224,41 +227,13 @@ body.theme-light .section-scroll-btn { color: var(--text); }
   object-fit: cover;
   pointer-events: none;
   z-index: 1;
-  display: none;
+  display: none; /* Скрыто всегда */
   opacity: 0;
-  transform: translateZ(0);
-  will-change: opacity;
-  transition: opacity 0.3s ease;
 }
 
-.hero__video--dark {
-  display: none;
-}
-
+.hero__video--dark,
 .hero__video--light {
-  display: none;
-}
-
-/* Показываем видео на мобильных через классы */
-@media (max-width: 860px) {
-  .matrix-canvas {
-    display: none !important;
-  }
-  
-  .hero__video {
-    display: block;
-    transition: none;
-  }
-  
-  .hero__video.is-active.is-ready {
-    opacity: 1;
-  }
-  
-  body:not(.theme-light) .hero__video--light,
-  body.theme-light .hero__video--dark {
-    opacity: 0 !important;
-    visibility: hidden;
-  }
+  display: none; /* Скрыто всегда */
 }
 
 /* ═══════════════════════
@@ -272,6 +247,7 @@ body.theme-light .section-scroll-btn { color: var(--text); }
   position: relative;
   padding-top: 48px; padding-bottom: 48px;
   background-color: #0a0a0a;
+  transition: none; /* Мгновенная смена фона при смене темы */
 }
 /* Светлая тема hero background */
 body.theme-light .hero {
@@ -286,8 +262,9 @@ body.theme-light .hero {
   pointer-events: none; z-index: 2;
 }
 body.theme-light .hero::after {
-  background: linear-gradient(to bottom, transparent 0%, transparent 40%, #f2f3f7 100%);
+  background: linear-gradient(to bottom, transparent 0%, transparent 40%, #f0f1f5 100%);
   z-index: 2;
+}
 }
 
 .hero__inner {
@@ -963,13 +940,13 @@ body.theme-light .cform__header {
 .cform__header--yellow {
   background: var(--bg-card);
   border-bottom: none;
-  border-radius: var(--r-card) var(--r-card) 0 0;
+  border-radius: 14px 14px 0 0; /* Явное скругление */
 }
 body.theme-light .cform__header--green,
 body.theme-light .cform__header--yellow {
   background: #e4e5ec;
   border-bottom: none;
-  border-radius: var(--r-card) var(--r-card) 0 0;
+  border-radius: 14px 14px 0 0; /* Явное скругление в светлой теме */
 }
 /* Светлая тема: donate */
 body.theme-light .donate__cell {
@@ -1824,7 +1801,10 @@ body.theme-light .case-item {
 @media (max-width: 860px) {
   * { -webkit-tap-highlight-color: transparent; }
 
-  :root { --block-w: calc(100vw - 32px); }
+  :root {
+    --block-w: calc(100vw - 32px);
+    --hs: 0.95; /* Масштаб hero-блока */
+  }
 
   .hero {
     height: auto; min-height: 100svh; padding: 60px 0 80px;
@@ -1834,38 +1814,157 @@ body.theme-light .case-item {
     align-items: center; justify-content: center;
   }
   .hero__center {
-    width: calc(var(--block-w) * 0.95); max-width: calc(var(--block-w) * 0.95);
+    width: calc(var(--block-w) * var(--hs));
+    max-width: calc(var(--block-w) * var(--hs));
     min-width: 0; padding-inline: 0; flex: none;
+    gap: calc(14px * var(--hs)); /* Масштабируем gap */
   }
+  
+  /* Hero-chat: масштаб размеров и радиуса */
   .hero__chat {
-    height: calc((100svh - 180px) * 0.95); min-height: calc(360px * 0.95); max-height: none;
+    height: calc((100svh - 180px) * var(--hs));
+    min-height: calc(360px * var(--hs));
+    max-height: none;
+    border-radius: calc(96px * var(--hs));
   }
-  /* Тулбар — убираем scaleX, был кривой на мобиле */
+  .hero__chat::before,
+  .hero__chat::after,
+  .hero__chat-wrap,
+  .glass-gl {
+    border-radius: calc(96px * var(--hs));
+  }
+  
+  /* Тело чата: flex для сжатия body, футер не обрезается */
+  .hero__chat {
+    display: flex;
+    flex-direction: column;
+  }
+  .hero__chat-wrap {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+  }
+  .hero__chat-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+  }
+  .hero__chat-box {
+    flex-shrink: 0;
+    margin: 0 calc(-12px * var(--hs)) calc(-12px * var(--hs));
+  }
+  
+  /* Lottie-иконка */
+  .hero__chat-icon {
+    width: calc(78px * var(--hs)) !important;
+    height: calc(78px * var(--hs)) !important;
+  }
+  
+  /* Приветствие */
+  .hero__greeting {
+    font-size: calc(1.78rem * var(--hs));
+    margin-bottom: calc(12px * var(--hs));
+  }
+  
+  /* Описание */
+  .hero__chat-desc {
+    font-size: calc(0.9rem * var(--hs));
+    padding: 0 calc(16px * var(--hs));
+    margin-bottom: calc(16px * var(--hs));
+  }
+  
+  /* Тулбар */
   .hero__chat-box {
     transform: none;
+    padding: calc(10px * var(--hs)) calc(16px * var(--hs));
+    gap: calc(8px * var(--hs));
+    height: auto; /* Позволяем автовысоту */
   }
+  
+  /* Input row */
+  .hero__chat-input-row {
+    padding: calc(12px * var(--hs)) calc(14px * var(--hs)) calc(6px * var(--hs));
+  }
+  
+  .hero__chat-input {
+    font-size: calc(0.82rem * var(--hs));
+  }
+  
+  .hero__chat-placeholder {
+    font-size: calc(0.88rem * var(--hs));
+  }
+  
+  /* Toolbar */
+  .hero__chat-toolbar {
+    padding: 0 calc(14px * var(--hs)) calc(12px * var(--hs));
+    gap: calc(12px * var(--hs));
+  }
+  
+  .hero__chat-toolbar-left,
+  .hero__chat-toolbar-right {
+    gap: calc(8px * var(--hs));
+  }
+  
+  .hero__chat-plus,
+  .hero__chat-mode {
+    width: calc(24px * var(--hs));
+    height: calc(24px * var(--hs));
+  }
+  
+  .hero__chat-plus svg {
+    width: calc(14px * var(--hs));
+    height: calc(14px * var(--hs));
+  }
+  
+  .hero__chat-model-name,
+  .hero__chat-sep {
+    font-size: calc(0.7rem * var(--hs));
+  }
+  
+  .hero__chat-toolbar-right svg {
+    width: calc(16px * var(--hs));
+    height: calc(16px * var(--hs));
+  }
+  
   .hero__chat-mode-btn {
-    padding: 5px 10px;
-    font-size: 0.72rem;
+    padding: calc(5px * var(--hs)) calc(10px * var(--hs));
+    font-size: calc(0.72rem * var(--hs));
     cursor: pointer;
     touch-action: manipulation;
   }
+  
   /* Теги — одна строка, скролл, шрифт мельче */
   .hero__chat-tags {
     flex-wrap: nowrap;
     overflow-x: auto;
     justify-content: flex-start;
-    gap: 4px;
-    padding-bottom: 2px;
+    gap: calc(4px * var(--hs));
+    padding-bottom: calc(2px * var(--hs));
+    padding-inline: calc(8px * var(--hs));
   }
   .hero__chat-tag {
-    font-size: 0.6rem;
-    padding: 5px 7px;
-    gap: 4px;
+    font-size: calc(0.6rem * var(--hs));
+    padding: calc(5px * var(--hs)) calc(7px * var(--hs));
+    gap: calc(4px * var(--hs));
   }
   .hero__chat-tag svg {
-    width: 11px; height: 11px;
+    width: calc(11px * var(--hs));
+    height: calc(11px * var(--hs));
   }
+  
+  /* Строка «Анализ бандла...» */
+  .hero__chat-typing {
+    font-size: calc(0.85rem * var(--hs));
+    padding: calc(8px * var(--hs)) calc(16px * var(--hs));
+  }
+  
+  /* Подпись внизу чата */
+  .hero__chat-hint {
+    font-size: calc(0.68rem * var(--hs));
+    padding: calc(8px * var(--hs));
+  }
+  
   /* Блок кейсов — убираем glass-shadow, простая обводка */
   .cases-folder {
     width: var(--block-w); max-width: var(--block-w);
@@ -3026,51 +3125,9 @@ body.theme-light .cform__submit--yellow::after {
   font-size: 0.78rem;
 }
 
-
 /* ═══════════════════════
-   LOADER
+   LOADER (removed duplicate - moved to top)
 ═══════════════════════ */
-.loader {
-  position: fixed;
-  inset: 0;
-  z-index: 9000;
-  background: transparent;
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  pointer-events: all;
-  transition: opacity 0.25s ease;
-}
-
-.loader::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: #060c07;
-  opacity: var(--bg-a, 1);
-}
-
-.loader.loader--day::before {
-  background: #f2f3f7;
-}
-
-.loader__lottie {
-  transition: none;
-  transform-origin: center center;
-  z-index: 1;
-  position: absolute;
-  width: 110px;
-  height: 110px;
-}
-
-.loader.is-hiding {
-  opacity: 0;
-  pointer-events: none;
-}
-
-.loader.is-hidden {
-  display: none;
-}
 
 /* ⚡ Barrel grain animation */
 @keyframes barrel-grain {

@@ -43,10 +43,6 @@ window.__HERO_SPEED = 1; // скорость hero-лотти; лоадер пл�
   function lerp(a, b, e) { return a + (b - a) * e; }
 
   // Плавная смена цвета лоадер-лотти на цвет hero-лотти.
-  // Конечные значения (e = 1) должны совпадать с CSS-фильтром .hero__chat-icon:
-  // ночью: invert(55%) sepia(60%) saturate(600%) hue-rotate(100deg) brightness(115%);
-  // днём: brightness(0) invert(20%).
-  // Если цвет hero в CSS поменяется, обновить здесь.
   function loaderFilter(e) {
     if (isDaytime) {
       return 'brightness(0) invert(' + lerp(0, 0.2, e) + ') opacity(' + lerp(0.55, 1, e) + ')';
@@ -58,12 +54,26 @@ window.__HERO_SPEED = 1; // скорость hero-лотти; лоадер пл�
            'brightness(' + lerp(85, 115, e) + '%)';
   }
 
-  var SMALL = 110; // начальный размер
-  var LARGE = 220; // финальный размер (совпадает с hero)
+  // Динамические размеры на основе hero-иконки
+  var SMALL, LARGE;
+  
+  function updateSizes() {
+    if (!heroLottie) return;
+    var r = heroLottie.getBoundingClientRect();
+    var heroWidth = r.width || parseFloat(getComputedStyle(heroLottie).width) || 78;
+    
+    LARGE = heroWidth;
+    SMALL = Math.max(64, Math.min(110, LARGE / 2));
+    
+    // Устанавливаем размер через CSS-переменную
+    loaderLottie.style.setProperty('--loader-size', SMALL + 'px');
+  }
 
   // Позиционируем лоадер-лотти точно по центру hero-лотти
   function positionLoader() {
     if (!heroLottie) return;
+    updateSizes();
+    
     var r = heroLottie.getBoundingClientRect();
     var cx = r.left + r.width  / 2;
     var cy = r.top  + r.height / 2;
@@ -71,9 +81,22 @@ window.__HERO_SPEED = 1; // скорость hero-лотти; лоадер пл�
     loaderLottie.style.top  = (cy - SMALL / 2) + 'px';
   }
 
-  // Ждём DOMContentLoaded чтобы getBoundingClientRect был точным
+  // Вызываем positionLoader при разных событиях
   document.addEventListener('DOMContentLoaded', positionLoader);
   window.addEventListener('resize', positionLoader);
+  window.addEventListener('orientationchange', positionLoader);
+  
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(positionLoader);
+  }
+  
+  if (window.ResizeObserver) {
+    var ro = new ResizeObserver(positionLoader);
+    if (heroLottie) ro.observe(heroLottie);
+    var heroChat = document.querySelector('.hero__chat');
+    if (heroChat) ro.observe(heroChat);
+  }
+  
   // На случай если скрипт запускается после DOMContentLoaded
   if (document.readyState !== 'loading') positionLoader();
 
@@ -85,7 +108,7 @@ window.__HERO_SPEED = 1; // скорость hero-лотти; лоадер пл�
     path: 'https://raw.githubusercontent.com/CakeBoxDeveloper/examples/main/Edelweiss.json',
   });
 
-  loaderAnim.setSpeed(3); // втрое быстрее
+  loaderAnim.setSpeed(3);
 
   var pageReady    = false;
   var cycleCount   = 0;
@@ -105,12 +128,14 @@ window.__HERO_SPEED = 1; // скорость hero-лотти; лоадер пл�
     if (dismissed) return;
     dismissed = true;
 
-    // прогрев barrel: слой фильтра создаётся и декодирует карту ДО старта анимации
     if (window.EdelBarrel) window.EdelBarrel.setProgress(0.001);
 
     setTimeout(run, 150);
 
     function run() {
+      // Перед анимацией убедимся, что размеры актуальны
+      positionLoader();
+      
       var hero = window.__heroLottieAnim;
 
       loaderAnim.pause();
@@ -119,8 +144,8 @@ window.__HERO_SPEED = 1; // скорость hero-лотти; лоадер пл�
       var fps = loaderAnim.frameRate || 30;
       var DURATION = 600;
       var dSec = DURATION / 1000;
-      var V0 = 3;    // скорость лоадера в прелоадере
-      var V1 = window.__HERO_SPEED || 1;  // скорость hero-лотти
+      var V0 = 3;
+      var V1 = window.__HERO_SPEED || 1;
 
       function ease(t) { return t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2; }
       function phaseAt(t) { return f0 + fps * dSec * (V0 * t + (V1 - V0) * t * t / 2); }
@@ -138,7 +163,7 @@ window.__HERO_SPEED = 1; // скорость hero-лотти; лоадер пл�
         loaderAnim.goToAndStop(ph, true);
         if (t < 1) { requestAnimationFrame(frame); return; }
 
-        if (hero) hero.goToAndPlay(ph, true);   // тот же кадр, что у лоадера
+        if (hero) hero.goToAndPlay(ph, true);
         if (heroLottie) { heroLottie.style.transition = 'none'; heroLottie.style.opacity = ''; }
         loaderEl.style.visibility = 'hidden';
         document.dispatchEvent(new CustomEvent('loaderDone'));
@@ -727,6 +752,7 @@ window.addEventListener('DOMContentLoaded', () => {
   let w = 0, h = 0, dpr = 1, cols = 0, drops = [];
   let raf = 0, live = false, last = 0;
   let cachedRows = 0; // кешируем rows()
+  let prevW = 0, prevH = 0; // предыдущие размеры для умного ресайза
 
   const pick = () => CHARS[(Math.random() * CHARS.length) | 0];
   const rows = () => cachedRows;
@@ -746,21 +772,51 @@ window.addEventListener('DOMContentLoaded', () => {
   function size() {
     const r = root.getBoundingClientRect();
     w = r.width; h = r.height;
+    
+    // Умный ресайз: пересоздавать колонки только при изменении ширины
+    const widthChanged = Math.abs(w - prevW) > 1;
+    const heightChanged = Math.abs(h - prevH) > 1;
+    
     dpr = Math.min(devicePixelRatio || 1, RAIN_DPR);
     cv.width  = Math.round(w * dpr);
     cv.height = Math.round(h * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.font         = 'bold ' + CELL + 'px ui-monospace, Menlo, monospace';
     ctx.textBaseline = 'top';
-    cachedRows = Math.ceil(h / CELL); // кешируем rows
-    cols  = Math.ceil(w / COL_GAP);
-    // Центрируем сетку колонок
-    const totalWidth = (cols - 1) * COL_GAP;
-    const offset = (w - totalWidth) / 2;
-    drops = Array.from({ length: cols }, (_, i) => makeCol(offset + i * COL_GAP));
-    // Заливаем фон
-    ctx.fillStyle = '#0a0a0a';
+    
+    const newRows = Math.ceil(h / CELL);
+    
+    // Сразу заливаем canvas цветом текущей темы (не пустой кадр)
+    const p = palette();
+    const light = getTheme() === 'light';
+    ctx.fillStyle = light ? '#f0f1f5' : '#0a0a0a';
     ctx.fillRect(0, 0, w, h);
+    
+    if (widthChanged || prevW === 0) {
+      // Полный пересчёт — изменилась ширина
+      cachedRows = newRows;
+      cols  = Math.ceil(w / COL_GAP);
+      const totalWidth = (cols - 1) * COL_GAP;
+      const offset = (w - totalWidth) / 2;
+      drops = Array.from({ length: cols }, (_, i) => makeCol(offset + i * COL_GAP));
+    } else if (heightChanged) {
+      // Только высота — подгоняем rows и дорастим chars
+      const oldRows = cachedRows;
+      cachedRows = newRows;
+      if (newRows > oldRows) {
+        drops.forEach(d => {
+          while (d.chars.length < newRows + 4) {
+            d.chars.push(pick());
+          }
+        });
+      }
+    }
+    
+    prevW = w;
+    prevH = h;
+    
+    // Сразу рисуем кадр, чтобы не было пустоты
+    if (live || calm) draw();
   }
 
   function stepCol(d) {
@@ -841,8 +897,7 @@ window.addEventListener('DOMContentLoaded', () => {
 
   function start() {
     if (live || calm) return;
-    // ⚡ Не запускать на мобильных
-    if (window.innerWidth <= 860) return;
+    // ⚡ Запускаем на всех устройствах
     const heroVisible = window.__vis && window.__vis.hero;
     const tabVisible = document.visibilityState === 'visible';
     if (!heroVisible || !tabVisible) return;
@@ -894,9 +949,11 @@ window.addEventListener('DOMContentLoaded', () => {
     const currentThemeState = document.body.classList.contains('theme-light');
     if (currentThemeState !== lastThemeState) {
       lastThemeState = currentThemeState;
+      lastTheme = null; // Сброс кеша палитры
       
-      // ПОЛНОСТЬЮ очищаем canvas НЕПРОЗРАЧНЫМ фоном (убираем наложение)
-      ctx.fillStyle = currentThemeState ? '#f2f3f7' : '#0a0a0a';
+      // ПОЛНОСТЬЮ очищаем canvas цветом НОВОЙ темы
+      const light = getTheme() === 'light';
+      ctx.fillStyle = light ? '#f0f1f5' : '#0a0a0a';
       ctx.fillRect(0, 0, w, h);
       
       // Перерисовываем символы с новыми цветами
@@ -905,11 +962,19 @@ window.addEventListener('DOMContentLoaded', () => {
   });
   themeObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });
 
-  let t;
-  addEventListener('resize', () => {
-    clearTimeout(t);
-    t = setTimeout(() => { size(); }, 180);
-  });
+  // ResizeObserver вместо window resize с задержкой
+  if (window.ResizeObserver) {
+    const ro = new ResizeObserver(() => {
+      size();
+    });
+    ro.observe(root);
+  } else {
+    let t;
+    addEventListener('resize', () => {
+      clearTimeout(t);
+      t = setTimeout(() => { size(); }, 180);
+    });
+  }
 })();
 
 /* ── APNG loop fallback ── */

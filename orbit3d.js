@@ -241,9 +241,19 @@
     cam.updateProjectionMatrix();
   });
 
-  /* ── Анимация ── */
+  /* ── Анимация с паузой по видимости ── */
   var lastTs = null;
+  var rafOrbit = 0;
+  var liveOrbit = false;
+  
   function animate(ts) {
+    // ⚡ ПАУЗА если cases не виден
+    if (!window.__vis || !window.__vis.cases) {
+      if (liveOrbit) { liveOrbit = false; cancelAnimationFrame(rafOrbit); }
+      return;
+    }
+    if (!liveOrbit) { liveOrbit = true; lastTs = null; } // возобновили — сброс таймера
+    
     if (lastTs === null) lastTs = ts;
     var dt = Math.min(ts - lastTs, 50);
     lastTs = ts;
@@ -297,8 +307,9 @@
     }
 
     renderer.render(scene, cam);
-    requestAnimationFrame(animate);
+    window.dispatchEvent(new CustomEvent('orbit:rendered'));
+    rafOrbit = requestAnimationFrame(animate);
   }
-  requestAnimationFrame(animate);
+  rafOrbit = requestAnimationFrame(animate);
 
 })();
