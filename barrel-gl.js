@@ -4,39 +4,73 @@
  * Перестраивает DOM: оборачивает контент в <canvas content="drawable">,
  * рисует через texElementSubImage2D + шейдер. Гладкие линии, нет ступенек.
  * 
- * Fallback: если API недоступен — подключает barrel.js (SVG-версия).
+ * Если API недоступен — эффект полностью отключается (страница остаётся обычной).
  * 
  * URL-параметры:
- *   ?barrel=gl   — форсировать GL-режим (если поддержка есть, иначе svg)
- *   ?barrel=svg  — форсировать SVG-режим (barrel.js)
+ *   ?barrel=gl   — форсировать GL-режим (если поддержка есть, иначе off)
  *   ?barrel=off  — отключить эффект
- *   ?barrel=0.15 — сила искажения (режим определяется как без параметра)
- *   ?blur=0.6    — размытие краёв (пока не реализовано)
- *   БЕЗ параметра — старое поведение (SVG)
+ *   ?barrel=0.15 — сила искажения (GL-режим с custom strength)
+ *   БЕЗ параметра — GL по умолчанию
  * 
- * API: window.EdelBarrel { set, blur, grain, setProgress, on, off, info }
+ * API: window.EdelBarrel { set, blur, grain, setProgress, on, off, scrollTo, info }
  */
 (function () {
   'use strict';
 
   // ═══════════════════════════════════════════════════════════
-  // ДЕТЕКТ И РАННИЙ ВЫХОД
+  // ОТКЛЮЧЕНИЕ ЭФФЕКТА
   // ═══════════════════════════════════════════════════════════
 
-  // Мобильные не трогаем
-  if (window.innerWidth < 860) {
-    return;
-  }
+  function disableBarrel(reason) {
+    if (reason) console.info('[barrel-gl] отключён: ' + reason);
 
-  var params = new URLSearchParams(location.search);
-  var barrelParam = params.get('barrel');
-  
-  var mode = 'gl'; // по умолчанию GL (внедрено после успешного теста)
-  var kFromUrl = null;
-  
-  // Определяем режим
-  if (barrelParam === 'off') {
-    // Принудительное отключение
+    // Smooth scroll для fallback режима (без blur, только анимация)
+    var fallbackScrollAnim = null;
+
+    function easeInOutCubic(t) { return t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2; }
+
+    function cancelFallbackScroll() {
+      if (fallbackScrollAnim) {
+        cancelAnimationFrame(fallbackScrollAnim);
+        fallbackScrollAnim = null;
+      }
+    }
+
+    function fallbackSmoothScrollTo(target, opts) {
+      opts = opts || {};
+      var el = typeof target === 'string' ? document.querySelector(target) : target;
+      if (!el) return;
+
+      var startY = window.pageYOffset;
+      var maxY = document.documentElement.scrollHeight - window.innerHeight;
+      var endY = Math.max(0, Math.min(maxY, el.getBoundingClientRect().top + startY));
+
+      var dist = endY - startY;
+      if (Math.abs(dist) < 2) return;
+
+      var dur = opts.duration || Math.max(900, Math.min(1800, 600 + Math.abs(dist) * 0.5));
+      var t0 = performance.now();
+
+      cancelFallbackScroll();
+
+      function step(now) {
+        var p = Math.min(1, (now - t0) / dur);
+        var y = startY + dist * easeInOutCubic(p);
+
+        window.scrollTo({ top: y, behavior: 'instant' });
+
+        if (p < 1) fallbackScrollAnim = requestAnimationFrame(step);
+        else fallbackScrollAnim = null;
+      }
+
+      fallbackScrollAnim = requestAnimationFrame(step);
+    }
+
+    // Прерывание при вмешательстве пользователя
+    ['wheel', 'touchstart', 'keydown'].forEach(function (ev) {
+      window.addEventListener(ev, cancelFallbackScroll, { passive: true });
+    });
+
     window.EdelBarrel = {
       set: function () {},
       blur: function () {},
@@ -44,27 +78,41 @@
       setProgress: function () {},
       on: function () {},
       off: function () {},
-      info: function () { return 'mode: off'; }
+      scrollTo: fallbackSmoothScrollTo,
+      info: function () { return 'mode: off' + (reason ? ' (' + reason + ')' : ''); }
     };
+  }
+
+  // ═══════════════════════════════════════════════════════════
+  // ДЕТЕКТ И РАННИЙ ВЫХОД
+  // ═══════════════════════════════════════════════════════════
+
+  // Мобильные не трогаем
+  if (window.innerWidth < 860) {
+    disableBarrel('mobile');
     return;
-  } else if (barrelParam === 'gl') {
-    mode = 'gl';
+  }
+
+  var params = new URLSearchParams(location.search);
+  var barrelParam = params.get('barrel');
+  
+  var kFromUrl = null;
+  
+  // Определяем режим
+  if (barrelParam === 'off') {
+    disableBarrel('off by url');
+    return;
   } else if (barrelParam === 'svg') {
-    mode = 'svg';
-  } else if (barrelParam) {
+    disableBarrel('svg mode removed');
+    return;
+  } else if (barrelParam && barrelParam !== 'gl') {
     // Числовое значение — сила эффекта
     var num = parseFloat(barrelParam);
     if (!isNaN(num)) {
       kFromUrl = num;
-      mode = 'gl'; // numeric param → GL with custom strength
     }
   }
-  
-  // Если режим не GL — подключаем fallback
-  if (mode !== 'gl') {
-    loadFallback();
-    return;
-  }
+  // barrelParam === 'gl' или null → продолжаем GL-режим
 
   // Только desktop
   function isDesktop() {
@@ -73,7 +121,7 @@
   }
 
   if (!isDesktop()) {
-    loadFallback();
+    disableBarrel('not desktop');
     return;
   }
   
@@ -83,8 +131,7 @@
   var supported = probe.content === 'drawable';
 
   if (!supported) {
-    console.warn('[barrel-gl] HTML-in-Canvas API не поддерживается, fallback на SVG');
-    loadFallback();
+    disableBarrel('HTML-in-Canvas unsupported (non-Chromium or Chrome < 157)');
     return;
   }
   
@@ -92,8 +139,7 @@
   var testCanvas = document.createElement('canvas');
   var testGL = testCanvas.getContext('webgl2');
   if (!testGL || typeof testGL.texElementSubImage2D !== 'function') {
-    console.warn('[barrel-gl] WebGL2 или texElementSubImage2D недоступен, fallback на SVG');
-    loadFallback();
+    disableBarrel('WebGL2/texElementSubImage2D unavailable');
     return;
   }
 
@@ -119,6 +165,7 @@
 
   var paintCount = 0;
   var paintStartTime = performance.now();
+  var paintErrors = 0;
   
   var rafRunning = false;
   var originalBodyChildren = []; // для отката DOM
@@ -363,7 +410,6 @@
     gl = stage.getContext('webgl2', { alpha: false, antialias: false });
     if (!gl || !gl.texElementSubImage2D) {
       console.error('[barrel-gl] WebGL2 или texElementSubImage2D недоступен');
-      loadFallback();
       return false;
     }
 
@@ -522,8 +568,13 @@
         stage.updateElementGeometry(root, { canvasTransform: new DOMMatrix() });
 
         paintCount++;
+        paintErrors = 0; // успешная отрисовка
       } catch (err) {
         console.error('[barrel-gl] Paint error:', err);
+        paintErrors++;
+        if (paintErrors >= 3) {
+          teardown('paint errors');
+        }
       }
     });
   }
@@ -851,14 +902,18 @@
   };
 
   // ═══════════════════════════════════════════════════════════
-  // FALLBACK: загрузка barrel.js
+  // TEARDOWN (аварийное выключение)
   // ═══════════════════════════════════════════════════════════
 
-  function loadFallback() {
-    var script = document.createElement('script');
-    script.src = 'barrel.js?v=28';
-    script.defer = true;
-    document.head.appendChild(script);
+  var onScrollHandler = function () { syncScroll(); };
+  var onResizeHandler = function () { syncScroll(); };
+
+  function teardown(reason) {
+    stopRAF();
+    window.removeEventListener('scroll', onScrollHandler);
+    window.removeEventListener('resize', onResizeHandler);
+    rollbackDOM();
+    disableBarrel(reason);
   }
 
   // ═══════════════════════════════════════════════════════════
@@ -880,12 +935,18 @@
       setupEvents();
       startRAF();
 
+      // WebGL context lost
+      stage.addEventListener('webglcontextlost', function (e) {
+        e.preventDefault();
+        teardown('webgl context lost');
+      });
+
       // Перерисовка при подгрузке изображений
       contentWrap.addEventListener('load', function () { dirty = true; }, true);
 
       // Синхронизация скролла
-      window.addEventListener('scroll', syncScroll, { passive: true });
-      window.addEventListener('resize', syncScroll, { passive: true });
+      window.addEventListener('scroll', onScrollHandler, { passive: true });
+      window.addEventListener('resize', onResizeHandler, { passive: true });
 
       // Слушаем события рендера от эффектов
       window.addEventListener('orbit:rendered', function () { dirty = true; });
@@ -895,7 +956,7 @@
     } catch (err) {
       console.error('[barrel-gl] Ошибка инициализации:', err);
       rollbackDOM();
-      loadFallback();
+      disableBarrel('init failed: ' + err.message);
     }
   }
 
