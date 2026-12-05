@@ -134,8 +134,8 @@ body.theme-light {
 }
 .loader__lottie {
   position: absolute; /* позиционируем через JS */
-  width: var(--loader-size, 110px);
-  height: var(--loader-size, 110px);
+  width: 110px; /* fallback, JS переопределит */
+  height: 110px;
   flex-shrink: 0;
   filter: invert(45%) sepia(15%) saturate(300%) hue-rotate(90deg) brightness(85%);
   transform-origin: center center;
@@ -1808,6 +1808,24 @@ body.theme-light .case-item {
 
   .hero {
     height: auto; min-height: 100svh; padding: 60px 0 80px;
+    position: relative;
+  }
+  
+  /* Возвращаем градиент внизу hero */
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 120px;
+    background: linear-gradient(to bottom, transparent 0%, #0a0a0a 50%, #0a0a0a 100%);
+    pointer-events: none;
+    z-index: 2;
+  }
+  
+  body.theme-light .hero::after {
+    background: linear-gradient(to bottom, transparent 0%, transparent 40%, #f2f3f7 100%);
   }
   .hero__inner {
     flex-direction: column; gap: 0; padding-inline: 0;
@@ -1855,10 +1873,19 @@ body.theme-light .case-item {
     margin: 0 calc(-12px * var(--hs)) calc(-12px * var(--hs));
   }
   
-  /* Lottie-иконка */
+  /* Lottie-иконка: в 3 раза больше (~195-210px) */
   .hero__chat-icon {
-    width: calc(78px * var(--hs)) !important;
-    height: calc(78px * var(--hs)) !important;
+    width: min(210px, 60vw) !important;
+    height: min(210px, 60vw) !important;
+    flex-shrink: 0;
+  }
+  
+  /* На очень низких экранах (640px) минимум 150px */
+  @media (max-height: 640px) {
+    .hero__chat-icon {
+      width: max(150px, min(210px, 60vw)) !important;
+      height: max(150px, min(210px, 60vw)) !important;
+    }
   }
   
   /* Приветствие */
@@ -1895,43 +1922,102 @@ body.theme-light .case-item {
     font-size: calc(0.88rem * var(--hs));
   }
   
-  /* Toolbar */
+  /* Toolbar: одна строка, без переносов */
   .hero__chat-toolbar {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
     padding: 0 calc(14px * var(--hs)) calc(12px * var(--hs));
-    gap: calc(12px * var(--hs));
+    gap: calc(6px * var(--hs));
+    min-width: 0;
   }
   
-  .hero__chat-toolbar-left,
+  .hero__chat-toolbar-left {
+    display: flex;
+    align-items: center;
+    gap: calc(6px * var(--hs));
+    flex: 0 0 auto;
+  }
+  
   .hero__chat-toolbar-right {
-    gap: calc(8px * var(--hs));
+    display: flex;
+    align-items: center;
+    gap: calc(5px * var(--hs));
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
   }
   
+  /* Скрыть микрофон и волну на мобильных */
+  .hero__chat-icon-btn:not(.hero__chat-chevron-btn) {
+    display: none;
+  }
+  
+  /* Элементы не переносятся */
   .hero__chat-plus,
-  .hero__chat-mode {
-    width: calc(24px * var(--hs));
-    height: calc(24px * var(--hs));
+  .hero__chat-mode,
+  .hero__chat-chevron-btn {
+    flex-shrink: 0;
+    white-space: nowrap;
   }
   
-  .hero__chat-plus svg {
-    width: calc(14px * var(--hs));
-    height: calc(14px * var(--hs));
-  }
-  
-  .hero__chat-model-name,
-  .hero__chat-sep {
+  /* Название модели — единственный сжимаемый элемент */
+  .hero__chat-model-name {
+    flex-shrink: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     font-size: calc(0.7rem * var(--hs));
   }
   
-  .hero__chat-toolbar-right svg {
-    width: calc(16px * var(--hs));
-    height: calc(16px * var(--hs));
+  .hero__chat-sep {
+    flex-shrink: 0;
+    font-size: calc(0.7rem * var(--hs));
+  }
+  
+  .hero__chat-quality {
+    flex-shrink: 0;
+    white-space: nowrap;
+    font-size: calc(0.7rem * var(--hs));
   }
   
   .hero__chat-mode-btn {
-    padding: calc(5px * var(--hs)) calc(10px * var(--hs));
-    font-size: calc(0.72rem * var(--hs));
+    padding: calc(4px * var(--hs)) calc(8px * var(--hs));
+    font-size: calc(0.68rem * var(--hs));
     cursor: pointer;
     touch-action: manipulation;
+    white-space: nowrap;
+  }
+  
+  /* Упрощение toolbar на узких экранах */
+  @media (max-width: 390px) {
+    /* Скрываем "Medium" и разделитель */
+    .hero__chat-quality,
+    .hero__chat-sep:last-of-type {
+      display: none;
+    }
+  }
+  
+  @media (max-width: 350px) {
+    /* Скрываем шеврон */
+    .hero__chat-chevron-btn {
+      display: none;
+    }
+  }
+  
+  /* Строка ввода: одна строка, ellipsis */
+  .hero__chat-input {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  
+  .hero__chat-placeholder {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   
   /* Теги — одна строка, скролл, шрифт мельче */

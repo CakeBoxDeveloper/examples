@@ -65,8 +65,9 @@ window.__HERO_SPEED = 1; // скорость hero-лотти; лоадер пл�
     LARGE = heroWidth;
     SMALL = Math.max(64, Math.min(110, LARGE / 2));
     
-    // Устанавливаем размер через CSS-переменную
-    loaderLottie.style.setProperty('--loader-size', SMALL + 'px');
+    // Устанавливаем размер через inline style
+    loaderLottie.style.width = SMALL + 'px';
+    loaderLottie.style.height = SMALL + 'px';
   }
 
   // Позиционируем лоадер-лотти точно по центру hero-лотти
