@@ -320,7 +320,18 @@
           
           const tabRect = shape.merge.getBoundingClientRect();
           const panelRadius = parseFloat(getComputedStyle(shape.el).borderTopLeftRadius) || 0;
-          const ov = panelRadius; // overlap
+          
+          // Local estimate of uK for ov calculation (before const uKpanel below)
+          const kEst = Math.max(0.12, Math.min(1.0, Math.min(panelRect.width, panelRect.height) / 360));
+          
+          // Desktop: simple overlap; Mobile: extended overlap beyond refraction zone
+          const isMobile = window.matchMedia('(max-width: 860px)').matches;
+          const ov = isMobile 
+            ? Math.min(
+                Math.max(panelRadius * 1.5, 160 * kEst),
+                Math.max(0, panelRect.bottom - tabRect.bottom)
+              )
+            : panelRadius * 1.5;
           
           // Продлеваем таб вниз
           const tabExt = {
@@ -382,7 +393,7 @@
         
         const REF = 360;
         const uKpanel = Math.max(0.12, Math.min(1.0, Math.min(panelRect.width, panelRect.height) / REF));
-        const uKtab = 0.12; // Как у обычных пилюль
+        const uKtab = uKpanel; // Таб использует ту же оптику, что и панель
         const uKs = 12; // Базовое сглаживание
         
         gl.viewport(

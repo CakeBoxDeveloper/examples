@@ -138,13 +138,24 @@
     casesComp = initCasesComposite();
     if (!casesComp) return;
     
+    const isMobile = window.innerWidth <= 860;
+    
     casesGlass = window.createGlassLayer({
       section: sec,
       getSource: () => casesComp,
       getShapes: () => {
         const shapes = [];
-        const sr = sec.getBoundingClientRect();
         
+        // Mobile: if intro visible, show only intro
+        if (isMobile) {
+          const intro = folder.querySelector('.cases-folder__intro');
+          if (intro && !intro.classList.contains('is-hidden') && getComputedStyle(intro).display !== 'none') {
+            shapes.push({ el: intro });
+            return shapes;
+          }
+        }
+        
+        // Otherwise: panel + tabs
         const panel = folder.querySelector('.cases-folder__panel');
         const active = folder.querySelector('.cases-folder__tab.is-active');
         
@@ -152,7 +163,6 @@
           shapes.push({ el: panel, merge: active || null });
         }
         
-        // ВСЕ пилюли, кроме активной
         const tabs = folder.querySelectorAll('.cases-folder__tab:not(.is-active)');
         tabs.forEach(tab => {
           if (getComputedStyle(tab).display !== 'none') {
@@ -164,7 +174,33 @@
       }
     });
     
-    // Следим за сменой активного таба — RAF-цикл для анимации слияния
+    // Watch intro visibility changes
+    if (isMobile) {
+      const intro = folder.querySelector('.cases-folder__intro');
+      if (intro) {
+        const introObserver = new MutationObserver(() => {
+          casesGlass.markDirty();
+          
+          // RAF cycle for smooth transition
+          let rafId = 0;
+          const start = performance.now();
+          const duration = 400;
+          
+          function loop() {
+            casesGlass.markDirty();
+            if (performance.now() - start < duration) {
+              rafId = requestAnimationFrame(loop);
+            }
+          }
+          
+          rafId = requestAnimationFrame(loop);
+        });
+        
+        introObserver.observe(intro, { attributes: true, attributeFilter: ['class', 'style'] });
+      }
+    }
+    
+    // Watch tab changes
     const tabsContainer = folder.querySelector('.cases-folder__tabs');
     let rafTimer = 0;
     let rafId = 0;
@@ -173,7 +209,6 @@
       tabsContainer.addEventListener('click', (e) => {
         if (!e.target.closest('.cases-folder__tab')) return;
         
-        // Останавливаем предыдущий цикл
         if (rafId) cancelAnimationFrame(rafId);
         clearTimeout(rafTimer);
         
@@ -192,7 +227,6 @@
         
         rafId = requestAnimationFrame(loop);
         
-        // Страховка по таймеру
         rafTimer = setTimeout(() => {
           if (rafId) cancelAnimationFrame(rafId);
           rafId = 0;
@@ -277,6 +311,59 @@
     contactGlass.start();
   }
   
+  // ══════ FIT CASES INTRO (mobile only) ══════
+  function fitCasesIntro() {
+    const isMobile = window.matchMedia('(max-width: 860px)').matches;
+    
+    const intro = document.getElementById('casesFolderIntro');
+    const c = intro ? intro.querySelector('.intro-content') : null;
+    
+    if (!intro || !c) return;
+    
+    // Desktop: reset zoom
+    if (!isMobile) {
+      c.style.zoom = '';
+      return;
+    }
+    
+    // Mobile: check if intro is hidden
+    if (intro.classList.contains('is-hidden') || getComputedStyle(intro).display === 'none') {
+      return;
+    }
+    
+    const computedStyle = getComputedStyle(intro);
+    const paddingTop = parseFloat(computedStyle.paddingTop) || 0;
+    const paddingBottom = parseFloat(computedStyle.paddingBottom) || 0;
+    const avail = intro.clientHeight - paddingTop - paddingBottom;
+    
+    // Try zoom = 1 first
+    c.style.zoom = '1';
+    if (c.getBoundingClientRect().height <= avail) {
+      return;
+    }
+    
+    // Binary search for best zoom in [0.5, 1]
+    let lo = 0.5;
+    let hi = 1.0;
+    let bestK = 0.5;
+    
+    for (let i = 0; i < 8; i++) {
+      const mid = (lo + hi) / 2;
+      c.style.zoom = String(mid);
+      
+      const h = c.getBoundingClientRect().height;
+      
+      if (h <= avail) {
+        bestK = mid;
+        lo = mid;
+      } else {
+        hi = mid;
+      }
+    }
+    
+    c.style.zoom = String(bestK);
+  }
+  
   // ══════ INIT ══════
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);
@@ -288,7 +375,25 @@
     setTimeout(() => {
       initCasesGlass();
       initContactGlass();
+      fitCasesIntro();
     }, 200);
+    
+    // Fit after fonts load
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(fitCasesIntro);
+    }
+    
+    window.addEventListener('resize', fitCasesIntro);
+    window.addEventListener('orientationchange', fitCasesIntro);
+    
+    // Fit when intro becomes visible
+    const intro = document.getElementById('casesFolderIntro');
+    if (intro) {
+      const observer = new MutationObserver(() => {
+        setTimeout(fitCasesIntro, 50);
+      });
+      observer.observe(intro, { attributes: true, attributeFilter: ['class', 'style'] });
+    }
   }
 })();
   </script>
