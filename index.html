@@ -14,11 +14,11 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/renderers/CSS3DRenderer.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
-  <script src="app.js?v=21" defer></script>
-  <script src="barrel.js?v=28" defer></script>
-  <script src="orbit3d.js" defer></script>
-  <script src="sdcards.js" defer></script>
-  <script src="glass.js" defer></script>
+  <script src="barrel-gl.js?v=5" defer></script>
+  <script src="app.js?v=22" defer></script>
+  <script src="orbit3d.js?v=1" defer></script>
+  <script src="sdcards.js?v=1" defer></script>
+  <script src="glass.js?v=1" defer></script>
   <script defer>
 /* ════════════════════════════════════════════════════════════════
    Мобильная версия (≤860px): стеклянный дизайн для кейсов/заявок
@@ -44,6 +44,7 @@
     
     const c = document.createElement('canvas');
     c.id = 'casesCompositeCanvas';
+    c.setAttribute('content', 'drawable');
     c.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none;z-index:0;';
     sec.appendChild(c);
     
@@ -418,8 +419,8 @@
        HERO
   ═══════════════════════════════════════ -->
   <section class="hero" id="hero">
-    <canvas id="wireCanvas" class="wire-canvas" aria-hidden="true"></canvas>
-    <canvas id="matrixCanvas" class="matrix-canvas" aria-hidden="true"></canvas>
+    <canvas id="wireCanvas" class="wire-canvas" content="drawable" aria-hidden="true"></canvas>
+    <canvas id="matrixCanvas" class="matrix-canvas" content="drawable" aria-hidden="true"></canvas>
     <video id="heroVideoDark" class="hero__video hero__video--dark" muted loop playsinline preload="none" crossorigin="anonymous" aria-hidden="true">
       <source src="https://github.com/CakeBoxDeveloper/examples/raw/main/Dark.webm" type="video/webm">
     </video>
@@ -582,7 +583,7 @@
         <div class="hero__chat-wrap">
         <div class="hero__chat" id="wireTarget">
           <!-- WebGL liquid glass с дисперсией -->
-          <canvas class="glass-gl" id="glassGL" aria-hidden="true"></canvas>
+          <canvas class="glass-gl" id="glassGL" content="drawable" aria-hidden="true"></canvas>
 
           <!-- Тело: логотип + приветствие -->
           <div class="hero__chat-body">
@@ -721,7 +722,7 @@
   ═══════════════════════════════════════ -->
   <section class="cases" id="cases">
     <!-- Canvas для летающих SD-карт -->
-    <canvas id="sdCardsCanvas" class="sd-cards-canvas" aria-hidden="true"></canvas>
+    <canvas id="sdCardsCanvas" class="sd-cards-canvas" content="drawable" aria-hidden="true"></canvas>
     
     <!-- Анимированная сетка с 0 и 1 -->
     <div class="binary-grid" id="binaryGrid" aria-hidden="true"></div>
@@ -884,7 +885,7 @@
        CONTACT
   ═══════════════════════════════════════ -->
   <section class="contact" id="contact">
-    <canvas id="orbitCanvas" class="orbit-canvas" aria-hidden="true"></canvas>
+    <canvas id="orbitCanvas" class="orbit-canvas" content="drawable" aria-hidden="true"></canvas>
 
     <!-- Размытый передний план -->
     <div class="contact__fg" aria-hidden="true">

@@ -1,0 +1,790 @@
+/*
+ * barrel-gl.js — WebGL barrel/fisheye через HTML-in-Canvas API (Chrome 157+)
+ * 
+ * Перестраивает DOM: оборачивает контент в <canvas content="drawable">,
+ * рисует через texElementSubImage2D + шейдер. Гладкие линии, нет ступенек.
+ * 
+ * Fallback: если API недоступен — подключает barrel.js (SVG-версия).
+ * 
+ * URL-параметры:
+ *   ?barrel=gl   — форсировать GL-режим (если поддержка есть, иначе svg)
+ *   ?barrel=svg  — форсировать SVG-режим (barrel.js)
+ *   ?barrel=off  — отключить эффект
+ *   ?barrel=0.15 — сила искажения (режим определяется как без параметра)
+ *   ?blur=0.6    — размытие краёв (пока не реализовано)
+ *   БЕЗ параметра — старое поведение (SVG)
+ * 
+ * API: window.EdelBarrel { set, blur, grain, setProgress, on, off, info }
+ */
+(function () {
+  'use strict';
+
+  // ═══════════════════════════════════════════════════════════
+  // ДЕТЕКТ И РАННИЙ ВЫХОД
+  // ═══════════════════════════════════════════════════════════
+
+  // Мобильные не трогаем
+  if (window.innerWidth < 860) {
+    return;
+  }
+
+  var params = new URLSearchParams(location.search);
+  var barrelParam = params.get('barrel');
+  
+  var mode = 'gl'; // по умолчанию GL (внедрено после успешного теста)
+  var kFromUrl = null;
+  
+  // Определяем режим
+  if (barrelParam === 'off') {
+    // Принудительное отключение
+    window.EdelBarrel = {
+      set: function () {},
+      blur: function () {},
+      grain: function () {},
+      setProgress: function () {},
+      on: function () {},
+      off: function () {},
+      info: function () { return 'mode: off'; }
+    };
+    return;
+  } else if (barrelParam === 'gl') {
+    mode = 'gl';
+  } else if (barrelParam === 'svg') {
+    mode = 'svg';
+  } else if (barrelParam) {
+    // Числовое значение — сила эффекта
+    var num = parseFloat(barrelParam);
+    if (!isNaN(num)) {
+      kFromUrl = num;
+      mode = 'gl'; // numeric param → GL with custom strength
+    }
+  }
+  
+  // Если режим не GL — подключаем fallback
+  if (mode !== 'gl') {
+    loadFallback();
+    return;
+  }
+
+  // Только desktop
+  function isDesktop() {
+    return window.matchMedia('(hover: hover) and (pointer: fine)').matches &&
+           window.innerWidth >= 900;
+  }
+
+  if (!isDesktop()) {
+    loadFallback();
+    return;
+  }
+  
+  // Детект HTML-in-Canvas API
+  var probe = document.createElement('canvas');
+  probe.setAttribute('content', 'drawable');
+  var supported = probe.content === 'drawable';
+
+  if (!supported) {
+    console.warn('[barrel-gl] HTML-in-Canvas API не поддерживается, fallback на SVG');
+    loadFallback();
+    return;
+  }
+  
+  // Проверка WebGL2 и texElementSubImage2D
+  var testCanvas = document.createElement('canvas');
+  var testGL = testCanvas.getContext('webgl2');
+  if (!testGL || typeof testGL.texElementSubImage2D !== 'function') {
+    console.warn('[barrel-gl] WebGL2 или texElementSubImage2D недоступен, fallback на SVG');
+    loadFallback();
+    return;
+  }
+
+  // ═══════════════════════════════════════════════════════════
+  // ПАРАМЕТРЫ И СОСТОЯНИЕ
+  // ═══════════════════════════════════════════════════════════
+
+  var DEFAULT_K = 0.125;
+  var CLEAR_W = 0.12;
+  var CLEAR_H = 0.10;
+  var FEATHER_X = 0.65;
+  var FEATHER_Y = 0.90;
+
+  var k = kFromUrl !== null ? kFromUrl : DEFAULT_K;
+
+  var enabled = true;
+  var animationProgress = 1; // 0..1, для плавного включения через setProgress
+  var dirty = true;          // флаг перерисовки
+
+  var stage, root, contentWrap, fixedLayer, spacer;
+  var gl, texture, program;
+  var texW = 0, texH = 0;
+
+  var paintCount = 0;
+  var paintStartTime = performance.now();
+  
+  var rafRunning = false;
+  var originalBodyChildren = []; // для отката DOM
+
+  // ═══════════════════════════════════════════════════════════
+  // ПЕРЕСТРОЙКА DOM
+  // ═══════════════════════════════════════════════════════════
+
+  function rebuildDOM() {
+    // Сохраняем оригинальных детей body для возможного отката
+    originalBodyChildren = Array.prototype.slice.call(document.body.children);
+    
+    // Создаём stage canvas
+    stage = document.createElement('canvas');
+    stage.id = 'edelStage';
+    stage.setAttribute('content', 'drawable');
+    stage.style.cssText = 
+      'position:fixed;inset:0;width:100%;height:100%;z-index:9500;pointer-events:auto;display:block;';
+
+    // Корневой контейнер (drawable)
+    root = document.createElement('div');
+    root.id = 'edelRoot';
+    root.setAttribute('drawable', '');
+    root.style.cssText =
+      'position:relative;width:100%;height:100%;overflow:hidden;';
+
+    // Обёртка контента (будет трансформироваться при скролле)
+    contentWrap = document.createElement('div');
+    contentWrap.id = 'edelContentWrap';
+    contentWrap.style.cssText =
+      'position:absolute;top:0;left:0;width:100%;will-change:transform;';
+
+    // Слой для fixed-элементов
+    fixedLayer = document.createElement('div');
+    fixedLayer.id = 'edelFixedLayer';
+    fixedLayer.style.cssText =
+      'position:absolute;inset:0;pointer-events:none;z-index:10000;';
+
+    // Переносим всё из body в contentWrap (кроме скриптов)
+    var bodyChildren = Array.prototype.slice.call(document.body.children);
+    bodyChildren.forEach(function (node) {
+      if (node.tagName === 'SCRIPT') return; // скрипты не трогаем
+      contentWrap.appendChild(node);
+    });
+
+    // Собираем структуру
+    root.appendChild(contentWrap);
+    root.appendChild(fixedLayer);
+    stage.appendChild(root);
+
+    // Распорка для нативного скролла
+    spacer = document.createElement('div');
+    spacer.id = 'edelSpacer';
+    spacer.style.cssText = 'pointer-events:none;';
+
+    // Добавляем в body
+    document.body.appendChild(stage);
+    document.body.appendChild(spacer);
+
+    // Переносим fixed-элементы
+    moveFixedElements();
+
+    // Помечаем все canvas как drawable
+    markCanvasDrawable();
+
+    // Синхронизация высоты распорки
+    syncSpacerHeight();
+  }
+  
+  // Откат DOM при ошибке
+  function rollbackDOM() {
+    try {
+      // Возвращаем узлы из contentWrap в body
+      if (contentWrap) {
+        var nodes = Array.prototype.slice.call(contentWrap.children);
+        nodes.forEach(function (node) {
+          document.body.appendChild(node);
+        });
+      }
+      
+      // Возвращаем узлы из fixedLayer в body
+      if (fixedLayer) {
+        var fixedNodes = Array.prototype.slice.call(fixedLayer.children);
+        fixedNodes.forEach(function (node) {
+          node.classList.remove('edel-fixed');
+          document.body.appendChild(node);
+        });
+      }
+      
+      // Удаляем созданные элементы
+      if (stage && stage.parentNode) stage.parentNode.removeChild(stage);
+      if (spacer && spacer.parentNode) spacer.parentNode.removeChild(spacer);
+      
+      console.warn('[barrel-gl] DOM откачен к исходному состоянию');
+    } catch (err) {
+      console.error('[barrel-gl] Ошибка отката DOM:', err);
+    }
+  }
+
+  // Переносим position:fixed элементы в fixedLayer
+  function moveFixedElements() {
+    // Добавляем CSS-класс для fixed-элементов
+    var style = document.createElement('style');
+    style.textContent = '.edel-fixed { position: absolute !important; }';
+    document.head.appendChild(style);
+    
+    // Находим все fixed-элементы по ID/классу
+    var fixedSelectors = [
+      '#loader',
+      '.noise',
+      '.theme-toggle',
+      '.copy-toast'
+    ];
+    
+    fixedSelectors.forEach(function (selector) {
+      var el = document.querySelector(selector);
+      if (el && contentWrap.contains(el)) {
+        // Переносим в fixedLayer и меняем position
+        el.classList.add('edel-fixed');
+        
+        // Для интерактивных элементов восстанавливаем pointer-events
+        if (selector === '.theme-toggle') {
+          el.style.pointerEvents = 'auto';
+        }
+        
+        fixedLayer.appendChild(el);
+      }
+    });
+  }
+
+  // Помечаем все canvas как drawable
+  function markCanvasDrawable() {
+    var canvasList = [
+      'wireCanvas',
+      'matrixCanvas',
+      'glassGL',
+      'orbitCanvas',
+      'sdCardsCanvas'
+    ];
+
+    canvasList.forEach(function (id) {
+      var cv = document.getElementById(id);
+      if (cv && cv.tagName === 'CANVAS') {
+        cv.setAttribute('content', 'drawable');
+      }
+    });
+
+    // Также ищем все canvas в документе
+    var allCanvas = contentWrap.querySelectorAll('canvas');
+    for (var i = 0; i < allCanvas.length; i++) {
+      allCanvas[i].setAttribute('content', 'drawable');
+    }
+
+    // MutationObserver для поздних canvas (qrcode.js)
+    var observer = new MutationObserver(function (mutations) {
+      mutations.forEach(function (mut) {
+        mut.addedNodes.forEach(function (node) {
+          if (node.tagName === 'CANVAS') {
+            node.setAttribute('content', 'drawable');
+          }
+          if (node.querySelectorAll) {
+            var nested = node.querySelectorAll('canvas');
+            for (var j = 0; j < nested.length; j++) {
+              nested[j].setAttribute('content', 'drawable');
+            }
+          }
+        });
+      });
+    });
+    observer.observe(contentWrap, { childList: true, subtree: true });
+  }
+
+  // Синхронизация высоты распорки с contentWrap
+  function syncSpacerHeight() {
+    function update() {
+      var h = contentWrap.scrollHeight;
+      spacer.style.height = h + 'px';
+    }
+
+    var ro = new ResizeObserver(update);
+    ro.observe(contentWrap);
+    update();
+  }
+
+  // ═══════════════════════════════════════════════════════════
+  // СКРОЛЛ
+  // ═══════════════════════════════════════════════════════════
+
+  function syncScroll() {
+    var scrollY = window.pageYOffset || document.documentElement.scrollTop;
+    contentWrap.style.transform = 'translate3d(0, ' + (-scrollY) + 'px, 0)';
+    dirty = true;
+  }
+
+  // ═══════════════════════════════════════════════════════════
+  // WEBGL ИНИЦИАЛИЗАЦИЯ
+  // ═══════════════════════════════════════════════════════════
+
+  function initWebGL() {
+    gl = stage.getContext('webgl2', { alpha: false, antialias: false });
+    if (!gl || !gl.texElementSubImage2D) {
+      console.error('[barrel-gl] WebGL2 или texElementSubImage2D недоступен');
+      loadFallback();
+      return false;
+    }
+
+    // Шейдеры (из barrel-gl-test.html)
+    var vs = '#version 300 es\n' +
+      'in vec2 a; out vec2 v;\n' +
+      'void main(){ v = vec2(a.x*0.5+0.5, 0.5-a.y*0.5); gl_Position = vec4(a,0.,1.); }';
+
+    var fs = '#version 300 es\nprecision highp float;\n' +
+      'in vec2 v; out vec4 o; uniform sampler2D t;\n' +
+      'uniform float k, cw, ch, fx, fy, on;\n' +
+      'void main(){\n' +
+      '  vec2 uv = v;\n' +
+      '  if (on > .5) {\n' +
+      '    vec2 p = v*2.-1.;\n' +
+      '    float r2 = (p.x*p.x + p.y*p.y)*.5;\n' +
+      '    float f = -k*(1.-r2);\n' +
+      '    float wx = smoothstep(cw, cw+fx, abs(p.x));\n' +
+      '    float wy = smoothstep(ch, ch+fy, abs(p.y));\n' +
+      '    vec2 s = p + p*f*vec2(wx, wy);\n' +
+      '    uv = s*.5+.5;\n' +
+      '  }\n' +
+      '  o = vec4(texture(t, uv).rgb, 1.);\n' +
+      '}';
+
+    function compileShader(type, src) {
+      var shader = gl.createShader(type);
+      gl.shaderSource(shader, src);
+      gl.compileShader(shader);
+      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+        console.error('[barrel-gl] Shader error:', gl.getShaderInfoLog(shader));
+        return null;
+      }
+      return shader;
+    }
+
+    var vsh = compileShader(gl.VERTEX_SHADER, vs);
+    var fsh = compileShader(gl.FRAGMENT_SHADER, fs);
+    if (!vsh || !fsh) return false;
+
+    program = gl.createProgram();
+    gl.attachShader(program, vsh);
+    gl.attachShader(program, fsh);
+    gl.linkProgram(program);
+
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+      console.error('[barrel-gl] Program link error:', gl.getProgramInfoLog(program));
+      return false;
+    }
+
+    gl.useProgram(program);
+
+    // Вершинный буфер (полноэкранный quad)
+    var buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
+      -1, -1,  1, -1,  -1, 1,  1, 1
+    ]), gl.STATIC_DRAW);
+
+    var aLoc = gl.getAttribLocation(program, 'a');
+    gl.enableVertexAttribArray(aLoc);
+    gl.vertexAttribPointer(aLoc, 2, gl.FLOAT, false, 0, 0);
+
+    // Uniforms
+    program.uK = gl.getUniformLocation(program, 'k');
+    program.uCW = gl.getUniformLocation(program, 'cw');
+    program.uCH = gl.getUniformLocation(program, 'ch');
+    program.uFX = gl.getUniformLocation(program, 'fx');
+    program.uFY = gl.getUniformLocation(program, 'fy');
+    program.uOn = gl.getUniformLocation(program, 'on');
+    program.uTex = gl.getUniformLocation(program, 't');
+
+    // Текстура
+    texture = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, texture);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+
+    return true;
+  }
+
+  // ═══════════════════════════════════════════════════════════
+  // RESIZE
+  // ═══════════════════════════════════════════════════════════
+
+  function setupResize() {
+    var ro = new ResizeObserver(function (entries) {
+      var e = entries[0];
+      var d = e.devicePixelContentBoxSize;
+      
+      // Физические пиксели
+      stage.width = d ? d[0].inlineSize : Math.round(e.contentRect.width * devicePixelRatio);
+      stage.height = d ? d[0].blockSize : Math.round(e.contentRect.height * devicePixelRatio);
+      
+      dirty = true;
+    });
+
+    var opts = ('devicePixelContentBoxSize' in ResizeObserverEntry.prototype) 
+      ? { box: 'device-pixel-content-box' } 
+      : {};
+    
+    ro.observe(stage, opts);
+  }
+
+  // ═══════════════════════════════════════════════════════════
+  // PAINT EVENT
+  // ═══════════════════════════════════════════════════════════
+
+  function setupPaint() {
+    stage.addEventListener('paint', function () {
+      if (!gl || !program) return;
+
+      try {
+        // Получаем размер root в физических пикселях
+        var sz = stage.getElementImageDefaultSize(root);
+        var w = Math.ceil(sz.width);
+        var h = Math.ceil(sz.height);
+
+        // Пересоздаём текстуру если размер изменился
+        gl.bindTexture(gl.TEXTURE_2D, texture);
+        if (w !== texW || h !== texH) {
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+          texW = w;
+          texH = h;
+        }
+
+        // Загружаем DOM в текстуру
+        gl.texElementSubImage2D(gl.TEXTURE_2D, 0, 0, 0, root);
+
+        // Рисуем шейдер
+        gl.viewport(0, 0, stage.width, stage.height);
+        gl.uniform1i(program.uTex, 0);
+        gl.uniform1f(program.uK, k * animationProgress);
+        gl.uniform1f(program.uCW, CLEAR_W);
+        gl.uniform1f(program.uCH, CLEAR_H);
+        gl.uniform1f(program.uFX, FEATHER_X);
+        gl.uniform1f(program.uFY, FEATHER_Y);
+        gl.uniform1f(program.uOn, enabled ? 1 : 0);
+        
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+        // Геометрия для hit-test (identity)
+        stage.updateElementGeometry(root, { canvasTransform: new DOMMatrix() });
+
+        paintCount++;
+      } catch (err) {
+        console.error('[barrel-gl] Paint error:', err);
+      }
+    });
+  }
+
+  // ═══════════════════════════════════════════════════════════
+  // RAF LOOP (только когда dirty)
+  // ═══════════════════════════════════════════════════════════
+
+  function startRAF() {
+    if (rafRunning) return;
+    rafRunning = true;
+
+    function loop() {
+      if (!rafRunning) return;
+
+      if (document.visibilityState !== 'hidden' && dirty) {
+        stage.requestPaint();
+        dirty = false;
+      }
+
+      requestAnimationFrame(loop);
+    }
+
+    requestAnimationFrame(loop);
+  }
+  
+  function stopRAF() {
+    rafRunning = false;
+  }
+  
+  // Обработчик visibilitychange
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible') {
+      dirty = true;
+      startRAF();
+    }
+  });
+
+  // ═══════════════════════════════════════════════════════════
+  // UNDISTORT И СОБЫТИЯ
+  // ═══════════════════════════════════════════════════════════
+
+  function ramp(a, c, width) {
+    var t = Math.min(1, Math.max(0, (a - c) / width));
+    return t * t * (3 - 2 * t);
+  }
+
+  function undistort(clientX, clientY) {
+    if (!enabled || k === 0) {
+      return { x: clientX, y: clientY };
+    }
+
+    var kEff = k * animationProgress;
+    var W = stage.clientWidth;
+    var H = stage.clientHeight;
+    var x = (clientX / W) * 2 - 1;
+    var y = (clientY / H) * 2 - 1;
+    var r2 = (x * x + y * y) / 2;
+    var f = -kEff * (1 - r2);
+    var wx = ramp(Math.abs(x), CLEAR_W, FEATHER_X);
+    var wy = ramp(Math.abs(y), CLEAR_H, FEATHER_Y);
+
+    return {
+      x: (x + x * f * wx + 1) / 2 * W,
+      y: (y + y * f * wy + 1) / 2 * H
+    };
+  }
+
+  function realTargetAt(x, y) {
+    var list = document.elementsFromPoint(x, y);
+    for (var i = 0; i < list.length; i++) {
+      var el = list[i];
+      if (el === stage || el === root || el === spacer) continue;
+      if (root.contains(el)) return el;
+    }
+    return null;
+  }
+  
+  // Debug-режим
+  var debugMode = new URLSearchParams(location.search).get('debug') === '1';
+  var debugDot, debugHUD;
+  
+  if (debugMode) {
+    debugDot = document.createElement('div');
+    debugDot.style.cssText = 
+      'position:fixed;width:8px;height:8px;border-radius:50%;' +
+      'background:red;margin:-4px 0 0 -4px;pointer-events:none;z-index:2147483647;';
+    document.body.appendChild(debugDot);
+    
+    debugHUD = document.createElement('div');
+    debugHUD.style.cssText =
+      'position:fixed;bottom:10px;left:10px;background:rgba(0,0,0,0.85);' +
+      'color:#0f0;font:12px monospace;padding:8px;border-radius:6px;' +
+      'pointer-events:none;z-index:2147483647;white-space:pre;';
+    document.body.appendChild(debugHUD);
+  }
+
+  function setupEvents() {
+    // Click
+    stage.addEventListener('click', function (e) {
+      // Пропускаем синтетические события (чтобы избежать бесконечного цикла)
+      if (!e.isTrusted) return;
+      
+      e.preventDefault();
+      e.stopPropagation();
+
+      var p = undistort(e.clientX, e.clientY);
+      var target = realTargetAt(p.x, p.y);
+
+      if (target) {
+        var synth = new MouseEvent('click', {
+          bubbles: true,
+          cancelable: true,
+          view: window,
+          clientX: p.x,
+          clientY: p.y,
+          screenX: e.screenX,
+          screenY: e.screenY
+        });
+        target.dispatchEvent(synth);
+      }
+    }, true);
+
+    // Mousedown (фокус инпутов)
+    stage.addEventListener('mousedown', function (e) {
+      var p = undistort(e.clientX, e.clientY);
+      var target = realTargetAt(p.x, p.y);
+
+      if (target) {
+        var focusable = target.closest('input, textarea, select, [contenteditable="true"]');
+        if (focusable && !focusable.disabled && !focusable.readOnly) {
+          e.preventDefault();
+          focusable.focus({ preventScroll: true });
+
+          // Перемещаем каретку в конец
+          if ((focusable.tagName === 'INPUT' || focusable.tagName === 'TEXTAREA') &&
+              typeof focusable.setSelectionRange === 'function') {
+            var len = focusable.value.length;
+            focusable.setSelectionRange(len, len);
+          }
+        }
+      }
+    }, true);
+
+    // Mousemove (курсор + hover, throttled через RAF)
+    var lastHoverTarget = null;
+    var hoverScheduled = false;
+
+    stage.addEventListener('mousemove', function (e) {
+      if (hoverScheduled) return;
+      hoverScheduled = true;
+
+      requestAnimationFrame(function () {
+        hoverScheduled = false;
+
+        var p = undistort(e.clientX, e.clientY);
+        var target = realTargetAt(p.x, p.y);
+        
+        // Debug: показываем точку и info
+        if (debugMode && debugDot && debugHUD) {
+          debugDot.style.left = p.x + 'px';
+          debugDot.style.top = p.y + 'px';
+          
+          if (target) {
+            var tag = target.tagName.toLowerCase();
+            var id = target.id ? '#' + target.id : '';
+            var cls = target.className ? '.' + target.className.split(' ').join('.') : '';
+            debugHUD.textContent = 
+              'x: ' + Math.round(p.x) + '\n' +
+              'y: ' + Math.round(p.y) + '\n' +
+              'target: ' + tag + id + cls;
+          } else {
+            debugHUD.textContent = 'x: ' + Math.round(p.x) + '\ny: ' + Math.round(p.y) + '\ntarget: null';
+          }
+        }
+
+        if (target !== lastHoverTarget) {
+          if (lastHoverTarget) {
+            lastHoverTarget.dispatchEvent(new MouseEvent('mouseout', { bubbles: true }));
+            lastHoverTarget.dispatchEvent(new PointerEvent('pointerout', { bubbles: true }));
+          }
+          if (target) {
+            target.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+            target.dispatchEvent(new PointerEvent('pointerover', { bubbles: true }));
+            var cursor = getComputedStyle(target).cursor;
+            stage.style.cursor = cursor;
+          }
+          lastHoverTarget = target;
+        }
+      });
+    });
+
+    // Wheel (нативный скролл + вложенные скроллеры)
+    stage.addEventListener('wheel', function (e) {
+      var p = undistort(e.clientX, e.clientY);
+      var target = realTargetAt(p.x, p.y);
+
+      if (target) {
+        // Ищем вложенный скроллер
+        var scrollable = target;
+        while (scrollable && scrollable !== contentWrap) {
+          var style = getComputedStyle(scrollable);
+          var overflowY = style.overflowY;
+          if ((overflowY === 'auto' || overflowY === 'scroll') &&
+              scrollable.scrollHeight > scrollable.clientHeight) {
+            // Вложенный скроллер найден
+            scrollable.scrollTop += e.deltaY;
+            e.preventDefault();
+            dirty = true;
+            return;
+          }
+          scrollable = scrollable.parentElement;
+        }
+      }
+
+      // Иначе — нативный скролл окна (не preventDefault)
+    }, { passive: false });
+  }
+
+  // ═══════════════════════════════════════════════════════════
+  // ПУБЛИЧНЫЙ API
+  // ═══════════════════════════════════════════════════════════
+
+  window.EdelBarrel = {
+    set: function (newK) {
+      k = newK;
+      dirty = true;
+    },
+
+    blur: function (val) {
+      // TODO: пока не реализовано
+      console.warn('[barrel-gl] blur() not implemented yet');
+    },
+
+    grain: function (val) {
+      // TODO: пока не реализовано
+      console.warn('[barrel-gl] grain() not implemented yet');
+    },
+
+    setProgress: function (val) {
+      animationProgress = Math.max(0, Math.min(1, val));
+      dirty = true;
+    },
+
+    on: function () {
+      enabled = true;
+      dirty = true;
+    },
+
+    off: function () {
+      enabled = false;
+      dirty = true;
+    },
+
+    info: function () {
+      var elapsed = (performance.now() - paintStartTime) / 1000;
+      var fps = elapsed > 0 ? (paintCount / elapsed).toFixed(1) : 0;
+
+      return 'mode: gl' +
+        '\ncanvas: ' + stage.width + '×' + stage.height +
+        '\ntexture: ' + texW + '×' + texH +
+        '\npaint/s: ' + fps +
+        '\nk: ' + k.toFixed(3) +
+        '\nprogress: ' + animationProgress.toFixed(2) +
+        '\nenabled: ' + enabled;
+    }
+  };
+
+  // ═══════════════════════════════════════════════════════════
+  // FALLBACK: загрузка barrel.js
+  // ═══════════════════════════════════════════════════════════
+
+  function loadFallback() {
+    var script = document.createElement('script');
+    script.src = 'barrel.js?v=28';
+    script.defer = true;
+    document.head.appendChild(script);
+  }
+
+  // ═══════════════════════════════════════════════════════════
+  // ИНИЦИАЛИЗАЦИЯ
+  // ═══════════════════════════════════════════════════════════
+
+  function init() {
+    try {
+      rebuildDOM();
+
+      if (!initWebGL()) {
+        throw new Error('WebGL initialization failed');
+      }
+
+      setupResize();
+      setupPaint();
+      syncScroll();
+      setupEvents();
+      startRAF();
+
+      // Синхронизация скролла
+      window.addEventListener('scroll', syncScroll, { passive: true });
+      window.addEventListener('resize', syncScroll, { passive: true });
+
+      // Слушаем события рендера от эффектов
+      window.addEventListener('orbit:rendered', function () { dirty = true; });
+      window.addEventListener('sdcards:rendered', function () { dirty = true; });
+
+      console.log('[barrel-gl] Initialized. Use EdelBarrel.info() for stats.');
+    } catch (err) {
+      console.error('[barrel-gl] Ошибка инициализации:', err);
+      rollbackDOM();
+      loadFallback();
+    }
+  }
+
+  // Запуск после разбора DOM (defer-скрипт выполняется сразу)
+  init();
+
+})();
