@@ -131,7 +131,19 @@
   var supported = probe.content === 'drawable';
 
   if (!supported) {
-    disableBarrel('HTML-in-Canvas unsupported (non-Chromium or Chrome < 157)');
+    var ua = navigator.userAgent;
+    var chromiumMatch = ua.match(/Chrome\/(\d+)/);
+    var operaMatch = ua.match(/OPR\/(\d+)/);
+    var edgeMatch = ua.match(/Edg\/(\d+)/);
+    
+    var browser = 'unknown';
+    if (operaMatch) browser = 'Opera ' + operaMatch[1];
+    else if (edgeMatch) browser = 'Edge ' + edgeMatch[1];
+    else if (chromiumMatch) browser = 'Chrome ' + chromiumMatch[1];
+    else if (/Firefox/.test(ua)) browser = 'Firefox';
+    else if (/Safari/.test(ua) && !/Chrome/.test(ua)) browser = 'Safari';
+    
+    disableBarrel('HTML-in-Canvas unsupported (' + browser + ', need Chrome 157+ with flag enabled)');
     return;
   }
   

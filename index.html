@@ -14,11 +14,12 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/renderers/CSS3DRenderer.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
-  <script src="barrel-gl.js?v=9" defer></script>
+  <script src="perf-tier.js?v=2"></script>
+  <script src="barrel-gl.js?v=10" defer></script>
   <script src="app.js?v=23" defer></script>
   <script src="orbit3d.js?v=1" defer></script>
   <script src="sdcards.js?v=1" defer></script>
-  <script src="glass.js?v=1" defer></script>
+  <script src="glass.js?v=2" defer></script>
   <script defer>
 /* ════════════════════════════════════════════════════════════════
    Мобильная версия (≤860px): стеклянный дизайн для кейсов/заявок
@@ -27,6 +28,8 @@
   'use strict';
   
   if (window.innerWidth > 860) return;
+  
+  const blurMode = () => window.EdelPerf && window.EdelPerf.glassMode() === 'blur';
   
   let casesGlass, contactGlass;
   let casesComp, contactComp;
@@ -51,6 +54,7 @@
     const ctx = c.getContext('2d', { alpha: false });
     
     function update() {
+      if (blurMode()) return;
       const r = sec.getBoundingClientRect();
       const w = Math.round(r.width * 0.75);
       const h = Math.round(r.height * 0.75);
@@ -97,6 +101,7 @@
     const ctx = c.getContext('2d', { alpha: false });
     
     function update() {
+      if (blurMode()) return;
       const r = sec.getBoundingClientRect();
       const w = Math.round(r.width * 0.75);
       const h = Math.round(r.height * 0.75);
@@ -136,8 +141,7 @@
     const folder = document.getElementById('casesFolder');
     if (!sec || !folder) return;
     
-    casesComp = initCasesComposite();
-    if (!casesComp) return;
+    if (!blurMode()) { casesComp = initCasesComposite(); if (!casesComp) return; }
     
     const isMobile = window.innerWidth <= 860;
     
@@ -244,8 +248,7 @@
     const folder = document.getElementById('contactFolder');
     if (!sec || !folder) return;
     
-    contactComp = initContactComposite();
-    if (!contactComp) return;
+    if (!blurMode()) { contactComp = initContactComposite(); if (!contactComp) return; }
     
     contactGlass = window.createGlassLayer({
       section: sec,
@@ -1167,8 +1170,20 @@
   var hero = document.getElementById('hero');
   var chat = document.getElementById('wireTarget');
   if (!cv || !bg || !hero || !chat) return;
+  
+  var stopped = false;
+  
+  function enterBlur() {
+    stopped = true;
+    cv.style.display = 'none';
+    if (window.EdelGlass && !chat.querySelector('.pblur--static')) window.EdelGlass.attachStatic(chat);
+  }
+  
+  if (window.EdelPerf && window.EdelPerf.glassMode() === 'blur' && window.EdelGlass) { enterBlur(); return; }
+  if (window.EdelPerf) window.EdelPerf.onChange(function (m) { if (m === 'blur') enterBlur(); });
+  
   var gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false });
-  if (!gl) { cv.style.display = 'none'; return; }
+  if (!gl) { enterBlur(); return; }
 
   var VS = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
   var FS = [
@@ -1345,6 +1360,7 @@
 
   var last = 0;
   function frame(now) {
+    if (stopped) return;
     if (dirty || now - last >= 48) {
       last = now;
       dirty = false;
