@@ -113,9 +113,6 @@
     .tech__status-wrap { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; max-width: inherit; border-top: 1px solid var(--border-accent); border-radius: 0 0 var(--r) var(--r); overflow: hidden; }
     .tech__status { display: flex; justify-content: center; align-items: center; padding: 14px 18px; background: var(--bg-card); grid-column: 2; border: 1px solid var(--border-accent); border-radius: 0 0 var(--r) var(--r); }
     .tech__status .badge { padding: 0; border-radius: 0; border: none; background: transparent; display: flex; justify-content: center; align-items: center; }
-    .tech__cell { background: var(--bg-card); padding: 14px 18px; display: flex; flex-direction: column; gap: 5px; border-right: 1px solid var(--border-accent); border-bottom: 1px solid var(--border-accent); }
-    .tech__cell:nth-child(2n) { border-right: none; }
-    .tech__cell:nth-last-child(-n+3):not(.tech__cell--status) { border-bottom: none; }
     .tech__cell--status { grid-column: 1 / -1; align-items: center; justify-content: center; border-right: none; border-bottom: none; border-top: 1px solid var(--border-accent); padding: 14px 18px; display: flex; }
     /* Выемка: бейдж статуса занимает 30% и центрируется */
     .tech__cell--status .badge { display: flex; justify-content: center; width: 100%; }
@@ -434,6 +431,33 @@
       .tech__cell:nth-child(2n) { border-right: none; }
       .tech__cell:nth-last-child(-n+2) { border-bottom: none; }
       
+      /* Timeline status остаётся горизонтальным на мобильных */
+      .timeline-status {
+        padding: 16px 12px;
+        gap: 8px;
+      }
+
+      .timeline-status__date-bubble {
+        padding: 6px 10px;
+        font-size: 0.6rem;
+        min-width: auto;
+      }
+
+      .timeline-status__center {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .timeline-status__line {
+        min-width: 20px;
+      }
+      
+      .timeline-status__badge {
+        padding: 5px 10px;
+        font-size: 0.58rem;
+        white-space: nowrap;
+      }
+      
       /* Все картинки по центру на мобильных */
       .article__img {
         margin: 24px 0;
@@ -443,6 +467,44 @@
         aspect-ratio: 1 / 1;
         border-radius: 20px;
       }
+    }
+  
+    /* ════════════════════════════════════════
+       MOBILE FIXES (общий блок для всех страниц проектов)
+    ════════════════════════════════════════ */
+    @media (max-width: 860px) {
+      /* плитки на мобильных не рендерим */
+      .hero__tiles-canvas { display: none !important; }
+      /* большой холст с лучами не должен давать горизонтальный скролл */
+      .hero { overflow-x: clip; }
+    }
+
+    /* Статусбар: ширина = ширине таблицы */
+    @media (max-width: 688px) {
+      .timeline-status { width: calc(100% - 48px); }
+    }
+    /* Статусбар: ровно как на ПК, без зазоров */
+    @media (max-width: 640px) {
+      .timeline-status { padding: 0; gap: 0; }
+      .timeline-status__center { gap: 0; }
+      .timeline-status__date-bubble { padding: 8px 14px; font-size: 0.65rem; min-width: 0; }
+      .timeline-status__date-bubble:first-child { border-radius: 10px 0 0 10px; }
+      .timeline-status__date-bubble:last-child { border-radius: 0 10px 10px 0; }
+      .timeline-status__line { min-width: 0; }
+      .timeline-status__badge { padding: 7px 14px; font-size: 0.58rem; white-space: nowrap; }
+    }
+
+    @media (max-width: 480px) {
+      .timeline-status { width: calc(100% - 32px); }
+
+      /* Таблица 2 колонки: явно задаём все внутренние границы */
+      .tech__grid { grid-template-columns: repeat(2, 1fr); }
+      .tech__cell:nth-child(n) {
+        border-right: 1px solid var(--border-accent);
+        border-bottom: 1px solid var(--border-accent);
+      }
+      .tech__cell:nth-child(2n) { border-right: none; }
+      .tech__cell:nth-last-child(-n+2) { border-bottom: none; }
     }
   </style>
 </head>
@@ -803,17 +865,20 @@ const chosen = await selectModel(query, { temp: 0.3, max: 50 });
     function positionCanvas() {
       const rect = wrap.getBoundingClientRect();
       const heroRect = wrap.closest('.hero').getBoundingClientRect();
-      const size = Math.max(rect.width, rect.height) * 2.4;
+      const MOBILE = window.matchMedia('(max-width: 860px)').matches;
+      const size = Math.max(rect.width, rect.height) * (MOBILE ? 3.6 : 2.4);
       const cx = rect.left - heroRect.left + rect.width / 2;
       const cy = rect.top  - heroRect.top  + rect.height / 2;
       canvas.style.width  = size + 'px'; canvas.style.height = size + 'px';
       canvas.style.left   = (cx - size / 2) + 'px'; canvas.style.top = (cy - size / 2) + 'px';
-      const dpr = window.devicePixelRatio || 1;
+      const dpr = MOBILE ? 1 : (window.devicePixelRatio || 1);
       const w = Math.round(size * dpr), h = Math.round(size * dpr);
-      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; dprApplied = false; }
-      if (!dprApplied) { ctx.scale(dpr, dpr); dprApplied = true; }
+      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); dprApplied = true;
     }
     window.addEventListener('resize', () => { dprApplied = false; positionCanvas(); });
+    window.addEventListener('load', positionCanvas);
+    if ('ResizeObserver' in window) { const ro = new ResizeObserver(positionCanvas); ro.observe(wrap); ro.observe(wrap.closest('.hero')); }
     positionCanvas();
     function draw(ts) {
       const dt = Math.min(ts - lastTs, 50); lastTs = ts; t += dt * 0.001;
@@ -1343,6 +1408,7 @@ const chosen = await selectModel(query, { temp: 0.3, max: 50 });
   (function() {
     if (typeof THREE === 'undefined') return;
     const canvas = document.getElementById('tilesCanvas');
+    if (canvas && window.matchMedia('(max-width: 860px)').matches) { canvas.style.display = 'none'; return; }
     const hero   = document.querySelector('.hero');
     function resize() {
       canvas.width=hero.offsetWidth; canvas.height=hero.offsetHeight;
