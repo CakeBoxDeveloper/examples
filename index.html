@@ -14,7 +14,7 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/renderers/CSS3DRenderer.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
-  <script src="perf-tier.js?v=2"></script>
+  <script src="perf-tier.js?v=3"></script>
   <script src="barrel-gl.js?v=10" defer></script>
   <script src="app.js?v=23" defer></script>
   <script src="orbit3d.js?v=1" defer></script>
@@ -81,6 +81,7 @@
       if (casesGlass) casesGlass.markDirty();
     }
     
+    c.__updateFn = update;
     window.addEventListener('sdcards:rendered', update);
     new MutationObserver(update).observe(document.body, { attributes: true, attributeFilter: ['class'] });
     
@@ -128,6 +129,7 @@
       if (contactGlass) contactGlass.markDirty();
     }
     
+    c.__updateFn = update;
     window.addEventListener('orbit:rendered', update);
     new MutationObserver(update).observe(document.body, { attributes: true, attributeFilter: ['class'] });
     
@@ -398,6 +400,26 @@
       });
       observer.observe(intro, { attributes: true, attributeFilter: ['class', 'style'] });
     }
+  }
+  
+  // ══════ REACT TO PERF DEGRADATION ══════
+  if (window.EdelPerf) {
+    window.EdelPerf.onChange(function (mode) {
+      if (mode === 'blur') {
+        // Удалить composite canvas и слушатели
+        if (casesComp) {
+          window.removeEventListener('sdcards:rendered', casesComp.__updateFn || function () {});
+          if (casesComp.parentNode) casesComp.parentNode.removeChild(casesComp);
+          casesComp = null;
+        }
+        
+        if (contactComp) {
+          window.removeEventListener('orbit:rendered', contactComp.__updateFn || function () {});
+          if (contactComp.parentNode) contactComp.parentNode.removeChild(contactComp);
+          contactComp = null;
+        }
+      }
+    });
   }
 })();
   </script>

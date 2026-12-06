@@ -3518,3 +3518,34 @@ body.theme-light .contact-folder::before {
     transparent 60%
   );
 }
+
+
+/* ═══════════════════════════════════════════════════════════════
+   GLASS BLUR MODE: selected-стиль активного таба
+   В режиме full активный таб сливается с панелью (merge).
+   В режиме blur слияния нет → активный таб должен быть выделен.
+═══════════════════════════════════════════════════════════════ */
+@media (max-width: 860px) {
+  html.glass-blur .cases-folder__tab.is-active,
+  html.glass-blur .contact-folder__tab.is-active {
+    background: rgba(77, 175, 106, 0.18);
+    color: var(--accent);
+  }
+  
+  html.glass-blur .cases-folder__tab.is-active svg,
+  html.glass-blur .contact-folder__tab.is-active svg {
+    color: var(--accent);
+  }
+  
+  /* Светлая тема */
+  body.theme-light html.glass-blur .cases-folder__tab.is-active,
+  body.theme-light html.glass-blur .contact-folder__tab.is-active {
+    background: rgba(77, 175, 106, 0.18);
+    color: #2d8a4d;
+  }
+  
+  body.theme-light html.glass-blur .cases-folder__tab.is-active svg,
+  body.theme-light html.glass-blur .contact-folder__tab.is-active svg {
+    color: #2d8a4d;
+  }
+}

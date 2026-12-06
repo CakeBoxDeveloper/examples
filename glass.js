@@ -21,6 +21,7 @@
     __registry.push(gl);
     if (__registry.length > MAX_CONTEXTS) {
       const old = __registry.shift();
+      old.__intentional = true;
       const ext = old.getExtension('WEBGL_lose_context');
       if (ext) ext.loseContext();
       console.warn('[glass.js] Context limit reached, losing oldest');
@@ -32,7 +33,7 @@
     if (idx !== -1) __registry.splice(idx, 1);
   }
   
-  window.createGlassLayer = function({ section, getSource, getShapes, onUpdate }) {
+  function createWebglGlassLayer({ section, getSource, getShapes, onUpdate }) {
     if (!section) throw new Error('glass.js: section required');
     
     const canvas = document.createElement('canvas');
@@ -44,8 +45,8 @@
     let gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false });
     if (!gl) {
       console.warn('[glass.js] WebGL not supported');
-      canvas.style.display = 'none';
-      return { render(){}, start(){}, stop(){}, destroy(){}, markDirty(){} };
+      canvas.remove();
+      return null;
     }
     
     regContext(gl);
@@ -208,8 +209,8 @@
     const fs = compileShader(gl.FRAGMENT_SHADER, FS);
     
     if (!vs || !fs) {
-      canvas.style.display = 'none';
-      return { render(){}, start(){}, stop(){}, destroy(){}, markDirty(){} };
+      canvas.remove();
+      return null;
     }
     
     const prog = gl.createProgram();
@@ -219,8 +220,8 @@
     
     if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
       console.error('[glass.js] Link error:', gl.getProgramInfoLog(prog));
-      canvas.style.display = 'none';
-      return { render(){}, start(){}, stop(){}, destroy(){}, markDirty(){} };
+      canvas.remove();
+      return null;
     }
     
     gl.useProgram(prog);
@@ -254,6 +255,13 @@
     let resizeObs = null;
     let shapeObservers = [];
     let lastW = 0, lastH = 0, lastDpr = 0;
+    
+    // Замер производительности шейдера
+    let renderCount = 0;
+    let measureCount = 0;
+    let measureActive = false;
+    let tmpU8 = new Uint8Array(4);
+    let tabSwitchMeasure = 0;
     
     function isLight() {
       return document.body.classList.contains('theme-light');
@@ -439,6 +447,38 @@
         
         gl.disable(gl.SCISSOR_TEST);
       }
+      
+      // Замер производительности шейдера
+      renderCount++;
+      
+      if (window.EdelPerf && window.innerWidth <= 860) {
+        // Первые 5 кадров — прогрев
+        if (renderCount >= 5 && renderCount < 25 && !measureActive) {
+          measureActive = true;
+        }
+        
+        // 20 замеров после прогрева
+        if (measureActive && measureCount < 20) {
+          const t0 = performance.now();
+          gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, tmpU8);
+          const elapsed = performance.now() - t0;
+          measureCount++;
+          window.EdelPerf.report('glass-render', elapsed);
+          
+          if (measureCount >= 20) {
+            measureActive = false;
+          }
+        }
+        
+        // После переключения таба (срабатывает при markDirty из tabSwitchHandler)
+        if (tabSwitchMeasure > 0 && tabSwitchMeasure < 10) {
+          const t0 = performance.now();
+          gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, tmpU8);
+          const elapsed = performance.now() - t0;
+          tabSwitchMeasure++;
+          window.EdelPerf.report('glass-render', elapsed);
+        }
+      }
     }
     
     function start() {
@@ -498,6 +538,7 @@
     
     function markDirty() {
       dirty = true;
+      tabSwitchMeasure = 1; // Начать серию замеров после переключения таба
       if (live) render();
     }
     
@@ -518,6 +559,7 @@
       shapeObservers = [];
       
       unregContext(gl);
+      gl.__intentional = true;
       const ext = gl.getExtension('WEBGL_lose_context');
       if (ext) ext.loseContext();
       
@@ -533,6 +575,7 @@
     canvas.addEventListener('webglcontextlost', e => {
       e.preventDefault();
       console.warn('[glass.js] Context lost');
+      if (!gl.__intentional && window.EdelPerf) window.EdelPerf.degrade('webgl context lost');
     });
     
     canvas.addEventListener('webglcontextrestored', () => {
@@ -541,6 +584,101 @@
     });
     
     return { render, start, stop, destroy, markDirty };
+  }
+
+  /* ═══════════════════════════════════════════════════════════════
+     Лёгкий режим: прогрессивный блюр от контура к центру.
+     Те же фигуры (getShapes), тот же z-index и та же область, что у шейдера.
+     Активный таб (merge) залит сплошным цветом — под ним блюр не нужен.
+  ═══════════════════════════════════════════════════════════════ */
+  function createBlurGlassLayer({ section, getShapes }) {
+    const host = document.createElement('div');
+    host.className = 'glass-layer glass-layer--blur';
+    host.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;';
+    section.style.position = section.style.position || 'relative';
+    section.appendChild(host);
+
+    const pool = [];
+    let live = false, queued = 0, destroyed = false, ro = null;
+
+    function layout() {
+      queued = 0;
+      if (!live || destroyed) return;
+      const sr = section.getBoundingClientRect();
+      const shapes = getShapes ? getShapes() : [];
+      let n = 0;
+      for (const shape of shapes) {
+        if (!shape.el) continue;
+        const r = shape.el.getBoundingClientRect();
+        if (r.width <= 0 || r.height <= 0) continue;
+        const cs = getComputedStyle(shape.el);
+        if (!pool[n]) {
+          pool[n] = window.EdelGlass.createShapeStack();
+          host.appendChild(pool[n].el);
+        }
+        pool[n].set({
+          x: r.left - sr.left, y: r.top - sr.top, w: r.width, h: r.height,
+          r: cs.borderTopLeftRadius,
+          cs: ('cornerShape' in cs) ? cs.cornerShape : ''
+        });
+        n++;
+      }
+      for (let j = n; j < pool.length; j++) pool[j].hide();
+    }
+
+    function schedule() {
+      if (!queued && live && !destroyed) queued = requestAnimationFrame(layout);
+    }
+
+    return {
+      __blur: true,
+      render() { layout(); },
+      markDirty() { schedule(); },
+      start() {
+        if (live) return;
+        live = true;
+        if ('ResizeObserver' in window && !ro) {
+          ro = new ResizeObserver(schedule);
+          ro.observe(section);
+        }
+        layout();
+      },
+      stop() { live = false; },
+      destroy() {
+        destroyed = true;
+        live = false;
+        if (queued) cancelAnimationFrame(queued);
+        if (ro) { ro.disconnect(); ro = null; }
+        host.remove();
+      }
+    };
+  }
+
+  /* ── Фасад: выбирает режим и умеет переключаться «на лету» ── */
+  window.createGlassLayer = function (opts) {
+    if (!opts || !opts.section) throw new Error('glass.js: section required');
+    const wantBlur = () => !!(window.EdelPerf && window.EdelPerf.glassMode() === 'blur') && !!window.EdelGlass;
+    let impl = wantBlur()
+      ? createBlurGlassLayer(opts)
+      : (createWebglGlassLayer(opts) || createBlurGlassLayer(opts));
+    let wantLive = false;
+
+    if (window.EdelPerf) {
+      window.EdelPerf.onChange(function (m) {
+        if (m !== 'blur' || !window.EdelGlass || impl.__blur) return;
+        impl.destroy();
+        impl = createBlurGlassLayer(opts);
+        if (wantLive) impl.start();
+      });
+    }
+
+    return {
+      render()    { impl.render(); },
+      start()     { wantLive = true;  impl.start(); },
+      stop()      { wantLive = false; impl.stop(); },
+      destroy()   { impl.destroy(); },
+      markDirty() { impl.markDirty(); }
+    };
   };
   
   // Debug overlay
