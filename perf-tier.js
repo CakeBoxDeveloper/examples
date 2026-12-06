@@ -37,13 +37,14 @@
   // Каждый слой = backdrop-filter + мягкая маска с alpha = (1 - smoothstep(0, zone, d))^pow.
   // Закон тот же, что у шейдера на ПК (bk² на зоне BZONE): сильнее всего у кромки,
   // плавно спадает к центру, без ступенек. Слоёв по-прежнему два (память/заливка как раньше).
+  // floor — доля блюра, остающаяся в центре (0 = чисто; 0.1 ≈ едва заметное смягчение)
   var BLUR_LAYERS = [
-    { blur: 9,   zone: 30, pow: 1.6 },   // сильный, узкий
-    { blur: 3.5, zone: 64, pow: 1.6 }    // слабый, широкий
+    { blur: 9,   zone: 26, pow: 1.6, floor: 0 },   // сильный, узкий
+    { blur: 3.5, zone: 46, pow: 1.6, floor: 0 }    // слабый, чуть шире
   ];
   var PILL_THRESHOLD = 64;        // min(w,h) < 64 → no blur
   var MERGE_NOTCH = 12;           // радиус вогнутых скруглений
-  var MASK_MAX_PX = 30000;        // потолок разрешения карты расстояний (пикселей маски)
+  var MASK_MAX_PX = 45000;        // потолок разрешения карты расстояний (пикселей маски)
   var MASK_DEBOUNCE = 120;        // мс: пересчёт масок при анимации размеров
 
   // GPU правила: [regex, score, tag]
@@ -549,16 +550,13 @@
     var T0 = tab.x, T1 = tab.x + tab.w;
     var TT = tab.y;
     var rt = Math.min(tab.r, tab.origH / 2, tab.w / 2);
-    var f = MERGE_NOTCH;
-    
-    // Ограничить f расстоянием до угла
-    var distL = T0 - X0 - R;
-    var distR = X1 - T1 - R;
-    if (distL < f) f = Math.max(distL, 0);
-    if (distR < f) f = Math.max(Math.min(f, distR), 0);
-    
     var leftEdge = Math.abs(T0 - X0) < 1;
     var rightEdge = Math.abs(X1 - T1) < 1;
+
+    // Вогнутые скругления слева и справа считаем НЕЗАВИСИМО: раньше общий f обнулялся,
+    // если таб прижат к одному краю панели, и скругление терялось и на противоположной стороне
+    var fL = leftEdge ? 0 : Math.max(Math.min(MERGE_NOTCH, T0 - X0 - R), 0);
+    var fR = rightEdge ? 0 : Math.max(Math.min(MERGE_NOTCH, X1 - T1 - R), 0);
     
     var d = '';
     
@@ -575,10 +573,10 @@
     } else {
       // Правый верхний угол панели
       d += 'Q' + X1 + ',' + Y0 + ' ' + (X1 - R) + ',' + Y0;
-      d += 'L' + (T1 + f) + ',' + Y0;
+      d += 'L' + (T1 + fR) + ',' + Y0;
       // Вогнутое скругление
-      if (f > 0) {
-        d += 'Q' + T1 + ',' + Y0 + ' ' + T1 + ',' + (Y0 - f);
+      if (fR > 0) {
+        d += 'Q' + T1 + ',' + Y0 + ' ' + T1 + ',' + (Y0 - fR);
       }
       d += 'L' + T1 + ',' + (TT + rt);
     }
@@ -592,9 +590,9 @@
       // Крайний левый таб: прямо вниз
       d += 'L' + X0 + ',' + (Y1 - R);
     } else {
-      d += 'L' + T0 + ',' + (Y0 - f);
-      if (f > 0) {
-        d += 'Q' + T0 + ',' + Y0 + ' ' + (T0 - f) + ',' + Y0;
+      d += 'L' + T0 + ',' + (Y0 - fL);
+      if (fL > 0) {
+        d += 'Q' + T0 + ',' + Y0 + ' ' + (T0 - fL) + ',' + Y0;
       }
       d += 'L' + (X0 + R) + ',' + Y0;
       d += 'Q' + X0 + ',' + Y0 + ' ' + X0 + ',' + (Y0 + R);
@@ -613,7 +611,7 @@
     var t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0)));
     return t * t * (3 - 2 * t);
   }
-  function blurAlpha(d, layer) { return Math.pow(1 - smooth01(0, layer.zone, d), layer.pow); }
+  function blurAlpha(d, layer) { return Math.max(layer.floor || 0, Math.pow(1 - smooth01(0, layer.zone, d), layer.pow)); }
   // Свечение у кромки: гладкая замена прежним 4 обводкам (≈ те же уровни: 0.5 → 0.34 → 0.20 → 0.08 → 0.03)
   function glowAlpha(d) { return 0.5 * (0.7 * Math.exp(-d / 8) + 0.3 * Math.exp(-d / 22)); }
 
@@ -658,7 +656,7 @@
   // Возвращает массив data-URL: [маска слоя 1, ..., маска слоя N, маска свечения] либо null
   function buildMaskUrls(outer, w, h) {
     if (typeof Path2D === 'undefined' || w < 2 || h < 2) return null;
-    var S = Math.min(0.5, Math.max(0.15, Math.sqrt(MASK_MAX_PX / (w * h))));
+    var S = Math.min(0.6, Math.max(0.15, Math.sqrt(MASK_MAX_PX / (w * h))));
     var cw = Math.max(4, Math.round(w * S)), ch = Math.max(4, Math.round(h * S));
     var cssPerPx = (w / cw + h / ch) / 2;
 
@@ -669,7 +667,8 @@
     ctx.setTransform(cw / w, 0, 0, ch / h, 0, 0);
     ctx.fillStyle = '#000';
     ctx.fill(new Path2D(outer));
-    var dt = chamferDT(ctx.getImageData(0, 0, cw, ch).data, cw, ch);
+    var cov = ctx.getImageData(0, 0, cw, ch).data;        // покрытие фигурой (alpha) — для сглаженного внешнего края
+    var dt = chamferDT(cov, cw, ch);
 
     var maxZone = 110;                                   // дальше свечение и блюр = 0
     var n = Math.ceil(3 * maxZone / cssPerPx) + 8;
@@ -689,7 +688,8 @@
           var v = dt[(y + 1) * W + (x + 1)];
           var o = (y * cw + x) * 4;
           data[o] = 255; data[o + 1] = 255; data[o + 2] = 255;
-          data[o + 3] = lut[v >= n ? n - 1 : v];
+          // alpha = профиль(расстояние до края) × покрытие: снаружи фигуры 0, на границе — сглаженно
+          data[o + 3] = Math.round(lut[v >= n ? n - 1 : v] * cov[o + 3] / 255);
         }
       }
       ctx.putImageData(img, 0, 0);
@@ -772,10 +772,13 @@
       outer = rectPath(0, 0, geom.w, geom.h, geom.r);
     }
 
-    // Чёткий внешний край — clip-path (clip-path на потомках, а не на .pblur:
+    // Внешний край (clip-path на потомках, а не на .pblur:
     // предок с clip-path стал бы backdrop root и сузил бы то, что размывается)
+    // На слоях с backdrop-filter clip-path НЕ ставим: в Chrome, если у такого элемента одновременно есть
+    // clip-path и mask-image, маска к размытию не применяется (блюр заливал всю карточку).
+    // Внешний контур вшит в их маску; clip-path нужен только тонировке и свечению.
     var clip = "path('" + outer + "')";
-    var layers = stack.rings.concat([stack.tint, stack.glow]);
+    var layers = [stack.tint, stack.glow];
     for (var i = 0; i < layers.length; i++) {
       layers[i].style.clipPath = clip;
       layers[i].style.webkitClipPath = clip;
