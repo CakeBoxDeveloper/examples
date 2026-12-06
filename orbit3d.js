@@ -132,7 +132,6 @@
   var sec = canvas.parentElement;
 
   /* ── Renderer ── */
-  const IS_MOBILE = window.innerWidth < 860;
   var renderer = new THREE.WebGLRenderer({ 
     canvas: canvas, 
     alpha: true, 
@@ -301,7 +300,7 @@
   }
   
   const FPS_LIMIT = IS_MOBILE ? 30 : 60;
-  const FRAME_TIME = 1000 / FPS_LIMIT;
+  const FRAME_TIME = 1000 / FPS_LIMIT - 1;
   var lastRenderTime = 0;
   
   function animate(ts) {

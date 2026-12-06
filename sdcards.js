@@ -132,7 +132,6 @@
   var sec = canvas.parentElement;
 
   /* ── Renderer ── */
-  const IS_MOBILE = window.innerWidth < 860;
   var renderer = new THREE.WebGLRenderer({ 
     canvas: canvas, 
     alpha: true, 
