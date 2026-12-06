@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════
-   perf-tier.js v6 — выбор режима «стекла» и кольцевой блюр
+   perf-tier.js v7 — выбор режима «стекла» и прогрессивный блюр
 
    EdelPerf.glassMode()  → 'full' | 'blur'
    EdelPerf.info()       → диагностика
@@ -33,13 +33,18 @@
   var SHADER_RENDER_MS = 10;
   var REFRESH_CAP_MS = 28;        // Low Power Mode / 30Hz
   
-  // Визуал blur-режима
-  var RING1_D = 16;               // px, внутренний отступ кольца 1
-  var RING1_BLUR = 9;             // px
-  var RING2_D = 40;               // px
-  var RING2_BLUR = 3.5;           // px
+  // Визуал blur-режима: ПРОГРЕССИВНЫЙ блюр по расстоянию d до края фигуры.
+  // Каждый слой = backdrop-filter + мягкая маска с alpha = (1 - smoothstep(0, zone, d))^pow.
+  // Закон тот же, что у шейдера на ПК (bk² на зоне BZONE): сильнее всего у кромки,
+  // плавно спадает к центру, без ступенек. Слоёв по-прежнему два (память/заливка как раньше).
+  var BLUR_LAYERS = [
+    { blur: 9,   zone: 30, pow: 1.6 },   // сильный, узкий
+    { blur: 3.5, zone: 64, pow: 1.6 }    // слабый, широкий
+  ];
   var PILL_THRESHOLD = 64;        // min(w,h) < 64 → no blur
   var MERGE_NOTCH = 12;           // радиус вогнутых скруглений
+  var MASK_MAX_PX = 30000;        // потолок разрешения карты расстояний (пикселей маски)
+  var MASK_DEBOUNCE = 120;        // мс: пересчёт масок при анимации размеров
 
   // GPU правила: [regex, score, tag]
   var GPU_RULES = [
@@ -441,23 +446,19 @@
   }
 
   /* ══════════════════════════════════════════════════════════════
-     КОЛЬЦЕВОЙ БЛЮР через clip-path: path(evenodd)
+     ПРОГРЕССИВНЫЙ БЛЮР: backdrop-filter + мягкие маски по расстоянию до края
   ══════════════════════════════════════════════════════════════ */
   
   var CSS = [
     '.pblur{position:absolute;display:block;pointer-events:none;}',
     '.pblur--static{inset:0;z-index:-1}',
-    '.pblur__ring{position:absolute;inset:0;}',
-    '.pblur__ring--1{-webkit-backdrop-filter:blur(' + RING1_BLUR + 'px);backdrop-filter:blur(' + RING1_BLUR + 'px);}',
-    '.pblur__ring--2{-webkit-backdrop-filter:blur(' + RING2_BLUR + 'px);backdrop-filter:blur(' + RING2_BLUR + 'px);}',
-    '.pblur__svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;}',
+    '.pblur__ring,.pblur__tint,.pblur__glow{position:absolute;inset:0;}',
+    '.pblur__ring,.pblur__glow{-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;}',
     '.pblur--flat .pblur__ring{display:none}',
-    '.pblur__glow-path{fill:none;vector-effect:non-scaling-stroke;}',
-    '.pblur__tint-path{vector-effect:non-scaling-stroke;}',
-    'body:not(.theme-light) .pblur__glow-path{stroke:rgba(115,255,158,var(--a,1));}',
-    'body.theme-light .pblur__glow-path{stroke:rgba(255,255,255,var(--a,1));}',
-    'body:not(.theme-light) .pblur__tint-path{fill:rgba(5,15,10,0.08);}',
-    'body.theme-light .pblur__tint-path{fill:rgba(242,245,250,0.08);}'
+    'body:not(.theme-light) .pblur__glow{background:rgb(115,255,158);}',
+    'body.theme-light .pblur__glow{background:#fff;}',
+    'body:not(.theme-light) .pblur__tint{background:rgba(5,15,10,0.08);}',
+    'body.theme-light .pblur__tint{background:rgba(242,245,250,0.08);}'
   ].join('\n');
 
   function injectCss() {
@@ -607,122 +608,182 @@
   /* ══════════════════════════════════════════════════════════════
      РЕНДЕРЕР ФИГУРЫ
   ══════════════════════════════════════════════════════════════ */
+  /* ── Карта расстояний до края (chamfer 3-4) → мягкие маски ─────────────── */
+  function smooth01(e0, e1, x) {
+    var t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0)));
+    return t * t * (3 - 2 * t);
+  }
+  function blurAlpha(d, layer) { return Math.pow(1 - smooth01(0, layer.zone, d), layer.pow); }
+  // Свечение у кромки: гладкая замена прежним 4 обводкам (≈ те же уровни: 0.5 → 0.34 → 0.20 → 0.08 → 0.03)
+  function glowAlpha(d) { return 0.5 * (0.7 * Math.exp(-d / 8) + 0.3 * Math.exp(-d / 22)); }
+
+  // alpha — RGBA-данные растеризованной фигуры (cw×ch). Возвращает Float32Array с рамкой нулей (W=cw+2).
+  function chamferDT(rgba, cw, ch) {
+    var W = cw + 2, H = ch + 2, INF = 1e9, x, y, i, v;
+    var dt = new Float32Array(W * H);
+    for (y = 0; y < ch; y++) {
+      for (x = 0; x < cw; x++) {
+        dt[(y + 1) * W + (x + 1)] = rgba[(y * cw + x) * 4 + 3] > 127 ? INF : 0;
+      }
+    }
+    for (y = 1; y <= ch; y++) {
+      for (x = 1; x <= cw; x++) {
+        i = y * W + x; v = dt[i];
+        if (v === 0) continue;
+        v = Math.min(v, dt[i - 1] + 3, dt[i - W] + 3, dt[i - W - 1] + 4, dt[i - W + 1] + 4);
+        dt[i] = v;
+      }
+    }
+    for (y = ch; y >= 1; y--) {
+      for (x = cw; x >= 1; x--) {
+        i = y * W + x; v = dt[i];
+        if (v === 0) continue;
+        v = Math.min(v, dt[i + 1] + 3, dt[i + W] + 3, dt[i + W + 1] + 4, dt[i + W - 1] + 4);
+        dt[i] = v;
+      }
+    }
+    return dt;
+  }
+
+  // Таблица alpha по значению chamfer (целые v): индекс v → alpha 0..255
+  function makeLut(profile, cssPerPx, n) {
+    var lut = new Uint8ClampedArray(n);
+    for (var v = 0; v < n; v++) {
+      var d = Math.max(0, v / 3 - 0.5) * cssPerPx;   // расстояние от края в CSS-px
+      lut[v] = Math.round(255 * profile(d));
+    }
+    return lut;
+  }
+
+  // Возвращает массив data-URL: [маска слоя 1, ..., маска слоя N, маска свечения] либо null
+  function buildMaskUrls(outer, w, h) {
+    if (typeof Path2D === 'undefined' || w < 2 || h < 2) return null;
+    var S = Math.min(0.5, Math.max(0.15, Math.sqrt(MASK_MAX_PX / (w * h))));
+    var cw = Math.max(4, Math.round(w * S)), ch = Math.max(4, Math.round(h * S));
+    var cssPerPx = (w / cw + h / ch) / 2;
+
+    var c = document.createElement('canvas');
+    c.width = cw; c.height = ch;
+    var ctx = c.getContext('2d', { willReadFrequently: true });
+    if (!ctx) return null;
+    ctx.setTransform(cw / w, 0, 0, ch / h, 0, 0);
+    ctx.fillStyle = '#000';
+    ctx.fill(new Path2D(outer));
+    var dt = chamferDT(ctx.getImageData(0, 0, cw, ch).data, cw, ch);
+
+    var maxZone = 110;                                   // дальше свечение и блюр = 0
+    var n = Math.ceil(3 * maxZone / cssPerPx) + 8;
+    var profiles = BLUR_LAYERS.map(function (layer) {
+      return function (d) { return blurAlpha(d, layer); };
+    });
+    profiles.push(glowAlpha);
+    var luts = profiles.map(function (p) { return makeLut(p, cssPerPx, n); });
+
+    var W = cw + 2, urls = [];
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    var img = ctx.createImageData(cw, ch), data = img.data;
+    for (var k = 0; k < luts.length; k++) {
+      var lut = luts[k];
+      for (var y = 0; y < ch; y++) {
+        for (var x = 0; x < cw; x++) {
+          var v = dt[(y + 1) * W + (x + 1)];
+          var o = (y * cw + x) * 4;
+          data[o] = 255; data[o + 1] = 255; data[o + 2] = 255;
+          data[o + 3] = lut[v >= n ? n - 1 : v];
+        }
+      }
+      ctx.putImageData(img, 0, 0);
+      urls.push(c.toDataURL('image/png'));
+    }
+    return urls;
+  }
+
+  function setMask(el, url) {
+    var v = 'url("' + url + '")';
+    el.style.webkitMaskImage = v;
+    el.style.maskImage = v;
+  }
+
+  function applyMasks(stack, outer, w, h) {
+    var urls = buildMaskUrls(outer, w, h);
+    stack.maskKey = outer;
+    if (!urls) return;
+    for (var i = 0; i < stack.rings.length; i++) setMask(stack.rings[i], urls[i]);
+    setMask(stack.glow, urls[urls.length - 1]);
+    stack.hasMasks = true;
+  }
+
+  function scheduleMasks(stack, outer, w, h) {
+    if (stack.maskKey === outer) return;
+    clearTimeout(stack.maskTimer);
+    if (!stack.hasMasks) { applyMasks(stack, outer, w, h); return; }   // первый раз — сразу, без вспышки
+    // при анимации размера: пока старые маски растягиваются (mask-size:100% 100%), новые считаем с задержкой
+    stack.maskTimer = setTimeout(function () { applyMasks(stack, outer, w, h); }, MASK_DEBOUNCE);
+  }
+
+  /* ══════════════════════════════════════════════════════════════
+     РЕНДЕРЕР ФИГУРЫ
+  ══════════════════════════════════════════════════════════════ */
   function makeStack() {
     injectCss();
     var el = document.createElement('div');
     el.className = 'pblur';
-    
-    // Два кольца backdrop-filter
-    var ring1 = document.createElement('div');
-    ring1.className = 'pblur__ring pblur__ring--1';
-    el.appendChild(ring1);
-    
-    var ring2 = document.createElement('div');
-    ring2.className = 'pblur__ring pblur__ring--2';
-    el.appendChild(ring2);
-    
-    // SVG свечение
-    var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('class', 'pblur__svg');
-    svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-    el.appendChild(svg);
-    
-    var defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
-    svg.appendChild(defs);
-    
-    var clipPath = document.createElementNS('http://www.w3.org/2000/svg', 'clipPath');
-    clipPath.setAttribute('id', 'clip-' + Math.random().toString(36).slice(2));
-    defs.appendChild(clipPath);
-    
-    var clipPathEl = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-    clipPath.appendChild(clipPathEl);
-    
-    var g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-    g.setAttribute('clip-path', 'url(#' + clipPath.getAttribute('id') + ')');
-    svg.appendChild(g);
-    
-    // Тонировка (очень лёгкая)
-    var tintPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-    tintPath.setAttribute('class', 'pblur__tint-path');
-    g.appendChild(tintPath);
-    
-    // 4 обводки свечения
-    var glowBands = [
-      { w: 8, a: 0.30 },
-      { w: 20, a: 0.16 },
-      { w: 44, a: 0.08 },
-      { w: 80, a: 0.04 }
-    ];
-    
-    glowBands.forEach(function (band) {
-      var path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-      path.setAttribute('class', 'pblur__glow-path');
-      path.setAttribute('stroke-width', band.w);
-      path.style.setProperty('--a', band.a);
-      g.appendChild(path);
+
+    // Слои блюра: у каждого свой backdrop-filter и своя мягкая маска (расстояние до края)
+    var rings = BLUR_LAYERS.map(function (layer) {
+      var ring = document.createElement('div');
+      ring.className = 'pblur__ring';
+      var f = 'blur(' + layer.blur + 'px)';
+      ring.style.webkitBackdropFilter = f;
+      ring.style.backdropFilter = f;
+      el.appendChild(ring);
+      return ring;
     });
-    
-    // Кромка 1px
-    var rimPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-    rimPath.setAttribute('class', 'pblur__glow-path');
-    rimPath.setAttribute('stroke-width', 1);
-    rimPath.style.setProperty('--a', 0.09);
-    g.appendChild(rimPath);
-    
-    return { el: el, ring1: ring1, ring2: ring2, svg: svg, clipPathEl: clipPathEl, tintPath: tintPath, glowPaths: g.querySelectorAll('.pblur__glow-path') };
+
+    var tint = document.createElement('div');
+    tint.className = 'pblur__tint';
+    el.appendChild(tint);
+
+    var glow = document.createElement('div');
+    glow.className = 'pblur__glow';
+    el.appendChild(glow);
+
+    return { el: el, rings: rings, tint: tint, glow: glow, maskKey: '', maskTimer: 0, hasMasks: false };
   }
 
   function updateStack(stack, geom) {
-    var el = stack.el, ring1 = stack.ring1, ring2 = stack.ring2;
-    var svg = stack.svg, clipPathEl = stack.clipPathEl, tintPath = stack.tintPath, glowPaths = stack.glowPaths;
-    
+    var el = stack.el;
+
     el.style.left = geom.x + 'px';
     el.style.top = geom.y + 'px';
     el.style.width = geom.w + 'px';
     el.style.height = geom.h + 'px';
     el.style.display = 'block';
-    
+
     var isPill = Math.min(geom.w, geom.h) < PILL_THRESHOLD;
     el.classList.toggle('pblur--flat', isPill);
-    
-    svg.setAttribute('viewBox', '0 0 ' + geom.w + ' ' + geom.h);
-    
-    var outer, inner;
-    
+
+    var outer;
     if (geom.merge) {
-      // Слияние: один контур для панели+таба
-      outer = mergePath(geom.panel, geom.tab);
-      // Внутренний контур: только панель
-      inner = insetPath(geom.panel.x - geom.x, geom.panel.y - geom.y, geom.panel.w, geom.panel.h, geom.panel.r, RING1_D);
+      outer = mergePath(geom.panel, geom.tab);          // панель + таб одним контуром
     } else if (geom.squircle) {
       outer = squirclePath(0, 0, geom.w, geom.h, geom.r);
-      inner = squirclePath(RING1_D, RING1_D, geom.w - 2 * RING1_D, geom.h - 2 * RING1_D, Math.max(geom.r - RING1_D, 0));
     } else {
       outer = rectPath(0, 0, geom.w, geom.h, geom.r);
-      inner = insetPath(0, 0, geom.w, geom.h, geom.r, RING1_D);
     }
-    
-    var inner2 = geom.merge
-      ? insetPath(geom.panel.x - geom.x, geom.panel.y - geom.y, geom.panel.w, geom.panel.h, geom.panel.r, RING2_D)
-      : (geom.squircle
-         ? squirclePath(RING2_D, RING2_D, geom.w - 2 * RING2_D, geom.h - 2 * RING2_D, Math.max(geom.r - RING2_D, 0))
-         : insetPath(0, 0, geom.w, geom.h, geom.r, RING2_D));
-    
-    // clip-path evenodd для колец
-    ring1.style.clipPath = "path(evenodd, '" + outer + " " + inner + "')";
-    ring1.style.webkitClipPath = "path(evenodd, '" + outer + " " + inner + "')";
-    
-    ring2.style.clipPath = "path(evenodd, '" + outer + " " + inner2 + "')";
-    ring2.style.webkitClipPath = "path(evenodd, '" + outer + " " + inner2 + "')";
-    
-    // SVG пути
-    clipPathEl.setAttribute('d', outer);
-    tintPath.setAttribute('d', outer);
-    
-    for (var i = 0; i < glowPaths.length; i++) {
-      glowPaths[i].setAttribute('d', outer);
+
+    // Чёткий внешний край — clip-path (clip-path на потомках, а не на .pblur:
+    // предок с clip-path стал бы backdrop root и сузил бы то, что размывается)
+    var clip = "path('" + outer + "')";
+    var layers = stack.rings.concat([stack.tint, stack.glow]);
+    for (var i = 0; i < layers.length; i++) {
+      layers[i].style.clipPath = clip;
+      layers[i].style.webkitClipPath = clip;
     }
+
+    scheduleMasks(stack, outer, geom.w, geom.h);
   }
+
 
   /* ══════════════════════════════════════════════════════════════
      API для glass.js
