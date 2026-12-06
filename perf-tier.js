@@ -380,58 +380,75 @@
   var PILL_THRESHOLD = 64;         // min(w,h) < 64 → no backdrop-filter
   var MERGE_NOTCH = 12;            // радиус вогнутых скруглений при слиянии
 
+  /* ── Генератор слоёв «от кромки»: 4 стороны, у верхней — разрез под таб ──
+     Каждая сторона умножается на --e-top/--e-bottom/--e-left/--e-right (0 или 1),
+     верхняя разбита на два сегмента (--cut-l / --cut-r), чтобы у панели
+     с табом не было полосы на шве. Без clip-path: он ломает mask-image
+     у элемента с backdrop-filter (Chrome игнорирует маску). */
+  function edgeSet(stopsFn) {
+    var top = stopsFn('top'), bot = stopsFn('bottom'), lft = stopsFn('left'), rgt = stopsFn('right');
+    return [
+      { img: 'linear-gradient(to bottom,' + top + ')', size: 'var(--cut-l,100%) 100%',                      pos: '0 0' },
+      { img: 'linear-gradient(to bottom,' + top + ')', size: 'calc(100% - var(--cut-r,100%)) 100%',        pos: '100% 0' },
+      { img: 'linear-gradient(to top,' + bot + ')',    size: '100% 100%', pos: '0 0' },
+      { img: 'linear-gradient(to right,' + lft + ')',  size: '100% 100%', pos: '0 0' },
+      { img: 'linear-gradient(to left,' + rgt + ')',   size: '100% 100%', pos: '0 0' }
+    ];
+  }
+  function layersCss(prop, layers, extraProps) {
+    var img = layers.map(function (l) { return l.img; }).join(',');
+    var size = layers.map(function (l) { return l.size; }).join(',');
+    var pos = layers.map(function (l) { return l.pos; }).join(',');
+    var rep = layers.map(function () { return 'no-repeat'; }).join(',');
+    if (prop === 'mask') {
+      return ['-webkit-mask-image:' + img, 'mask-image:' + img,
+              '-webkit-mask-size:' + size, 'mask-size:' + size,
+              '-webkit-mask-position:' + pos, 'mask-position:' + pos,
+              '-webkit-mask-repeat:' + rep, 'mask-repeat:' + rep].join(';') + ';';
+    }
+    return ['background-image:' + img, 'background-size:' + size,
+            'background-position:' + pos, 'background-repeat:' + rep].join(';') + ';';
+  }
+  function rgbaE(c, a, e, k) { return 'rgba(' + c + ',calc(' + a + '*var(--e-' + e + ',1)))'; }
+
+  function blurMask(depthK) {
+    return layersCss('mask', edgeSet(function (e) {
+      return rgbaE('0,0,0', 1, e) + ' 0,transparent calc(var(--glow-d) * ' + depthK + ')';
+    }));
+  }
+  function tintCss(edgeRgb, edgeA, centerRgba) {
+    var layers = [{ img: 'radial-gradient(ellipse at center,' + centerRgba + ' 30%,transparent 65%)', size: '100% 100%', pos: '0 0' }]
+      .concat(edgeSet(function (e) {
+        return rgbaE(edgeRgb, edgeA, e) + ' 0,transparent calc(var(--glow-d) * 0.6)';
+      }));
+    return layersCss('bg', layers);
+  }
+  // свечение для «кусков» (панель/таб при слиянии): те же градиенты, но по сторонам
+  function glowPieceCss(rimRgb, rimA, bands) {
+    var layers = edgeSet(function (e) {
+      return rgbaE(rimRgb, rimA, e) + ' 0,' + rgbaE(rimRgb, rimA, e) + ' 1px,transparent 1px';
+    });
+    bands.forEach(function (bd) {
+      layers = layers.concat(edgeSet(function (e) {
+        return rgbaE(bd.rgb, bd.a, e) + ' 0,transparent calc(var(--glow-d) * ' + bd.reach + ')';
+      }));
+    });
+    return layersCss('bg', layers);
+  }
+
   var CSS = [
     '.pblur{position:absolute;display:block;pointer-events:none;border-radius:inherit;corner-shape:inherit}',
     '.pblur--static{inset:0;z-index:-1}',
-    
-    /* Два слоя backdrop-filter с маской от краёв */
+    /* слои обязаны сами повторять скругление, иначе углы остаются прямоугольными */
+    '.pblur__blur,.pblur__tint,.pblur__glow,.pblur__glow::before{border-radius:inherit;corner-shape:inherit}',
+
     '.pblur__blur{position:absolute;inset:0;}',
-    '.pblur__blur--outer{',
-    '  -webkit-backdrop-filter:blur(' + BLUR_OUTER + 'px);backdrop-filter:blur(' + BLUR_OUTER + 'px);',
-    '  -webkit-mask-image:',
-    '    linear-gradient(to bottom,#000 0,transparent calc(var(--glow-d) * ' + BLUR_OUTER_DEPTH + ')),',
-    '    linear-gradient(to top,#000 0,transparent calc(var(--glow-d) * ' + BLUR_OUTER_DEPTH + ')),',
-    '    linear-gradient(to right,#000 0,transparent calc(var(--glow-d) * ' + BLUR_OUTER_DEPTH + ')),',
-    '    linear-gradient(to left,#000 0,transparent calc(var(--glow-d) * ' + BLUR_OUTER_DEPTH + '));',
-    '  mask-image:',
-    '    linear-gradient(to bottom,#000 0,transparent calc(var(--glow-d) * ' + BLUR_OUTER_DEPTH + ')),',
-    '    linear-gradient(to top,#000 0,transparent calc(var(--glow-d) * ' + BLUR_OUTER_DEPTH + ')),',
-    '    linear-gradient(to right,#000 0,transparent calc(var(--glow-d) * ' + BLUR_OUTER_DEPTH + ')),',
-    '    linear-gradient(to left,#000 0,transparent calc(var(--glow-d) * ' + BLUR_OUTER_DEPTH + '));',
-    '}',
-    '.pblur__blur--inner{',
-    '  -webkit-backdrop-filter:blur(' + BLUR_INNER + 'px);backdrop-filter:blur(' + BLUR_INNER + 'px);',
-    '  -webkit-mask-image:',
-    '    linear-gradient(to bottom,#000 0,transparent calc(var(--glow-d) * ' + BLUR_INNER_DEPTH + ')),',
-    '    linear-gradient(to top,#000 0,transparent calc(var(--glow-d) * ' + BLUR_INNER_DEPTH + ')),',
-    '    linear-gradient(to right,#000 0,transparent calc(var(--glow-d) * ' + BLUR_INNER_DEPTH + ')),',
-    '    linear-gradient(to left,#000 0,transparent calc(var(--glow-d) * ' + BLUR_INNER_DEPTH + '));',
-    '  mask-image:',
-    '    linear-gradient(to bottom,#000 0,transparent calc(var(--glow-d) * ' + BLUR_INNER_DEPTH + ')),',
-    '    linear-gradient(to top,#000 0,transparent calc(var(--glow-d) * ' + BLUR_INNER_DEPTH + ')),',
-    '    linear-gradient(to right,#000 0,transparent calc(var(--glow-d) * ' + BLUR_INNER_DEPTH + ')),',
-    '    linear-gradient(to left,#000 0,transparent calc(var(--glow-d) * ' + BLUR_INNER_DEPTH + '));',
-    '}',
-    
-    /* Тонировка: затухает от края к центру */
-    '.pblur__tint{position:absolute;inset:0;',
-    '  background:',
-    '    radial-gradient(ellipse at center, ' + TINT_DARK_CENTER + ' 30%, transparent 65%),',
-    '    linear-gradient(to bottom, ' + TINT_DARK_EDGE + ' 0, transparent calc(var(--glow-d) * 0.6)),',
-    '    linear-gradient(to top, ' + TINT_DARK_EDGE + ' 0, transparent calc(var(--glow-d) * 0.6)),',
-    '    linear-gradient(to right, ' + TINT_DARK_EDGE + ' 0, transparent calc(var(--glow-d) * 0.6)),',
-    '    linear-gradient(to left, ' + TINT_DARK_EDGE + ' 0, transparent calc(var(--glow-d) * 0.6));',
-    '}',
-    'body.theme-light .pblur__tint{',
-    '  background:',
-    '    radial-gradient(ellipse at center, ' + TINT_LIGHT_CENTER + ' 30%, transparent 65%),',
-    '    linear-gradient(to bottom, ' + TINT_LIGHT_EDGE + ' 0, transparent calc(var(--glow-d) * 0.6)),',
-    '    linear-gradient(to top, ' + TINT_LIGHT_EDGE + ' 0, transparent calc(var(--glow-d) * 0.6)),',
-    '    linear-gradient(to right, ' + TINT_LIGHT_EDGE + ' 0, transparent calc(var(--glow-d) * 0.6)),',
-    '    linear-gradient(to left, ' + TINT_LIGHT_EDGE + ' 0, transparent calc(var(--glow-d) * 0.6));',
-    '}',
-    
-    /* Внутреннее свечение */
+    '.pblur__blur--outer{-webkit-backdrop-filter:blur(' + BLUR_OUTER + 'px);backdrop-filter:blur(' + BLUR_OUTER + 'px);' + blurMask(BLUR_OUTER_DEPTH) + '}',
+    '.pblur__blur--inner{-webkit-backdrop-filter:blur(' + BLUR_INNER + 'px);backdrop-filter:blur(' + BLUR_INNER + 'px);' + blurMask(BLUR_INNER_DEPTH) + '}',
+
+    '.pblur__tint{position:absolute;inset:0;' + tintCss('5,15,10', 0.35, TINT_DARK_CENTER) + '}',
+    'body.theme-light .pblur__tint{' + tintCss('242,245,250', 0.30, TINT_LIGHT_CENTER) + '}',
+
     '.pblur__glow{position:absolute;inset:0;box-shadow:inset 0 0 0 1px ' + RIM_DARK + ';}',
     '.pblur__glow::before{content:"";position:absolute;inset:0;',
     '  box-shadow:',
@@ -444,15 +461,14 @@
     '    inset 0 0 calc(var(--glow-d) * 0.5) calc(var(--glow-d) * 0.15) ' + GLOW_LIGHT_1 + ',',
     '    inset 0 0 calc(var(--glow-d) * 0.3) 0 ' + GLOW_LIGHT_2 + ';',
     '}',
-    
-    /* Маленькие фигуры (пилюли): без backdrop-filter */
-    '.pblur--flat .pblur__blur{display:none}',
-    
-    /* SVG для составных форм (merge) */
-    '.pblur__svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}',
-    '.pblur--clip .pblur__blur,.pblur--clip .pblur__tint,.pblur--clip .pblur__glow{',
-    '  clip-path:var(--pblur-clip);-webkit-clip-path:var(--pblur-clip);',
-    '}'
+
+    /* куски составной формы: свечение градиентами, чтобы можно было выключить сторону на шве */
+    '.pblur--piece .pblur__glow{box-shadow:none;' + glowPieceCss('115,255,158', 0.09, [{ rgb: '115,255,158', a: 0.16, reach: 0.5 }]) + '}',
+    '.pblur--piece .pblur__glow::before{display:none}',
+    'body.theme-light .pblur--piece .pblur__glow{box-shadow:none;' + glowPieceCss('255,255,255', 0.135, [{ rgb: '255,255,255', a: 0.85, reach: 0.6 }, { rgb: '120,130,150', a: 0.12, reach: 0.3 }]) + '}',
+
+    /* маленькие фигуры (пилюли): без backdrop-filter */
+    '.pblur--flat .pblur__blur{display:none}'
   ].join('\n');
 
   function injectCss() {
@@ -502,6 +518,7 @@
   }
 
   window.EdelGlass = {
+    glowDepth: function (w, h) { return glowDepthFor(w, h); },
     /* фигура с геометрией от JS (glass.js): set({x,y,w,h,r,cs}) / hide() */
     createShapeStack: function () {
       var el = makeStack();
@@ -510,7 +527,9 @@
       return {
         el: el,
         set: function (g) {
-          var key = g.x + '|' + g.y + '|' + g.w + '|' + g.h + '|' + g.r + '|' + (g.cs || '');
+          var key = g.x + '|' + g.y + '|' + g.w + '|' + g.h + '|' + g.r + '|' + (g.cs || '') + '|' +
+                    (g.piece ? 1 : 0) + '|' + (g.eb === 0 ? 0 : 1) + '|' + (g.cutL == null ? '' : g.cutL) + '|' +
+                    (g.cutR == null ? '' : g.cutR) + '|' + (g.glow || '') + '|' + (g.flat ? 1 : 0);
           if (key === last) return;
           last = key;
           var st = el.style, m = Math.min(g.w, g.h);
@@ -520,9 +539,13 @@
           st.width = g.w + 'px';
           st.height = g.h + 'px';
           st.borderRadius = g.r;
-          if (g.cs) st.cornerShape = g.cs;
-          st.setProperty('--glow-d', glowDepthFor(g.w, g.h) + 'px');
-          el.classList.toggle('pblur--flat', m < PILL_THRESHOLD);
+          st.cornerShape = g.cs || '';
+          st.setProperty('--glow-d', (g.glow != null ? g.glow : glowDepthFor(g.w, g.h)) + 'px');
+          st.setProperty('--e-bottom', g.eb === 0 ? '0' : '1');
+          if (g.cutL != null) { st.setProperty('--cut-l', g.cutL + 'px'); st.setProperty('--cut-r', g.cutR + 'px'); }
+          else { st.removeProperty('--cut-l'); st.removeProperty('--cut-r'); }
+          el.classList.toggle('pblur--piece', !!g.piece);
+          el.classList.toggle('pblur--flat', g.flat != null ? !!g.flat : m < PILL_THRESHOLD);
         },
         hide: function () { el.style.display = 'none'; last = ''; }
       };
