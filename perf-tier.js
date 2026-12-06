@@ -357,37 +357,102 @@
   };
 
   /* ═══════════════════════════════════════════════════════════
-     ПРОГРЕССИВНЫЙ БЛЮР: от контура к центру
-     N слоёв backdrop-filter с маской «union четырёх краёв».
-     [σ px, доля глубины]: у кромки σ складывается примерно в 9–10px,
-     к центру плавно падает до 0. Глубина как у шейдера: 120·k px.
+     ПРОГРЕССИВНЫЙ БЛЮР: внутреннее свечение от контура
+     Эффект: у кромки максимальный блюр/подсветка, к центру → 0.
+     SVG path для слияния активного таба с панелью.
   ═══════════════════════════════════════════════════════════ */
-  var LAYERS = [[0.8, 1.00], [1.8, 0.75], [4, 0.50], [8.5, 0.28]];
+  
+  // Константы визуала
+  var BLUR_OUTER = 8;              // px, внешний слой blur
+  var BLUR_INNER = 3;              // px, внутренний слой blur
+  var BLUR_OUTER_DEPTH = 0.35;     // доля от depth
+  var BLUR_INNER_DEPTH = 0.7;      // доля от depth
+  var GLOW_DEPTH = 0.35;           // глубина свечения
+  var GLOW_DARK = 'rgba(115,255,158,0.16)';    // тёмная тема
+  var GLOW_LIGHT_1 = 'rgba(255,255,255,0.85)'; // светлая: белая
+  var GLOW_LIGHT_2 = 'rgba(120,130,150,0.12)'; // светлая: серо-голубая кромка
+  var TINT_DARK_EDGE = 'rgba(5,15,10,0.35)';   // тонировка у края (тёмная)
+  var TINT_DARK_CENTER = 'rgba(5,15,10,0.08)'; // тонировка в центре (тёмная)
+  var TINT_LIGHT_EDGE = 'rgba(242,245,250,0.30)';
+  var TINT_LIGHT_CENTER = 'rgba(242,245,250,0.08)';
+  var RIM_DARK = 'rgba(115,255,158,0.09)';     // кромка 1px (тёмная)
+  var RIM_LIGHT = 'rgba(255,255,255,0.135)';   // кромка 1px (светлая)
+  var PILL_THRESHOLD = 64;         // min(w,h) < 64 → no backdrop-filter
+  var MERGE_NOTCH = 12;            // радиус вогнутых скруглений при слиянии
 
   var CSS = [
-    '.pblur{position:absolute;display:block;overflow:hidden;pointer-events:none;isolation:isolate;border-radius:inherit;corner-shape:inherit}',
+    '.pblur{position:absolute;display:block;pointer-events:none;border-radius:inherit;corner-shape:inherit}',
     '.pblur--static{inset:0;z-index:-1}',
-    '.pblur__l{position:absolute;inset:0;border-radius:inherit;corner-shape:inherit;',
-    '  --d:calc(var(--pb-depth,96px) * var(--k,1));',
-    '  -webkit-backdrop-filter:blur(var(--b,4px));backdrop-filter:blur(var(--b,4px));',
+    
+    /* Два слоя backdrop-filter с маской от краёв */
+    '.pblur__blur{position:absolute;inset:0;}',
+    '.pblur__blur--outer{',
+    '  -webkit-backdrop-filter:blur(' + BLUR_OUTER + 'px);backdrop-filter:blur(' + BLUR_OUTER + 'px);',
     '  -webkit-mask-image:',
-    '    linear-gradient(to bottom,#000 0,rgba(0,0,0,.45) calc(var(--d) * .45),transparent var(--d)),',
-    '    linear-gradient(to top,#000 0,rgba(0,0,0,.45) calc(var(--d) * .45),transparent var(--d)),',
-    '    linear-gradient(to right,#000 0,rgba(0,0,0,.45) calc(var(--d) * .45),transparent var(--d)),',
-    '    linear-gradient(to left,#000 0,rgba(0,0,0,.45) calc(var(--d) * .45),transparent var(--d));',
+    '    linear-gradient(to bottom,#000 0,transparent calc(var(--glow-d) * ' + BLUR_OUTER_DEPTH + ')),',
+    '    linear-gradient(to top,#000 0,transparent calc(var(--glow-d) * ' + BLUR_OUTER_DEPTH + ')),',
+    '    linear-gradient(to right,#000 0,transparent calc(var(--glow-d) * ' + BLUR_OUTER_DEPTH + ')),',
+    '    linear-gradient(to left,#000 0,transparent calc(var(--glow-d) * ' + BLUR_OUTER_DEPTH + '));',
     '  mask-image:',
-    '    linear-gradient(to bottom,#000 0,rgba(0,0,0,.45) calc(var(--d) * .45),transparent var(--d)),',
-    '    linear-gradient(to top,#000 0,rgba(0,0,0,.45) calc(var(--d) * .45),transparent var(--d)),',
-    '    linear-gradient(to right,#000 0,rgba(0,0,0,.45) calc(var(--d) * .45),transparent var(--d)),',
-    '    linear-gradient(to left,#000 0,rgba(0,0,0,.45) calc(var(--d) * .45),transparent var(--d));',
+    '    linear-gradient(to bottom,#000 0,transparent calc(var(--glow-d) * ' + BLUR_OUTER_DEPTH + ')),',
+    '    linear-gradient(to top,#000 0,transparent calc(var(--glow-d) * ' + BLUR_OUTER_DEPTH + ')),',
+    '    linear-gradient(to right,#000 0,transparent calc(var(--glow-d) * ' + BLUR_OUTER_DEPTH + ')),',
+    '    linear-gradient(to left,#000 0,transparent calc(var(--glow-d) * ' + BLUR_OUTER_DEPTH + '));',
     '}',
-    /* маленькие фигуры (пилюли): один ровный слой без маски */
-    '.pblur--flat .pblur__l:not(:first-child){display:none}',
-    '.pblur--flat .pblur__l:first-child{--b:6px;-webkit-mask-image:none;mask-image:none}',
-    /* тонировка и кромка — те же цвета, что uniform-ы шейдера */
-    '.pblur__tint{position:absolute;inset:0;border-radius:inherit;corner-shape:inherit;',
-    '  background:rgba(5,15,10,.30);box-shadow:inset 0 0 0 1px rgba(115,255,158,.09)}',
-    'body.theme-light .pblur__tint{background:rgba(242,245,250,.22);box-shadow:inset 0 0 0 1px rgba(255,255,255,.135)}'
+    '.pblur__blur--inner{',
+    '  -webkit-backdrop-filter:blur(' + BLUR_INNER + 'px);backdrop-filter:blur(' + BLUR_INNER + 'px);',
+    '  -webkit-mask-image:',
+    '    linear-gradient(to bottom,#000 0,transparent calc(var(--glow-d) * ' + BLUR_INNER_DEPTH + ')),',
+    '    linear-gradient(to top,#000 0,transparent calc(var(--glow-d) * ' + BLUR_INNER_DEPTH + ')),',
+    '    linear-gradient(to right,#000 0,transparent calc(var(--glow-d) * ' + BLUR_INNER_DEPTH + ')),',
+    '    linear-gradient(to left,#000 0,transparent calc(var(--glow-d) * ' + BLUR_INNER_DEPTH + '));',
+    '  mask-image:',
+    '    linear-gradient(to bottom,#000 0,transparent calc(var(--glow-d) * ' + BLUR_INNER_DEPTH + ')),',
+    '    linear-gradient(to top,#000 0,transparent calc(var(--glow-d) * ' + BLUR_INNER_DEPTH + ')),',
+    '    linear-gradient(to right,#000 0,transparent calc(var(--glow-d) * ' + BLUR_INNER_DEPTH + ')),',
+    '    linear-gradient(to left,#000 0,transparent calc(var(--glow-d) * ' + BLUR_INNER_DEPTH + '));',
+    '}',
+    
+    /* Тонировка: затухает от края к центру */
+    '.pblur__tint{position:absolute;inset:0;',
+    '  background:',
+    '    radial-gradient(ellipse at center, ' + TINT_DARK_CENTER + ' 30%, transparent 65%),',
+    '    linear-gradient(to bottom, ' + TINT_DARK_EDGE + ' 0, transparent calc(var(--glow-d) * 0.6)),',
+    '    linear-gradient(to top, ' + TINT_DARK_EDGE + ' 0, transparent calc(var(--glow-d) * 0.6)),',
+    '    linear-gradient(to right, ' + TINT_DARK_EDGE + ' 0, transparent calc(var(--glow-d) * 0.6)),',
+    '    linear-gradient(to left, ' + TINT_DARK_EDGE + ' 0, transparent calc(var(--glow-d) * 0.6));',
+    '}',
+    'body.theme-light .pblur__tint{',
+    '  background:',
+    '    radial-gradient(ellipse at center, ' + TINT_LIGHT_CENTER + ' 30%, transparent 65%),',
+    '    linear-gradient(to bottom, ' + TINT_LIGHT_EDGE + ' 0, transparent calc(var(--glow-d) * 0.6)),',
+    '    linear-gradient(to top, ' + TINT_LIGHT_EDGE + ' 0, transparent calc(var(--glow-d) * 0.6)),',
+    '    linear-gradient(to right, ' + TINT_LIGHT_EDGE + ' 0, transparent calc(var(--glow-d) * 0.6)),',
+    '    linear-gradient(to left, ' + TINT_LIGHT_EDGE + ' 0, transparent calc(var(--glow-d) * 0.6));',
+    '}',
+    
+    /* Внутреннее свечение */
+    '.pblur__glow{position:absolute;inset:0;box-shadow:inset 0 0 0 1px ' + RIM_DARK + ';}',
+    '.pblur__glow::before{content:"";position:absolute;inset:0;',
+    '  box-shadow:',
+    '    inset 0 0 calc(var(--glow-d) * 0.4) calc(var(--glow-d) * 0.1) ' + GLOW_DARK + ',',
+    '    inset 0 0 calc(var(--glow-d) * 0.2) 0 ' + GLOW_DARK + ';',
+    '}',
+    'body.theme-light .pblur__glow{box-shadow:inset 0 0 0 1px ' + RIM_LIGHT + ';}',
+    'body.theme-light .pblur__glow::before{',
+    '  box-shadow:',
+    '    inset 0 0 calc(var(--glow-d) * 0.5) calc(var(--glow-d) * 0.15) ' + GLOW_LIGHT_1 + ',',
+    '    inset 0 0 calc(var(--glow-d) * 0.3) 0 ' + GLOW_LIGHT_2 + ';',
+    '}',
+    
+    /* Маленькие фигуры (пилюли): без backdrop-filter */
+    '.pblur--flat .pblur__blur{display:none}',
+    
+    /* SVG для составных форм (merge) */
+    '.pblur__svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}',
+    '.pblur--clip .pblur__blur,.pblur--clip .pblur__tint,.pblur--clip .pblur__glow{',
+    '  clip-path:var(--pblur-clip);-webkit-clip-path:var(--pblur-clip);',
+    '}'
   ].join('\n');
 
   function injectCss() {
@@ -402,16 +467,26 @@
     injectCss();
     var el = document.createElement('div');
     el.className = 'pblur';
-    LAYERS.forEach(function (L) {
-      var d = document.createElement('div');
-      d.className = 'pblur__l';
-      d.style.setProperty('--b', L[0] + 'px');
-      d.style.setProperty('--k', L[1]);
-      el.appendChild(d);
-    });
-    var t = document.createElement('div');
-    t.className = 'pblur__tint';
-    el.appendChild(t);
+    
+    // Два слоя backdrop-filter
+    var blurOuter = document.createElement('div');
+    blurOuter.className = 'pblur__blur pblur__blur--outer';
+    el.appendChild(blurOuter);
+    
+    var blurInner = document.createElement('div');
+    blurInner.className = 'pblur__blur pblur__blur--inner';
+    el.appendChild(blurInner);
+    
+    // Тонировка
+    var tint = document.createElement('div');
+    tint.className = 'pblur__tint';
+    el.appendChild(tint);
+    
+    // Свечение + кромка
+    var glow = document.createElement('div');
+    glow.className = 'pblur__glow';
+    el.appendChild(glow);
+    
     return el;
   }
 
@@ -420,6 +495,10 @@
     var m = Math.min(w, h);
     var k = Math.max(0.12, Math.min(1, m / 360));
     return Math.min(120 * k, 0.45 * m);
+  }
+  
+  function glowDepthFor(w, h) {
+    return depthFor(w, h) * GLOW_DEPTH;
   }
 
   window.EdelGlass = {
@@ -431,7 +510,7 @@
       return {
         el: el,
         set: function (g) {
-          var key = g.x + '|' + g.y + '|' + g.w + '|' + g.h + '|' + g.r + '|' + g.cs;
+          var key = g.x + '|' + g.y + '|' + g.w + '|' + g.h + '|' + g.r + '|' + (g.cs || '');
           if (key === last) return;
           last = key;
           var st = el.style, m = Math.min(g.w, g.h);
@@ -442,8 +521,8 @@
           st.height = g.h + 'px';
           st.borderRadius = g.r;
           if (g.cs) st.cornerShape = g.cs;
-          st.setProperty('--pb-depth', depthFor(g.w, g.h) + 'px');
-          el.classList.toggle('pblur--flat', m < 64);
+          st.setProperty('--glow-d', glowDepthFor(g.w, g.h) + 'px');
+          el.classList.toggle('pblur--flat', m < PILL_THRESHOLD);
         },
         hide: function () { el.style.display = 'none'; last = ''; }
       };
@@ -456,8 +535,8 @@
       container.insertBefore(el, container.firstChild);
       function size() {
         var r = container.getBoundingClientRect();
-        el.style.setProperty('--pb-depth', depthFor(r.width, r.height) + 'px');
-        el.classList.toggle('pblur--flat', Math.min(r.width, r.height) < 64);
+        el.style.setProperty('--glow-d', glowDepthFor(r.width, r.height) + 'px');
+        el.classList.toggle('pblur--flat', Math.min(r.width, r.height) < PILL_THRESHOLD);
       }
       var ro = null;
       if (window.ResizeObserver) { ro = new ResizeObserver(size); ro.observe(container); }

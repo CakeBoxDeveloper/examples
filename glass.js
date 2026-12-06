@@ -588,8 +588,7 @@
 
   /* ═══════════════════════════════════════════════════════════════
      Лёгкий режим: прогрессивный блюр от контура к центру.
-     Те же фигуры (getShapes), тот же z-index и та же область, что у шейдера.
-     Активный таб (merge) залит сплошным цветом — под ним блюр не нужен.
+     Поддержка слияния активного таба с панелью через SVG path.
   ═══════════════════════════════════════════════════════════════ */
   function createBlurGlassLayer({ section, getShapes }) {
     const host = document.createElement('div');
@@ -600,6 +599,80 @@
 
     const pool = [];
     let live = false, queued = 0, destroyed = false, ro = null;
+    const supportsPathClip = CSS.supports && CSS.supports('clip-path', 'path("M0,0")');
+
+    // Генерация SVG path для слияния панели + таба
+    function buildMergedPath(panel, tab, panelR, tabR) {
+      const { x: px, y: py, w: pw, h: ph } = panel;
+      const { x: tx, y: ty, w: tw, h: th } = tab;
+      const f = 12; // базовый радиус вогнутых скруглений
+      
+      // Крайние табы: расстояние от края панели до края таба < 1px
+      const isLeftEdge = Math.abs(tx - px) < 1;
+      const isRightEdge = Math.abs((px + pw) - (tx + tw)) < 1;
+      
+      // Вогнутые скругления только если таб не на краю и есть место
+      const leftNotch = (!isLeftEdge && tx - px - panelR > f) ? f : 0;
+      const rightNotch = (!isRightEdge && px + pw - (tx + tw) - panelR > f) ? f : 0;
+      
+      let d = '';
+      
+      // Начинаем с левого верхнего угла панели
+      d += 'M' + (px + panelR) + ',' + py;
+      
+      // ═══ ЛЕВАЯ ЧАСТЬ ═══
+      if (isLeftEdge) {
+        // Крайний левый таб: левая грань панели продолжается прямо вверх
+        d += 'L' + px + ',' + py;
+        d += 'L' + px + ',' + (ty + tabR);
+      } else {
+        // Не крайний: верхняя грань до таба, затем вогнутое скругление
+        d += 'L' + (tx - leftNotch) + ',' + py;
+        if (leftNotch > 0) {
+          d += 'Q' + tx + ',' + py + ' ' + tx + ',' + (py - leftNotch);
+        }
+        d += 'L' + tx + ',' + (ty + tabR);
+      }
+      
+      // Левый верхний угол таба
+      d += 'Q' + tx + ',' + ty + ' ' + (tx + tabR) + ',' + ty;
+      // Верх таба
+      d += 'L' + (tx + tw - tabR) + ',' + ty;
+      // Правый верхний угол таба
+      d += 'Q' + (tx + tw) + ',' + ty + ' ' + (tx + tw) + ',' + (ty + tabR);
+      
+      // ═══ ПРАВАЯ ЧАСТЬ ═══
+      if (isRightEdge) {
+        // Крайний правый таб: правая грань продолжается прямо вниз
+        d += 'L' + (tx + tw) + ',' + py;
+        d += 'L' + (px + pw) + ',' + py;
+      } else {
+        // Не крайний: вогнутое скругление, затем верхняя грань
+        d += 'L' + (tx + tw) + ',' + (py - rightNotch);
+        if (rightNotch > 0) {
+          d += 'Q' + (tx + tw) + ',' + py + ' ' + (tx + tw + rightNotch) + ',' + py;
+        }
+        d += 'L' + (px + pw - panelR) + ',' + py;
+      }
+      
+      // Правый верхний угол панели
+      d += 'Q' + (px + pw) + ',' + py + ' ' + (px + pw) + ',' + (py + panelR);
+      // Правая грань панели
+      d += 'L' + (px + pw) + ',' + (py + ph - panelR);
+      // Правый нижний угол
+      d += 'Q' + (px + pw) + ',' + (py + ph) + ' ' + (px + pw - panelR) + ',' + (py + ph);
+      // Нижняя грань
+      d += 'L' + (px + panelR) + ',' + (py + ph);
+      // Левый нижний угол
+      d += 'Q' + px + ',' + (py + ph) + ' ' + px + ',' + (py + ph - panelR);
+      // Левая грань
+      d += 'L' + px + ',' + (py + panelR);
+      // Левый верхний угол
+      d += 'Q' + px + ',' + py + ' ' + (px + panelR) + ',' + py;
+      d += 'Z';
+      
+      return d;
+    }
 
     function layout() {
       queued = 0;
@@ -607,22 +680,113 @@
       const sr = section.getBoundingClientRect();
       const shapes = getShapes ? getShapes() : [];
       let n = 0;
+      
       for (const shape of shapes) {
         if (!shape.el) continue;
-        const r = shape.el.getBoundingClientRect();
-        if (r.width <= 0 || r.height <= 0) continue;
+        const panelRect = shape.el.getBoundingClientRect();
+        if (panelRect.width <= 0 || panelRect.height <= 0) continue;
+        
         const cs = getComputedStyle(shape.el);
+        const panelR = parseFloat(cs.borderTopLeftRadius) || 0;
+        
+        // Проверяем наличие merge (активный таб)
+        let hasMerge = false;
+        let tabRect, tabR;
+        
+        if (shape.merge && shape.merge.getBoundingClientRect) {
+          tabRect = shape.merge.getBoundingClientRect();
+          if (tabRect.width > 0 && tabRect.height > 0) {
+            hasMerge = true;
+            const tabCs = getComputedStyle(shape.merge);
+            tabR = Math.min(parseFloat(tabCs.borderTopLeftRadius) || 0, 44 / 2, tabRect.width / 2);
+          }
+        }
+        
         if (!pool[n]) {
           pool[n] = window.EdelGlass.createShapeStack();
           host.appendChild(pool[n].el);
         }
-        pool[n].set({
-          x: r.left - sr.left, y: r.top - sr.top, w: r.width, h: r.height,
-          r: cs.borderTopLeftRadius,
-          cs: ('cornerShape' in cs) ? cs.cornerShape : ''
-        });
+        
+        const el = pool[n].el;
+        
+        if (hasMerge && supportsPathClip) {
+          // Слияние: генерируем SVG path
+          const panel = {
+            x: panelRect.left - sr.left,
+            y: panelRect.top - sr.top,
+            w: panelRect.width,
+            h: panelRect.height
+          };
+          
+          const tab = {
+            x: tabRect.left - sr.left,
+            y: tabRect.top - sr.top,
+            w: tabRect.width,
+            h: tabRect.height
+          };
+          
+          const bbox = {
+            x: Math.min(panel.x, tab.x),
+            y: Math.min(panel.y, tab.y),
+            right: Math.max(panel.x + panel.w, tab.x + tab.w),
+            bottom: Math.max(panel.y + panel.h, tab.y + tab.h)
+          };
+          bbox.w = bbox.right - bbox.x;
+          bbox.h = bbox.bottom - bbox.y;
+          
+          // Координаты относительно bbox
+          const panelLocal = {
+            x: panel.x - bbox.x,
+            y: panel.y - bbox.y,
+            w: panel.w,
+            h: panel.h
+          };
+          
+          const tabLocal = {
+            x: tab.x - bbox.x,
+            y: tab.y - bbox.y,
+            w: tab.w,
+            h: tab.h
+          };
+          
+          const pathD = buildMergedPath(panelLocal, tabLocal, panelR, tabR);
+          
+          el.style.left = bbox.x + 'px';
+          el.style.top = bbox.y + 'px';
+          el.style.width = bbox.w + 'px';
+          el.style.height = bbox.h + 'px';
+          el.style.borderRadius = '0';
+          el.style.cornerShape = '';
+          el.style.setProperty('--pblur-clip', "path('" + pathD + "')");
+          el.style.setProperty('--glow-d', (120 * Math.max(0.12, Math.min(1, Math.min(panel.w, panel.h) / 360)) * 0.35) + 'px');
+          el.classList.add('pblur--clip');
+          el.classList.toggle('pblur--flat', Math.min(panel.w, panel.h) < 64);
+          el.style.display = 'block';
+          
+        } else {
+          // Без слияния или fallback
+          if (hasMerge && !supportsPathClip) {
+            // Нет поддержки clip-path: path() — добавляем класс для CSS fallback
+            document.documentElement.classList.add('glass-blur--nomerge');
+          }
+          
+          // Убираем класс clip, если был
+          el.classList.remove('pblur--clip');
+          el.style.removeProperty('--pblur-clip');
+          
+          pool[n].set({
+            x: panelRect.left - sr.left,
+            y: panelRect.top - sr.top,
+            w: panelRect.width,
+            h: panelRect.height,
+            r: cs.borderTopLeftRadius,
+            cs: ('cornerShape' in cs) ? cs.cornerShape : ''
+          });
+        }
+        
         n++;
       }
+      
       for (let j = n; j < pool.length; j++) pool[j].hide();
     }
 
