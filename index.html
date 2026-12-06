@@ -14,12 +14,12 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/renderers/CSS3DRenderer.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
-  <script src="perf-tier.js?v=4"></script>
+  <script src="perf-tier.js?v=5"></script>
   <script src="barrel-gl.js?v=10" defer></script>
   <script src="app.js?v=23" defer></script>
   <script src="orbit3d.js?v=1" defer></script>
   <script src="sdcards.js?v=1" defer></script>
-  <script src="glass.js?v=3" defer></script>
+  <script src="glass.js?v=4" defer></script>
   <script defer>
 /* ════════════════════════════════════════════════════════════════
    Мобильная версия (≤860px): стеклянный дизайн для кейсов/заявок
@@ -52,12 +52,26 @@
     sec.appendChild(c);
     
     const ctx = c.getContext('2d', { alpha: false });
+    let lastUpdate = 0;
+    let dirty = true;
+    const UPDATE_INTERVAL = 50; // ~20 FPS
     
     function update() {
       if (blurMode()) return;
+      dirty = true;
+    }
+    
+    function render() {
+      if (!dirty) return;
+      const now = performance.now();
+      if (now - lastUpdate < UPDATE_INTERVAL) return;
+      
+      dirty = false;
+      lastUpdate = now;
+      
       const r = sec.getBoundingClientRect();
-      const w = Math.round(r.width * 0.75);
-      const h = Math.round(r.height * 0.75);
+      const w = Math.round(r.width * 0.5); // Снизить с 0.75 до 0.5
+      const h = Math.round(r.height * 0.5);
       
       // Изменяем размер только при реальном изменении
       if (w !== casesLastW || h !== casesLastH) {
@@ -73,17 +87,25 @@
       const sd = document.getElementById('sdCardsCanvas');
       if (sd && sd.width > 0) {
         const sdr = sd.getBoundingClientRect();
-        const sx = (sdr.left - r.left) * 0.75;
-        const sy = (sdr.top - r.top) * 0.75;
-        ctx.drawImage(sd, sx, sy, sdr.width * 0.75, sdr.height * 0.75);
+        const sx = (sdr.left - r.left) * 0.5;
+        const sy = (sdr.top - r.top) * 0.5;
+        ctx.drawImage(sd, sx, sy, sdr.width * 0.5, sdr.height * 0.5);
       }
       
       if (casesGlass) casesGlass.markDirty();
     }
     
     c.__updateFn = update;
+    c.__render = render;
     window.addEventListener('sdcards:rendered', update);
-    new MutationObserver(update).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    new MutationObserver(function() { update(); render(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    
+    // Рендерим с ограничением частоты
+    function tick() {
+      render();
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
     
     update();
     return c;
@@ -100,12 +122,26 @@
     sec.appendChild(c);
     
     const ctx = c.getContext('2d', { alpha: false });
+    let lastUpdate = 0;
+    let dirty = true;
+    const UPDATE_INTERVAL = 50; // ~20 FPS
     
     function update() {
       if (blurMode()) return;
+      dirty = true;
+    }
+    
+    function render() {
+      if (!dirty) return;
+      const now = performance.now();
+      if (now - lastUpdate < UPDATE_INTERVAL) return;
+      
+      dirty = false;
+      lastUpdate = now;
+      
       const r = sec.getBoundingClientRect();
-      const w = Math.round(r.width * 0.75);
-      const h = Math.round(r.height * 0.75);
+      const w = Math.round(r.width * 0.5); // Снизить с 0.75 до 0.5
+      const h = Math.round(r.height * 0.5);
       
       // Изменяем размер только при реальном изменении
       if (w !== contactLastW || h !== contactLastH) {
@@ -121,17 +157,25 @@
       const orb = document.getElementById('orbitCanvas');
       if (orb && orb.width > 0) {
         const or = orb.getBoundingClientRect();
-        const sx = (or.left - r.left) * 0.75;
-        const sy = (or.top - r.top) * 0.75;
-        ctx.drawImage(orb, sx, sy, or.width * 0.75, or.height * 0.75);
+        const sx = (or.left - r.left) * 0.5;
+        const sy = (or.top - r.top) * 0.5;
+        ctx.drawImage(orb, sx, sy, or.width * 0.5, or.height * 0.5);
       }
       
       if (contactGlass) contactGlass.markDirty();
     }
     
     c.__updateFn = update;
+    c.__render = render;
     window.addEventListener('orbit:rendered', update);
-    new MutationObserver(update).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    new MutationObserver(function() { update(); render(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    
+    // Рендерим с ограничением частоты
+    function tick() {
+      render();
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
     
     update();
     return c;
@@ -242,6 +286,11 @@
     }
     
     casesGlass.start();
+    
+    // Запускаем рантайм-монитор
+    if (window.EdelPerf && !blurMode()) {
+      window.EdelPerf.startMonitor();
+    }
   }
   
   // ══════ CONTACT GLASS ══════

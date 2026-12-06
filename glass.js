@@ -278,7 +278,8 @@
       if (onUpdate) onUpdate();
       
       const sr = section.getBoundingClientRect();
-      const dpr = Math.min(devicePixelRatio || 1, 2);
+      const isMobileView = window.innerWidth <= 860;
+      const dpr = Math.min(devicePixelRatio || 1, isMobileView ? 1.5 : 2);
       
       const w = Math.round(sr.width * dpr);
       const h = Math.round(sr.height * dpr);
@@ -587,8 +588,8 @@
   }
 
   /* ═══════════════════════════════════════════════════════════════
-     Лёгкий режим: прогрессивный блюр от контура к центру.
-     Поддержка слияния активного таба с панелью через SVG path.
+     Лёгкий режим: кольцевой блюр через clip-path: path(evenodd).
+     Рендерер в perf-tier.js (EdelGlass).
   ═══════════════════════════════════════════════════════════════ */
   function createBlurGlassLayer({ section, getShapes }) {
     const host = document.createElement('div');
@@ -615,72 +616,70 @@
         const cs = getComputedStyle(shape.el);
         const panelR = parseFloat(cs.borderTopLeftRadius) || 0;
         
-        // Проверяем наличие merge (активный таб)
+        // Проверяем merge
         let hasMerge = false;
-        let tabRect, tabR;
+        let tabRect, tabR, tabOrigH;
         
         if (shape.merge && shape.merge.getBoundingClientRect) {
           tabRect = shape.merge.getBoundingClientRect();
           if (tabRect.width > 0 && tabRect.height > 0) {
             hasMerge = true;
             const tabCs = getComputedStyle(shape.merge);
-            tabR = Math.min(parseFloat(tabCs.borderTopLeftRadius) || 0, 44 / 2, tabRect.width / 2);
+            tabR = parseFloat(tabCs.borderTopLeftRadius) || 0;
+            tabOrigH = 44; // исходная высота таба до overflow
           }
         }
         
-        function stack() {
-          if (!pool[n]) {
-            pool[n] = window.EdelGlass.createShapeStack();
-            host.appendChild(pool[n].el);
-          }
-          return pool[n++];
+        if (!pool[n]) {
+          pool[n] = window.EdelGlass.createShapeStack();
+          host.appendChild(pool[n].el);
         }
-
-        const cornerShapeOf = (c) => ('cornerShape' in c) ? c.cornerShape : '';
-
+        
         if (hasMerge) {
-          // Слияние без clip-path (он отключает mask-image у backdrop-filter):
-          // два куска, шов на стыке отключён (нижняя грань таба и верхняя грань панели под табом).
-          const px = panelRect.left - sr.left, py = panelRect.top - sr.top;
-          const pw = panelRect.width,          ph = panelRect.height;
-          const tx = tabRect.left - sr.left,   ty = tabRect.top - sr.top;
-          const tw = tabRect.width;
-          const isLeftEdge  = Math.abs(tx - px) < 1;
-          const isRightEdge = Math.abs((px + pw) - (tx + tw)) < 1;
-          const glow = window.EdelGlass.glowDepth(pw, ph);
-          const OVERLAP = 2; // таб заходит в панель на 2px — без волосяного шва
-
-          // таб: скруглены только верхние углы, нижней кромки нет
-          stack().set({
-            x: tx, y: ty, w: tw, h: Math.max(1, (py - ty) + OVERLAP),
-            r: tabR + 'px ' + tabR + 'px 0 0',
-            cs: cornerShapeOf(getComputedStyle(shape.merge)),
-            piece: true, eb: 0, glow: glow, flat: false
-          });
-
-          // панель: у крайнего таба соответствующий верхний угол прямой,
-          // верхняя кромка отключена под табом
-          const trl = isLeftEdge  ? 0 : panelR;
-          const trr = isRightEdge ? 0 : panelR;
-          stack().set({
-            x: px, y: py, w: pw, h: ph,
-            r: trl + 'px ' + trr + 'px ' + panelR + 'px ' + panelR + 'px',
-            cs: cornerShapeOf(cs),
-            piece: true, glow: glow,
-            cutL: isLeftEdge  ? 0  : (tx - px),
-            cutR: isRightEdge ? pw : (tx + tw - px)
+          // Слияние: bbox = union(panel, tab)
+          const bbox = {
+            x: Math.min(panelRect.left, tabRect.left),
+            y: Math.min(panelRect.top, tabRect.top),
+            right: Math.max(panelRect.right, tabRect.right),
+            bottom: Math.max(panelRect.bottom, tabRect.bottom)
+          };
+          bbox.w = bbox.right - bbox.x;
+          bbox.h = bbox.bottom - bbox.y;
+          
+          pool[n].set({
+            x: bbox.x - sr.left,
+            y: bbox.y - sr.top,
+            w: bbox.w,
+            h: bbox.h,
+            r: panelR,
+            merge: true,
+            panel: {
+              x: panelRect.left - bbox.x,
+              y: panelRect.top - bbox.y,
+              w: panelRect.width,
+              h: panelRect.height,
+              r: panelR
+            },
+            tab: {
+              x: tabRect.left - bbox.x,
+              y: tabRect.top - bbox.y,
+              w: tabRect.width,
+              r: tabR,
+              origH: tabOrigH
+            }
           });
         } else {
-          stack().set({
+          pool[n].set({
             x: panelRect.left - sr.left,
             y: panelRect.top - sr.top,
             w: panelRect.width,
             h: panelRect.height,
-            r: cs.borderTopLeftRadius,
-            cs: cornerShapeOf(cs)
+            r: panelR,
+            squircle: cs.cornerShape === 'squircle'
           });
         }
-        continue;
+        
+        n++;
       }
       
       for (let j = n; j < pool.length; j++) pool[j].hide();

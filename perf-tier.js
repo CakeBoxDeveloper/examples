@@ -1,49 +1,54 @@
 /* ═══════════════════════════════════════════════════════════════
-   perf-tier.js — выбор режима «стекла» по мощности устройства
+   perf-tier.js v5 — выбор режима «стекла» и кольцевой блюр
 
-   EdelPerf.glassMode()  → 'full' (WebGL-шейдер с дисперсией) | 'blur' (прогрессивный блюр)
-   EdelPerf.info()       → строка для отладки
-   EdelPerf.onChange(cb) → cb('blur') при деградации в рантайме
-   EdelPerf.degrade(why) → принудительно в 'blur' (запоминается на 14 дней)
-   EdelPerf.report(kind, ms) → копит среднее замера (для glass.js)
+   EdelPerf.glassMode()  → 'full' | 'blur'
+   EdelPerf.info()       → диагностика
+   EdelPerf.onChange(cb) → cb('blur') при рантайм-деградации
+   EdelPerf.degrade(why) → принудительная деградация
+   EdelPerf.report(kind, ms) → замер производительности
 
-   EdelGlass.createShapeStack()  → блюр для фигуры с динамической геометрией (glass.js)
-   EdelGlass.attachStatic(el)    → блюр внутри CSS-блока, размер по ResizeObserver (hero-чат)
+   EdelGlass.createShapeStack() → блюр для динамической фигуры
+   EdelGlass.attachStatic(el)   → блюр для hero-чата
 
-   ТОЛЬКО МОБИЛКИ (ширина ≤ 860px, как в index.html): на десктопе стекло всегда 'full'.
-   Подключать СИНХРОННО в <head> до glass.js и inline-скриптов.
-   URL-параметры: ?glass=full | ?glass=blur | ?glass=auto  |  ?glassreset (сбросить кэш)
-                  ?perfdebug=1 (оверлей диагностики)
+   ТОЛЬКО мобилки ≤860px; десктоп всегда 'full'.
+   ?glass=full|blur|auto  ?glassreset  ?perfdebug=1
 ═══════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
 
-  /* ── КОНСТАНТЫ ── */
-  var KEY = 'edelPerf';
-  var TTL = 14 * 24 * 3600 * 1000;
+  /* ══════════════════════════════════════════════════════════════
+     КОНСТАНТЫ
+  ══════════════════════════════════════════════════════════════ */
+  var KEY = 'edelPerf2';
+  var TTL = 3 * 24 * 3600 * 1000; // 3 суток
   
-  // Пороги рантайм-монитора
+  // Рантайм-монитор
   var FRAME_WINDOW = 60;
   var MEDIAN_THRESHOLD = 20;      // мс
-  var P90_THRESHOLD = 33;         // мс
-  var HEAVY_FRAME_MS = 25;        // мс
-  var HEAVY_FRAME_RATIO = 0.25;   // 25%
-  var BAD_WINDOWS_OF = 3;         // плохих окон из последних N
-  var BAD_WINDOWS_MIN = 2;        // минимум плохих
-  var LONG_TASK_MS = 80;          // мс
-  var LONG_TASK_COUNT = 5;        // за 6 секунд
-  var SHADER_RENDER_MS = 10;      // порог среднего времени рендера
+  var P90_THRESHOLD = 33;         // мс абсолютный, если V < 28
+  var HEAVY_FRAME_MS = 25;
+  var HEAVY_FRAME_RATIO = 0.25;
+  var BAD_WINDOWS_OF = 3;
+  var BAD_WINDOWS_MIN = 2;
+  var SHADER_RENDER_MS = 10;
+  var REFRESH_CAP_MS = 28;        // Low Power Mode / 30Hz
   
-  // GPU rules: [regex, score, tag]
+  // Визуал blur-режима
+  var RING1_D = 16;               // px, внутренний отступ кольца 1
+  var RING1_BLUR = 9;             // px
+  var RING2_D = 40;               // px
+  var RING2_BLUR = 3.5;           // px
+  var PILL_THRESHOLD = 64;        // min(w,h) < 64 → no blur
+  var MERGE_NOTCH = 12;           // радиус вогнутых скруглений
+
+  // GPU правила: [regex, score, tag]
   var GPU_RULES = [
-    [/Adreno \(TM\) ?6[0-2]\d/i, 3, 'adreno-6x0'],
-    [/Adreno \(TM\) ?63\d/i, 1, 'adreno-630'],
-    [/Adreno \(TM\) ?64\d/i, 1, 'adreno-640'],
+    [/Adreno \(TM\) ?6[01]\d/i, 3, 'adreno-6x0'],
+    [/Adreno \(TM\) ?62\d/i, 2, 'adreno-620'],
     [/Adreno \(TM\) ?[2-5]\d\d/i, 3, 'adreno-old'],
     [/Mali-G(3\d|5\d|6[0-8])/i, 3, 'mali-budget'],
-    [/Mali-G7[0-6]/i, 1, 'mali-mid'],
     [/Mali-(4\d\d|T\d+)/i, 3, 'mali-old'],
-    [/SwiftShader|llvmpipe|Software|Basic Render|PowerVR/i, 3, 'software']
+    [/SwiftShader|llvmpipe|Software|Basic/i, 3, 'software']
   ];
 
   var params = new URLSearchParams(location.search);
@@ -56,22 +61,45 @@
   var why = 'default';
   var listeners = [];
   var reports = {};
-  var debugData = { median: 0, p90: 0, badWindows: 0, renderAvg: 0 };
+  var platform = detectPlatform();
+  var debugData = { platform: platform, V: 16.67, staticScore: 0, staticTags: '', gpu: '', frames: 0 };
 
-  /* ── КЭШИРОВАНИЕ ── */
+  /* ══════════════════════════════════════════════════════════════
+     ПЛАТФОРМА
+  ══════════════════════════════════════════════════════════════ */
+  function detectPlatform() {
+    var ua = navigator.userAgent || '';
+    var vd = navigator.vendor || '';
+    var plt = navigator.platform || '';
+    
+    // iOS: iPhone/iPad/iPod ИЛИ Mac + touch
+    if (/iPhone|iPad|iPod/i.test(ua)) return 'ios';
+    if (/Macintosh|MacIntel/i.test(plt) && navigator.maxTouchPoints > 1) return 'ios';
+    
+    // Android
+    if (/Android/i.test(ua)) return 'android';
+    
+    return 'other';
+  }
+
+  /* ══════════════════════════════════════════════════════════════
+     КЭШ
+  ══════════════════════════════════════════════════════════════ */
   function readCache() {
     try {
       var o = JSON.parse(localStorage.getItem(KEY));
-      if (o && o.mode && Date.now() - o.t < TTL) return o;
+      if (o && o.mode && o.runtime && Date.now() - o.t < TTL) return o;
     } catch (e) {}
     return null;
   }
   
   function writeCache(m, w) {
-    try { localStorage.setItem(KEY, JSON.stringify({ mode: m, why: w, t: Date.now() })); } catch (e) {}
+    try { localStorage.setItem(KEY, JSON.stringify({ mode: m, why: w, runtime: true, t: Date.now() })); } catch (e) {}
   }
 
-  /* ── GPU РЕНДЕРЕР ── */
+  /* ══════════════════════════════════════════════════════════════
+     GPU
+  ══════════════════════════════════════════════════════════════ */
   function gpuRenderer() {
     try {
       var c = document.createElement('canvas');
@@ -85,64 +113,97 @@
     } catch (e) { return ''; }
   }
 
-  /* ── СТАТИЧЕСКАЯ ОЦЕНКА ── */
+  /* ══════════════════════════════════════════════════════════════
+     СТАТИЧЕСКАЯ ОЦЕНКА
+  ══════════════════════════════════════════════════════════════ */
   function staticScore() {
     var s = 0, tags = [];
     var nav = navigator, conn = nav.connection || {};
 
-    if (nav.deviceMemory && nav.deviceMemory <= 4) {
-      s += nav.deviceMemory <= 2 ? 3 : 2;
-      tags.push('mem' + nav.deviceMemory);
-    }
-    
-    var hc = nav.hardwareConcurrency || 0;
-    if (hc && hc <= 4) {
-      s += hc <= 2 ? 3 : 2;
-      tags.push('cores' + hc);
-    }
-    
-    if (conn.saveData) { s += 3; tags.push('saveData'); }
-    
-    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      s += 3; tags.push('reduced-motion');
-    }
-    
-    var g = gpuRenderer();
-    debugData.gpu = g || 'unknown';
-    
-    if (g === 'nogl') {
-      s += 9;
-      tags.push('no-webgl');
-    } else if (!g && isMobile) {
-      // Пустая строка на Android
-      s += 1;
-      tags.push('gpu-hidden');
-    } else {
-      // Проверяем правила GPU
-      for (var i = 0; i < GPU_RULES.length; i++) {
-        var rule = GPU_RULES[i];
-        if (rule[0].test(g)) {
-          s += rule[1];
-          tags.push(rule[2]);
-          break;
+    // iOS: только критичные признаки
+    if (platform === 'ios') {
+      if (conn.saveData) { s += 3; tags.push('saveData'); }
+      var g = gpuRenderer();
+      debugData.gpu = g || 'unknown';
+      if (g === 'nogl') { s += 9; tags.push('no-webgl'); }
+      // Всё остальное (cores, dpr, memory) не используем на iOS
+      
+    } else if (platform === 'android') {
+      // Android: memory + cores + GPU
+      if (nav.deviceMemory) {
+        if (nav.deviceMemory <= 2) { s += 3; tags.push('mem2'); }
+        else if (nav.deviceMemory <= 4) { s += 2; tags.push('mem4'); }
+      }
+      
+      var hc = nav.hardwareConcurrency || 0;
+      if (hc && hc <= 4) {
+        // Только в сочетании с памятью
+        if (nav.deviceMemory && nav.deviceMemory <= 4) {
+          s += (hc <= 2) ? 2 : 1;
+          tags.push('cores' + hc);
         }
       }
+      
+      if (conn.saveData) { s += 3; tags.push('saveData'); }
+      
+      var g = gpuRenderer();
+      debugData.gpu = g || 'unknown';
+      
+      if (g === 'nogl') {
+        s += 9;
+        tags.push('no-webgl');
+      } else if (g) {
+        for (var i = 0; i < GPU_RULES.length; i++) {
+          var rule = GPU_RULES[i];
+          if (rule[0].test(g)) {
+            s += rule[1];
+            tags.push(rule[2]);
+            break;
+          }
+        }
+      }
+      
+      // Бюджет заливки: площадь панелей × dpr²
+      // Примерно: 2 панели ~400×200 + hero ~300×250 ≈ 0.24M
+      // × dpr=3² = 2.16M → превышает порог
+      var dpr = window.devicePixelRatio || 1;
+      var fillBudget = 240000 * Math.min(dpr, 2) * Math.min(dpr, 2);
+      if (fillBudget > 1200000) {
+        // Только если GPU слабый
+        var hasWeakGPU = tags.indexOf('adreno-6x0') >= 0 || tags.indexOf('mali-budget') >= 0 || tags.indexOf('adreno-old') >= 0 || tags.indexOf('mali-old') >= 0;
+        if (hasWeakGPU) {
+          s += 1;
+          tags.push('fill-budget');
+        }
+      }
+      
+    } else {
+      // other: консервативно
+      if (conn.saveData) { s += 3; tags.push('saveData'); }
+      var g = gpuRenderer();
+      debugData.gpu = g || 'unknown';
+      if (g === 'nogl') { s += 9; tags.push('no-webgl'); }
     }
     
-    if ((window.devicePixelRatio || 1) >= 3) {
-      s += 1;
-      tags.push('dpr3');
+    // reduced-motion: лёгкий вес
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      s += 1; tags.push('reduced-motion');
     }
 
-    return { score: s, limit: 3, tags: tags.join(',') };
+    // limit: iOS и другие = 3, Android = 4 (сильнее разброс)
+    var limit = (platform === 'android') ? 4 : 3;
+    return { score: s, limit: limit, tags: tags.join(',') };
   }
 
-  /* ── ВЫБОР РЕЖИМА ПРИ СТАРТЕ ── */
+  /* ══════════════════════════════════════════════════════════════
+     ВЫБОР РЕЖИМА ПРИ СТАРТЕ
+  ══════════════════════════════════════════════════════════════ */
   (function decide() {
     if (force === 'full') { mode = 'full'; why = 'url'; return; }
     if (force === 'blur') { mode = 'blur'; why = 'url (debug)'; return; }
     if (!isMobile) { mode = 'full'; why = 'desktop: always full'; return; }
     
+    // Только рантайм-деградация кэшируется
     var cached = readCache();
     if (cached && cached.mode === 'blur') {
       mode = 'blur';
@@ -157,23 +218,16 @@
     if (st.score >= st.limit) {
       mode = 'blur';
       why = 'static score ' + st.score + ' [' + st.tags + ']';
+      // Статический вердикт не кэшируется
       return;
     }
     
     why = 'static score ' + st.score + (st.tags ? ' [' + st.tags + ']' : '');
   })();
 
-  // Асинхронная проверка модели устройства
-  if (isMobile && mode === 'full' && force !== 'full' && navigator.userAgentData) {
-    navigator.userAgentData.getHighEntropyValues(['model']).then(function (ua) {
-      var model = ua.model || '';
-      if (/SM-(A0[0-9]|A1[0-9]|A2[0-9]|A3[0-9]|M0[0-9]|M1[0-9]|M2[0-9]|M3[0-9])/i.test(model)) {
-        degrade('model ' + model);
-      }
-    }).catch(function () {});
-  }
-
-  /* ── ДЕГРАДАЦИЯ ── */
+  /* ══════════════════════════════════════════════════════════════
+     ДЕГРАДАЦИЯ
+  ══════════════════════════════════════════════════════════════ */
   function degrade(reason) {
     if (!isMobile || mode === 'blur' || force === 'full') return;
     mode = 'blur';
@@ -190,285 +244,166 @@
     stopMonitoring();
   }
 
-  /* ── РАНТАЙМ-МОНИТОР ── */
+  /* ══════════════════════════════════════════════════════════════
+     РАНТАЙМ-МОНИТОР
+  ══════════════════════════════════════════════════════════════ */
   var monitorOn = false;
   var monitorStopped = false;
-  var perfObserver = null;
-  var longTaskCount = 0;
-  var longTaskStart = 0;
-  
-  function glassActive() {
-    var v = window.__vis;
-    return !v || v.hero || v.cases || v.contact;
-  }
-  
-  function stopMonitoring() {
-    monitorStopped = true;
-    monitorOn = false;
-    if (perfObserver) {
-      perfObserver.disconnect();
-      perfObserver = null;
-    }
-  }
+  var frameLog = [];
+  var windowResults = [];
+  var warmupUntil = 0;
+  var ignoreUntil = 0;
   
   function startMonitor() {
-    if (!isMobile || monitorStopped || monitorOn || mode === 'blur' || force === 'full' || force === 'blur') return;
+    if (monitorOn || monitorStopped || !isMobile || mode === 'blur' || force === 'full') return;
     monitorOn = true;
+    warmupUntil = performance.now() + 1500; // игнорируем первые 1.5с
     
-    var last = 0, deltas = [];
-    var badWindowsHistory = [];
-    
-    function analyzeWindow(frames) {
-      if (frames.length < 30) return null; // слишком мало данных
+    var prev = performance.now();
+    function tick() {
+      if (!monitorOn) return;
+      var now = performance.now();
+      var dt = now - prev;
+      prev = now;
       
-      var sorted = frames.slice().sort(function (a, b) { return a - b; });
-      var median = sorted[Math.floor(sorted.length / 2)];
-      var p90 = sorted[Math.floor(sorted.length * 0.9)];
-      var heavy = frames.filter(function (d) { return d > HEAVY_FRAME_MS; }).length;
-      var heavyRatio = heavy / frames.length;
-      
-      debugData.median = median.toFixed(1);
-      debugData.p90 = p90.toFixed(1);
-      
-      var isBad = p90 > P90_THRESHOLD || median > MEDIAN_THRESHOLD || heavyRatio > HEAVY_FRAME_RATIO;
-      return { bad: isBad, median: median, p90: p90, heavyRatio: heavyRatio };
-    }
-    
-    function tick(now) {
-      if (monitorStopped || mode === 'blur') return;
-      
-      if (last && document.visibilityState === 'visible') {
-        var d = now - last;
-        if (d < 250) deltas.push(d);
-        
-        if (deltas.length >= FRAME_WINDOW) {
-          var result = analyzeWindow(deltas);
-          deltas.length = 0;
-          
-          if (result && glassActive()) {
-            badWindowsHistory.push(result.bad ? 1 : 0);
-            if (badWindowsHistory.length > BAD_WINDOWS_OF) badWindowsHistory.shift();
-            
-            var badCount = badWindowsHistory.reduce(function (a, b) { return a + b; }, 0);
-            debugData.badWindows = badCount;
-            
-            if (badWindowsHistory.length === BAD_WINDOWS_OF && badCount >= BAD_WINDOWS_MIN) {
-              degrade('frames: median ' + result.median.toFixed(1) + 'ms, p90 ' + result.p90.toFixed(1) + 'ms');
-              return;
-            }
-          }
-        }
+      if (now < warmupUntil || now < ignoreUntil) {
+        requestAnimationFrame(tick);
+        return;
       }
       
-      last = now;
+      frameLog.push(dt);
+      debugData.frames++;
+      
+      if (frameLog.length >= FRAME_WINDOW) {
+        analyzeWindow();
+        frameLog = [];
+      }
+      
       requestAnimationFrame(tick);
     }
     
     requestAnimationFrame(tick);
+  }
+  
+  function analyzeWindow() {
+    var sorted = frameLog.slice().sort(function (a, b) { return a - b; });
+    var n = sorted.length;
+    var median = sorted[Math.floor(n * 0.5)];
+    var p90 = sorted[Math.floor(n * 0.9)];
     
-    // Long animation frames / longtasks
-    if ('PerformanceObserver' in window) {
-      try {
-        var entryType = PerformanceObserver.supportedEntryTypes.includes('long-animation-frame')
-          ? 'long-animation-frame'
-          : 'longtask';
-        
-        perfObserver = new PerformanceObserver(function (list) {
-          if (monitorStopped || mode === 'blur') return;
-          
-          var entries = list.getEntries();
-          var now = performance.now();
-          
-          if (!longTaskStart) longTaskStart = now;
-          
-          entries.forEach(function (entry) {
-            if (entry.duration > LONG_TASK_MS && glassActive()) {
-              longTaskCount++;
-            }
-          });
-          
-          if (now - longTaskStart > 6000) {
-            if (longTaskCount >= LONG_TASK_COUNT) {
-              degrade('long tasks: ' + longTaskCount + ' in 6s');
-            }
-            longTaskCount = 0;
-            longTaskStart = now;
-          }
-        });
-        
-        perfObserver.observe({ entryTypes: [entryType] });
-      } catch (e) {
-        console.warn('[perf] PerformanceObserver failed:', e);
-      }
+    // Оцениваем период обновления V
+    var fast = sorted.slice(0, Math.floor(n * 0.4));
+    var V = fast.reduce(function (s, x) { return s + x; }, 0) / fast.length;
+    debugData.V = V.toFixed(1);
+    
+    var capped = (V >= REFRESH_CAP_MS);
+    var heavyThresh = capped ? (1.6 * V) : HEAVY_FRAME_MS;
+    var heavyCount = frameLog.filter(function (dt) { return dt > heavyThresh; }).length;
+    var heavyRatio = heavyCount / n;
+    
+    var p90Thresh = capped ? Math.max(P90_THRESHOLD, 1.8 * V) : P90_THRESHOLD;
+    
+    var isBad = (p90 > p90Thresh) || (heavyRatio > HEAVY_FRAME_RATIO);
+    
+    debugData.median = median.toFixed(1);
+    debugData.p90 = p90.toFixed(1);
+    
+    windowResults.push(isBad);
+    if (windowResults.length > BAD_WINDOWS_OF) windowResults.shift();
+    
+    var badCount = windowResults.filter(Boolean).length;
+    debugData.badWindows = badCount + '/' + windowResults.length;
+    
+    if (badCount >= BAD_WINDOWS_MIN) {
+      var info = capped ? ' refresh-capped=' + V.toFixed(0) : '';
+      degrade('p90=' + p90.toFixed(0) + 'ms' + info);
     }
   }
   
-  window.addEventListener('load', function () {
-    setTimeout(startMonitor, 2000);
-  });
+  function stopMonitoring() {
+    monitorOn = false;
+    monitorStopped = true;
+  }
+  
+  // Прогрев после смены темы/таба
+  if (typeof MutationObserver !== 'undefined') {
+    new MutationObserver(function () {
+      if (monitorOn) ignoreUntil = performance.now() + 800;
+    }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  }
 
-  /* ── REPORT API (для glass.js) ── */
+  /* ══════════════════════════════════════════════════════════════
+     ЗАМЕР ПРОИЗВОДИТЕЛЬНОСТИ
+  ══════════════════════════════════════════════════════════════ */
   function report(kind, ms) {
     if (!reports[kind]) reports[kind] = { sum: 0, count: 0 };
     reports[kind].sum += ms;
     reports[kind].count++;
     
-    var avg = reports[kind].sum / reports[kind].count;
-    debugData.renderAvg = avg.toFixed(2);
-    
-    if (kind === 'glass-render' && reports[kind].count >= 10 && avg > SHADER_RENDER_MS) {
-      degrade('shader ' + avg.toFixed(1) + 'ms');
+    if (kind === 'glass-render' && reports[kind].count >= 20) {
+      var avg = reports[kind].sum / reports[kind].count;
+      debugData.renderAvg = avg.toFixed(2);
+      if (avg > SHADER_RENDER_MS && mode === 'full') {
+        degrade('glass-render avg=' + avg.toFixed(1) + 'ms');
+      }
     }
   }
 
-  /* ── DEBUG OVERLAY ── */
-  if (debugMode && isMobile) {
-    var overlay = document.createElement('div');
-    overlay.style.cssText = 'position:fixed;top:10px;right:10px;background:rgba(0,0,0,0.85);color:#0f0;' +
-      'padding:6px 10px;font:10px/1.4 monospace;z-index:999999;max-width:200px;word-break:break-all;';
-    document.body.appendChild(overlay);
-    
-    function updateOverlay() {
-      var lines = [
-        'glass: ' + mode + ' (' + why + ')',
-        'GPU: ' + (debugData.gpu || 'unknown'),
-        'mem: ' + (navigator.deviceMemory || '?') + 'GB, cores: ' + (navigator.hardwareConcurrency || '?'),
-        'dpr: ' + (devicePixelRatio || 1).toFixed(1),
-        'static: ' + (debugData.staticScore || 0) + ' [' + (debugData.staticTags || '') + ']',
-        'frame: med=' + debugData.median + ' p90=' + debugData.p90,
-        'render: ' + debugData.renderAvg + 'ms',
-        'bad: ' + debugData.badWindows + '/' + BAD_WINDOWS_OF
-      ];
-      overlay.textContent = lines.join('\n');
-    }
-    
-    updateOverlay();
-    setInterval(updateOverlay, 1000);
-  }
-
-  /* ── API ── */
+  /* ══════════════════════════════════════════════════════════════
+     API
+  ══════════════════════════════════════════════════════════════ */
   window.EdelPerf = {
     glassMode: function () { return mode; },
-    info: function () { return 'glass: ' + mode + ' (' + why + ')'; },
+    info: function () {
+      var r = 'platform=' + debugData.platform + ' mode=' + mode + ' (' + why + ')';
+      r += ' V=' + debugData.V + 'ms';
+      if (debugData.staticScore) r += ' static=' + debugData.staticScore + '[' + debugData.staticTags + ']';
+      if (debugData.gpu) r += ' gpu=' + debugData.gpu;
+      r += ' frames=' + debugData.frames;
+      if (debugData.badWindows) r += ' bad=' + debugData.badWindows;
+      if (debugData.median) r += ' med=' + debugData.median + 'ms p90=' + debugData.p90 + 'ms';
+      if (debugData.renderAvg) r += ' render=' + debugData.renderAvg + 'ms';
+      return r;
+    },
     onChange: function (cb) { listeners.push(cb); },
     degrade: degrade,
-    startMonitor: startMonitor,
-    report: report
+    report: report,
+    startMonitor: startMonitor
   };
 
-  /* ═══════════════════════════════════════════════════════════
-     ПРОГРЕССИВНЫЙ БЛЮР: внутреннее свечение от контура
-     Эффект: у кромки максимальный блюр/подсветка, к центру → 0.
-     SVG path для слияния активного таба с панелью.
-  ═══════════════════════════════════════════════════════════ */
+  if (mode === 'blur') document.documentElement.classList.add('glass-blur');
+
+  /* ══════════════════════════════════════════════════════════════
+     ДИАГНОСТИКА ?perfdebug=1
+  ══════════════════════════════════════════════════════════════ */
+  if (debugMode) {
+    var dbg = document.createElement('div');
+    dbg.style.cssText = 'position:fixed;top:10px;right:10px;background:rgba(0,0,0,0.9);color:#0f0;padding:8px;font:10px monospace;z-index:999999;max-width:300px;line-height:1.3;';
+    document.body.appendChild(dbg);
+    
+    setInterval(function () {
+      dbg.textContent = window.EdelPerf.info();
+    }, 500);
+  }
+
+  /* ══════════════════════════════════════════════════════════════
+     КОЛЬЦЕВОЙ БЛЮР через clip-path: path(evenodd)
+  ══════════════════════════════════════════════════════════════ */
   
-  // Константы визуала
-  var BLUR_OUTER = 8;              // px, внешний слой blur
-  var BLUR_INNER = 3;              // px, внутренний слой blur
-  var BLUR_OUTER_DEPTH = 0.35;     // доля от depth
-  var BLUR_INNER_DEPTH = 0.7;      // доля от depth
-  var GLOW_DEPTH = 0.35;           // глубина свечения
-  var GLOW_DARK = 'rgba(115,255,158,0.16)';    // тёмная тема
-  var GLOW_LIGHT_1 = 'rgba(255,255,255,0.85)'; // светлая: белая
-  var GLOW_LIGHT_2 = 'rgba(120,130,150,0.12)'; // светлая: серо-голубая кромка
-  var TINT_DARK_EDGE = 'rgba(5,15,10,0.35)';   // тонировка у края (тёмная)
-  var TINT_DARK_CENTER = 'rgba(5,15,10,0.08)'; // тонировка в центре (тёмная)
-  var TINT_LIGHT_EDGE = 'rgba(242,245,250,0.30)';
-  var TINT_LIGHT_CENTER = 'rgba(242,245,250,0.08)';
-  var RIM_DARK = 'rgba(115,255,158,0.09)';     // кромка 1px (тёмная)
-  var RIM_LIGHT = 'rgba(255,255,255,0.135)';   // кромка 1px (светлая)
-  var PILL_THRESHOLD = 64;         // min(w,h) < 64 → no backdrop-filter
-  var MERGE_NOTCH = 12;            // радиус вогнутых скруглений при слиянии
-
-  /* ── Генератор слоёв «от кромки»: 4 стороны, у верхней — разрез под таб ──
-     Каждая сторона умножается на --e-top/--e-bottom/--e-left/--e-right (0 или 1),
-     верхняя разбита на два сегмента (--cut-l / --cut-r), чтобы у панели
-     с табом не было полосы на шве. Без clip-path: он ломает mask-image
-     у элемента с backdrop-filter (Chrome игнорирует маску). */
-  function edgeSet(stopsFn) {
-    var top = stopsFn('top'), bot = stopsFn('bottom'), lft = stopsFn('left'), rgt = stopsFn('right');
-    return [
-      { img: 'linear-gradient(to bottom,' + top + ')', size: 'var(--cut-l,100%) 100%',                      pos: '0 0' },
-      { img: 'linear-gradient(to bottom,' + top + ')', size: 'calc(100% - var(--cut-r,100%)) 100%',        pos: '100% 0' },
-      { img: 'linear-gradient(to top,' + bot + ')',    size: '100% 100%', pos: '0 0' },
-      { img: 'linear-gradient(to right,' + lft + ')',  size: '100% 100%', pos: '0 0' },
-      { img: 'linear-gradient(to left,' + rgt + ')',   size: '100% 100%', pos: '0 0' }
-    ];
-  }
-  function layersCss(prop, layers, extraProps) {
-    var img = layers.map(function (l) { return l.img; }).join(',');
-    var size = layers.map(function (l) { return l.size; }).join(',');
-    var pos = layers.map(function (l) { return l.pos; }).join(',');
-    var rep = layers.map(function () { return 'no-repeat'; }).join(',');
-    if (prop === 'mask') {
-      return ['-webkit-mask-image:' + img, 'mask-image:' + img,
-              '-webkit-mask-size:' + size, 'mask-size:' + size,
-              '-webkit-mask-position:' + pos, 'mask-position:' + pos,
-              '-webkit-mask-repeat:' + rep, 'mask-repeat:' + rep].join(';') + ';';
-    }
-    return ['background-image:' + img, 'background-size:' + size,
-            'background-position:' + pos, 'background-repeat:' + rep].join(';') + ';';
-  }
-  function rgbaE(c, a, e, k) { return 'rgba(' + c + ',calc(' + a + '*var(--e-' + e + ',1)))'; }
-
-  function blurMask(depthK) {
-    return layersCss('mask', edgeSet(function (e) {
-      return rgbaE('0,0,0', 1, e) + ' 0,transparent calc(var(--glow-d) * ' + depthK + ')';
-    }));
-  }
-  function tintCss(edgeRgb, edgeA, centerRgba) {
-    var layers = [{ img: 'radial-gradient(ellipse at center,' + centerRgba + ' 30%,transparent 65%)', size: '100% 100%', pos: '0 0' }]
-      .concat(edgeSet(function (e) {
-        return rgbaE(edgeRgb, edgeA, e) + ' 0,transparent calc(var(--glow-d) * 0.6)';
-      }));
-    return layersCss('bg', layers);
-  }
-  // свечение для «кусков» (панель/таб при слиянии): те же градиенты, но по сторонам
-  function glowPieceCss(rimRgb, rimA, bands) {
-    var layers = edgeSet(function (e) {
-      return rgbaE(rimRgb, rimA, e) + ' 0,' + rgbaE(rimRgb, rimA, e) + ' 1px,transparent 1px';
-    });
-    bands.forEach(function (bd) {
-      layers = layers.concat(edgeSet(function (e) {
-        return rgbaE(bd.rgb, bd.a, e) + ' 0,transparent calc(var(--glow-d) * ' + bd.reach + ')';
-      }));
-    });
-    return layersCss('bg', layers);
-  }
-
   var CSS = [
-    '.pblur{position:absolute;display:block;pointer-events:none;border-radius:inherit;corner-shape:inherit}',
+    '.pblur{position:absolute;display:block;pointer-events:none;}',
     '.pblur--static{inset:0;z-index:-1}',
-    /* слои обязаны сами повторять скругление, иначе углы остаются прямоугольными */
-    '.pblur__blur,.pblur__tint,.pblur__glow,.pblur__glow::before{border-radius:inherit;corner-shape:inherit}',
-
-    '.pblur__blur{position:absolute;inset:0;}',
-    '.pblur__blur--outer{-webkit-backdrop-filter:blur(' + BLUR_OUTER + 'px);backdrop-filter:blur(' + BLUR_OUTER + 'px);' + blurMask(BLUR_OUTER_DEPTH) + '}',
-    '.pblur__blur--inner{-webkit-backdrop-filter:blur(' + BLUR_INNER + 'px);backdrop-filter:blur(' + BLUR_INNER + 'px);' + blurMask(BLUR_INNER_DEPTH) + '}',
-
-    '.pblur__tint{position:absolute;inset:0;' + tintCss('5,15,10', 0.35, TINT_DARK_CENTER) + '}',
-    'body.theme-light .pblur__tint{' + tintCss('242,245,250', 0.30, TINT_LIGHT_CENTER) + '}',
-
-    '.pblur__glow{position:absolute;inset:0;box-shadow:inset 0 0 0 1px ' + RIM_DARK + ';}',
-    '.pblur__glow::before{content:"";position:absolute;inset:0;',
-    '  box-shadow:',
-    '    inset 0 0 calc(var(--glow-d) * 0.4) calc(var(--glow-d) * 0.1) ' + GLOW_DARK + ',',
-    '    inset 0 0 calc(var(--glow-d) * 0.2) 0 ' + GLOW_DARK + ';',
-    '}',
-    'body.theme-light .pblur__glow{box-shadow:inset 0 0 0 1px ' + RIM_LIGHT + ';}',
-    'body.theme-light .pblur__glow::before{',
-    '  box-shadow:',
-    '    inset 0 0 calc(var(--glow-d) * 0.5) calc(var(--glow-d) * 0.15) ' + GLOW_LIGHT_1 + ',',
-    '    inset 0 0 calc(var(--glow-d) * 0.3) 0 ' + GLOW_LIGHT_2 + ';',
-    '}',
-
-    /* куски составной формы: свечение градиентами, чтобы можно было выключить сторону на шве */
-    '.pblur--piece .pblur__glow{box-shadow:none;' + glowPieceCss('115,255,158', 0.09, [{ rgb: '115,255,158', a: 0.16, reach: 0.5 }]) + '}',
-    '.pblur--piece .pblur__glow::before{display:none}',
-    'body.theme-light .pblur--piece .pblur__glow{box-shadow:none;' + glowPieceCss('255,255,255', 0.135, [{ rgb: '255,255,255', a: 0.85, reach: 0.6 }, { rgb: '120,130,150', a: 0.12, reach: 0.3 }]) + '}',
-
-    /* маленькие фигуры (пилюли): без backdrop-filter */
-    '.pblur--flat .pblur__blur{display:none}'
+    '.pblur__ring{position:absolute;inset:0;}',
+    '.pblur__ring--1{-webkit-backdrop-filter:blur(' + RING1_BLUR + 'px);backdrop-filter:blur(' + RING1_BLUR + 'px);}',
+    '.pblur__ring--2{-webkit-backdrop-filter:blur(' + RING2_BLUR + 'px);backdrop-filter:blur(' + RING2_BLUR + 'px);}',
+    '.pblur__svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;}',
+    '.pblur--flat .pblur__ring{display:none}',
+    '.pblur__glow-path{fill:none;vector-effect:non-scaling-stroke;}',
+    '.pblur__tint-path{vector-effect:non-scaling-stroke;}',
+    'body:not(.theme-light) .pblur__glow-path{stroke:rgba(115,255,158,var(--a,1));}',
+    'body.theme-light .pblur__glow-path{stroke:rgba(255,255,255,var(--a,1));}',
+    'body:not(.theme-light) .pblur__tint-path{fill:rgba(5,15,10,0.08);}',
+    'body.theme-light .pblur__tint-path{fill:rgba(242,245,250,0.08);}'
   ].join('\n');
 
   function injectCss() {
@@ -479,92 +414,314 @@
     (document.head || document.documentElement).appendChild(st);
   }
 
+  /* ══════════════════════════════════════════════════════════════
+     ГЕНЕРАЦИЯ КОНТУРОВ
+  ══════════════════════════════════════════════════════════════ */
+  
+  // Скруглённый прямоугольник (радиус r, клампить по w/h)
+  function rectPath(x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    if (r < 0.5) {
+      return 'M' + x + ',' + y + 'h' + w + 'v' + h + 'h-' + w + 'Z';
+    }
+    var d = 'M' + (x + r) + ',' + y;
+    d += 'L' + (x + w - r) + ',' + y;
+    d += 'Q' + (x + w) + ',' + y + ' ' + (x + w) + ',' + (y + r);
+    d += 'L' + (x + w) + ',' + (y + h - r);
+    d += 'Q' + (x + w) + ',' + (y + h) + ' ' + (x + w - r) + ',' + (y + h);
+    d += 'L' + (x + r) + ',' + (y + h);
+    d += 'Q' + x + ',' + (y + h) + ' ' + x + ',' + (y + h - r);
+    d += 'L' + x + ',' + (y + r);
+    d += 'Q' + x + ',' + y + ' ' + (x + r) + ',' + y;
+    d += 'Z';
+    return d;
+  }
+  
+  // Суперэллипс (для hero squircle)
+  function squirclePath(x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    if (r < 1) return rectPath(x, y, w, h, r);
+    
+    // 16 точек на угол, |x|^4 + |y|^4 = r^4
+    var pts = [];
+    for (var i = 0; i <= 16; i++) {
+      var t = (i / 16) * Math.PI / 2;
+      var px = Math.pow(Math.cos(t), 0.5) * r;
+      var py = Math.pow(Math.sin(t), 0.5) * r;
+      pts.push([px, py]);
+    }
+    
+    var d = 'M' + (x + r) + ',' + y;
+    // Верх
+    d += 'L' + (x + w - r) + ',' + y;
+    // Правый верхний угол
+    for (var i = 1; i < pts.length; i++) {
+      d += 'L' + (x + w - r + pts[i][0]) + ',' + (y + r - pts[i][1]);
+    }
+    // Правая сторона
+    d += 'L' + (x + w) + ',' + (y + h - r);
+    // Правый нижний
+    for (var i = 1; i < pts.length; i++) {
+      d += 'L' + (x + w - r + pts[pts.length - 1 - i][0]) + ',' + (y + h - r + pts[i][1]);
+    }
+    // Низ
+    d += 'L' + (x + r) + ',' + (y + h);
+    // Левый нижний
+    for (var i = 1; i < pts.length; i++) {
+      d += 'L' + (x + r - pts[i][0]) + ',' + (y + h - r + pts[pts.length - 1 - i][1]);
+    }
+    // Левая сторона
+    d += 'L' + x + ',' + (y + r);
+    // Левый верхний
+    for (var i = 1; i < pts.length; i++) {
+      d += 'L' + (x + r - pts[pts.length - 1 - i][0]) + ',' + (y + r - pts[i][1]);
+    }
+    d += 'Z';
+    return d;
+  }
+  
+  // Вдавить контур внутрь на d пикселей
+  function insetPath(x, y, w, h, r, d) {
+    return rectPath(x + d, y + d, w - 2 * d, h - 2 * d, Math.max(r - d, 0));
+  }
+  
+  // Слияние панели + таба
+  function mergePath(panel, tab) {
+    var X0 = panel.x, X1 = panel.x + panel.w;
+    var Y0 = panel.y, Y1 = panel.y + panel.h;
+    var R = Math.min(panel.r, panel.w / 2, panel.h / 2);
+    
+    var T0 = tab.x, T1 = tab.x + tab.w;
+    var TT = tab.y;
+    var rt = Math.min(tab.r, tab.origH / 2, tab.w / 2);
+    var f = MERGE_NOTCH;
+    
+    // Ограничить f расстоянием до угла
+    var distL = T0 - X0 - R;
+    var distR = X1 - T1 - R;
+    if (distL < f) f = Math.max(distL, 0);
+    if (distR < f) f = Math.max(Math.min(f, distR), 0);
+    
+    var leftEdge = Math.abs(T0 - X0) < 1;
+    var rightEdge = Math.abs(X1 - T1) < 1;
+    
+    var d = '';
+    
+    // Начало: левый нижний угол панели
+    d += 'M' + X0 + ',' + (Y1 - R);
+    d += 'Q' + X0 + ',' + Y1 + ' ' + (X0 + R) + ',' + Y1;
+    d += 'L' + (X1 - R) + ',' + Y1;
+    d += 'Q' + X1 + ',' + Y1 + ' ' + X1 + ',' + (Y1 - R);
+    d += 'L' + X1 + ',' + (Y0 + R);
+    
+    if (rightEdge) {
+      // Крайний правый таб: прямо вверх
+      d += 'L' + X1 + ',' + (TT + rt);
+    } else {
+      // Правый верхний угол панели
+      d += 'Q' + X1 + ',' + Y0 + ' ' + (X1 - R) + ',' + Y0;
+      d += 'L' + (T1 + f) + ',' + Y0;
+      // Вогнутое скругление
+      if (f > 0) {
+        d += 'Q' + T1 + ',' + Y0 + ' ' + T1 + ',' + (Y0 - f);
+      }
+      d += 'L' + T1 + ',' + (TT + rt);
+    }
+    
+    // Правый верхний угол таба
+    d += 'Q' + T1 + ',' + TT + ' ' + (T1 - rt) + ',' + TT;
+    d += 'L' + (T0 + rt) + ',' + TT;
+    d += 'Q' + T0 + ',' + TT + ' ' + T0 + ',' + (TT + rt);
+    
+    if (leftEdge) {
+      // Крайний левый таб: прямо вниз
+      d += 'L' + X0 + ',' + (Y1 - R);
+    } else {
+      d += 'L' + T0 + ',' + (Y0 - f);
+      if (f > 0) {
+        d += 'Q' + T0 + ',' + Y0 + ' ' + (T0 - f) + ',' + Y0;
+      }
+      d += 'L' + (X0 + R) + ',' + Y0;
+      d += 'Q' + X0 + ',' + Y0 + ' ' + X0 + ',' + (Y0 + R);
+      d += 'L' + X0 + ',' + (Y1 - R);
+    }
+    
+    d += 'Z';
+    return d;
+  }
+
+  /* ══════════════════════════════════════════════════════════════
+     РЕНДЕРЕР ФИГУРЫ
+  ══════════════════════════════════════════════════════════════ */
   function makeStack() {
     injectCss();
     var el = document.createElement('div');
     el.className = 'pblur';
     
-    // Два слоя backdrop-filter
-    var blurOuter = document.createElement('div');
-    blurOuter.className = 'pblur__blur pblur__blur--outer';
-    el.appendChild(blurOuter);
+    // Два кольца backdrop-filter
+    var ring1 = document.createElement('div');
+    ring1.className = 'pblur__ring pblur__ring--1';
+    el.appendChild(ring1);
     
-    var blurInner = document.createElement('div');
-    blurInner.className = 'pblur__blur pblur__blur--inner';
-    el.appendChild(blurInner);
+    var ring2 = document.createElement('div');
+    ring2.className = 'pblur__ring pblur__ring--2';
+    el.appendChild(ring2);
     
-    // Тонировка
-    var tint = document.createElement('div');
-    tint.className = 'pblur__tint';
-    el.appendChild(tint);
+    // SVG свечение
+    var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('class', 'pblur__svg');
+    svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    el.appendChild(svg);
     
-    // Свечение + кромка
-    var glow = document.createElement('div');
-    glow.className = 'pblur__glow';
-    el.appendChild(glow);
+    var defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+    svg.appendChild(defs);
     
-    return el;
+    var clipPath = document.createElementNS('http://www.w3.org/2000/svg', 'clipPath');
+    clipPath.setAttribute('id', 'clip-' + Math.random().toString(36).slice(2));
+    defs.appendChild(clipPath);
+    
+    var clipPathEl = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    clipPath.appendChild(clipPathEl);
+    
+    var g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    g.setAttribute('clip-path', 'url(#' + clipPath.getAttribute('id') + ')');
+    svg.appendChild(g);
+    
+    // Тонировка (очень лёгкая)
+    var tintPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    tintPath.setAttribute('class', 'pblur__tint-path');
+    g.appendChild(tintPath);
+    
+    // 4 обводки свечения
+    var glowBands = [
+      { w: 8, a: 0.30 },
+      { w: 20, a: 0.16 },
+      { w: 44, a: 0.08 },
+      { w: 80, a: 0.04 }
+    ];
+    
+    glowBands.forEach(function (band) {
+      var path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('class', 'pblur__glow-path');
+      path.setAttribute('stroke-width', band.w);
+      path.style.setProperty('--a', band.a);
+      g.appendChild(path);
+    });
+    
+    // Кромка 1px
+    var rimPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    rimPath.setAttribute('class', 'pblur__glow-path');
+    rimPath.setAttribute('stroke-width', 1);
+    rimPath.style.setProperty('--a', 0.09);
+    g.appendChild(rimPath);
+    
+    return { el: el, ring1: ring1, ring2: ring2, svg: svg, clipPathEl: clipPathEl, tintPath: tintPath, glowPaths: g.querySelectorAll('.pblur__glow-path') };
   }
 
-  // та же формула глубины, что у шейдера: BZONE = 120·uK, uK = clamp(min(w,h)/360, .12, 1)
-  function depthFor(w, h) {
-    var m = Math.min(w, h);
-    var k = Math.max(0.12, Math.min(1, m / 360));
-    return Math.min(120 * k, 0.45 * m);
-  }
-  
-  function glowDepthFor(w, h) {
-    return depthFor(w, h) * GLOW_DEPTH;
+  function updateStack(stack, geom) {
+    var el = stack.el, ring1 = stack.ring1, ring2 = stack.ring2;
+    var svg = stack.svg, clipPathEl = stack.clipPathEl, tintPath = stack.tintPath, glowPaths = stack.glowPaths;
+    
+    el.style.left = geom.x + 'px';
+    el.style.top = geom.y + 'px';
+    el.style.width = geom.w + 'px';
+    el.style.height = geom.h + 'px';
+    el.style.display = 'block';
+    
+    var isPill = Math.min(geom.w, geom.h) < PILL_THRESHOLD;
+    el.classList.toggle('pblur--flat', isPill);
+    
+    svg.setAttribute('viewBox', '0 0 ' + geom.w + ' ' + geom.h);
+    
+    var outer, inner;
+    
+    if (geom.merge) {
+      // Слияние: один контур для панели+таба
+      outer = mergePath(geom.panel, geom.tab);
+      // Внутренний контур: только панель
+      inner = insetPath(geom.panel.x - geom.x, geom.panel.y - geom.y, geom.panel.w, geom.panel.h, geom.panel.r, RING1_D);
+    } else if (geom.squircle) {
+      outer = squirclePath(0, 0, geom.w, geom.h, geom.r);
+      inner = squirclePath(RING1_D, RING1_D, geom.w - 2 * RING1_D, geom.h - 2 * RING1_D, Math.max(geom.r - RING1_D, 0));
+    } else {
+      outer = rectPath(0, 0, geom.w, geom.h, geom.r);
+      inner = insetPath(0, 0, geom.w, geom.h, geom.r, RING1_D);
+    }
+    
+    var inner2 = geom.merge
+      ? insetPath(geom.panel.x - geom.x, geom.panel.y - geom.y, geom.panel.w, geom.panel.h, geom.panel.r, RING2_D)
+      : (geom.squircle
+         ? squirclePath(RING2_D, RING2_D, geom.w - 2 * RING2_D, geom.h - 2 * RING2_D, Math.max(geom.r - RING2_D, 0))
+         : insetPath(0, 0, geom.w, geom.h, geom.r, RING2_D));
+    
+    // clip-path evenodd для колец
+    ring1.style.clipPath = "path(evenodd, '" + outer + " " + inner + "')";
+    ring1.style.webkitClipPath = "path(evenodd, '" + outer + " " + inner + "')";
+    
+    ring2.style.clipPath = "path(evenodd, '" + outer + " " + inner2 + "')";
+    ring2.style.webkitClipPath = "path(evenodd, '" + outer + " " + inner2 + "')";
+    
+    // SVG пути
+    clipPathEl.setAttribute('d', outer);
+    tintPath.setAttribute('d', outer);
+    
+    for (var i = 0; i < glowPaths.length; i++) {
+      glowPaths[i].setAttribute('d', outer);
+    }
   }
 
+  /* ══════════════════════════════════════════════════════════════
+     API для glass.js
+  ══════════════════════════════════════════════════════════════ */
   window.EdelGlass = {
-    glowDepth: function (w, h) { return glowDepthFor(w, h); },
-    /* фигура с геометрией от JS (glass.js): set({x,y,w,h,r,cs}) / hide() */
     createShapeStack: function () {
-      var el = makeStack();
-      el.style.display = 'none';
+      var stack = makeStack();
       var last = '';
+      
       return {
-        el: el,
-        set: function (g) {
-          var key = g.x + '|' + g.y + '|' + g.w + '|' + g.h + '|' + g.r + '|' + (g.cs || '') + '|' +
-                    (g.piece ? 1 : 0) + '|' + (g.eb === 0 ? 0 : 1) + '|' + (g.cutL == null ? '' : g.cutL) + '|' +
-                    (g.cutR == null ? '' : g.cutR) + '|' + (g.glow || '') + '|' + (g.flat ? 1 : 0);
+        el: stack.el,
+        set: function (geom) {
+          var key = JSON.stringify(geom);
           if (key === last) return;
           last = key;
-          var st = el.style, m = Math.min(g.w, g.h);
-          st.display = 'block';
-          st.left = g.x + 'px';
-          st.top = g.y + 'px';
-          st.width = g.w + 'px';
-          st.height = g.h + 'px';
-          st.borderRadius = g.r;
-          st.cornerShape = g.cs || '';
-          st.setProperty('--glow-d', (g.glow != null ? g.glow : glowDepthFor(g.w, g.h)) + 'px');
-          st.setProperty('--e-bottom', g.eb === 0 ? '0' : '1');
-          if (g.cutL != null) { st.setProperty('--cut-l', g.cutL + 'px'); st.setProperty('--cut-r', g.cutR + 'px'); }
-          else { st.removeProperty('--cut-l'); st.removeProperty('--cut-r'); }
-          el.classList.toggle('pblur--piece', !!g.piece);
-          el.classList.toggle('pblur--flat', g.flat != null ? !!g.flat : m < PILL_THRESHOLD);
+          updateStack(stack, geom);
         },
-        hide: function () { el.style.display = 'none'; last = ''; }
+        hide: function () { stack.el.style.display = 'none'; last = ''; }
       };
     },
-
-    /* блок, размер которого задаёт CSS (hero-чат): inset:0, радиус наследуется */
+    
     attachStatic: function (container) {
-      var el = makeStack();
-      el.classList.add('pblur--static');
-      container.insertBefore(el, container.firstChild);
-      function size() {
+      var stack = makeStack();
+      stack.el.classList.add('pblur--static');
+      container.insertBefore(stack.el, container.firstChild);
+      
+      function update() {
         var r = container.getBoundingClientRect();
-        el.style.setProperty('--glow-d', glowDepthFor(r.width, r.height) + 'px');
-        el.classList.toggle('pblur--flat', Math.min(r.width, r.height) < PILL_THRESHOLD);
+        var cs = getComputedStyle(container);
+        var rad = parseFloat(cs.borderTopLeftRadius) || 0;
+        var squircle = cs.cornerShape === 'squircle';
+        
+        updateStack(stack, {
+          x: 0, y: 0, w: r.width, h: r.height, r: rad, squircle: squircle
+        });
       }
+      
       var ro = null;
-      if (window.ResizeObserver) { ro = new ResizeObserver(size); ro.observe(container); }
-      size();
-      return { el: el, destroy: function () { if (ro) ro.disconnect(); el.remove(); } };
+      if (window.ResizeObserver) {
+        ro = new ResizeObserver(update);
+        ro.observe(container);
+      }
+      
+      update();
+      
+      return {
+        el: stack.el,
+        destroy: function () {
+          if (ro) ro.disconnect();
+          stack.el.remove();
+        }
+      };
     }
   };
+
 })();

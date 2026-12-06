@@ -132,9 +132,14 @@
   var sec = canvas.parentElement;
 
   /* ── Renderer ── */
-  var renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  renderer.shadowMap.enabled = true;
+  const IS_MOBILE = window.innerWidth < 860;
+  var renderer = new THREE.WebGLRenderer({ 
+    canvas: canvas, 
+    alpha: true, 
+    antialias: IS_MOBILE ? false : true 
+  });
+  renderer.setPixelRatio(IS_MOBILE ? Math.min(window.devicePixelRatio, 1.25) : Math.min(window.devicePixelRatio, 2));
+  renderer.shadowMap.enabled = !IS_MOBILE;
   renderer.shadowMap.type    = THREE.PCFSoftShadowMap;
   renderer.setSize(sec.offsetWidth, sec.offsetHeight);
 

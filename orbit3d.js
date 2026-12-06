@@ -132,9 +132,14 @@
   var sec = canvas.parentElement;
 
   /* ── Renderer ── */
-  var renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  renderer.shadowMap.enabled = true;
+  const IS_MOBILE = window.innerWidth < 860;
+  var renderer = new THREE.WebGLRenderer({ 
+    canvas: canvas, 
+    alpha: true, 
+    antialias: IS_MOBILE ? false : true 
+  });
+  renderer.setPixelRatio(IS_MOBILE ? Math.min(window.devicePixelRatio, 1.25) : Math.min(window.devicePixelRatio, 2));
+  renderer.shadowMap.enabled = !IS_MOBILE;
   renderer.shadowMap.type    = THREE.PCFSoftShadowMap;
   renderer.setSize(sec.offsetWidth, sec.offsetHeight);
 
@@ -295,8 +300,18 @@
     }
   }
   
+  const FPS_LIMIT = IS_MOBILE ? 30 : 60;
+  const FRAME_TIME = 1000 / FPS_LIMIT;
+  var lastRenderTime = 0;
+  
   function animate(ts) {
     if (!liveOrbit) return;
+    
+    rafOrbit = requestAnimationFrame(animate);
+    
+    // Ограничение FPS
+    if (ts - lastRenderTime < FRAME_TIME) return;
+    lastRenderTime = ts;
     
     if (lastTs === null) lastTs = ts;
     var dt = Math.min(ts - lastTs, 50);
@@ -305,8 +320,6 @@
     updatePositions(dt);
     renderer.render(scene, cam);
     window.dispatchEvent(new CustomEvent('orbit:rendered'));
-    
-    rafOrbit = requestAnimationFrame(animate);
   }
   
   function startOrbit() {
