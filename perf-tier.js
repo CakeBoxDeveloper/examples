@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════
-   perf-tier.js v5 — выбор режима «стекла» и кольцевой блюр
+   perf-tier.js v6 — выбор режима «стекла» и кольцевой блюр
 
    EdelPerf.glassMode()  → 'full' | 'blur'
    EdelPerf.info()       → диагностика
@@ -191,7 +191,7 @@
     }
 
     // limit: iOS и другие = 3, Android = 4 (сильнее разброс)
-    var limit = (platform === 'android') ? 4 : 3;
+    var limit = 3;
     return { score: s, limit: limit, tags: tags.join(',') };
   }
 
@@ -266,6 +266,14 @@
       var dt = now - prev;
       prev = now;
       
+      // вкладка была в фоне / браузер заморозил кадры — это не нагрузка страницы
+      if (document.hidden || dt > 250) {
+        frameLog = [];
+        ignoreUntil = now + 800;
+        requestAnimationFrame(tick);
+        return;
+      }
+      
       if (now < warmupUntil || now < ignoreUntil) {
         requestAnimationFrame(tick);
         return;
@@ -296,7 +304,9 @@
     var V = fast.reduce(function (s, x) { return s + x; }, 0) / fast.length;
     debugData.V = V.toFixed(1);
     
-    var capped = (V >= REFRESH_CAP_MS);
+    // «Ограничение частоты» (Low Power Mode, 30 Гц) даёт ровный период ~33 мс.
+    // Любой другой медленный период (45–60+ мс = 15–22 fps) — это не лимит частоты, а перегруз.
+    var capped = (V >= REFRESH_CAP_MS && V <= 37);
     var heavyThresh = capped ? (1.6 * V) : HEAVY_FRAME_MS;
     var heavyCount = frameLog.filter(function (dt) { return dt > heavyThresh; }).length;
     var heavyRatio = heavyCount / n;
@@ -326,11 +336,54 @@
   }
   
   // Прогрев после смены темы/таба
-  if (typeof MutationObserver !== 'undefined') {
-    new MutationObserver(function () {
-      if (monitorOn) ignoreUntil = performance.now() + 800;
-    }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  // perf-tier.js грузится синхронно в <head>: document.body ещё нет, поэтому ждём body
+  function whenBody(fn) {
+    if (document.body) fn();
+    else document.addEventListener('DOMContentLoaded', fn, { once: true });
   }
+  if (typeof MutationObserver !== 'undefined') {
+    whenBody(function () {
+      new MutationObserver(function () {
+        if (monitorOn) ignoreUntil = performance.now() + 800;
+      }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    });
+  }
+
+  /* ══════════════════════════════════════════════════════════════
+     АВТОЗАПУСК МОНИТОРА + ПОТЕРЯ WEBGL-КОНТЕКСТА + ДЕТЕКТОР ПАДЕНИЙ
+  ══════════════════════════════════════════════════════════════ */
+  // монитор стартует сам: после load и паузы, когда отработала тяжёлая инициализация
+  window.addEventListener('load', function () {
+    setTimeout(startMonitor, 2500);
+  });
+
+  // потеря контекста у ЛЮБОГО canvas страницы (hero, orbit, sdcards, glass) = нехватка памяти GPU
+  // событие не всплывает, поэтому слушаем в фазе capture
+  document.addEventListener('webglcontextlost', function (e) {
+    // слои glass.js сами различают намеренную потерю (destroy / лимит контекстов)
+    if (e.target && e.target.classList && e.target.classList.contains('glass-layer')) return;
+    degrade('webgl context lost');
+  }, true);
+
+  // падение/убийство вкладки на переднем плане (OOM): флаг 'running' не сняли при уходе в фон
+  (function crashFlag() {
+    // sessionStorage: флаг живёт в пределах вкладки, поэтому вторая открытая вкладка
+    // не принимается за «падение» (а после краша и перезагрузки вкладки флаг сохраняется)
+    var FK = 'edelPerfAlive';
+    function set(v) { try { sessionStorage.setItem(FK, v); } catch (e) {} }
+    var prev = null;
+    try { prev = sessionStorage.getItem(FK); } catch (e) {}
+    if (isMobile && prev === 'running' && !force) {
+      mode = 'blur';
+      why = 'previous session crashed';
+      writeCache('blur', why);
+    }
+    set('running');
+    document.addEventListener('visibilitychange', function () {
+      set(document.hidden ? 'ok' : 'running');
+    });
+    window.addEventListener('pagehide', function () { set('ok'); });
+  })();
 
   /* ══════════════════════════════════════════════════════════════
      ЗАМЕР ПРОИЗВОДИТЕЛЬНОСТИ
@@ -377,13 +430,14 @@
      ДИАГНОСТИКА ?perfdebug=1
   ══════════════════════════════════════════════════════════════ */
   if (debugMode) {
-    var dbg = document.createElement('div');
-    dbg.style.cssText = 'position:fixed;top:10px;right:10px;background:rgba(0,0,0,0.9);color:#0f0;padding:8px;font:10px monospace;z-index:999999;max-width:300px;line-height:1.3;';
-    document.body.appendChild(dbg);
-    
-    setInterval(function () {
-      dbg.textContent = window.EdelPerf.info();
-    }, 500);
+    whenBody(function () {
+      var dbg = document.createElement('div');
+      dbg.style.cssText = 'position:fixed;top:10px;right:10px;background:rgba(0,0,0,0.9);color:#0f0;padding:8px;font:10px monospace;z-index:999999;max-width:300px;line-height:1.3;';
+      document.body.appendChild(dbg);
+      setInterval(function () {
+        dbg.textContent = window.EdelPerf.info();
+      }, 500);
+    });
   }
 
   /* ══════════════════════════════════════════════════════════════
