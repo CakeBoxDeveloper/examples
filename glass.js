@@ -14,17 +14,18 @@
 (function() {
   'use strict';
   
+  // URL-флаги для A/B тестирования (только ≤860px)
+  const params = new URLSearchParams(location.search);
+  const FORCE_LITE = params.has('glite') ? params.get('glite') === '1' : null;
+  const FORCE_DPR = params.has('gdpr') ? parseFloat(params.get('gdpr')) : null;
+  const FORCE_3D = params.has('g3d') ? params.get('g3d') === '1' : null;
+  
   const __registry = [];
-  const MAX_CONTEXTS = 2;
+  const MAX_CONTEXTS = 5; // Поднято с 2 до 5 (hero + cases + contact + 2 запаса)
   
   function regContext(gl) {
     __registry.push(gl);
-    if (__registry.length > MAX_CONTEXTS) {
-      const old = __registry.shift();
-      const ext = old.getExtension('WEBGL_lose_context');
-      if (ext) ext.loseContext();
-      console.warn('[glass.js] Context limit reached, losing oldest');
-    }
+    // Убрали loseContext — пусть браузер сам управляет лимитами
   }
   
   function unregContext(gl) {
@@ -34,6 +35,11 @@
   
   window.createGlassLayer = function({ section, getSource, getShapes, onUpdate }) {
     if (!section) throw new Error('glass.js: section required');
+    
+    const isMobile = window.innerWidth <= 860;
+    const useLite = isMobile && (FORCE_LITE === null ? true : FORCE_LITE);
+    
+    console.log('[glass] createGlassLayer', { section: section.className, isMobile, useLite });
     
     const canvas = document.createElement('canvas');
     canvas.className = 'glass-layer';
@@ -50,149 +56,280 @@
     
     regContext(gl);
     
-    // ═══ ШЕЙДЕРЫ HERO (БЕЗ ИЗМЕНЕНИЙ) ═══
+    // ═══ ШЕЙДЕРЫ ═══
     const VS = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
     
-    const FS = [
-      'precision highp float;',
-      'uniform sampler2D uTex;',
-      'uniform vec2 uSize, uOff, uHero, uOrigin, uCanvas;',
-      'uniform vec4 uA, uB;', // NEW: панель и таб внутри bbox
-      'uniform float uDpr, uRadius, uTintA, uRim, uN, uK;',
-      'uniform float uRA, uRB, uMerge, uKs, uKB;', // NEW: радиусы, флаг merge, сглаживание, uK для таба
-      'uniform vec3 uTint, uRimCol;',
-      
-      'float sdBox(vec2 p, vec2 h, float r){',
-      '  vec2 q = abs(p) - h + r;',
-      '  vec2 w = max(q, 0.0);',
-      '  float S = pow(w.x, uN) + pow(w.y, uN);',
-      '  if (S < 1e-8) return min(max(q.x, q.y), 0.0) - r;',
-      '  float s = pow(S, 1.0 / uN);',
-      '  return (s - r) * pow(s, uN - 1.0) / length(pow(w, vec2(uN - 1.0)));',
-      '}',
-      
-      'float fld(vec2 c, vec2 hs, float r){',
-      '  vec2 a = abs(c) - (hs - r);',
-      '  float f = r - max(a.x, a.y);',
-      '  for (int i = 0; i < 4; i++) {',
-      '    vec2 X = max(a + f, 0.0);',
-      '    float phi = pow(X.x, uN) + pow(X.y, uN) - pow(r, uN);',
-      '    float dphi = uN * (pow(X.x, uN - 1.0) + pow(X.y, uN - 1.0));',
-      '    f -= phi / max(dphi, 1e-4);',
-      '  }',
-      '  return f;',
-      '}',
-      
-      'float smax(float a, float b, float k){',
-      '  float h = max(k - abs(a - b), 0.0) / k;',
-      '  return max(a, b) + h * h * k * 0.25;',
-      '}',
-      
-      'float dprof(float t){',
-      '  float a = 1.0 - clamp(t, 0.004, 1.0);',
-      '  float a3 = a * a * a;',
-      '  return pow(1.0 - a3 * a, -0.75) * a3;',
-      '}',
-      
-      'float gRot;',
-      
-      'float blurCh(vec2 p, float rad, vec3 m){',
-      '  float s = 0.0;',
-      '  for (int i = 0; i < 12; i++) {',
-      '    float fi = float(i);',
-      '    float a = fi * 2.39996 + gRot;',
-      '    float r = sqrt((fi + 0.5) / 12.0) * rad;',
-      '    s += dot(texture2D(uTex, (uOff + p + vec2(cos(a), sin(a)) * r) / uHero).rgb, m);',
-      '  }',
-      '  return s / 12.0;',
-      '}',
-      
-      'vec2 off(vec3 n, float ior, float th){',
-      '  vec3 r = refract(vec3(0.0, 0.0, -1.0), n, 1.0 / ior);',
-      '  return r.xy / -r.z * th;',
-      '}',
-      
-      'void main(){',
-      '  vec2 fc = gl_FragCoord.xy;',
-      '  vec2 q = vec2(fc.x, uCanvas.y * uDpr - fc.y) / uDpr - uOrigin;',
-      '  gRot = 6.2831853 * fract(52.9829189 * fract(dot(fc, vec2(0.06711056, 0.00583715))));',
-      
-      '  float DA = fld(q - (uA.xy + uA.zw * 0.5), uA.zw * 0.5, uRA);',
-      '  float DB = -1e4;',
-      '  if (uMerge > 0.5 && q.y < uB.y + uB.w + uKs * 2.0) {',
-      '    DB = fld(q - (uB.xy + uB.zw * 0.5), uB.zw * 0.5, uRB);',
-      '  }',
-      '  float D = smax(DA, DB, uKs);',
-      
-      '  vec2 g = vec2(',
-      '    smax(fld((q - vec2(1., 0.)) - (uA.xy + uA.zw * 0.5), uA.zw * 0.5, uRA),',
-      '         (uMerge > 0.5 ? fld((q - vec2(1., 0.)) - (uB.xy + uB.zw * 0.5), uB.zw * 0.5, uRB) : -1e4), uKs)',
-      '    - smax(fld((q + vec2(1., 0.)) - (uA.xy + uA.zw * 0.5), uA.zw * 0.5, uRA),',
-      '           (uMerge > 0.5 ? fld((q + vec2(1., 0.)) - (uB.xy + uB.zw * 0.5), uB.zw * 0.5, uRB) : -1e4), uKs),',
-      '    smax(fld((q - vec2(0., 1.)) - (uA.xy + uA.zw * 0.5), uA.zw * 0.5, uRA),',
-      '         (uMerge > 0.5 ? fld((q - vec2(0., 1.)) - (uB.xy + uB.zw * 0.5), uB.zw * 0.5, uRB) : -1e4), uKs)',
-      '    - smax(fld((q + vec2(0., 1.)) - (uA.xy + uA.zw * 0.5), uA.zw * 0.5, uRA),',
-      '           (uMerge > 0.5 ? fld((q + vec2(0., 1.)) - (uB.xy + uB.zw * 0.5), uB.zw * 0.5, uRB) : -1e4), uKs)',
-      '  );',
-      '  g /= max(length(g), 1e-4);',
-      
-      '  vec2 c = q - uSize * 0.5;',
-      '  vec2 hs = uA.zw * 0.5;',
-      '  float depth = smax(-sdBox(q - (uA.xy + uA.zw * 0.5), uA.zw * 0.5, uRA),',
-      '                     (uMerge > 0.5 ? -sdBox(q - (uB.xy + uB.zw * 0.5), uB.zw * 0.5, uRB) : -1e4), uKs);',
-      
-      '  float lim = max(min(hs.x, hs.y) - uRA, 0.25 * min(hs.x, hs.y));',
-      '  float fade = 1.0 - smoothstep(0.55 * lim, lim, D);',
-      '  float fadeD = 1.0 - smoothstep(0.9 * lim, 1.5 * lim, D);',
-      
-      '  float uKl = mix(uK, uKB, smoothstep(-uKs, uKs, DB - DA));',
-      '  float BEZEL = 70.0 * uKl;',
-      '  float THICK = 50.0 * uKl;',
-      '  float BMAX = 4.7 * uKl;',
-      '  float BZONE = 120.0 * uKl;',
-      '  float DTHICK = 70.0 * uKl;',
-      '  float IOR = 1.45;',
-      '  float DISP = 0.08;',
-      '  float DZONE = 340.0 * uKl;',
-      '  float RZONE = 138.0 * uKl;',
-      
-      '  float t = D / BEZEL;',
-      '  float slope = (t < 1.0 ? 0.9 * dprof(t) : 0.0) * fade;',
-      '  vec3 n = normalize(vec3(g * slope, 1.0));',
-      
-      '  float tD = D / DZONE;',
-      '  vec3 nD = normalize(vec3(g * (tD < 1.0 ? 0.9 * dprof(tD) : 0.0) * fadeD, 1.0));',
-      
-      '  float tR = D / RZONE;',
-      '  float sR = (tR < 1.0 ? 0.9 * dprof(tR) : 0.0) * fade;',
-      
-      '  float bk = 1.0 - smoothstep(0.0, min(BZONE, lim), D);',
-      '  float low = smoothstep(uSize.y * 0.6, uSize.y, q.y);',
-      '  float rad = BMAX * bk * bk + 8.0 * low * low;',
-      
-      '  vec2 oG = off(n, IOR, THICK);',
-      '  vec2 oR = oG + off(nD, IOR - DISP, DTHICK) - off(nD, IOR, DTHICK);',
-      '  vec2 oB = oG + off(nD, IOR + DISP, DTHICK) - off(nD, IOR, DTHICK);',
-      
-      '  vec3 col = vec3(',
-      '    blurCh(q + oR, rad, vec3(1., 0., 0.)),',
-      '    blurCh(q + oG, rad, vec3(0., 1., 0.)),',
-      '    blurCh(q + oB, rad, vec3(0., 0., 1.))',
-      '  );',
-      
-      '  vec2 L = normalize(vec2(-0.55, -0.83));',
-      '  float rim = 1.0 - 1.0 / sqrt(1.0 + sR * sR);',
-      '  float spec = rim * (0.3 + 0.7 * max(dot(g, L), 0.0) + 0.35 * max(dot(g, -L), 0.0));',
-      '  float line = 1.0 - smoothstep(0.0, 1.4, depth);',
-      
-      '  col = mix(col, uTint, uTintA);',
-      '  col += (spec + 0.12 * line) * uRim * uRimCol;',
-      
-      '  float a = clamp(0.5 + depth * uDpr, 0.0, 1.0);',
-      '  gl_FragColor = vec4(col * a, a);',
-      '}'
-    ].join('\n');
+    // Общая часть шейдера (вычисляется с актуальным useLite)
+    const FS_COMMON = `precision highp float;
+uniform sampler2D uTex;
+uniform vec2 uSize, uOff, uHero, uOrigin, uCanvas;
+uniform vec4 uA, uB;
+uniform float uDpr, uRadius, uTintA, uRim, uN, uK;
+uniform float uRA, uRB, uMerge, uKs, uKB;
+uniform vec3 uTint, uRimCol;
+
+float sdBox(vec2 p, vec2 h, float r){
+  vec2 q = abs(p) - h + r;
+  vec2 w = max(q, 0.0);
+  float S = pow(w.x, uN) + pow(w.y, uN);
+  if (S < 1e-8) return min(max(q.x, q.y), 0.0) - r;
+  float s = pow(S, 1.0 / uN);
+  return (s - r) * pow(s, uN - 1.0) / length(pow(w, vec2(uN - 1.0)));
+}
+
+float smax(float a, float b, float k){
+  float h = max(k - abs(a - b), 0.0) / k;
+  return max(a, b) + h * h * k * 0.25;
+}
+
+float dprof(float t){
+  float a = 1.0 - clamp(t, 0.004, 1.0);
+  float a3 = a * a * a;
+  return pow(1.0 - a3 * a, -0.75) * a3;
+}
+
+// Вынесенная функция merged SDF
+float fldM(vec2 q){
+  vec2 a = abs(q - (uA.xy + uA.zw * 0.5)) - (uA.zw * 0.5 - uRA);
+  float f = uRA - max(a.x, a.y);
+  for (int i = 0; i < ${useLite ? 3 : 4}; i++) {
+    vec2 X = max(a + f, 0.0);
+    float phi = pow(X.x, uN) + pow(X.y, uN) - pow(uRA, uN);
+    float dphi = uN * (pow(X.x, uN - 1.0) + pow(X.y, uN - 1.0));
+    f -= phi / max(dphi, 1e-4);
+  }
+  float DA = f;
+  
+  float DB = -1e4;
+  if (uMerge > 0.5 && q.y < uB.y + uB.w + uKs * 2.0) {
+    vec2 b = abs(q - (uB.xy + uB.zw * 0.5)) - (uB.zw * 0.5 - uRB);
+    float fb = uRB - max(b.x, b.y);
+    for (int j = 0; j < ${useLite ? 3 : 4}; j++) {
+      vec2 Y = max(b + fb, 0.0);
+      float phi = pow(Y.x, uN) + pow(Y.y, uN) - pow(uRB, uN);
+      float dphi = uN * (pow(Y.x, uN - 1.0) + pow(Y.y, uN - 1.0));
+      fb -= phi / max(dphi, 1e-4);
+    }
+    DB = fb;
+  }
+  
+  return smax(DA, DB, uKs);
+}
+
+float gRot;
+`;
+
+    // LITE: спектральный цикл (5 тапов) для мобилок
+    const FS_LITE = FS_COMMON + `
+vec2 off(vec3 n, float ior, float th){
+  vec3 r = refract(vec3(0.0, 0.0, -1.0), n, 1.0 / ior);
+  return r.xy / -r.z * th;
+}
+
+void main(){
+  vec2 fc = gl_FragCoord.xy;
+  vec2 q = vec2(fc.x, uCanvas.y * uDpr - fc.y) / uDpr - uOrigin;
+  gRot = 6.2831853 * fract(52.9829189 * fract(dot(fc, vec2(0.06711056, 0.00583715))));
+  
+  float D = fldM(q);
+  
+  // Градиент через разность (2 вызова вместо 4)
+  vec2 g = vec2(fldM(q + vec2(1., 0.)) - D, fldM(q + vec2(0., 1.)) - D);
+  g /= max(length(g), 1e-4);
+  
+  vec2 hs = uA.zw * 0.5;
+  float depth = smax(-sdBox(q - (uA.xy + uA.zw * 0.5), uA.zw * 0.5, uRA),
+                     (uMerge > 0.5 ? -sdBox(q - (uB.xy + uB.zw * 0.5), uB.zw * 0.5, uRB) : -1e4), uKs);
+  
+  float lim = max(min(hs.x, hs.y) - uRA, 0.25 * min(hs.x, hs.y));
+  float fade = 1.0 - smoothstep(0.55 * lim, lim, D);
+  float fadeD = 1.0 - smoothstep(0.9 * lim, 1.5 * lim, D);
+  
+  float uKl = mix(uK, uKB, smoothstep(-uKs, uKs, 0.0));
+  float BEZEL = 70.0 * uKl;
+  float THICK = 50.0 * uKl;
+  float BMAX = 4.7 * uKl;
+  float BZONE = 120.0 * uKl;
+  float DTHICK = 70.0 * uKl;
+  float IOR = 1.45;
+  float DISP = 0.08;
+  float DZONE = 340.0 * uKl;
+  float RZONE = 138.0 * uKl;
+  
+  float t = D / BEZEL;
+  float slope = (t < 1.0 ? 0.9 * dprof(t) : 0.0) * fade;
+  vec3 n = normalize(vec3(g * slope, 1.0));
+  
+  float tD = D / DZONE;
+  vec3 nD = normalize(vec3(g * (tD < 1.0 ? 0.9 * dprof(tD) : 0.0) * fadeD, 1.0));
+  
+  float tR = D / RZONE;
+  float sR = (tR < 1.0 ? 0.9 * dprof(tR) : 0.0) * fade;
+  
+  float bk = 1.0 - smoothstep(0.0, min(BZONE, lim), D);
+  float low = smoothstep(uSize.y * 0.6, uSize.y, q.y);
+  float rad = BMAX * bk * bk + 8.0 * low * low;
+  
+  vec2 oG = off(n, IOR, THICK);
+  vec2 oR = oG + off(nD, IOR - DISP, DTHICK) - off(nD, IOR, DTHICK);
+  vec2 oB = oG + off(nD, IOR + DISP, DTHICK) - off(nD, IOR, DTHICK);
+  
+  // Ранний выход: если нет искажения, одна выборка
+  vec3 col;
+  if (slope < 1e-3 && rad < 0.3) {
+    col = texture2D(uTex, (uOff + q) / uHero).rgb;
+  } else {
+    // Спектральный цикл: 5 тапов вместо 36
+    const int N = 5;
+    vec3 acc = vec3(0.0);
+    vec3 ws = vec3(0.0);
     
+    for (int i = 0; i < N; i++) {
+      float tt = float(i) / float(N - 1);
+      vec3 wt = clamp(vec3(1.0 - 2.0 * tt, 1.0 - abs(2.0 * tt - 1.0), 2.0 * tt - 1.0), 0.0, 1.0);
+      vec2 ofs = mix(oR, oB, tt);
+      
+      // Jitter для мягкости кромки
+      float a = gRot + float(i) * 2.39996;
+      vec2 jitter = vec2(cos(a), sin(a)) * rad * 0.5;
+      
+      acc += wt * texture2D(uTex, (uOff + q + ofs + jitter) / uHero).rgb;
+      ws += wt;
+    }
+    col = acc / ws;
+  }
+  
+  vec2 L = normalize(vec2(-0.55, -0.83));
+  float rim = 1.0 - 1.0 / sqrt(1.0 + sR * sR);
+  float spec = rim * (0.3 + 0.7 * max(dot(g, L), 0.0) + 0.35 * max(dot(g, -L), 0.0));
+  float line = 1.0 - smoothstep(0.0, 1.4, depth);
+  
+  col = mix(col, uTint, uTintA);
+  col += (spec + 0.12 * line) * uRim * uRimCol;
+  
+  float a = clamp(0.5 + depth * uDpr, 0.0, 1.0);
+  gl_FragColor = vec4(col * a, a);
+}
+`;
+
+    // FULL: оригинальный blur (36 texture2D) для desktop
+    const FS_FULL = FS_COMMON + `
+vec2 off(vec3 n, float ior, float th){
+  vec3 r = refract(vec3(0.0, 0.0, -1.0), n, 1.0 / ior);
+  return r.xy / -r.z * th;
+}
+
+float fld(vec2 q){
+  vec2 a = abs(q - (uA.xy + uA.zw * 0.5)) - (uA.zw * 0.5 - uRA);
+  float f = uRA - max(a.x, a.y);
+  for (int i = 0; i < 4; i++) {
+    vec2 X = max(a + f, 0.0);
+    float phi = pow(X.x, uN) + pow(X.y, uN) - pow(uRA, uN);
+    float dphi = uN * (pow(X.x, uN - 1.0) + pow(X.y, uN - 1.0));
+    f -= phi / max(dphi, 1e-4);
+  }
+  return f;
+}
+
+float fldTab(vec2 q){
+  vec2 b = abs(q - (uB.xy + uB.zw * 0.5)) - (uB.zw * 0.5 - uRB);
+  float fb = uRB - max(b.x, b.y);
+  for (int j = 0; j < 4; j++) {
+    vec2 Y = max(b + fb, 0.0);
+    float phi = pow(Y.x, uN) + pow(Y.y, uN) - pow(uRB, uN);
+    float dphi = uN * (pow(Y.x, uN - 1.0) + pow(Y.y, uN - 1.0));
+    fb -= phi / max(dphi, 1e-4);
+  }
+  return fb;
+}
+
+vec3 blurCh(vec2 p, vec2 ofs, float rad){
+  const int N = 12;
+  vec3 s = vec3(0.0);
+  for (int i = 0; i < N; i++){
+    float a = gRot + float(i) * 0.52359;
+    vec2 d = vec2(cos(a), sin(a)) * rad;
+    s += texture2D(uTex, (uOff + p + ofs + d) / uHero).rgb;
+  }
+  return s / float(N);
+}
+
+void main(){
+  vec2 fc = gl_FragCoord.xy;
+  vec2 q = vec2(fc.x, uCanvas.y * uDpr - fc.y) / uDpr - uOrigin;
+  gRot = 6.2831853 * fract(52.9829189 * fract(dot(fc, vec2(0.06711056, 0.00583715))));
+  
+  float DA = fld(q);
+  float DB = -1e4;
+  if (uMerge > 0.5 && q.y < uB.y + uB.w + uKs * 2.0) {
+    DB = fldTab(q);
+  }
+  
+  float D = smax(DA, DB, uKs);
+  
+  // Градиент классический (4 вызова)
+  vec2 g = vec2(fld(q + vec2(1., 0.)) - fld(q - vec2(1., 0.)),
+                fld(q + vec2(0., 1.)) - fld(q - vec2(0., 1.))) * 0.5;
+  g /= max(length(g), 1e-4);
+  
+  vec2 hs = uA.zw * 0.5;
+  float depth = smax(-sdBox(q - (uA.xy + uA.zw * 0.5), uA.zw * 0.5, uRA),
+                     (uMerge > 0.5 ? -sdBox(q - (uB.xy + uB.zw * 0.5), uB.zw * 0.5, uRB) : -1e4), uKs);
+  
+  float lim = max(min(hs.x, hs.y) - uRA, 0.25 * min(hs.x, hs.y));
+  float fade = 1.0 - smoothstep(0.55 * lim, lim, D);
+  float fadeD = 1.0 - smoothstep(0.9 * lim, 1.5 * lim, D);
+  
+  float uKl = mix(uK, uKB, smoothstep(-uKs, uKs, 0.0));
+  float BEZEL = 70.0 * uKl;
+  float THICK = 50.0 * uKl;
+  float BMAX = 4.7 * uKl;
+  float BZONE = 120.0 * uKl;
+  float DTHICK = 70.0 * uKl;
+  float IOR = 1.45;
+  float DISP = 0.08;
+  float DZONE = 340.0 * uKl;
+  float RZONE = 138.0 * uKl;
+  
+  float t = D / BEZEL;
+  float slope = (t < 1.0 ? 0.9 * dprof(t) : 0.0) * fade;
+  vec3 n = normalize(vec3(g * slope, 1.0));
+  
+  float tD = D / DZONE;
+  vec3 nD = normalize(vec3(g * (tD < 1.0 ? 0.9 * dprof(tD) : 0.0) * fadeD, 1.0));
+  
+  float tR = D / RZONE;
+  float sR = (tR < 1.0 ? 0.9 * dprof(tR) : 0.0) * fade;
+  
+  float bk = 1.0 - smoothstep(0.0, min(BZONE, lim), D);
+  float low = smoothstep(uSize.y * 0.6, uSize.y, q.y);
+  float rad = BMAX * bk * bk + 8.0 * low * low;
+  
+  vec2 oG = off(n, IOR, THICK);
+  vec2 oR = oG + off(nD, IOR - DISP, DTHICK) - off(nD, IOR, DTHICK);
+  vec2 oB = oG + off(nD, IOR + DISP, DTHICK) - off(nD, IOR, DTHICK);
+  
+  // Desktop: 3 канала × 12 сэмплов = 36 texture2D
+  vec3 col = vec3(
+    blurCh(q, oR, rad).r,
+    blurCh(q, oG, rad).g,
+    blurCh(q, oB, rad).b
+  );
+  
+  vec2 L = normalize(vec2(-0.55, -0.83));
+  float rim = 1.0 - 1.0 / sqrt(1.0 + sR * sR);
+  float spec = rim * (0.3 + 0.7 * max(dot(g, L), 0.0) + 0.35 * max(dot(g, -L), 0.0));
+  float line = 1.0 - smoothstep(0.0, 1.4, depth);
+  
+  col = mix(col, uTint, uTintA);
+  col += (spec + 0.12 * line) * uRim * uRimCol;
+  
+  float a = clamp(0.5 + depth * uDpr, 0.0, 1.0);
+  gl_FragColor = vec4(col * a, a);
+}
+`;
+
+    // ═══ КОМПИЛЯЦИЯ ШЕЙДЕРОВ ═══
     function compileShader(type, code) {
       const s = gl.createShader(type);
       gl.shaderSource(s, code);
@@ -205,9 +342,10 @@
     }
     
     const vs = compileShader(gl.VERTEX_SHADER, VS);
-    const fs = compileShader(gl.FRAGMENT_SHADER, FS);
+    const fs = compileShader(gl.FRAGMENT_SHADER, useLite ? FS_LITE : FS_FULL);
     
     if (!vs || !fs) {
+      console.error('[glass.js] Shader compilation failed');
       canvas.style.display = 'none';
       return { render(){}, start(){}, stop(){}, destroy(){}, markDirty(){} };
     }
@@ -222,6 +360,8 @@
       canvas.style.display = 'none';
       return { render(){}, start(){}, stop(){}, destroy(){}, markDirty(){} };
     }
+    
+    console.log('[glass.js] Shader compiled & linked', { useLite });
     
     gl.useProgram(prog);
     
@@ -270,7 +410,9 @@
       if (onUpdate) onUpdate();
       
       const sr = section.getBoundingClientRect();
-      const dpr = Math.min(devicePixelRatio || 1, 2);
+      const baseDpr = devicePixelRatio || 1;
+      const maxDpr = isMobile ? (FORCE_DPR || 1.5) : 2;
+      const dpr = Math.min(baseDpr, maxDpr);
       
       const w = Math.round(sr.width * dpr);
       const h = Math.round(sr.height * dpr);

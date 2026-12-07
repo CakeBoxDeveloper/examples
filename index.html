@@ -16,9 +16,9 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
   <script src="barrel-gl.js?v=9" defer></script>
   <script src="app.js?v=23" defer></script>
-  <script src="orbit3d.js?v=1" defer></script>
-  <script src="sdcards.js?v=1" defer></script>
-  <script src="glass.js?v=1" defer></script>
+  <script src="orbit3d.js?v=3" defer></script>
+  <script src="sdcards.js?v=3" defer></script>
+  <script src="glass.js?v=4" defer></script>
   <script defer>
 /* ════════════════════════════════════════════════════════════════
    Мобильная версия (≤860px): стеклянный дизайн для кейсов/заявок
@@ -118,6 +118,8 @@
         const sx = (or.left - r.left) * 0.75;
         const sy = (or.top - r.top) * 0.75;
         ctx.drawImage(orb, sx, sy, or.width * 0.75, or.height * 0.75);
+      } else {
+        console.log('[contactComp] orbitCanvas not ready:', { orb, width: orb?.width });
       }
       
       if (contactGlass) contactGlass.markDirty();
@@ -236,80 +238,114 @@
     }
     
     casesGlass.start();
+    console.log('[glass] Cases glass started');
   }
   
   // ══════ CONTACT GLASS ══════
   function initContactGlass() {
     const sec = document.querySelector('.contact');
     const folder = document.getElementById('contactFolder');
-    if (!sec || !folder) return;
-    
-    contactComp = initContactComposite();
-    if (!contactComp) return;
-    
-    contactGlass = window.createGlassLayer({
-      section: sec,
-      getSource: () => contactComp,
-      getShapes: () => {
-        const shapes = [];
-        const sr = sec.getBoundingClientRect();
-        
-        const panel = folder.querySelector('.contact-folder__panel');
-        const active = folder.querySelector('.contact-folder__tab.is-active');
-        
-        if (panel && getComputedStyle(panel).display !== 'none') {
-          shapes.push({ el: panel, merge: active || null });
-        }
-        
-        // ВСЕ пилюли, кроме активной
-        const tabs = folder.querySelectorAll('.contact-folder__tab:not(.is-active)');
-        tabs.forEach(tab => {
-          if (getComputedStyle(tab).display !== 'none') {
-            shapes.push({ el: tab });
-          }
-        });
-        
-        return shapes;
-      }
-    });
-    
-    // Следим за сменой активного таба — RAF-цикл для анимации слияния
-    const tabsContainer = folder.querySelector('.contact-folder__tabs');
-    let rafTimer = 0;
-    let rafId = 0;
-    
-    if (tabsContainer) {
-      tabsContainer.addEventListener('click', (e) => {
-        if (!e.target.closest('.contact-folder__tab')) return;
-        
-        // Останавливаем предыдущий цикл
-        if (rafId) cancelAnimationFrame(rafId);
-        clearTimeout(rafTimer);
-        
-        const start = performance.now();
-        const duration = 400;
-        
-        function loop() {
-          contactGlass.markDirty();
-          
-          if (performance.now() - start < duration) {
-            rafId = requestAnimationFrame(loop);
-          } else {
-            rafId = 0;
-          }
-        }
-        
-        rafId = requestAnimationFrame(loop);
-        
-        // Страховка по таймеру
-        rafTimer = setTimeout(() => {
-          if (rafId) cancelAnimationFrame(rafId);
-          rafId = 0;
-        }, duration + 50);
-      });
+    if (!sec || !folder) {
+      console.warn('[contact] sec or folder not found', { sec, folder });
+      return;
     }
     
-    contactGlass.start();
+    console.log('[contact] Initializing contact glass');
+    
+    // Ждём первого рендера orbit3d
+    let initialized = false;
+    
+    function tryInit() {
+      if (initialized) return;
+      
+      const orb = document.getElementById('orbitCanvas');
+      if (!orb || orb.width === 0) {
+        console.log('[contact] Waiting for orbitCanvas...');
+        return;
+      }
+      
+      initialized = true;
+      console.log('[contact] orbitCanvas ready, creating glass');
+      
+      contactComp = initContactComposite();
+      if (!contactComp) {
+        console.warn('[contact] contactComp not created');
+        return;
+      }
+      
+      console.log('[contact] contactComp created:', contactComp);
+    
+      contactGlass = window.createGlassLayer({
+        section: sec,
+        getSource: () => contactComp,
+        getShapes: () => {
+          const shapes = [];
+          const sr = sec.getBoundingClientRect();
+          
+          const panel = folder.querySelector('.contact-folder__panel');
+          const active = folder.querySelector('.contact-folder__tab.is-active');
+          
+          if (panel && getComputedStyle(panel).display !== 'none') {
+            shapes.push({ el: panel, merge: active || null });
+          }
+          
+          // ВСЕ пилюли, кроме активной
+          const tabs = folder.querySelectorAll('.contact-folder__tab:not(.is-active)');
+          tabs.forEach(tab => {
+            if (getComputedStyle(tab).display !== 'none') {
+              shapes.push({ el: tab });
+            }
+          });
+          
+          return shapes;
+        }
+      });
+      
+      // Следим за сменой активного таба — RAF-цикл для анимации слияния
+      const tabsContainer = folder.querySelector('.contact-folder__tabs');
+      let rafTimer = 0;
+      let rafId = 0;
+      
+      if (tabsContainer) {
+        tabsContainer.addEventListener('click', (e) => {
+          if (!e.target.closest('.contact-folder__tab')) return;
+          
+          // Останавливаем предыдущий цикл
+          if (rafId) cancelAnimationFrame(rafId);
+          clearTimeout(rafTimer);
+          
+          const start = performance.now();
+          const duration = 400;
+          
+          function loop() {
+            contactGlass.markDirty();
+            
+            if (performance.now() - start < duration) {
+              rafId = requestAnimationFrame(loop);
+            } else {
+              rafId = 0;
+            }
+          }
+          
+          rafId = requestAnimationFrame(loop);
+          
+          // Страховка по таймеру
+          rafTimer = setTimeout(() => {
+            if (rafId) cancelAnimationFrame(rafId);
+            rafId = 0;
+          }, duration + 50);
+        });
+      }
+      
+      contactGlass.start();
+      console.log('[glass] Contact glass started');
+    }
+    
+    // Пробуем сразу (если orbit уже готов)
+    tryInit();
+    
+    // Слушаем события orbit:rendered
+    window.addEventListener('orbit:rendered', tryInit);
   }
   
   // ══════ FIT CASES INTRO (mobile only) ══════

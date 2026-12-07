@@ -132,9 +132,13 @@
   var sec = canvas.parentElement;
 
   /* ── Renderer ── */
-  var renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
+  const params = new URLSearchParams(location.search);
+  const FORCE_3D = params.has('g3d') ? params.get('g3d') === '1' : null;
+  const is3DEnabled = IS_MOBILE ? (FORCE_3D === null ? false : FORCE_3D) : true;
+  
+  var renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: !IS_MOBILE });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.enabled = is3DEnabled;
   renderer.shadowMap.type    = THREE.PCFSoftShadowMap;
   renderer.setSize(sec.offsetWidth, sec.offsetHeight);
 
@@ -148,7 +152,7 @@
   scene.add(new THREE.AmbientLight(0xffffff, 0.7));
   var dir = new THREE.DirectionalLight(0xffffff, 1.5);
   dir.position.set(200, 300, 400);
-  dir.castShadow = true;
+  dir.castShadow = is3DEnabled;
   dir.shadow.mapSize.set(512, 512);
   scene.add(dir);
   var rim = new THREE.DirectionalLight(0x88ff99, 0.35);
@@ -207,8 +211,8 @@
       if (!data) continue;
 
       var mesh = data.clone();
-      mesh.castShadow = true;
-      mesh.traverse(function(c) { if (c.isMesh) c.castShadow = true; });
+      mesh.castShadow = is3DEnabled;
+      mesh.traverse(function(c) { if (c.isMesh) c.castShadow = is3DEnabled; });
 
       var z  = 0.3 + Math.random() * 0.7;
       var ts = 42 + z * 22;
