@@ -3518,33 +3518,3 @@ body.theme-light .contact-folder::before {
     transparent 60%
   );
 }
-
-
-/* ═══════════════════════════════════════════════════════════════
-   GLASS BLUR MODE: fallback для браузеров без clip-path: path()
-   Если браузер не поддерживает clip-path: path(), добавляется класс
-   glass-blur--nomerge и активный таб выделяется лёгким цветом.
-═══════════════════════════════════════════════════════════════ */
-@media (max-width: 860px) {
-  html.glass-blur--nomerge .cases-folder__tab.is-active,
-  html.glass-blur--nomerge .contact-folder__tab.is-active {
-    background: rgba(77, 175, 106, 0.18) !important;
-    color: var(--accent) !important;
-  }
-  
-  html.glass-blur--nomerge .cases-folder__tab.is-active svg,
-  html.glass-blur--nomerge .contact-folder__tab.is-active svg {
-    color: var(--accent) !important;
-  }
-  
-  /* Светлая тема */
-  body.theme-light html.glass-blur--nomerge .cases-folder__tab.is-active,
-  body.theme-light html.glass-blur--nomerge .contact-folder__tab.is-active {
-    color: #2d8a4d !important;
-  }
-  
-  body.theme-light html.glass-blur--nomerge .cases-folder__tab.is-active svg,
-  body.theme-light html.glass-blur--nomerge .contact-folder__tab.is-active svg {
-    color: #2d8a4d !important;
-  }
-}

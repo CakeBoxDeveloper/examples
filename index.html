@@ -14,12 +14,11 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/renderers/CSS3DRenderer.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
-  <script src="perf-tier.js?v=9"></script>
-  <script src="barrel-gl.js?v=10" defer></script>
+  <script src="barrel-gl.js?v=9" defer></script>
   <script src="app.js?v=23" defer></script>
-  <script src="orbit3d.js?v=3" defer></script>
-  <script src="sdcards.js?v=3" defer></script>
-  <script src="glass.js?v=5" defer></script>
+  <script src="orbit3d.js?v=1" defer></script>
+  <script src="sdcards.js?v=1" defer></script>
+  <script src="glass.js?v=1" defer></script>
   <script defer>
 /* ════════════════════════════════════════════════════════════════
    Мобильная версия (≤860px): стеклянный дизайн для кейсов/заявок
@@ -28,8 +27,6 @@
   'use strict';
   
   if (window.innerWidth > 860) return;
-  
-  const blurMode = () => window.EdelPerf && window.EdelPerf.glassMode() === 'blur';
   
   let casesGlass, contactGlass;
   let casesComp, contactComp;
@@ -52,26 +49,11 @@
     sec.appendChild(c);
     
     const ctx = c.getContext('2d', { alpha: false });
-    let lastUpdate = 0;
-    let dirty = true;
-    const UPDATE_INTERVAL = 50; // ~20 FPS
     
     function update() {
-      if (blurMode()) return;
-      dirty = true;
-    }
-    
-    function render() {
-      if (!dirty) return;
-      const now = performance.now();
-      if (now - lastUpdate < UPDATE_INTERVAL) return;
-      
-      dirty = false;
-      lastUpdate = now;
-      
       const r = sec.getBoundingClientRect();
-      const w = Math.round(r.width * 0.5); // Снизить с 0.75 до 0.5
-      const h = Math.round(r.height * 0.5);
+      const w = Math.round(r.width * 0.75);
+      const h = Math.round(r.height * 0.75);
       
       // Изменяем размер только при реальном изменении
       if (w !== casesLastW || h !== casesLastH) {
@@ -87,25 +69,16 @@
       const sd = document.getElementById('sdCardsCanvas');
       if (sd && sd.width > 0) {
         const sdr = sd.getBoundingClientRect();
-        const sx = (sdr.left - r.left) * 0.5;
-        const sy = (sdr.top - r.top) * 0.5;
-        ctx.drawImage(sd, sx, sy, sdr.width * 0.5, sdr.height * 0.5);
+        const sx = (sdr.left - r.left) * 0.75;
+        const sy = (sdr.top - r.top) * 0.75;
+        ctx.drawImage(sd, sx, sy, sdr.width * 0.75, sdr.height * 0.75);
       }
       
       if (casesGlass) casesGlass.markDirty();
     }
     
-    c.__updateFn = update;
-    c.__render = render;
     window.addEventListener('sdcards:rendered', update);
-    new MutationObserver(function() { update(); render(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
-    
-    // Рендерим с ограничением частоты
-    function tick() {
-      render();
-      requestAnimationFrame(tick);
-    }
-    requestAnimationFrame(tick);
+    new MutationObserver(update).observe(document.body, { attributes: true, attributeFilter: ['class'] });
     
     update();
     return c;
@@ -122,26 +95,11 @@
     sec.appendChild(c);
     
     const ctx = c.getContext('2d', { alpha: false });
-    let lastUpdate = 0;
-    let dirty = true;
-    const UPDATE_INTERVAL = 50; // ~20 FPS
     
     function update() {
-      if (blurMode()) return;
-      dirty = true;
-    }
-    
-    function render() {
-      if (!dirty) return;
-      const now = performance.now();
-      if (now - lastUpdate < UPDATE_INTERVAL) return;
-      
-      dirty = false;
-      lastUpdate = now;
-      
       const r = sec.getBoundingClientRect();
-      const w = Math.round(r.width * 0.5); // Снизить с 0.75 до 0.5
-      const h = Math.round(r.height * 0.5);
+      const w = Math.round(r.width * 0.75);
+      const h = Math.round(r.height * 0.75);
       
       // Изменяем размер только при реальном изменении
       if (w !== contactLastW || h !== contactLastH) {
@@ -157,25 +115,16 @@
       const orb = document.getElementById('orbitCanvas');
       if (orb && orb.width > 0) {
         const or = orb.getBoundingClientRect();
-        const sx = (or.left - r.left) * 0.5;
-        const sy = (or.top - r.top) * 0.5;
-        ctx.drawImage(orb, sx, sy, or.width * 0.5, or.height * 0.5);
+        const sx = (or.left - r.left) * 0.75;
+        const sy = (or.top - r.top) * 0.75;
+        ctx.drawImage(orb, sx, sy, or.width * 0.75, or.height * 0.75);
       }
       
       if (contactGlass) contactGlass.markDirty();
     }
     
-    c.__updateFn = update;
-    c.__render = render;
     window.addEventListener('orbit:rendered', update);
-    new MutationObserver(function() { update(); render(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
-    
-    // Рендерим с ограничением частоты
-    function tick() {
-      render();
-      requestAnimationFrame(tick);
-    }
-    requestAnimationFrame(tick);
+    new MutationObserver(update).observe(document.body, { attributes: true, attributeFilter: ['class'] });
     
     update();
     return c;
@@ -187,7 +136,8 @@
     const folder = document.getElementById('casesFolder');
     if (!sec || !folder) return;
     
-    if (!blurMode()) { casesComp = initCasesComposite(); if (!casesComp) return; }
+    casesComp = initCasesComposite();
+    if (!casesComp) return;
     
     const isMobile = window.innerWidth <= 860;
     
@@ -286,11 +236,6 @@
     }
     
     casesGlass.start();
-    
-    // Запускаем рантайм-монитор
-    if (window.EdelPerf && !blurMode()) {
-      window.EdelPerf.startMonitor();
-    }
   }
   
   // ══════ CONTACT GLASS ══════
@@ -299,7 +244,8 @@
     const folder = document.getElementById('contactFolder');
     if (!sec || !folder) return;
     
-    if (!blurMode()) { contactComp = initContactComposite(); if (!contactComp) return; }
+    contactComp = initContactComposite();
+    if (!contactComp) return;
     
     contactGlass = window.createGlassLayer({
       section: sec,
@@ -449,26 +395,6 @@
       });
       observer.observe(intro, { attributes: true, attributeFilter: ['class', 'style'] });
     }
-  }
-  
-  // ══════ REACT TO PERF DEGRADATION ══════
-  if (window.EdelPerf) {
-    window.EdelPerf.onChange(function (mode) {
-      if (mode === 'blur') {
-        // Удалить composite canvas и слушатели
-        if (casesComp) {
-          window.removeEventListener('sdcards:rendered', casesComp.__updateFn || function () {});
-          if (casesComp.parentNode) casesComp.parentNode.removeChild(casesComp);
-          casesComp = null;
-        }
-        
-        if (contactComp) {
-          window.removeEventListener('orbit:rendered', contactComp.__updateFn || function () {});
-          if (contactComp.parentNode) contactComp.parentNode.removeChild(contactComp);
-          contactComp = null;
-        }
-      }
-    });
   }
 })();
   </script>
@@ -1241,46 +1167,8 @@
   var hero = document.getElementById('hero');
   var chat = document.getElementById('wireTarget');
   if (!cv || !bg || !hero || !chat) return;
-  
-  var stopped = false;
-  var heroGlass = null;
-  
-  function enterBlur() {
-    stopped = true;
-    cv.style.display = 'none';
-    
-    // Переносим blur-хост из chat в hero (неклипованный контейнер)
-    // чтобы mask-image на backdrop-filter работала корректно
-    if (window.createGlassLayer && !heroGlass) {
-      heroGlass = window.createGlassLayer({
-        section: hero,
-        getSource: function() { return null; }, // blur не нужен source
-        getShapes: function() {
-          return [{ el: chat }];
-        }
-      });
-      
-      heroGlass.start();
-      
-      // Следим за изменениями chat для перерисовки
-      if (window.ResizeObserver) {
-        new ResizeObserver(function() {
-          if (heroGlass) heroGlass.markDirty();
-        }).observe(chat);
-      }
-      
-      // Следим за сменой темы
-      new MutationObserver(function() {
-        if (heroGlass) heroGlass.markDirty();
-      }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
-    }
-  }
-  
-  if (window.EdelPerf && window.EdelPerf.glassMode() === 'blur' && window.createGlassLayer) { enterBlur(); return; }
-  if (window.EdelPerf) window.EdelPerf.onChange(function (m) { if (m === 'blur') enterBlur(); });
-  
   var gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false });
-  if (!gl) { enterBlur(); return; }
+  if (!gl) { cv.style.display = 'none'; return; }
 
   var VS = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
   var FS = [
@@ -1457,7 +1345,6 @@
 
   var last = 0;
   function frame(now) {
-    if (stopped) return;
     if (dirty || now - last >= 48) {
       last = now;
       dirty = false;

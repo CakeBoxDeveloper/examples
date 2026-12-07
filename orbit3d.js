@@ -132,19 +132,9 @@
   var sec = canvas.parentElement;
 
   /* ── Renderer ── */
-  // Качество рендера: повышено для мобилки чтобы убрать мыльность за стеклом
-  var MOBILE_PIXEL_RATIO = 2;        // было 1.25
-  var MOBILE_ANTIALIAS = true;       // было false
-  var DESKTOP_PIXEL_RATIO = 2;
-  var DESKTOP_ANTIALIAS = true;
-  
-  var renderer = new THREE.WebGLRenderer({ 
-    canvas: canvas, 
-    alpha: true, 
-    antialias: IS_MOBILE ? MOBILE_ANTIALIAS : DESKTOP_ANTIALIAS
-  });
-  renderer.setPixelRatio(IS_MOBILE ? Math.min(window.devicePixelRatio, MOBILE_PIXEL_RATIO) : Math.min(window.devicePixelRatio, DESKTOP_PIXEL_RATIO));
-  renderer.shadowMap.enabled = !IS_MOBILE;
+  var renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.shadowMap.enabled = true;
   renderer.shadowMap.type    = THREE.PCFSoftShadowMap;
   renderer.setSize(sec.offsetWidth, sec.offsetHeight);
 
@@ -305,18 +295,8 @@
     }
   }
   
-  const FPS_LIMIT = IS_MOBILE ? 30 : 60;
-  const FRAME_TIME = 1000 / FPS_LIMIT - 1;
-  var lastRenderTime = 0;
-  
   function animate(ts) {
     if (!liveOrbit) return;
-    
-    rafOrbit = requestAnimationFrame(animate);
-    
-    // Ограничение FPS
-    if (ts - lastRenderTime < FRAME_TIME) return;
-    lastRenderTime = ts;
     
     if (lastTs === null) lastTs = ts;
     var dt = Math.min(ts - lastTs, 50);
@@ -325,6 +305,8 @@
     updatePositions(dt);
     renderer.render(scene, cam);
     window.dispatchEvent(new CustomEvent('orbit:rendered'));
+    
+    rafOrbit = requestAnimationFrame(animate);
   }
   
   function startOrbit() {
