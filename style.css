@@ -401,6 +401,64 @@ body.theme-light .hero__chat {
   display: none;
 }
 
+/* Reasoning Badge — компактная рамка НАД lottie */
+.hero__reasoning-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 12px;
+  border: 1px solid var(--chat-border);
+  border-radius: 999px;
+  background: var(--chat-input-bg);
+  font-size: 0.7rem;
+  color: var(--chat-muted);
+  margin-bottom: -8px;
+  position: relative;
+  z-index: 10;
+}
+/* Тёмная тема: зелёный */
+body:not(.theme-light) .hero__reasoning-badge {
+  background: rgba(77, 175, 106, 0.09);
+  border-color: rgba(77, 175, 106, 0.22);
+  color: #88aa8e;
+}
+/* Светлая тема */
+body.theme-light .hero__reasoning-badge {
+  background: rgba(255, 255, 255, 0.58);
+  border-color: rgba(0, 0, 0, 0.12);
+  color: #636b7b;
+}
+
+.hero__reasoning-text {
+  display: inline-block;
+  transition: opacity 0.3s;
+  text-align: center;
+  white-space: nowrap;
+}
+.hero__reasoning-dots {
+  display: inline-flex;
+  gap: 1px;
+}
+.hero__reasoning-dots span {
+  animation: dotBlink 1.4s infinite;
+  opacity: 0;
+}
+.hero__reasoning-dots span:nth-child(1) {
+  animation-delay: 0s;
+}
+.hero__reasoning-dots span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+.hero__reasoning-dots span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes dotBlink {
+  0%, 20% { opacity: 0; }
+  50% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
 /* Волнистая граница футера */
 .hero__chat-wave {
   display: block;
@@ -431,6 +489,16 @@ body.theme-light .hero__chat-icon {
   text-align: center; width: 100%; max-width: 100%;
 }
 .hero__chat-greeting p { margin: 0; }
+
+/* Domain с кастомным шрифтом */
+.hero__domain {
+  font-family: 'GrphcsBold', system-ui, -apple-system, sans-serif;
+  font-size: 0.95rem;
+  font-weight: bold;
+  letter-spacing: 0.02em;
+  margin: 0;
+}
+
 /* Тёмная тема: зелёный текст на полупрозрачной подложке */
 body:not(.theme-light) .hero__chat-greeting {
   background: rgba(77, 175, 106, 0.09);
