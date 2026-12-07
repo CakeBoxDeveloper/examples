@@ -17,8 +17,8 @@
   <script src="perf-tier.js?v=8"></script>
   <script src="barrel-gl.js?v=10" defer></script>
   <script src="app.js?v=23" defer></script>
-  <script src="orbit3d.js?v=2" defer></script>
-  <script src="sdcards.js?v=2" defer></script>
+  <script src="orbit3d.js?v=3" defer></script>
+  <script src="sdcards.js?v=3" defer></script>
   <script src="glass.js?v=4" defer></script>
   <script defer>
 /* ════════════════════════════════════════════════════════════════
@@ -1243,14 +1243,40 @@
   if (!cv || !bg || !hero || !chat) return;
   
   var stopped = false;
+  var heroGlass = null;
   
   function enterBlur() {
     stopped = true;
     cv.style.display = 'none';
-    if (window.EdelGlass && !chat.querySelector('.pblur--static')) window.EdelGlass.attachStatic(chat);
+    
+    // Переносим blur-хост из chat в hero (неклипованный контейнер)
+    // чтобы mask-image на backdrop-filter работала корректно
+    if (window.createGlassLayer && !heroGlass) {
+      heroGlass = window.createGlassLayer({
+        section: hero,
+        getSource: function() { return null; }, // blur не нужен source
+        getShapes: function() {
+          return [{ el: chat }];
+        }
+      });
+      
+      heroGlass.start();
+      
+      // Следим за изменениями chat для перерисовки
+      if (window.ResizeObserver) {
+        new ResizeObserver(function() {
+          if (heroGlass) heroGlass.markDirty();
+        }).observe(chat);
+      }
+      
+      // Следим за сменой темы
+      new MutationObserver(function() {
+        if (heroGlass) heroGlass.markDirty();
+      }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    }
   }
   
-  if (window.EdelPerf && window.EdelPerf.glassMode() === 'blur' && window.EdelGlass) { enterBlur(); return; }
+  if (window.EdelPerf && window.EdelPerf.glassMode() === 'blur' && window.createGlassLayer) { enterBlur(); return; }
   if (window.EdelPerf) window.EdelPerf.onChange(function (m) { if (m === 'blur') enterBlur(); });
   
   var gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false });
