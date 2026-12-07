@@ -147,11 +147,11 @@
   // ПАРАМЕТРЫ И СОСТОЯНИЕ
   // ═══════════════════════════════════════════════════════════
 
-  var DEFAULT_K = 0.125;
-  var CLEAR_W = 0.12;
-  var CLEAR_H = 0.10;
-  var FEATHER_X = 0.65;
-  var FEATHER_Y = 0.90;
+  var DEFAULT_K = 0.10;  // Уменьшено с 0.125 для более тонкого искажения
+  var CLEAR_W = 0.0;   // Маска центра отключена — искажение по всему экрану
+  var CLEAR_H = 0.0;   // Маска центра отключена — искажение по всему экрану
+  var FEATHER_X = 0.0; // Маска центра отключена — искажение по всему экрану
+  var FEATHER_Y = 0.0; // Маска центра отключена — искажение по всему экрану
 
   var k = kFromUrl !== null ? kFromUrl : DEFAULT_K;
 
@@ -634,12 +634,11 @@
     var y = (clientY / H) * 2 - 1;
     var r2 = (x * x + y * y) / 2;
     var f = -kEff * (1 - r2);
-    var wx = ramp(Math.abs(x), CLEAR_W, FEATHER_X);
-    var wy = ramp(Math.abs(y), CLEAR_H, FEATHER_Y);
+    // Маска отключена — искажение равномерное по всему экрану
 
     return {
-      x: (x + x * f * wx + 1) / 2 * W,
-      y: (y + y * f * wy + 1) / 2 * H
+      x: (x + x * f + 1) / 2 * W,
+      y: (y + y * f + 1) / 2 * H
     };
   }
 

@@ -1332,7 +1332,9 @@ window.addEventListener('DOMContentLoaded', () => {
 
 /* ═══════════════════════════════════════
    REASONING PLACEHOLDER ANIMATION
+   ОТКЛЮЧЕНО: используется reasoning_fix.js
 ═══════════════════════════════════════ */
+/*
 (function () {
   var reasoningTextEl = document.getElementById('reasoningText');
   if (!reasoningTextEl) return;
@@ -1375,6 +1377,7 @@ window.addEventListener('DOMContentLoaded', () => {
   reasoningTextEl.textContent = phrases[0];
   currentIndex = 1;
 })();
+*/
 
 
 /* ═══════════════════════════════════════
@@ -1449,7 +1452,10 @@ window.addEventListener('DOMContentLoaded', () => {
   });
 })();
 
-/* Mobile-friendly REASONING animation */
+/* Mobile-friendly REASONING animation
+   ОТКЛЮЧЕНО: используется reasoning_fix.js
+*/
+/*
 (function () {
   var el = document.getElementById('reasoningText');
   if (!el) return;
@@ -1477,3 +1483,4 @@ window.addEventListener('DOMContentLoaded', () => {
   }
   document.addEventListener('touchstart', start, { once: true, passive: true });
 })();
+*/

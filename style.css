@@ -519,10 +519,11 @@ body.theme-light .hero__chat-icon {
 /* Domain с кастомным шрифтом */
 .hero__domain {
   font-family: 'GrphcsBold', system-ui, -apple-system, sans-serif !important;
-  font-size: 1.3rem !important; /* УВЕЛИЧЕНО с 1.1rem */
+  font-size: 2rem !important; /* Значительно увеличено */
   font-weight: bold !important;
-  letter-spacing: 0.2em !important; /* УВЕЛИЧЕНО с 0.15em */
+  letter-spacing: 0.2em !important;
   text-align: center !important;
+  transform: scale(1) !important; /* Форсируем перерендер */
 }
 
 /* Тёмная тема: зелёный текст на полупрозрачной подложке */
