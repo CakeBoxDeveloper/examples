@@ -653,6 +653,7 @@
             h: bbox.h,
             r: panelR,
             merge: true,
+            variant: 'panel',
             panel: {
               x: panelRect.left - bbox.x,
               y: panelRect.top - bbox.y,
@@ -675,6 +676,7 @@
             w: panelRect.width,
             h: panelRect.height,
             r: panelR,
+            variant: 'panel',
             squircle: cs.cornerShape === 'squircle'
           });
         }

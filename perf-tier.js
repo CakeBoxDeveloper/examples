@@ -38,10 +38,24 @@
   // Закон тот же, что у шейдера на ПК (bk² на зоне BZONE): сильнее всего у кромки,
   // плавно спадает к центру, без ступенек. Слоёв по-прежнему два (память/заливка как раньше).
   // floor — доля блюра, остающаяся в центре (0 = чисто; 0.1 ≈ едва заметное смягчение)
-  var BLUR_LAYERS = [
-    { blur: 9,   zone: 26, pow: 1.6, floor: 0 },   // сильный, узкий
-    { blur: 3.5, zone: 46, pow: 1.6, floor: 0 }    // слабый, чуть шире
+  
+  // ВАРИАНТ ПО УМОЛЧАНИЮ (hero): прежние параметры, бит-в-бит совместимость
+  var BLUR_LAYERS_DEFAULT = [
+    { blur: 9,   zone: 26, pow: 1.6, floor: 0 },
+    { blur: 3.5, zone: 46, pow: 1.6, floor: 0 }
   ];
+  
+  // ВАРИАНТ 'panel' (cases/contact): оптимизация для тёмной темы
+  var BLUR_LAYERS_PANEL_DARK = [
+    { blur: 7,   zone: 20, pow: 2.0, floor: 0, saturate: 1.3, contrast: 1.08 },
+    { blur: 2.5, zone: 36, pow: 2.0, floor: 0, saturate: 1.25, contrast: 1.05 }
+  ];
+  
+  var BLUR_LAYERS_PANEL_LIGHT = [
+    { blur: 8,   zone: 24, pow: 1.8, floor: 0 },
+    { blur: 3,   zone: 42, pow: 1.8, floor: 0 }
+  ];
+  
   var PILL_THRESHOLD = 64;        // min(w,h) < 64 → no blur
   var MERGE_NOTCH = 12;           // радиус вогнутых скруглений
   var MASK_MAX_PX = 45000;        // потолок разрешения карты расстояний (пикселей маски)
@@ -451,6 +465,7 @@
   ══════════════════════════════════════════════════════════════ */
   
   var CSS = [
+    ':root{--pblur-tint-dark:rgba(77,175,106,0.12);--pblur-tint-light:rgba(200,210,220,0.12);}',
     '.pblur{position:absolute;display:block;pointer-events:none;}',
     '.pblur--static{inset:0;z-index:-1}',
     '.pblur__ring,.pblur__tint,.pblur__glow{position:absolute;inset:0;}',
@@ -458,8 +473,11 @@
     '.pblur--flat .pblur__ring{display:none}',
     'body:not(.theme-light) .pblur__glow{background:rgb(115,255,158);}',
     'body.theme-light .pblur__glow{background:#fff;}',
+    // Подложка: hero (по умолчанию) — едва видимая, panel — заметная
     'body:not(.theme-light) .pblur__tint{background:rgba(5,15,10,0.08);}',
-    'body.theme-light .pblur__tint{background:rgba(242,245,250,0.08);}'
+    'body.theme-light .pblur__tint{background:rgba(242,245,250,0.08);}',
+    'body:not(.theme-light) .pblur--panel .pblur__tint{background:var(--pblur-tint-dark);}',
+    'body.theme-light .pblur--panel .pblur__tint{background:var(--pblur-tint-light);}'
   ].join('\n');
 
   function injectCss() {
@@ -612,8 +630,13 @@
     return t * t * (3 - 2 * t);
   }
   function blurAlpha(d, layer) { return Math.max(layer.floor || 0, Math.pow(1 - smooth01(0, layer.zone, d), layer.pow)); }
-  // Свечение у кромки: гладкая замена прежним 4 обводкам (≈ те же уровни: 0.5 → 0.34 → 0.20 → 0.08 → 0.03)
-  function glowAlpha(d) { return 0.5 * (0.7 * Math.exp(-d / 8) + 0.3 * Math.exp(-d / 22)); }
+  
+  // Свечение у кромки: гладкая замена прежним 4 обводкам
+  // DEFAULT (hero): широкое мягкое гало (0.5 → 0.34 → 0.20 → 0.08 → 0.03)
+  function glowAlphaDefault(d) { return 0.5 * (0.7 * Math.exp(-d / 8) + 0.3 * Math.exp(-d / 22)); }
+  
+  // PANEL (cases/contact): короткая чёткая кромка с тонким хвостом (0.4 → 0.15 → 0.05 → 0.02)
+  function glowAlphaPanel(d) { return 0.4 * (0.8 * Math.exp(-d / 2.5) + 0.2 * Math.exp(-d / 18)); }
 
   // alpha — RGBA-данные растеризованной фигуры (cw×ch). Возвращает Float32Array с рамкой нулей (W=cw+2).
   function chamferDT(rgba, cw, ch) {
@@ -654,7 +677,7 @@
   }
 
   // Возвращает массив data-URL: [маска слоя 1, ..., маска слоя N, маска свечения] либо null
-  function buildMaskUrls(outer, w, h) {
+  function buildMaskUrls(outer, w, h, variant, isLight) {
     if (typeof Path2D === 'undefined' || w < 2 || h < 2) return null;
     var S = Math.min(0.6, Math.max(0.15, Math.sqrt(MASK_MAX_PX / (w * h))));
     var cw = Math.max(4, Math.round(w * S)), ch = Math.max(4, Math.round(h * S));
@@ -667,15 +690,26 @@
     ctx.setTransform(cw / w, 0, 0, ch / h, 0, 0);
     ctx.fillStyle = '#000';
     ctx.fill(new Path2D(outer));
-    var cov = ctx.getImageData(0, 0, cw, ch).data;        // покрытие фигурой (alpha) — для сглаженного внешнего края
+    var cov = ctx.getImageData(0, 0, cw, ch).data;
     var dt = chamferDT(cov, cw, ch);
 
-    var maxZone = 110;                                   // дальше свечение и блюр = 0
+    var maxZone = 110;
     var n = Math.ceil(3 * maxZone / cssPerPx) + 8;
-    var profiles = BLUR_LAYERS.map(function (layer) {
+    
+    // Выбор профилей в зависимости от варианта и темы
+    var layers, glowFn;
+    if (variant === 'panel') {
+      layers = isLight ? BLUR_LAYERS_PANEL_LIGHT : BLUR_LAYERS_PANEL_DARK;
+      glowFn = glowAlphaPanel;
+    } else {
+      layers = BLUR_LAYERS_DEFAULT;
+      glowFn = glowAlphaDefault;
+    }
+    
+    var profiles = layers.map(function (layer) {
       return function (d) { return blurAlpha(d, layer); };
     });
-    profiles.push(glowAlpha);
+    profiles.push(glowFn);
     var luts = profiles.map(function (p) { return makeLut(p, cssPerPx, n); });
 
     var W = cw + 2, urls = [];
@@ -704,21 +738,44 @@
     el.style.maskImage = v;
   }
 
-  function applyMasks(stack, outer, w, h) {
-    var urls = buildMaskUrls(outer, w, h);
-    stack.maskKey = outer;
+  function applyMasks(stack, outer, w, h, variant, isLight) {
+    var urls = buildMaskUrls(outer, w, h, variant, isLight);
+    stack.maskKey = outer + '|' + (variant || '') + '|' + (isLight ? 'L' : 'D');
     if (!urls) return;
-    for (var i = 0; i < stack.rings.length; i++) setMask(stack.rings[i], urls[i]);
+    
+    // Выбор слоёв для применения
+    var layers = (variant === 'panel') 
+      ? (isLight ? BLUR_LAYERS_PANEL_LIGHT : BLUR_LAYERS_PANEL_DARK)
+      : BLUR_LAYERS_DEFAULT;
+    
+    for (var i = 0; i < stack.rings.length; i++) {
+      var ring = stack.rings[i];
+      setMask(ring, urls[i]);
+      
+      // Применяем backdrop-filter с saturate/contrast для panel в тёмной теме
+      var layer = layers[i];
+      var filters = ['blur(' + layer.blur + 'px)'];
+      if (variant === 'panel' && !isLight && layer.saturate) {
+        filters.push('saturate(' + layer.saturate + ')');
+      }
+      if (variant === 'panel' && !isLight && layer.contrast) {
+        filters.push('contrast(' + layer.contrast + ')');
+      }
+      var filterStr = filters.join(' ');
+      ring.style.backdropFilter = filterStr;
+      ring.style.webkitBackdropFilter = filterStr;
+    }
+    
     setMask(stack.glow, urls[urls.length - 1]);
     stack.hasMasks = true;
   }
 
-  function scheduleMasks(stack, outer, w, h) {
-    if (stack.maskKey === outer) return;
+  function scheduleMasks(stack, outer, w, h, variant, isLight) {
+    var newKey = outer + '|' + (variant || '') + '|' + (isLight ? 'L' : 'D');
+    if (stack.maskKey === newKey) return;
     clearTimeout(stack.maskTimer);
-    if (!stack.hasMasks) { applyMasks(stack, outer, w, h); return; }   // первый раз — сразу, без вспышки
-    // при анимации размера: пока старые маски растягиваются (mask-size:100% 100%), новые считаем с задержкой
-    stack.maskTimer = setTimeout(function () { applyMasks(stack, outer, w, h); }, MASK_DEBOUNCE);
+    if (!stack.hasMasks) { applyMasks(stack, outer, w, h, variant, isLight); return; }
+    stack.maskTimer = setTimeout(function () { applyMasks(stack, outer, w, h, variant, isLight); }, MASK_DEBOUNCE);
   }
 
   /* ══════════════════════════════════════════════════════════════
@@ -729,16 +786,15 @@
     var el = document.createElement('div');
     el.className = 'pblur';
 
-    // Слои блюра: у каждого свой backdrop-filter и своя мягкая маска (расстояние до края)
-    var rings = BLUR_LAYERS.map(function (layer) {
+    // Создаём максимальное количество колец (для любого варианта)
+    var maxRings = Math.max(BLUR_LAYERS_DEFAULT.length, BLUR_LAYERS_PANEL_DARK.length, BLUR_LAYERS_PANEL_LIGHT.length);
+    var rings = [];
+    for (var i = 0; i < maxRings; i++) {
       var ring = document.createElement('div');
       ring.className = 'pblur__ring';
-      var f = 'blur(' + layer.blur + 'px)';
-      ring.style.webkitBackdropFilter = f;
-      ring.style.backdropFilter = f;
       el.appendChild(ring);
-      return ring;
-    });
+      rings.push(ring);
+    }
 
     var tint = document.createElement('div');
     tint.className = 'pblur__tint';
@@ -753,6 +809,8 @@
 
   function updateStack(stack, geom) {
     var el = stack.el;
+    var variant = geom.variant || null;
+    var isLight = document.body.classList.contains('theme-light');
 
     el.style.left = geom.x + 'px';
     el.style.top = geom.y + 'px';
@@ -762,21 +820,33 @@
 
     var isPill = Math.min(geom.w, geom.h) < PILL_THRESHOLD;
     el.classList.toggle('pblur--flat', isPill);
+    el.classList.toggle('pblur--panel', variant === 'panel');
+    
+    // Для panel-варианта добавляем border-radius на кольца для чёткого внешнего края
+    if (variant === 'panel' && !isPill) {
+      var borderRadius = geom.squircle ? geom.r + 'px' : geom.r + 'px';
+      var cornerShape = geom.squircle ? 'squircle' : '';
+      for (var i = 0; i < stack.rings.length; i++) {
+        stack.rings[i].style.borderRadius = borderRadius;
+        if (cornerShape) stack.rings[i].style.cornerShape = cornerShape;
+      }
+    } else {
+      for (var i = 0; i < stack.rings.length; i++) {
+        stack.rings[i].style.borderRadius = '';
+        stack.rings[i].style.cornerShape = '';
+      }
+    }
 
     var outer;
     if (geom.merge) {
-      outer = mergePath(geom.panel, geom.tab);          // панель + таб одним контуром
+      outer = mergePath(geom.panel, geom.tab);
     } else if (geom.squircle) {
       outer = squirclePath(0, 0, geom.w, geom.h, geom.r);
     } else {
       outer = rectPath(0, 0, geom.w, geom.h, geom.r);
     }
 
-    // Внешний край (clip-path на потомках, а не на .pblur:
-    // предок с clip-path стал бы backdrop root и сузил бы то, что размывается)
-    // На слоях с backdrop-filter clip-path НЕ ставим: в Chrome, если у такого элемента одновременно есть
-    // clip-path и mask-image, маска к размытию не применяется (блюр заливал всю карточку).
-    // Внешний контур вшит в их маску; clip-path нужен только тонировке и свечению.
+    // Внешний край (clip-path на потомках, а не на .pblur)
     var clip = "path('" + outer + "')";
     var layers = [stack.tint, stack.glow];
     for (var i = 0; i < layers.length; i++) {
@@ -784,7 +854,7 @@
       layers[i].style.webkitClipPath = clip;
     }
 
-    scheduleMasks(stack, outer, geom.w, geom.h);
+    scheduleMasks(stack, outer, geom.w, geom.h, variant, isLight);
   }
 
 
