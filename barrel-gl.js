@@ -156,7 +156,10 @@
   var k = kFromUrl !== null ? kFromUrl : DEFAULT_K;
 
   var enabled = true;
-  var animationProgress = 1; // 0..1, для плавного включения через setProgress
+  // Начальный progress = 0 если на странице есть активный loader
+  var loaderEl = document.getElementById('loader');
+  var hasActiveLoader = loaderEl && !loaderEl.classList.contains('is-hidden');
+  var animationProgress = hasActiveLoader ? 0 : 1; // 0..1, для плавного включения через setProgress
   var dirty = true;          // флаг перерисовки
 
   var stage, root, contentWrap, fixedLayer, spacer;
@@ -950,6 +953,29 @@
       // Слушаем события рендера от эффектов
       window.addEventListener('orbit:rendered', function () { dirty = true; });
       window.addEventListener('sdcards:rendered', function () { dirty = true; });
+
+      // Страховка: если loader не доходит до setProgress, включаем barrel
+      if (hasActiveLoader) {
+        // Подписка на loaderDone
+        document.addEventListener('loaderDone', function () {
+          if (animationProgress === 0) {
+            animationProgress = 1;
+            dirty = true;
+            console.log('[barrel-gl] Включён через loaderDone (страховка)');
+          }
+        });
+
+        // Таймаут ~10с после window.load
+        window.addEventListener('load', function () {
+          setTimeout(function () {
+            if (animationProgress === 0) {
+              animationProgress = 1;
+              dirty = true;
+              console.log('[barrel-gl] Включён через таймаут 10с (страховка)');
+            }
+          }, 10000);
+        });
+      }
 
       console.log('[barrel-gl] Initialized. Use EdelBarrel.info() for stats.');
     } catch (err) {

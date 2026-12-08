@@ -129,8 +129,6 @@ window.__HERO_SPEED = 1; // скорость hero-лотти; лоадер пл�
     if (dismissed) return;
     dismissed = true;
 
-    if (window.EdelBarrel) window.EdelBarrel.setProgress(0.001);
-
     setTimeout(run, 150);
 
     function run() {
@@ -159,7 +157,8 @@ window.__HERO_SPEED = 1; // скорость hero-лотти; лоадер пл�
         loaderLottie.style.transform = 'scale(' + (1 + e * (LARGE / SMALL - 1)) + ')';
         loaderLottie.style.filter = loaderFilter(e);
         loaderEl.style.setProperty('--bg-a', String(1 - e));
-        if (window.EdelBarrel) window.EdelBarrel.setProgress(Math.max(e, 0.001));
+        // Плавно включаем barrel от 0 до 1
+        if (window.EdelBarrel) window.EdelBarrel.setProgress(e);
         var ph = phaseAt(t) % total;
         loaderAnim.goToAndStop(ph, true);
         if (t < 1) { requestAnimationFrame(frame); return; }
@@ -167,6 +166,8 @@ window.__HERO_SPEED = 1; // скорость hero-лотти; лоадер пл�
         if (hero) hero.goToAndPlay(ph, true);
         if (heroLottie) { heroLottie.style.transition = 'none'; heroLottie.style.opacity = ''; }
         loaderEl.style.visibility = 'hidden';
+        // Финальный setProgress(1) в конце
+        if (window.EdelBarrel) window.EdelBarrel.setProgress(1);
         document.dispatchEvent(new CustomEvent('loaderDone'));
         setTimeout(function () {
           loaderEl.classList.add('is-hidden');
@@ -765,12 +766,16 @@ window.addEventListener('DOMContentLoaded', () => {
   const pick = () => CHARS[(Math.random() * CHARS.length) | 0];
   const rows = () => cachedRows;
 
-  function makeCol(x) {
+  function makeCol(x, index) {
     const r = rows();
+    const baseLength = 6 + (Math.random() * Math.max(1, r / 2) | 0);
+    // Каждая вторая колонка на 20% короче — эффект "заборчика"
+    const lengthMod = (index % 2 === 1) ? 0.80 : 1.0;
     return {
       x,
+      index,  // сохраняем индекс для сброса
       head:   -(Math.random() * r | 0),
-      length: 6 + (Math.random() * Math.max(1, r / 2) | 0),
+      length: Math.max(3, Math.round(baseLength * lengthMod)),
       speed:  Math.random() < 0.75 ? 1 : 2,  // 75% = speed 1, 25% = speed 2
       chars:  Array.from({ length: r + 4 }, pick),
       tick:   0,
@@ -806,7 +811,7 @@ window.addEventListener('DOMContentLoaded', () => {
       cols  = Math.ceil(w / COL_GAP);
       const totalWidth = (cols - 1) * COL_GAP;
       const offset = (w - totalWidth) / 2;
-      drops = Array.from({ length: cols }, (_, i) => makeCol(offset + i * COL_GAP));
+      drops = Array.from({ length: cols }, (_, i) => makeCol(offset + i * COL_GAP, i));
     } else if (heightChanged) {
       // Только высота — подгоняем rows и дорастим chars
       const oldRows = cachedRows;
@@ -840,7 +845,10 @@ window.addEventListener('DOMContentLoaded', () => {
     // Сброс колонки
     if (d.head - d.length > cachedRows) {
       d.head   = -(Math.random() * cachedRows / 2 | 0);
-      d.length = 6 + (Math.random() * Math.max(1, cachedRows / 2) | 0);
+      const baseLength = 6 + (Math.random() * Math.max(1, cachedRows / 2) | 0);
+      // Каждая вторая колонка на 20% короче — эффект "заборчика"
+      const lengthMod = (d.index % 2 === 1) ? 0.80 : 1.0;
+      d.length = Math.max(3, Math.round(baseLength * lengthMod));
       d.speed  = Math.random() < 0.75 ? 1 : 2;
       d.chars  = Array.from({ length: cachedRows + 4 }, pick);
     }
