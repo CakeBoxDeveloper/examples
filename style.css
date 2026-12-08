@@ -15,6 +15,9 @@
    VARIABLES
 ═══════════════════════ */
 :root {
+  /* Hero content shift */
+  --hero-content-shift: 36px; /* Сдвиг контента hero вниз (увеличено с 24px) */
+  
   /* Colors */
   --bg:          #0a0a0a;
   --bg-alt:      #0c1a0e;
@@ -393,7 +396,9 @@ body.theme-light .hero__chat {
 .hero__chat-body {
   flex: 1; display: flex; flex-direction: column;
   align-items: center; justify-content: center;
-  gap: 10px; padding: 24px 20px 56px; min-height: 0; text-align: center;
+  gap: 10px; 
+  padding: calc(24px + var(--hero-content-shift, 0px)) 20px calc(56px - var(--hero-content-shift, 0px)); 
+  min-height: 0; text-align: center;
   position: relative;
 }
 /* Скрываем градиент футера (временно) */
@@ -416,8 +421,8 @@ body.theme-light .hero__chat {
   margin-bottom: -8px;
   position: relative;
   z-index: 10;
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(3px); /* Уменьшено с 6px */
+  -webkit-backdrop-filter: blur(3px);
 }
 /* Тёмная тема: зелёный */
 body:not(.theme-light) .hero__reasoning-badge {
@@ -500,7 +505,7 @@ body.theme-light .hero__chat-icon {
   /* Подложка по ширине контента, но минимум как у тегов */
   margin: 0 !important;
   padding: 12px 14px !important;
-  border: 2px solid currentColor !important; /* Толщина 2px */
+  border: 1px solid currentColor !important; /* Рамка вдвое тоньше */
   border-radius: 10px !important;
   background: var(--chat-input-bg) !important;
   font-size: 0.75rem !important;
@@ -512,16 +517,16 @@ body.theme-light .hero__chat-icon {
   width: fit-content !important;
   min-width: 320px !important;
   box-sizing: border-box !important;
-  backdrop-filter: blur(6px) !important; /* Уменьшено с 12px */
-  -webkit-backdrop-filter: blur(6px) !important;
+  backdrop-filter: blur(3px) !important; /* Уменьшено с 6px */
+  -webkit-backdrop-filter: blur(3px) !important;
 }
 
 /* Domain с кастомным шрифтом */
 .hero__domain {
   font-family: 'GrphcsBold', system-ui, -apple-system, sans-serif !important;
-  font-size: 2rem !important; /* Значительно увеличено */
+  font-size: 2.3rem !important; /* +15% от 2rem */
   font-weight: bold !important;
-  letter-spacing: 0.2em !important;
+  letter-spacing: 0.23em !important; /* +15% от 0.2em */
   text-align: center !important;
   transform: scale(1) !important; /* Форсируем перерендер */
 }
@@ -553,8 +558,8 @@ body.theme-light .hero__chat-greeting p {
   color: var(--chat-muted); font-size: 0.68rem; font-weight: 500;
   cursor: default; white-space: nowrap; flex-shrink: 0;
   transition: border-color 0.18s, color 0.18s;
-  backdrop-filter: blur(6px); /* Уменьшено с 12px */
-  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(3px); /* Уменьшено с 6px */
+  -webkit-backdrop-filter: blur(3px);
 }
 .hero__chat-tag:hover { border-color: var(--accent); color: var(--text); }
 .hero__chat-tag svg { flex-shrink: 0; opacity: 0.6; transition: opacity 0.18s; }
@@ -1910,6 +1915,7 @@ body.theme-light .case-item {
   :root {
     --block-w: calc(100vw - 32px);
     --hs: 0.95; /* Масштаб hero-блока */
+    --hero-content-shift: calc(36px * var(--hs)); /* Масштабируем сдвиг на мобилках (34.2px) */
     --r-panel: 22px; /* Радиус панелей на мобильных */
     --m-panel-h: calc(100svh - 160px); /* Высота блоков кейсов/заявок */
     --m-panel-radius: 32px; /* Скругление блоков кейсов/заявок */
