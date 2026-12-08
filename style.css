@@ -2149,9 +2149,10 @@ body.theme-light .case-item {
   /* Теги — одна строка, скролл, шрифт мельче */
   .hero__chat-tags {
     flex-wrap: nowrap;
-    justify-content: space-between;
+    justify-content: flex-start; /* Изменено с space-between */
     gap: calc(4px * var(--hs));
-    overflow: visible;
+    overflow-x: auto; /* Изменено с visible для скролла если не влезают */
+    overflow-y: visible;
     scrollbar-width: none;
     padding-bottom: calc(2px * var(--hs));
     padding-inline: calc(8px * var(--hs));
@@ -2160,7 +2161,7 @@ body.theme-light .case-item {
     display: none;
   }
   .hero__chat-tag {
-    flex: 1 1 auto;
+    flex: 0 0 auto; /* Изменено с flex: 1 1 auto — теги по своей ширине */
     justify-content: center;
     min-width: 0;
     font-size: calc(0.6rem * var(--hs));
@@ -2171,6 +2172,12 @@ body.theme-light .case-item {
   .hero__chat-tag svg {
     width: calc(11px * var(--hs));
     height: calc(11px * var(--hs));
+  }
+  
+  /* Адрес сайта: уменьшаем min-width на мобилках */
+  .hero__chat-greeting p {
+    min-width: 0 !important; /* Убираем фиксированный min-width 320px */
+    max-width: 100% !important;
   }
   
   /* Строка «Анализ бандла...» */
