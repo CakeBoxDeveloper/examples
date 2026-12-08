@@ -554,29 +554,26 @@ body.theme-light .hero__chat-greeting p {
 .hero__chat-tag {
   display: flex; align-items: center; gap: 5px;
   padding: 6px 9px; border-radius: 8px;
-  border: 1px solid var(--chat-border); background: var(--chat-input-bg);
+  border: 1px solid currentColor; /* Обводка как у адреса */
+  background: var(--chat-input-bg);
   color: var(--chat-muted); font-size: 0.68rem; font-weight: 500;
   cursor: default; white-space: nowrap; flex-shrink: 0;
-  transition: border-color 0.18s, color 0.18s;
   backdrop-filter: blur(3px); /* Уменьшено с 6px */
   -webkit-backdrop-filter: blur(3px);
 }
-.hero__chat-tag:hover { border-color: var(--accent); color: var(--text); }
-.hero__chat-tag svg { flex-shrink: 0; opacity: 0.6; transition: opacity 0.18s; }
-.hero__chat-tag:hover svg { opacity: 1; }
+.hero__chat-tag svg { flex-shrink: 0; opacity: 0.6; }
 /* Тёмная тема: зелёный текст на полупрозрачной подложке */
 body:not(.theme-light) .hero__chat-tag {
   background: rgba(77, 175, 106, 0.08);
-  border-color: rgba(77, 175, 106, 0.2);
+  border-color: rgba(184, 224, 196, 0.4); /* Как у адреса */
   color: #a8d8b8;
 }
 /* Светлая тема: видимая обводка + backdrop */
 body.theme-light .hero__chat-tag {
   background: rgba(255, 255, 255, 0.55);
-  border-color: rgba(0, 0, 0, 0.12);
+  border-color: rgba(74, 80, 96, 0.4); /* Как у адреса */
   color: #4a5060;
 }
-body.theme-light .hero__chat-tag:hover { border-color: #555; color: #333; }
 
 /* Chat footer */
 .hero__chat-footer {
