@@ -14,11 +14,36 @@
 (function() {
   'use strict';
   
+  // ═══════════════════════════════════════════════════════════════
+  // GLASS TUNING — единая точка настройки для всех стеклянных блоков
+  // ═══════════════════════════════════════════════════════════════
+  const GLASS_TUNE = {
+    dark: {
+      tint: [0.045, 0.150, 0.085],  // Зеленоватый, затемняющий
+      tintA: 0.34,                    // Увеличено с 0.30
+      grain: 0.012                    // Статичное зерно для дизеринга
+    },
+    light: {
+      tint: [0.72, 0.74, 0.78],      // Более серый (было 0.80, 0.82, 0.85)
+      tintA: 0.32,                    // Увеличено с 0.24 для заметности
+      grain: 0.010                    // Чуть меньше зерна на светлом
+    },
+    frost: {
+      hero: { desktop: 1.5, mobile: 2.0 },        // px, уменьшено вдвое (было 3.0/4.0)
+      casesContact: { desktop: 1.0, mobile: 1.5 } // px, уменьшено вдвое (было 2.0/3.0)
+    }
+  };
+  
   // URL-флаги для A/B тестирования (только ≤860px)
   const params = new URLSearchParams(location.search);
   const FORCE_LITE = params.has('glite') ? params.get('glite') === '1' : null;
   const FORCE_DPR = params.has('gdpr') ? parseFloat(params.get('gdpr')) : null;
   const FORCE_3D = params.has('g3d') ? params.get('g3d') === '1' : null;
+  
+  // URL-флаги для подбора параметров на устройстве
+  const TUNE_TINT = params.has('gtint') ? parseFloat(params.get('gtint')) : null;
+  const TUNE_FROST = params.has('gfrost') ? parseFloat(params.get('gfrost')) : null;
+  const TUNE_GRAIN = params.has('ggrain') ? parseFloat(params.get('ggrain')) : null;
   
   const __registry = [];
   const MAX_CONTEXTS = 5; // Поднято с 2 до 5 (hero + cases + contact + 2 запаса)
@@ -38,6 +63,15 @@
     
     const isMobile = window.innerWidth <= 860;
     const useLite = isMobile && (FORCE_LITE === null ? true : FORCE_LITE);
+    
+    // Логируем URL-флаги если они активны
+    if (TUNE_TINT !== null || TUNE_FROST !== null || TUNE_GRAIN !== null) {
+      console.log('[glass] URL tuning:', { 
+        gtint: TUNE_TINT, 
+        gfrost: TUNE_FROST, 
+        ggrain: TUNE_GRAIN 
+      });
+    }
     
     console.log('[glass] createGlassLayer', { section: section.className, isMobile, useLite });
     
@@ -66,7 +100,15 @@ uniform vec2 uSize, uOff, uHero, uOrigin, uCanvas;
 uniform vec4 uA, uB;
 uniform float uDpr, uRadius, uTintA, uRim, uN, uK;
 uniform float uRA, uRB, uMerge, uKs, uKB;
+uniform float uFrost, uGrain; // Frost-blur и grain для дизеринга
 uniform vec3 uTint, uRimCol;
+
+// Hash для статичного зерна (без анимации по времени)
+float hash(vec2 p){
+  p = fract(p * vec2(123.34, 456.21));
+  p += dot(p, p + 45.32);
+  return fract(p.x * p.y);
+}
 
 float sdBox(vec2 p, vec2 h, float r){
   vec2 q = abs(p) - h + r;
@@ -168,7 +210,10 @@ void main(){
   
   float bk = 1.0 - smoothstep(0.0, min(BZONE, lim), D);
   float low = smoothstep(uSize.y * 0.6, uSize.y, q.y);
-  float rad = BMAX * bk * bk + 8.0 * low * low;
+  
+  // FROST: базовый блюр по всему стеклу (масштабируется для малых фигур)
+  float FROST_k = uFrost * mix(0.5, 1.0, clamp(uKl, 0.0, 1.0));
+  float rad = FROST_k + BMAX * bk * bk + 8.0 * low * low;
   
   vec2 oG = off(n, IOR, THICK);
   vec2 oR = oG + off(nD, IOR - DISP, DTHICK) - off(nD, IOR, DTHICK);
@@ -189,7 +234,7 @@ void main(){
       vec3 wt = clamp(vec3(1.0 - 2.0 * tt, 1.0 - abs(2.0 * tt - 1.0), 2.0 * tt - 1.0), 0.0, 1.0);
       vec2 ofs = mix(oR, oB, tt);
       
-      // Jitter для мягкости кромки
+      // Jitter для мягкости кромки + frost дизеринг
       float a = gRot + float(i) * 2.39996;
       vec2 jitter = vec2(cos(a), sin(a)) * rad * 0.5;
       
@@ -206,6 +251,9 @@ void main(){
   
   col = mix(col, uTint, uTintA);
   col += (spec + 0.12 * line) * uRim * uRimCol;
+  
+  // Grain для дизеринга (до premultiplied alpha)
+  col += (hash(gl_FragCoord.xy) - 0.5) * uGrain;
   
   float a = clamp(0.5 + depth * uDpr, 0.0, 1.0);
   gl_FragColor = vec4(col * a, a);
@@ -303,7 +351,10 @@ void main(){
   
   float bk = 1.0 - smoothstep(0.0, min(BZONE, lim), D);
   float low = smoothstep(uSize.y * 0.6, uSize.y, q.y);
-  float rad = BMAX * bk * bk + 8.0 * low * low;
+  
+  // FROST: базовый блюр по всему стеклу (масштабируется для малых фигур)
+  float FROST_k = uFrost * mix(0.5, 1.0, clamp(uKl, 0.0, 1.0));
+  float rad = FROST_k + BMAX * bk * bk + 8.0 * low * low;
   
   vec2 oG = off(n, IOR, THICK);
   vec2 oR = oG + off(nD, IOR - DISP, DTHICK) - off(nD, IOR, DTHICK);
@@ -323,6 +374,9 @@ void main(){
   
   col = mix(col, uTint, uTintA);
   col += (spec + 0.12 * line) * uRim * uRimCol;
+  
+  // Grain для дизеринга (до premultiplied alpha)
+  col += (hash(gl_FragCoord.xy) - 0.5) * uGrain;
   
   float a = clamp(0.5 + depth * uDpr, 0.0, 1.0);
   gl_FragColor = vec4(col * a, a);
@@ -374,7 +428,7 @@ void main(){
     
     // Uniforms
     const u = {};
-    ['uTex','uSize','uOff','uHero','uOrigin','uCanvas','uDpr','uRadius','uTint','uTintA','uRim','uRimCol','uN','uK','uA','uB','uRA','uRB','uMerge','uKs','uKB'].forEach(k => {
+    ['uTex','uSize','uOff','uHero','uOrigin','uCanvas','uDpr','uRadius','uTint','uTintA','uRim','uRimCol','uN','uK','uA','uB','uRA','uRB','uMerge','uKs','uKB','uFrost','uGrain'].forEach(k => {
       u[k] = gl.getUniformLocation(prog, k);
     });
     
@@ -434,8 +488,23 @@ void main(){
       gl.uniform1f(u.uN, SQ ? 4.0 : 2.0);
       
       const light = isLight();
-      gl.uniform3f(u.uTint, light ? 0.95 : 0.02, light ? 0.96 : 0.06, light ? 0.98 : 0.04);
-      gl.uniform1f(u.uTintA, light ? 0.22 : 0.30);
+      
+      // Применяем GLASS_TUNE с поддержкой URL-флагов
+      const tune = light ? GLASS_TUNE.light : GLASS_TUNE.dark;
+      const tint = tune.tint;
+      const tintA = TUNE_TINT !== null ? TUNE_TINT : tune.tintA;
+      const grain = TUNE_GRAIN !== null ? TUNE_GRAIN : tune.grain;
+      
+      // Определяем frost: hero или casesContact (нужно передать извне через опции)
+      const isHero = section.id === 'hero' || section.classList.contains('hero');
+      const frostBase = isHero ? GLASS_TUNE.frost.hero : GLASS_TUNE.frost.casesContact;
+      const frost = TUNE_FROST !== null ? TUNE_FROST : (isMobile ? frostBase.mobile : frostBase.desktop);
+      
+      gl.uniform3f(u.uTint, tint[0], tint[1], tint[2]);
+      gl.uniform1f(u.uTintA, tintA);
+      gl.uniform1f(u.uFrost, frost);
+      gl.uniform1f(u.uGrain, grain);
+      
       gl.uniform1f(u.uRim, light ? 0.135 : 0.09);
       gl.uniform3f(u.uRimCol, light ? 1.0 : 0.45, 1.0, light ? 1.0 : 0.62);
       
