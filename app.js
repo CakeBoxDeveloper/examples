@@ -691,19 +691,15 @@ window.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // Плавная смена темы 800 мс ease-in-out (стили ::view-transition — в style.css).
-  // View Transitions API кроссфейдит ВСЁ, включая canvas/WebGL; без него — fallback
-  // на CSS-transition цветов (класс theme-fade).
+  // Смена темы: облегчённый transition без View Transitions API
+  // Плавно меняем только цвета, НЕ filter. Canvas/Lottie исключены.
   var fadeTimer = 0;
   function switchAnimated(mutate) {
     var de = document.documentElement;
-    if (typeof document.startViewTransition === 'function') {
-      try { document.startViewTransition(mutate); return; } catch (e) { /* fallback ниже */ }
-    }
     de.classList.add('theme-fade');
     mutate();
     clearTimeout(fadeTimer);
-    fadeTimer = setTimeout(function () { de.classList.remove('theme-fade'); }, 850);
+    fadeTimer = setTimeout(function () { de.classList.remove('theme-fade'); }, 320);
   }
 
   function apply(theme, animate) {
@@ -1525,8 +1521,9 @@ window.addEventListener('DOMContentLoaded', () => {
 /* ═══════════════════════════════════════
    ЦВЕТОВЫЕ ФИЛЬТРЫ
    • жёлтый — когда пропал интернет
-   • красный HUD-удар — по клику на селектор модели
-   Стили: .fx / .fx-offline / .fx-hit в style.css
+   • красный HUD-удар — по клику на селектор модели (короткая вспышка)
+   • красный режим — переключатель кнопки микрофона (постоянный)
+   Стили: .fx / .fx-offline / .fx-hit / .fx-red в style.css
 ═══════════════════════════════════════ */
 (function () {
   function mk(cls) {
@@ -1538,8 +1535,9 @@ window.addEventListener('DOMContentLoaded', () => {
   }
   var off = mk('fx-offline');
   var hit = mk('fx-hit');
+  var red = mk('fx-red');
 
-  // null = по navigator.onLine, true/false = принудительно (для отладки)
+  // ═══ Offline (жёлтый) ═══
   var forced = null;
   function syncNet() {
     var isOff = forced === null ? navigator.onLine === false : forced;
@@ -1549,19 +1547,49 @@ window.addEventListener('DOMContentLoaded', () => {
   window.addEventListener('online', syncNet);
   syncNet();
 
+  // ═══ HUD hit (короткая красная вспышка) ═══
   function fireHit() {
     hit.classList.remove('is-active');
-    void hit.offsetWidth;                 // рестарт анимации при повторном клике
+    void hit.offsetWidth;
     hit.classList.add('is-active');
   }
   hit.addEventListener('animationend', function () { hit.classList.remove('is-active'); });
 
-  var selector = document.querySelector('.hero__chat-toolbar-right');
-  if (selector) selector.addEventListener('click', fireHit);
+  // ═══ Red mode (постоянный красный, кнопка микрофона) ═══
+  var redOn = false;
+  function toggleRed(state) {
+    redOn = state === undefined ? !redOn : !!state;
+    red.classList.toggle('is-on', redOn);
+    var micBtn = document.querySelector('.hero__chat-icon-btn[aria-label="Голос"]');
+    if (micBtn) {
+      micBtn.setAttribute('aria-pressed', redOn ? 'true' : 'false');
+      micBtn.classList.toggle('is-red-active', redOn);
+    }
+  }
 
-  // Консоль: siteFX.hit() · siteFX.offline(true|false|null)
+  // ═══ Click handlers ═══
+  var toolbarRight = document.querySelector('.hero__chat-toolbar-right');
+  if (toolbarRight) {
+    toolbarRight.addEventListener('click', function (e) {
+      var micBtn = e.target.closest('.hero__chat-icon-btn[aria-label="Голос"]');
+      if (micBtn) {
+        e.stopPropagation();
+        toggleRed();
+        return;
+      }
+      
+      // Остальные кнопки в toolbar-right → hit
+      var anyBtn = e.target.closest('.hero__chat-icon-btn, .hero__chat-model-name, .hero__chat-quality, .hero__chat-sep');
+      if (anyBtn) {
+        fireHit();
+      }
+    });
+  }
+
+  // ═══ Public API ═══
   window.siteFX = {
     hit: fireHit,
-    offline: function (v) { forced = (v === undefined ? null : v); syncNet(); }
+    offline: function (v) { forced = (v === undefined ? null : v); syncNet(); },
+    red: toggleRed
   };
 })();

@@ -498,13 +498,22 @@ body.theme-light .hero__chat-icon {
   filter: brightness(0) invert(20%) sepia(0%) saturate(0%);
 }
 
+/* Grid-обёртка для синхронизации ширины адреса и тегов */
+.hero__chat-id {
+  display: grid;
+  justify-content: center;
+  width: fit-content;
+  max-width: 100%;
+  gap: 5px;
+}
+
 .hero__chat-greeting {
-  /* Контейнер-контейнер для container queries */
+  /* Контейнер для container queries */
   width: 100% !important;
   max-width: none !important;
   display: flex !important;
   justify-content: center !important;
-  padding: 0 !important; /* Без padding, чтобы совпадать с тегами */
+  padding: 0 !important;
   background: transparent !important;
   border: none !important;
   box-sizing: border-box !important;
@@ -513,9 +522,9 @@ body.theme-light .hero__chat-icon {
 }
 
 .hero__chat-greeting p { 
-  /* Плашка на всю ширину контентной области (как ряд тегов) */
-  margin: 0 calc(8px * var(--hs, 1)) !important; /* Добавлен боковой отступ как у тегов */
-  padding: 12px 14px !important;
+  /* Плашка компактнее */
+  margin: 0 !important;
+  padding: 8px 12px !important; /* Было 12px 14px */
   border: 1px solid currentColor !important;
   border-radius: 10px !important;
   background: var(--chat-input-bg) !important;
@@ -524,7 +533,7 @@ body.theme-light .hero__chat-icon {
   display: flex !important;
   justify-content: center !important;
   align-items: center !important;
-  width: calc(100% - calc(8px * var(--hs, 1)) * 2) !important; /* Вычитаем боковые отступы */
+  width: 100% !important;
   min-width: 0 !important;
   box-sizing: border-box !important;
   backdrop-filter: blur(3px) !important;
@@ -536,27 +545,27 @@ body.theme-light .hero__chat-icon {
   font-family: 'GrphcsBold', system-ui, -apple-system, sans-serif !important;
   font-weight: bold !important;
   /* 
-    K = 0.044 (ещё -30% от 0.063 = 0.044)
-    Letter-spacing = 0.253em (+10% от 0.23em)
+    K = 0.036 (уменьшено с 0.044)
+    Letter-spacing = 0.34em (увеличено с 0.253em)
     Измерено для шрифта GrphcsBold, текст "EDELWEI.CC"
     При изменении текста или шрифта нужно перемерить K!
   */
-  font-size: calc(0.044 * 100cqi) !important;
-  letter-spacing: 0.253em !important;
+  font-size: calc(0.036 * 100cqi) !important;
+  letter-spacing: 0.34em !important;
   text-align: center !important;
   /* Компенсация хвостового letter-spacing */
-  margin-right: -0.253em !important;
-  padding-right: 0.253em !important;
+  margin-right: -0.34em !important;
+  padding-right: 0.34em !important;
 }
 
 /* Fallback для браузеров без container queries */
 @supports not (width: 1cqi) {
   .hero__domain {
-    font-size: 1.12rem !important; /* Ещё -30%: 1.6 × 0.7 = 1.12rem */
+    font-size: 0.92rem !important; /* 1.12 × (0.036/0.044) = 0.92rem */
   }
   @media (min-width: 861px) {
     .hero__domain {
-      font-size: 1.33rem !important; /* Ещё -30%: 1.9 × 0.7 = 1.33rem */
+      font-size: 1.09rem !important; /* 1.33 × (0.036/0.044) = 1.09rem */
     }
   }
 }
@@ -576,7 +585,7 @@ body.theme-light .hero__chat-greeting p {
 
 /* Tags */
 .hero__chat-tags {
-  display: flex; flex-direction: row; flex-wrap: wrap;
+  display: flex; flex-direction: row; flex-wrap: nowrap;
   gap: 5px; width: 100%; overflow-x: visible;
   scrollbar-width: none; 
   justify-content: center; /* Центрирование тегов */
@@ -761,6 +770,9 @@ body:not(.theme-light) .hero__chat-quality { color: #88aa8e; }
 /* Тёмная тема: зелёный цвет */
 body:not(.theme-light) .hero__chat-icon-btn { color: #88aa8e; }
 body:not(.theme-light) .hero__chat-icon-btn:hover { color: #a8d8b8; }
+/* Активный красный режим (микрофон) */
+.hero__chat-icon-btn.is-red-active { color: #ff4444 !important; }
+body:not(.theme-light) .hero__chat-icon-btn.is-red-active { color: #ff5555 !important; }
 
 /* ═══════════════════════
    CASES SECTION
@@ -3717,29 +3729,23 @@ body.theme-light .contact-folder::before {
 
 
 /* ════════════════════════════════════════════════════════════════
-   ПЕРЕКЛЮЧЕНИЕ ТЕМЫ: 800 мс ease-in-out
+   ПЕРЕКЛЮЧЕНИЕ ТЕМЫ: 300 мс легкий transition только цветов
+   Lottie/canvas/стекло исключены, меняются мгновенно
 ════════════════════════════════════════════════════════════════ */
-::view-transition-group(root) {
-  animation-duration: 800ms;
-  animation-timing-function: ease-in-out;
+html.theme-fade {
+  /* Анимируем только цвета, НЕ filter */
+  --theme-transition: 300ms ease-in-out;
 }
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 800ms;
-  animation-timing-function: ease-in-out;
-}
-/* fallback без View Transitions API: плавим цвета у всех элементов на время смены */
-html.theme-fade *,
-html.theme-fade *::before,
-html.theme-fade *::after {
+html.theme-fade *:not(canvas):not(#heroLottie):not(#heroLottie *):not(.lottie-arrow):not(.lottie-arrow *):not(.hero__chat-icon):not(.hero__chat-icon *):not(.loader):not(.loader *):not(.glass-gl),
+html.theme-fade *:not(canvas):not(#heroLottie):not(#heroLottie *):not(.lottie-arrow):not(.lottie-arrow *):not(.hero__chat-icon):not(.hero__chat-icon *):not(.loader):not(.loader *):not(.glass-gl)::before,
+html.theme-fade *:not(canvas):not(#heroLottie):not(#heroLottie *):not(.lottie-arrow):not(.lottie-arrow *):not(.hero__chat-icon):not(.hero__chat-icon *):not(.loader):not(.loader *):not(.glass-gl)::after {
   transition:
-    background-color 800ms ease-in-out,
-    color 800ms ease-in-out,
-    border-color 800ms ease-in-out,
-    box-shadow 800ms ease-in-out,
-    fill 800ms ease-in-out,
-    stroke 800ms ease-in-out,
-    filter 800ms ease-in-out !important;
+    background-color var(--theme-transition),
+    color var(--theme-transition),
+    border-color var(--theme-transition),
+    box-shadow var(--theme-transition),
+    fill var(--theme-transition),
+    stroke var(--theme-transition) !important;
 }
 
 
@@ -3765,24 +3771,47 @@ html.theme-fade *::after {
 }
 .fx-offline.is-on { opacity: 1; }
 
-/* Красный: зелёный → красный, + виньетка по краям как в шутерах */
+/* Красный HUD-удар: короткая заметная вспышка без виньетки */
 .fx-hit {
   z-index: 99991;
+  transition: opacity 420ms ease-out;
+}
+/* Тёмная тема: hue-rotate зелёный→красный */
+body:not(.theme-light) .fx-hit {
   -webkit-backdrop-filter: hue-rotate(-140deg) saturate(1.9) contrast(1.12);
           backdrop-filter: hue-rotate(-140deg) saturate(1.9) contrast(1.12);
-  background:
-    radial-gradient(ellipse at 50% 50%,
-      rgba(255, 0, 0, 0)    38%,
-      rgba(255, 20, 20, 0.38) 78%,
-      rgba(200, 0, 0, 0.72) 100%);
+}
+/* Светлая тема: sepia + hue-rotate для окраски серого */
+body.theme-light .fx-hit {
+  -webkit-backdrop-filter: sepia(0.9) hue-rotate(-10deg) saturate(2.2);
+          backdrop-filter: sepia(0.9) hue-rotate(-10deg) saturate(2.2);
 }
 .fx-hit.is-active {
-  animation: fx-hit 900ms cubic-bezier(0.16, 0.8, 0.3, 1) both;
+  animation: fx-hit 450ms cubic-bezier(0.22, 0.9, 0.3, 1) both;
 }
 @keyframes fx-hit {
-  0%   { opacity: 0; transform: scale(1.06); }
-  7%   { opacity: 1; transform: scale(1.00); }
-  16%  { opacity: 0.85; }
-  26%  { opacity: 1; }          /* второй «толчок» */
-  100% { opacity: 0; transform: scale(1.00); }
+  0%   { opacity: 0; }
+  10%  { opacity: 1; }
+  100% { opacity: 0; }
 }
+
+/* Красный режим (микрофон): постоянный overlay без виньетки */
+.fx-red {
+  z-index: 99989; /* Ниже offline */
+  transition: opacity 300ms ease-in-out;
+}
+/* Тёмная тема */
+body:not(.theme-light) .fx-red {
+  -webkit-backdrop-filter: hue-rotate(-140deg) saturate(1.8);
+          backdrop-filter: hue-rotate(-140deg) saturate(1.8);
+  background: rgba(255, 0, 0, 0.04);
+}
+/* Светлая тема */
+body.theme-light .fx-red {
+  -webkit-backdrop-filter: sepia(0.8) hue-rotate(-10deg) saturate(2.0);
+          backdrop-filter: sepia(0.8) hue-rotate(-10deg) saturate(2.0);
+  background: rgba(255, 60, 40, 0.06);
+}
+.fx-red.is-on { opacity: 1; }
+/* Скрыть red когда offline активен */
+.fx-offline.is-on ~ .fx-red { opacity: 0 !important; }
