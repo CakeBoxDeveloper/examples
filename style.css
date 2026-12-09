@@ -18,6 +18,15 @@
   /* Hero content shift */
   --hero-content-shift: 36px; /* Сдвиг контента hero вниз (увеличено с 24px) */
   
+  /* Domain font scaling — OLD APPROACH (замена на container query) */
+  /* --domain-fs: 2.3rem;        
+     --domain-ls: 0.23em;        
+     --domain-desktop-boost: 1.2; */
+  
+  /* Hero fit scale (для fit-to-box) */
+  --hero-fit: 1;
+  --hero-scale: 1; /* масштаб всего hero-блока, считает hero_fit.js */
+  
   /* Colors */
   --bg:          #0a0a0a;
   --bg-alt:      #0c1a0e;
@@ -490,45 +499,66 @@ body.theme-light .hero__chat-icon {
 }
 
 .hero__chat-greeting {
-  /* Контейнер на всю ширину для центрирования */
+  /* Контейнер-контейнер для container queries */
   width: 100% !important;
   max-width: none !important;
   display: flex !important;
   justify-content: center !important;
-  padding: 0 !important;
+  padding: 0 !important; /* Без padding, чтобы совпадать с тегами */
   background: transparent !important;
   border: none !important;
   box-sizing: border-box !important;
+  container-type: inline-size !important;
+  container-name: domain-box !important;
 }
 
 .hero__chat-greeting p { 
-  /* Подложка по ширине контента, но минимум как у тегов */
-  margin: 0 !important;
+  /* Плашка на всю ширину контентной области (как ряд тегов) */
+  margin: 0 calc(8px * var(--hs, 1)) !important; /* Добавлен боковой отступ как у тегов */
   padding: 12px 14px !important;
-  border: 1px solid currentColor !important; /* Рамка вдвое тоньше */
+  border: 1px solid currentColor !important;
   border-radius: 10px !important;
   background: var(--chat-input-bg) !important;
-  font-size: 0.75rem !important;
-  line-height: 1.6 !important;
+  line-height: 1 !important;
   color: var(--chat-text) !important;
   display: flex !important;
   justify-content: center !important;
   align-items: center !important;
-  width: fit-content !important;
-  min-width: 320px !important;
+  width: calc(100% - calc(8px * var(--hs, 1)) * 2) !important; /* Вычитаем боковые отступы */
+  min-width: 0 !important;
   box-sizing: border-box !important;
-  backdrop-filter: blur(3px) !important; /* Уменьшено с 6px */
+  backdrop-filter: blur(3px) !important;
   -webkit-backdrop-filter: blur(3px) !important;
 }
 
-/* Domain с кастомным шрифтом */
+/* Domain с кастомным шрифтом и container query масштабированием */
 .hero__domain {
   font-family: 'GrphcsBold', system-ui, -apple-system, sans-serif !important;
-  font-size: 2.3rem !important; /* +15% от 2rem */
   font-weight: bold !important;
-  letter-spacing: 0.23em !important; /* +15% от 0.2em */
+  /* 
+    K = 0.044 (ещё -30% от 0.063 = 0.044)
+    Letter-spacing = 0.253em (+10% от 0.23em)
+    Измерено для шрифта GrphcsBold, текст "EDELWEI.CC"
+    При изменении текста или шрифта нужно перемерить K!
+  */
+  font-size: calc(0.044 * 100cqi) !important;
+  letter-spacing: 0.253em !important;
   text-align: center !important;
-  transform: scale(1) !important; /* Форсируем перерендер */
+  /* Компенсация хвостового letter-spacing */
+  margin-right: -0.253em !important;
+  padding-right: 0.253em !important;
+}
+
+/* Fallback для браузеров без container queries */
+@supports not (width: 1cqi) {
+  .hero__domain {
+    font-size: 1.12rem !important; /* Ещё -30%: 1.6 × 0.7 = 1.12rem */
+  }
+  @media (min-width: 861px) {
+    .hero__domain {
+      font-size: 1.33rem !important; /* Ещё -30%: 1.9 × 0.7 = 1.33rem */
+    }
+  }
 }
 
 /* Тёмная тема: зелёный текст на полупрозрачной подложке */
@@ -548,7 +578,8 @@ body.theme-light .hero__chat-greeting p {
 .hero__chat-tags {
   display: flex; flex-direction: row; flex-wrap: wrap;
   gap: 5px; width: 100%; overflow-x: visible;
-  scrollbar-width: none; justify-content: center;
+  scrollbar-width: none; 
+  justify-content: center; /* Центрирование тегов */
 }
 .hero__chat-tags::-webkit-scrollbar { display: none; }
 .hero__chat-tag {
@@ -2006,13 +2037,7 @@ body.theme-light .case-item {
     flex-shrink: 0;
   }
   
-  /* На очень низких экранах (640px) минимум 150px */
-  @media (max-height: 640px) {
-    .hero__chat-icon {
-      width: max(150px, min(210px, 60vw)) !important;
-      height: max(150px, min(210px, 60vw)) !important;
-    }
-  }
+  /* [fixed-hero] viewport-зависимое правило удалено: hero теперь масштабируется целиком */
   
   /* Приветствие */
   .hero__greeting {
@@ -2117,21 +2142,7 @@ body.theme-light .case-item {
     white-space: nowrap;
   }
   
-  /* Упрощение toolbar на узких экранах */
-  @media (max-width: 390px) {
-    /* Скрываем "Medium" и разделитель */
-    .hero__chat-quality,
-    .hero__chat-sep:last-of-type {
-      display: none;
-    }
-  }
-  
-  @media (max-width: 350px) {
-    /* Скрываем шеврон */
-    .hero__chat-chevron-btn {
-      display: none;
-    }
-  }
+  /* [fixed-hero] viewport-зависимое правило удалено: hero теперь масштабируется целиком */
   
   /* Строка ввода: одна строка, ellipsis */
   .hero__chat-input {
@@ -2149,7 +2160,7 @@ body.theme-light .case-item {
   /* Теги — одна строка, скролл, шрифт мельче */
   .hero__chat-tags {
     flex-wrap: nowrap;
-    justify-content: flex-start; /* Изменено с space-between */
+    justify-content: center; /* ИСПРАВЛЕНО: центрирование тегов */
     gap: calc(4px * var(--hs));
     overflow-x: auto; /* Изменено с visible для скролла если не влезают */
     overflow-y: visible;
@@ -2683,7 +2694,7 @@ body.theme-light .case-item {
   z-index: 50;
   border: none !important;
   border-radius: 18px !important;
-  padding: 20px 22px;
+  padding: 20px 28px; /* Компактнее */
   background: var(--bg-card);
   display: flex;
   align-items: center;
@@ -2694,58 +2705,64 @@ body.theme-light .case-item {
 #tabletScreen .cases-folder__intro.is-hidden { opacity: 0; pointer-events: none; }
 
 #tabletScreen .intro-content {
-  gap: 6px;
+  gap: 5px; /* Компактнее */
 }
 
 #tabletScreen .intro-text {
-  font-size: clamp(0.92rem, 0.85rem + 0.3vw, 1.02rem);
-  margin: 0 0 10px 0;
-  line-height: 1.55;
+  font-size: clamp(0.82rem, 0.78rem + 0.25vw, 0.9rem); /* Мельче */
+  margin: 0 0 8px 0; /* Меньше отступ */
+  line-height: 1.45; /* Плотнее */
 }
 
 #tabletScreen .think-tree {
-  --tt-pad: 22px;
-  margin: 0 0 12px 0;
+  --tt-pad: 18px;
+  margin: 0 0 10px 0; /* Меньше отступ */
   padding-left: var(--tt-pad);
-  gap: 0;
+  gap: 0px; /* Убрали зазор */
 }
 
 #tabletScreen .think-tree__node {
-  padding: 7px 0;
-  gap: 10px;
+  padding: 6px 0; /* Меньше padding */
+  gap: 8px;
 }
 
 #tabletScreen .think-tree__label {
-  font-size: clamp(1rem, 0.95rem + 0.3vw, 1.1rem);
+  font-size: clamp(0.9rem, 0.86rem + 0.25vw, 0.98rem); /* Мельче */
 }
 
 #tabletScreen .think-tree__desc {
-  font-size: clamp(0.86rem, 0.82rem + 0.25vw, 0.95rem);
-  line-height: 1.5;
+  font-size: clamp(0.76rem, 0.73rem + 0.2vw, 0.84rem); /* Мельче */
+  line-height: 1.4; /* Плотнее */
 }
 
 #tabletScreen .checkpoint {
-  margin-bottom: 10px !important;
+  margin-bottom: 8px !important; /* Меньше отступ */
 }
 
 #tabletScreen .checkpoint__badge {
-  font-size: 0.85rem;
-  padding: 6px 16px;
+  font-size: 0.95rem; /* Компактнее */
+  padding: 6px 16px; /* Меньше padding */
 }
 
 #tabletScreen .checkpoint__badge svg {
-  width: 15px;
-  height: 15px;
+  width: 16px;
+  height: 16px;
 }
 
 #tabletScreen .intro-btn {
-  font-size: 0.95rem;
-  padding: 13px 20px;
+  /* Компактная кнопка по центру */
+  width: fit-content;
+  min-width: 50%;
+  margin: 0 auto;
+  font-size: 0.75rem; /* Мельче */
+  padding: 8px 18px; /* Компактнее */
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
 }
 
 #tabletScreen .intro-btn svg {
-  width: 17px;
-  height: 17px;
+  width: 14px;
+  height: 14px;
 }
 
 .cases-folder__intro {
@@ -3625,4 +3642,147 @@ body.theme-light .contact-folder::before {
     rgba(0, 0, 0, 0.03) 0%,
     transparent 60%
   );
+}
+
+
+/* ════════════════════════════════════════════════════════════════
+   HERO: фиксированный дизайн-размер + равномерное масштабирование
+   Внутри стекла вёрстка всегда одна и та же (без reflow, переносов
+   и обрезок). Под экран подгоняется только --hero-scale (hero_fit.js).
+════════════════════════════════════════════════════════════════ */
+.hero {
+  --hs: 1;                          /* старый множитель больше не нужен */
+  --hero-content-shift: 36px;
+}
+.hero .hero__center {
+  --hero-w: 480px;                  /* дизайн-размер стекла (desktop) */
+  --hero-h: 600px;
+  --hero-reserve-x: 40px;           /* поля по ширине */
+  --hero-reserve-y: 190px;          /* поля по высоте (паддинги hero + кнопка внизу) */
+  position: relative;
+  flex: none;
+  gap: 0;
+  min-width: 0;
+  max-width: none;
+  width:  calc(var(--hero-w) * var(--hero-scale, 1));
+  height: calc(var(--hero-h) * var(--hero-scale, 1));
+}
+.hero .hero__chat-wrap {
+  position: absolute;
+  top: 0; left: 0;
+  display: block;
+  flex: none;
+  min-height: 0;
+  width: var(--hero-w);
+  height: var(--hero-h);
+  transform: scale(var(--hero-scale, 1));
+  transform-origin: 0 0;
+}
+.hero .hero__chat {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-height: none;
+}
+@media (max-width: 860px) {
+  .hero .hero__center {
+    --hero-w: 360px;                /* дизайн-размер стекла (телефон) */
+    --hero-h: 560px;
+    --hero-reserve-x: 32px;
+    --hero-reserve-y: 150px;
+    width:  calc(var(--hero-w) * var(--hero-scale, 1));
+    max-width: none;
+  }
+}
+
+/* Содержимое стекла: ничего не переносится и не сжимается */
+.hero .hero__chat-body { overflow: visible; }
+.hero .hero__chat-body > * { flex-shrink: 0; }
+.hero .hero__reasoning-badge { white-space: nowrap; max-width: 100%; }
+.hero .hero__chat-tags {
+  flex-wrap: nowrap;
+  overflow: visible;
+  gap: 4px;
+  padding-inline: 0;
+}
+.hero .hero__chat-tag { flex: 0 0 auto; white-space: nowrap; }
+.hero .hero__chat-toolbar { flex-wrap: nowrap; }
+.hero .hero__chat-toolbar-right { overflow: visible; flex: 0 0 auto; }
+.hero .hero__chat-model-name,
+.hero .hero__chat-quality,
+.hero .hero__chat-sep { white-space: nowrap; flex-shrink: 0; }
+
+/* Кнопка «модель» — зона клика, по которой запускается HUD-удар */
+.hero .hero__chat-toolbar-right { cursor: pointer; -webkit-user-select: none; user-select: none; }
+
+
+/* ════════════════════════════════════════════════════════════════
+   ПЕРЕКЛЮЧЕНИЕ ТЕМЫ: 800 мс ease-in-out
+════════════════════════════════════════════════════════════════ */
+::view-transition-group(root) {
+  animation-duration: 800ms;
+  animation-timing-function: ease-in-out;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 800ms;
+  animation-timing-function: ease-in-out;
+}
+/* fallback без View Transitions API: плавим цвета у всех элементов на время смены */
+html.theme-fade *,
+html.theme-fade *::before,
+html.theme-fade *::after {
+  transition:
+    background-color 800ms ease-in-out,
+    color 800ms ease-in-out,
+    border-color 800ms ease-in-out,
+    box-shadow 800ms ease-in-out,
+    fill 800ms ease-in-out,
+    stroke 800ms ease-in-out,
+    filter 800ms ease-in-out !important;
+}
+
+
+/* ════════════════════════════════════════════════════════════════
+   ЦВЕТОВЫЕ ФИЛЬТРЫ (hue-rotate поверх всего сайта)
+   .fx-offline — жёлтый, пока нет интернета
+   .fx-hit     — красная HUD-вспышка «получил урон»
+════════════════════════════════════════════════════════════════ */
+.fx {
+  position: fixed;
+  inset: 0;
+  z-index: 99990;
+  pointer-events: none;
+  opacity: 0;
+}
+
+/* Жёлтый: зелёный (≈140°) → жёлтый (≈55°); sepia добавляет жёлтизну серым/светлой теме */
+.fx-offline {
+  -webkit-backdrop-filter: hue-rotate(-85deg) sepia(0.35) saturate(1.5);
+          backdrop-filter: hue-rotate(-85deg) sepia(0.35) saturate(1.5);
+  background: rgba(255, 196, 0, 0.07);
+  transition: opacity 400ms ease-in-out;
+}
+.fx-offline.is-on { opacity: 1; }
+
+/* Красный: зелёный → красный, + виньетка по краям как в шутерах */
+.fx-hit {
+  z-index: 99991;
+  -webkit-backdrop-filter: hue-rotate(-140deg) saturate(1.9) contrast(1.12);
+          backdrop-filter: hue-rotate(-140deg) saturate(1.9) contrast(1.12);
+  background:
+    radial-gradient(ellipse at 50% 50%,
+      rgba(255, 0, 0, 0)    38%,
+      rgba(255, 20, 20, 0.38) 78%,
+      rgba(200, 0, 0, 0.72) 100%);
+}
+.fx-hit.is-active {
+  animation: fx-hit 900ms cubic-bezier(0.16, 0.8, 0.3, 1) both;
+}
+@keyframes fx-hit {
+  0%   { opacity: 0; transform: scale(1.06); }
+  7%   { opacity: 1; transform: scale(1.00); }
+  16%  { opacity: 0.85; }
+  26%  { opacity: 1; }          /* второй «толчок» */
+  100% { opacity: 0; transform: scale(1.00); }
 }

@@ -76,10 +76,17 @@ window.__HERO_SPEED = 1; // скорость hero-лотти; лоадер пл�
     updateSizes();
     
     var r = heroLottie.getBoundingClientRect();
+    
+    // Учитываем fit-масштаб hero
+    var fitScale = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hero-fit') || '1');
+    var size = SMALL * fitScale;
+    
     var cx = r.left + r.width  / 2;
     var cy = r.top  + r.height / 2;
-    loaderLottie.style.left = (cx - SMALL / 2) + 'px';
-    loaderLottie.style.top  = (cy - SMALL / 2) + 'px';
+    loaderLottie.style.left = (cx - size / 2) + 'px';
+    loaderLottie.style.top  = (cy - size / 2) + 'px';
+    loaderLottie.style.width = size + 'px';
+    loaderLottie.style.height = size + 'px';
   }
 
   // Вызываем positionLoader при разных событиях
@@ -668,7 +675,7 @@ window.addEventListener('DOMContentLoaded', () => {
   const SUN  = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>`;
   const MOON = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/></svg>`;
 
-  function apply(theme) {
+  function setTheme(theme) {
     if (theme === 'light') {
       body.classList.add('theme-light');
       if (btn) { btn.innerHTML = MOON; btn.title = 'Тёмная тема'; }
@@ -684,6 +691,27 @@ window.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  // Плавная смена темы 800 мс ease-in-out (стили ::view-transition — в style.css).
+  // View Transitions API кроссфейдит ВСЁ, включая canvas/WebGL; без него — fallback
+  // на CSS-transition цветов (класс theme-fade).
+  var fadeTimer = 0;
+  function switchAnimated(mutate) {
+    var de = document.documentElement;
+    if (typeof document.startViewTransition === 'function') {
+      try { document.startViewTransition(mutate); return; } catch (e) { /* fallback ниже */ }
+    }
+    de.classList.add('theme-fade');
+    mutate();
+    clearTimeout(fadeTimer);
+    fadeTimer = setTimeout(function () { de.classList.remove('theme-fade'); }, 850);
+  }
+
+  function apply(theme, animate) {
+    var isLight = body.classList.contains('theme-light');
+    if (!animate || (theme === 'light') === isLight) { setTheme(theme); return; }
+    switchAnimated(function () { setTheme(theme); });
+  }
+
   // Тема по времени — без localStorage, только сессия
   // Лоадер уже мог поставить theme-light, синхронизируем иконку
   var currentTheme = body.classList.contains('theme-light') ? 'light' : 'dark';
@@ -692,15 +720,15 @@ window.addEventListener('DOMContentLoaded', () => {
   if (btn) {
     btn.addEventListener('click', () => {
       const next = body.classList.contains('theme-light') ? 'dark' : 'light';
-      apply(next);
+      apply(next, true);
     });
   }
 
   // Кнопки День/Ночь в чате
   var dayBtn   = document.getElementById('chatModeDay');
   var nightBtn = document.getElementById('chatModeNight');
-  if (dayBtn)   dayBtn.addEventListener('click',   function () { apply('light'); });
-  if (nightBtn) nightBtn.addEventListener('click', function () { apply('dark');  });
+  if (dayBtn)   dayBtn.addEventListener('click',   function () { apply('light', true); });
+  if (nightBtn) nightBtn.addEventListener('click', function () { apply('dark', true);  });
 })();
 
 
@@ -1492,3 +1520,48 @@ window.addEventListener('DOMContentLoaded', () => {
   document.addEventListener('touchstart', start, { once: true, passive: true });
 })();
 */
+
+
+/* ═══════════════════════════════════════
+   ЦВЕТОВЫЕ ФИЛЬТРЫ
+   • жёлтый — когда пропал интернет
+   • красный HUD-удар — по клику на селектор модели
+   Стили: .fx / .fx-offline / .fx-hit в style.css
+═══════════════════════════════════════ */
+(function () {
+  function mk(cls) {
+    var d = document.createElement('div');
+    d.className = 'fx ' + cls;
+    d.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(d);
+    return d;
+  }
+  var off = mk('fx-offline');
+  var hit = mk('fx-hit');
+
+  // null = по navigator.onLine, true/false = принудительно (для отладки)
+  var forced = null;
+  function syncNet() {
+    var isOff = forced === null ? navigator.onLine === false : forced;
+    off.classList.toggle('is-on', isOff);
+  }
+  window.addEventListener('offline', syncNet);
+  window.addEventListener('online', syncNet);
+  syncNet();
+
+  function fireHit() {
+    hit.classList.remove('is-active');
+    void hit.offsetWidth;                 // рестарт анимации при повторном клике
+    hit.classList.add('is-active');
+  }
+  hit.addEventListener('animationend', function () { hit.classList.remove('is-active'); });
+
+  var selector = document.querySelector('.hero__chat-toolbar-right');
+  if (selector) selector.addEventListener('click', fireHit);
+
+  // Консоль: siteFX.hit() · siteFX.offline(true|false|null)
+  window.siteFX = {
+    hit: fireHit,
+    offline: function (v) { forced = (v === undefined ? null : v); syncNet(); }
+  };
+})();

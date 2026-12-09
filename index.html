@@ -16,7 +16,7 @@
       font-display: swap;
     }
   </style>
-  <link rel="stylesheet" href="style.css?v=149" />
+  <link rel="stylesheet" href="style.css?v=155" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
@@ -24,7 +24,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
   <script src="barrel-gl.js?v=13" defer></script>
-  <script src="app.js?v=28" defer></script>
+  <script src="app.js?v=30" defer></script>
   <script src="orbit3d.js?v=3" defer></script>
   <script src="sdcards.js?v=3" defer></script>
   <script src="glass.js?v=8" defer></script>
@@ -444,7 +444,8 @@
 })();
   </script>
   <script src="tablet.js?v=1" defer></script>
-  <script src="reasoning_fix.js?v=4" defer></script>
+  <script src="reasoning_fix.js?v=5" defer></script>
+  <script src="hero_fit.js?v=4" defer></script>
   <script src="send_button.js" defer></script>
 </head>
 <body>
@@ -1222,7 +1223,7 @@
     'precision highp float;',
     'uniform sampler2D uTex;',
     'uniform vec2 uSize, uOff, uHero;',
-    'uniform float uDpr, uRadius, uTintA, uRim, uN;',
+    'uniform float uDpr, uRadius, uTintA, uRim, uN, uScale;',
     'uniform vec3 uTint, uRimCol;',
     'const float BEZEL = 70.0;  // ширина зоны преломления, px',
     'const float THICK  = 50.0;  // сила преломления (искажения), px',
@@ -1268,7 +1269,7 @@
     '    float fi = float(i);',
     '    float a = fi * 2.39996 + gRot;',
     '    float r = sqrt((fi + 0.5) / 12.0) * rad;',
-    '    s += dot(texture2D(uTex, (uOff + p + vec2(cos(a), sin(a)) * r) / uHero).rgb, m);',
+    '    s += dot(texture2D(uTex, (uOff + (p + vec2(cos(a), sin(a)) * r) * uScale) / uHero).rgb, m);',
     '  }',
     '  return s / 12.0;',
     '}',
@@ -1340,7 +1341,7 @@
   gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
 
   var u = {};
-  ['uTex', 'uSize', 'uOff', 'uHero', 'uDpr', 'uRadius', 'uTint', 'uTintA', 'uRim', 'uRimCol', 'uN'].forEach(function (k) {
+  ['uTex', 'uSize', 'uOff', 'uHero', 'uDpr', 'uRadius', 'uTint', 'uTintA', 'uRim', 'uRimCol', 'uN', 'uScale'].forEach(function (k) {
     u[k] = gl.getUniformLocation(pr, k);
   });
 
@@ -1355,17 +1356,26 @@
   var SQ = !!(window.CSS && CSS.supports && CSS.supports('corner-shape', 'squircle'));
   var dirty = true;
 
+  // layout() работает в ЛОКАЛЬНЫХ px (размер стекла до transform: scale), а
+  // в текстуру фона ходит в экранных px — через uScale. Поэтому масштаб hero
+  // (hero_fit.js) не ломает ни размер canvas, ни радиус, ни преломление.
   function layout() {
     var cr = chat.getBoundingClientRect();
     var hr = hero.getBoundingClientRect();
+    var lw = chat.offsetWidth  || cr.width;
+    var lh = chat.offsetHeight || cr.height;
+    var s  = lw ? cr.width / lw : 1;
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    cv.width = Math.max(1, Math.round(cr.width * dpr));
-    cv.height = Math.max(1, Math.round(cr.height * dpr));
+    var nw = Math.max(1, Math.round(cr.width * dpr));
+    var nh = Math.max(1, Math.round(cr.height * dpr));
+    if (cv.width !== nw)  cv.width  = nw;
+    if (cv.height !== nh) cv.height = nh;
     gl.viewport(0, 0, cv.width, cv.height);
-    gl.uniform2f(u.uSize, cr.width, cr.height);
+    gl.uniform2f(u.uSize, lw, lh);
     gl.uniform2f(u.uOff, cr.left - hr.left, cr.top - hr.top);
     gl.uniform2f(u.uHero, hr.width, hr.height);
-    gl.uniform1f(u.uDpr, dpr);
+    gl.uniform1f(u.uDpr, dpr * s);
+    gl.uniform1f(u.uScale, s);
     gl.uniform1f(u.uN, SQ ? 4.0 : 2.0);
     gl.uniform1f(u.uRadius, parseFloat(getComputedStyle(chat).borderTopLeftRadius) || 40);
     dirty = true;
@@ -1382,16 +1392,28 @@
 
   layout();
   theme();
+  
+  // Expose layout для hero_fit.js
+  window.__heroGlassLayout = layout;
+  
   if (window.ResizeObserver) {
     var ro = new ResizeObserver(layout);
     ro.observe(chat);
     ro.observe(hero);
   }
   window.addEventListener('resize', layout);
+  window.addEventListener('orientationchange', layout);
+  window.addEventListener('pageshow', layout);
+  window.addEventListener('load', layout);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
   new MutationObserver(theme).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 
-  var last = 0;
+  var last = 0, sig = '';
   function frame(now) {
+    var cr = chat.getBoundingClientRect(), hr = hero.getBoundingClientRect();
+    var s2 = [cr.width, cr.height, cr.left - hr.left, cr.top - hr.top, hr.width, hr.height]
+      .map(function (v) { return Math.round(v * 10); }).join();
+    if (s2 !== sig) { sig = s2; layout(); }
     if (dirty || now - last >= 48) {
       last = now;
       dirty = false;
