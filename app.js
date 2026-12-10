@@ -758,13 +758,14 @@ window.addEventListener('DOMContentLoaded', () => {
   }
 
   function palette() {
-    const currentTheme = getTheme();
+    const fxWhite = document.body.classList.contains('fx-white');   // эффект hit/offline/red активен
+    const currentTheme = getTheme() + (fxWhite ? '|fx' : '');
     if (lastTheme === currentTheme && cachedPalette) return cachedPalette;
     lastTheme = currentTheme;
     
-    if (currentTheme === 'light') {
+    if (getTheme() === 'light') {
       cachedPalette = {
-        bg:     'rgba(240,241,245,0.25)',
+        bg:     fxWhite ? 'rgba(255,255,255,0.25)' : 'rgba(240,241,245,0.25)',
         white:  'rgba(60,60,70,1.0)',
         bright: 'rgba(90,95,110,0.85)',
         mid:    'rgba(130,135,150,0.6)',
@@ -861,7 +862,7 @@ window.addEventListener('DOMContentLoaded', () => {
     // Сразу заливаем canvas цветом текущей темы (не пустой кадр)
     const p = palette();
     const light = getTheme() === 'light';
-    ctx.fillStyle = light ? '#f0f1f5' : '#0a0a0a';
+    ctx.fillStyle = light ? (document.body.classList.contains('fx-white') ? '#fff' : '#f0f1f5') : '#0a0a0a';
     ctx.fillRect(0, 0, w, h);
     
     if (widthChanged || prevW === 0) {
@@ -1029,7 +1030,7 @@ window.addEventListener('DOMContentLoaded', () => {
       
       // ПОЛНОСТЬЮ очищаем canvas цветом НОВОЙ темы
       const light = getTheme() === 'light';
-      ctx.fillStyle = light ? '#f0f1f5' : '#0a0a0a';
+      ctx.fillStyle = light ? (document.body.classList.contains('fx-white') ? '#fff' : '#f0f1f5') : '#0a0a0a';
       ctx.fillRect(0, 0, w, h);
       
       // Перерисовываем символы с новыми цветами
@@ -1573,11 +1574,18 @@ window.addEventListener('DOMContentLoaded', () => {
   var hit = mk('fx-hit');
   var red = mk('fx-red');
 
+  // Пока активен любой эффект — в светлой теме фон страницы и матрицы белый (см. .fx-white)
+  function syncWhite() {
+    var on = off.classList.contains('is-on') || hit.classList.contains('is-active') || red.classList.contains('is-on');
+    document.body.classList.toggle('fx-white', on);
+  }
+
   // ═══ Offline (жёлтый) ═══
   var forced = null;
   function syncNet() {
     var isOff = forced === null ? navigator.onLine === false : forced;
     off.classList.toggle('is-on', isOff);
+    syncWhite();
   }
   window.addEventListener('offline', syncNet);
   window.addEventListener('online', syncNet);
@@ -1588,14 +1596,16 @@ window.addEventListener('DOMContentLoaded', () => {
     hit.classList.remove('is-active');
     void hit.offsetWidth;
     hit.classList.add('is-active');
+    syncWhite();
   }
-  hit.addEventListener('animationend', function () { hit.classList.remove('is-active'); });
+  hit.addEventListener('animationend', function () { hit.classList.remove('is-active'); syncWhite(); });
 
   // ═══ Red mode (постоянный красный, кнопка микрофона) ═══
   var redOn = false;
   function toggleRed(state) {
     redOn = state === undefined ? !redOn : !!state;
     red.classList.toggle('is-on', redOn);
+    syncWhite();
     var micBtn = document.querySelector('.hero__chat-icon-btn[aria-label="Голос"]');
     if (micBtn) {
       micBtn.setAttribute('aria-pressed', redOn ? 'true' : 'false');

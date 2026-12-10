@@ -3770,12 +3770,12 @@ html.theme-fade *:not(canvas):not(#heroLottie):not(#heroLottie *):not(.lottie-ar
   transition: opacity 400ms ease-in-out;
 }
 .fx-offline.is-on { opacity: 1; }
-/* Светлая тема: вместо бежевого фильтра — настоящий жёлтый (умножение) */
+/* Светлая тема: вместо бежевого фильтра — настоящий жёлтый (режим color) */
 body.theme-light .fx-offline {
   -webkit-backdrop-filter: none;
           backdrop-filter: none;
-  background: rgb(255, 222, 60);
-  mix-blend-mode: multiply;
+  background: rgb(255, 214, 0);
+  mix-blend-mode: color;
 }
 
 /* Красный HUD-удар: короткая заметная вспышка без виньетки */
@@ -3789,13 +3789,14 @@ body:not(.theme-light) .fx-hit {
           backdrop-filter: hue-rotate(-140deg) saturate(1.9) contrast(1.12);
 }
 /* Светлая тема: sepia + hue-rotate для окраски серого */
-/* Светлая тема: backdrop-filter даёт бежевый/жёлтый (sepia), поэтому красим умножением:
-   белый × красный = красный, тёмные тексты остаются тёмными */
+/* Светлая тема: backdrop-filter даёт бежевый/жёлтый (sepia), поэтому красим режимом color:
+   берётся оттенок оверлея и яркость того, что под ним. Белое остаётся белым, серое/тёмное
+   (карточки, текст, иконки, 3D, символы матрицы) окрашивается в красный/жёлтый. */
 body.theme-light .fx-hit {
   -webkit-backdrop-filter: none;
           backdrop-filter: none;
-  background: rgb(255, 85, 85);
-  mix-blend-mode: multiply;
+  background: rgb(255, 30, 30);
+  mix-blend-mode: color;
 }
 .fx-hit.is-active {
   animation: fx-hit 900ms ease-in-out both;
@@ -3821,8 +3822,8 @@ body:not(.theme-light) .fx-red {
 body.theme-light .fx-red {
   -webkit-backdrop-filter: none;
           backdrop-filter: none;
-  background: rgb(255, 85, 85);
-  mix-blend-mode: multiply;
+  background: rgb(255, 30, 30);
+  mix-blend-mode: color;
 }
 .fx-red.is-on { opacity: 1; }
 /* Скрыть red когда offline активен */
@@ -3847,4 +3848,20 @@ body.theme-light .matrix-fence {
     rgba(242, 243, 247, 0.85) 85%,
     #f2f3f7 100%
   );
+}
+
+
+/* Пока активен красный/жёлтый эффект, фон страницы и матрицы в светлой теме — чисто белый
+   (режим color оставляет белое белым). Класс fx-white ставит app.js. */
+body.theme-light.fx-white { --bg: #fff; }
+body.theme-light.fx-white .hero { background-color: #fff; }
+body.theme-light.fx-white .hero::after {
+  background: linear-gradient(to bottom,
+    rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.08) 15%, rgba(255, 255, 255, 0.25) 35%,
+    rgba(255, 255, 255, 0.55) 60%, rgba(255, 255, 255, 0.85) 85%, #fff 100%);
+}
+body.theme-light.fx-white .matrix-fence {
+  background: linear-gradient(to bottom,
+    rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.08) 15%, rgba(255, 255, 255, 0.25) 35%,
+    rgba(255, 255, 255, 0.55) 60%, rgba(255, 255, 255, 0.85) 85%, #fff 100%);
 }
