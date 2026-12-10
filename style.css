@@ -3799,12 +3799,12 @@ body.theme-light .fx-hit {
   mix-blend-mode: color;
 }
 .fx-hit.is-active {
-  animation: fx-hit 900ms ease-in-out both;
+  animation: fx-hit 1260ms ease-in-out both;   /* 900 мс +40% */
 }
 @keyframes fx-hit {
   0%      { opacity: 0; }
-  33.33%  { opacity: 1; }   /* 300 мс плавно нарастает */
-  100%    { opacity: 0; }   /* 600 мс плавно уходит */
+  33.33%  { opacity: 1; }   /* ≈420 мс плавно нарастает */
+  100%    { opacity: 0; }   /* ≈840 мс плавно уходит */
 }
 
 /* Красный режим (микрофон): постоянный overlay без виньетки */
@@ -3865,3 +3865,34 @@ body.theme-light.fx-white .matrix-fence {
     rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.08) 15%, rgba(255, 255, 255, 0.25) 35%,
     rgba(255, 255, 255, 0.55) 60%, rgba(255, 255, 255, 0.85) 85%, #fff 100%);
 }
+
+
+/* ── Подсветка полей с ошибкой: та же длина (1260 мс), те же ключевые точки (33.33%), что у fx-hit,
+   поэтому обводка загорается и гаснет синхронно со вспышкой. 0%/100% не заданы — анимация
+   стартует и приходит к обычной обводке поля. ── */
+@keyframes fx-field {
+  33.33% { border-color: var(--fx-field-c); }
+}
+.cform__input.fx-bad,
+.cform__textarea.fx-bad,
+.cform__checks.fx-bad .cform__check {
+  /* тёмная тема: поверх лежит hue-rotate(-140°) — берём «зелёный», который фильтр превращает в красный */
+  --fx-field-c: rgb(0, 115, 51);
+  animation: fx-field 1260ms ease-in-out both;
+}
+body.theme-light .cform__input.fx-bad,
+body.theme-light .cform__textarea.fx-bad,
+body.theme-light .cform__checks.fx-bad .cform__check {
+  /* светлая тема: оверлей в режиме color, красный остаётся красным */
+  --fx-field-c: #ff1f1f;
+}
+
+
+/* ── Боковые карточки стека (не в фокусе) не принимают клики по содержимому:
+   кнопки, поля и ссылки внутри них неактивны, клик по такой карточке попадает в саму карточку
+   и просто переводит её в центр (обработчик в app.js). Включается/выключается по data-pos. ── */
+.cstack__card:not([data-pos="center"]),
+.cstack__card:not([data-pos="center"]) * {
+  pointer-events: none !important;
+}
+.cstack__card:not([data-pos="center"]) { pointer-events: auto !important; }   /* сама карточка кликабельна */

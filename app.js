@@ -544,6 +544,12 @@ window.addEventListener('DOMContentLoaded', () => {
       const card = cards[cardIdx];
       card.dataset.pos = POS[posIdx];
       card.classList.toggle('cstack__card--active', POS[posIdx] === 'center');
+      // боковая карточка: содержимое не в фокусе (ни мышью, ни Tab) — только клик по карточке целиком
+      var inner = card.querySelector('.cform__wrap');
+      if (inner) {
+        if (POS[posIdx] === 'center') inner.removeAttribute('inert');
+        else inner.setAttribute('inert', '');
+      }
     });
   }
 
@@ -1646,4 +1652,96 @@ window.addEventListener('DOMContentLoaded', () => {
     offline: function (v) { forced = (v === undefined ? null : v); syncNet(); },
     red: toggleRed
   };
+})();
+
+
+/* ═══════════════════════════════════════
+   ПРОВЕРКА ФОРМ ЗАЯВОК (обратная связь + заявка)
+   Неверный ввод → общая hit-анимация (siteFX.hit) + красная обводка полей с ошибкой.
+   Проверка стоит в capture-фазе на document, поэтому раньше обработчика
+   кнопки (send_button.js): при ошибке отправка не стартует.
+═══════════════════════════════════════ */
+(function () {
+  var TG_RE    = /^@?[A-Za-z][A-Za-z0-9_]{4,31}$/;           // Telegram: 5–32 символа
+  var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  var PHONE_RE = /^\+?\d{10,15}$/;                           // после удаления пробелов, -, ()
+
+  function isTelegram(v) { return TG_RE.test(v); }
+  function isEmail(v)    { return EMAIL_RE.test(v) && v.length <= 254; }
+  function isPhone(v)    { return PHONE_RE.test(v.replace(/[\s\-().]/g, '')); }
+
+  // контакт по выбранному каналу (если канал не выбран — подходит любой формат)
+  function contactOk(value, channel) {
+    var v = (value || '').trim();
+    if (!v) return false;
+    if (channel === 'telegram') return isTelegram(v);
+    if (channel === 'whatsapp') return isPhone(v);
+    if (channel === 'email')    return isEmail(v);
+    return isTelegram(v) || isEmail(v) || isPhone(v);
+  }
+
+  // текст: минимум 3 буквы/цифры (не одни знаки), не длиннее max
+  function textOk(value, min, max) {
+    var v = (value || '').trim();
+    if (v.length > max) return false;
+    var meaningful = (v.match(/[A-Za-zА-Яа-яЁё0-9]/g) || []).length;
+    return meaningful >= min;
+  }
+
+  function val(form, name) {
+    var el = form.querySelector('[name="' + name + '"]');
+    return el ? el.value : '';
+  }
+
+  // возвращает список полей с ошибкой (пустой массив — форма заполнена верно)
+  function findInvalid(form) {
+    var bad = [];
+    function q(name) { return form.querySelector('[name="' + name + '"]'); }
+
+    // форма «Обратная связь»
+    if (q('fb_contact')) {
+      if (!contactOk(val(form, 'fb_contact'), '')) bad.push(q('fb_contact'));
+      if (!textOk(val(form, 'fb_message'), 3, 2000)) bad.push(q('fb_message'));
+      return bad;
+    }
+    // форма «Заявка»
+    if (q('contact')) {
+      var chEl = form.querySelector('input[name="channel"]:checked');
+      var channel = chEl ? chEl.value : '';
+      if (!form.querySelector('input[name="type"]:checked')) {
+        bad.push(form.querySelector('.cform__checks') || q('type'));
+      }
+      if (!textOk(val(form, 'name'), 3, 200)) bad.push(q('name'));
+      if (!contactOk(val(form, 'contact'), channel)) bad.push(q('contact'));
+      if ((val(form, 'comment') || '').trim().length > 2000) bad.push(q('comment'));  // комментарий необязателен
+    }
+    return bad;
+  }
+
+  // подсветка полей: класс .fx-bad запускает CSS-анимацию той же длины и фазы, что и .fx-hit
+  function flashFields(els) {
+    els.forEach(function (el) {
+      if (!el) return;
+      el.classList.remove('fx-bad');
+      void el.offsetWidth;                         // перезапуск анимации при повторной ошибке
+      el.classList.add('fx-bad');
+      var done = function () { el.classList.remove('fx-bad'); el.removeEventListener('animationend', done); };
+      el.addEventListener('animationend', done);   // animationend всплывает и от .cform__check
+    });
+  }
+
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest && e.target.closest('.send-btn');
+    if (!btn) return;
+    var wrap = btn.closest('.cform__wrap');
+    var form = wrap && wrap.querySelector('form.cform, form');
+    if (!form) return;                          // не наша кнопка (например, чат hero)
+    var bad = findInvalid(form);
+    if (!bad.length) return;                    // всё верно — отправка идёт как раньше
+
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    if (window.siteFX && window.siteFX.hit) window.siteFX.hit();   // общая красная вспышка
+    flashFields(bad);                                              // + обводка полей с ошибкой
+  }, true);
 })();
