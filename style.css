@@ -3813,6 +3813,16 @@ body.theme-light .fx-hit {
   100%    { opacity: 0; }   /* ≈840 мс плавно уходит */
 }
 
+/* Оффлайн: вместо hit-вспышки ошибки — краткая подсветка яркости сайта (чуть светлее).
+   Те же 1260 мс и ключевые точки, что у fx-hit. */
+.fx-pulse { z-index: 99992; }
+body:not(.theme-light) .fx-pulse {
+  -webkit-backdrop-filter: brightness(1.22);
+          backdrop-filter: brightness(1.22);
+}
+body.theme-light .fx-pulse { background: rgba(255, 255, 255, 0.35); }
+.fx-pulse.is-active { animation: fx-hit 1260ms ease-in-out both; }
+
 /* Красный режим (микрофон): постоянный overlay без виньетки */
 .fx-red {
   z-index: 99989; /* Ниже offline */
@@ -3903,6 +3913,13 @@ body.theme-light.fx-white .cform__header--yellow { background: #fff !important; 
      берём «зелёный», который фильтр превращает в красный (≈ #ff2828) */
   --fx-field-c: #00c11b;
   animation: fx-field 1260ms ease-in-out both;
+}
+/* Красный режим (микрофон) уже включён: поверх лежит .fx-red, а не .fx-hit, поэтому цвет рамки
+   подбираем под него — этот «зелёный» фильтр .fx-red превращает в красный (≈ #eb2626) */
+body.fx-red-on:not(.theme-light) .cform__input.fx-bad,
+body.fx-red-on:not(.theme-light) .cform__textarea.fx-bad,
+body.fx-red-on:not(.theme-light) .cform__checks.fx-bad .cform__check {
+  --fx-field-c: #196c24;
 }
 body.theme-light .cform__input.fx-bad,
 body.theme-light .cform__textarea.fx-bad,

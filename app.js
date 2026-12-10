@@ -1579,6 +1579,7 @@ window.addEventListener('DOMContentLoaded', () => {
   var off = mk('fx-offline');
   var hit = mk('fx-hit');
   var red = mk('fx-red');
+  var pulse = mk('fx-pulse');   // оффлайн: вместо красной вспышки — короткая подсветка (чуть светлее)
 
   // Пока активен любой эффект — в светлой теме фон страницы и матрицы белый (см. .fx-white)
   function syncWhite() {
@@ -1597,20 +1598,35 @@ window.addEventListener('DOMContentLoaded', () => {
   window.addEventListener('online', syncNet);
   syncNet();
 
-  // ═══ HUD hit (короткая красная вспышка) ═══
+  // ═══ HUD hit (анимация ошибки) ═══
+  // Возвращает режим, в котором отработала ошибка:
+  //   'offline' — сайт уже жёлтый: красный фильтр не накладываем, просто краткая подсветка яркости
+  //   'red'     — красный режим уже включён: второй фильтр дал бы фиолетовый, поэтому оверлей не играем,
+  //               подсвечиваются только рамки полей (их делает вызывающий код, см. flashFields)
+  //   'hit'     — обычная красная вспышка
+  var redOn = false;
   function fireHit() {
+    if (off.classList.contains('is-on')) {
+      pulse.classList.remove('is-active');
+      void pulse.offsetWidth;
+      pulse.classList.add('is-active');
+      return 'offline';
+    }
+    if (redOn) return 'red';
     hit.classList.remove('is-active');
     void hit.offsetWidth;
     hit.classList.add('is-active');
     syncWhite();
+    return 'hit';
   }
   hit.addEventListener('animationend', function () { hit.classList.remove('is-active'); syncWhite(); });
+  pulse.addEventListener('animationend', function () { pulse.classList.remove('is-active'); });
 
   // ═══ Red mode (постоянный красный, кнопка микрофона) ═══
-  var redOn = false;
   function toggleRed(state) {
     redOn = state === undefined ? !redOn : !!state;
     red.classList.toggle('is-on', redOn);
+    document.body.classList.toggle('fx-red-on', redOn);   // CSS подбирает цвет рамки под активный красный фильтр
     syncWhite();
     var micBtn = document.querySelector('.hero__chat-icon-btn[aria-label="Голос"]');
     if (micBtn) {
@@ -1741,7 +1757,7 @@ window.addEventListener('DOMContentLoaded', () => {
 
     e.preventDefault();
     e.stopImmediatePropagation();
-    if (window.siteFX && window.siteFX.hit) window.siteFX.hit();   // общая красная вспышка
-    flashFields(bad);                                              // + обводка полей с ошибкой
+    var mode = window.siteFX && window.siteFX.hit ? window.siteFX.hit() : 'hit';   // вспышка / подсветка / ничего
+    if (mode !== 'offline') flashFields(bad);   // обводка полей: при обычной вспышке и в красном режиме (там — только она)
   }, true);
 })();
