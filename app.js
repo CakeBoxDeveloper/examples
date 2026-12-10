@@ -705,7 +705,7 @@ window.addEventListener('DOMContentLoaded', () => {
   function apply(theme, animate) {
     var isLight = body.classList.contains('theme-light');
     if (!animate || (theme === 'light') === isLight) { setTheme(theme); return; }
-    switchAnimated(function () { setTheme(theme); });
+    setTheme(theme);   // мгновенно, без theme-fade
   }
 
   // Тема по времени — без localStorage, только сессия
@@ -790,16 +790,51 @@ window.addEventListener('DOMContentLoaded', () => {
   const pick = () => CHARS[(Math.random() * CHARS.length) | 0];
   const rows = () => cachedRows;
 
+  // «Заборчик»: каждая вторая колонка (нечётный индекс) кончается раньше остальных на SHORT_COL.
+  // Полные колонки гаснут под градиентной «шторкой» (.hero::after: 120px тёмная / 300px светлая тема).
+  // Укороченным колонкам шторка не достаёт, поэтому каждой под конец ставим свою узкую полоску
+  // .matrix-fence с таким же градиентом (цвета по теме — в style.css). Полоска стоит над canvas,
+  // но под шторкой hero, шириной в одну колонку, нижним краем — на конце колонки.
+  const SHORT_COL = 0.20;
+  let veilPx = 0;                           // высота шторки в px (зависит от темы)
+  let fences = [];                          // [{ el, index }]
+  const colHi = (index) => (index % 2 === 1)
+    ? Math.max(4, Math.floor(cachedRows * (1 - SHORT_COL)))
+    : cachedRows;
+
+  function buildFence() {
+    fences.forEach(f => f.el.remove());
+    fences = [];
+    drops.forEach(d => {
+      if (d.index % 2 === 0) return;
+      const el = document.createElement('div');
+      el.className = 'matrix-fence';
+      el.setAttribute('aria-hidden', 'true');
+      el.style.left  = (d.x - CELL * 0.15) + 'px';
+      el.style.width = (CELL * 0.9) + 'px';
+      cv.parentNode.insertBefore(el, cv.nextSibling);
+      fences.push({ el, index: d.index });
+    });
+    updateFence();
+  }
+
+  function updateFence() {
+    try { veilPx = parseFloat(getComputedStyle(root, '::after').height) || 0; } catch (e) { veilPx = 0; }
+    fences.forEach(f => {
+      const bottom = colHi(f.index) * CELL;      // конец колонки
+      f.el.style.height = veilPx + 'px';
+      f.el.style.top    = (bottom - veilPx) + 'px';
+    });
+  }
+
   function makeCol(x, index) {
     const r = rows();
     const baseLength = 6 + (Math.random() * Math.max(1, r / 2) | 0);
-    // Каждая вторая колонка на 20% короче — эффект "заборчика"
-    const lengthMod = (index % 2 === 1) ? 0.80 : 1.0;
     return {
       x,
       index,  // сохраняем индекс для сброса
       head:   -(Math.random() * r | 0),
-      length: Math.max(3, Math.round(baseLength * lengthMod)),
+      length: Math.max(3, baseLength),
       speed:  Math.random() < 0.75 ? 1 : 2,  // 75% = speed 1, 25% = speed 2
       chars:  Array.from({ length: r + 4 }, pick),
       tick:   0,
@@ -836,6 +871,7 @@ window.addEventListener('DOMContentLoaded', () => {
       const totalWidth = (cols - 1) * COL_GAP;
       const offset = (w - totalWidth) / 2;
       drops = Array.from({ length: cols }, (_, i) => makeCol(offset + i * COL_GAP, i));
+      buildFence();
     } else if (heightChanged) {
       // Только высота — подгоняем rows и дорастим chars
       const oldRows = cachedRows;
@@ -851,6 +887,7 @@ window.addEventListener('DOMContentLoaded', () => {
     
     prevW = w;
     prevH = h;
+    updateFence();
     
     // Сразу рисуем кадр, чтобы не было пустоты
     if (live || calm) draw();
@@ -870,9 +907,7 @@ window.addEventListener('DOMContentLoaded', () => {
     if (d.head - d.length > cachedRows) {
       d.head   = -(Math.random() * cachedRows / 2 | 0);
       const baseLength = 6 + (Math.random() * Math.max(1, cachedRows / 2) | 0);
-      // Каждая вторая колонка на 20% короче — эффект "заборчика"
-      const lengthMod = (d.index % 2 === 1) ? 0.80 : 1.0;
-      d.length = Math.max(3, Math.round(baseLength * lengthMod));
+      d.length = Math.max(3, baseLength);
       d.speed  = Math.random() < 0.75 ? 1 : 2;
       d.chars  = Array.from({ length: cachedRows + 4 }, pick);
     }
@@ -889,7 +924,7 @@ window.addEventListener('DOMContentLoaded', () => {
     for (const d of drops) {
       stepCol(d);
       const start = Math.max(0, d.head - d.length);
-      const end   = Math.min(cachedRows, d.head + 3);
+      const end   = Math.min(colHi(d.index), d.head + 3);
       for (let row = start; row < end; row++) {
         const dist = d.head - row;
         const y    = row * CELL;
@@ -990,6 +1025,7 @@ window.addEventListener('DOMContentLoaded', () => {
     if (currentThemeState !== lastThemeState) {
       lastThemeState = currentThemeState;
       lastTheme = null; // Сброс кеша палитры
+      updateFence();    // высота шторки зависит от темы
       
       // ПОЛНОСТЬЮ очищаем canvas цветом НОВОЙ темы
       const light = getTheme() === 'light';
@@ -1578,6 +1614,14 @@ window.addEventListener('DOMContentLoaded', () => {
         return;
       }
       
+      // Самый правый значок (волны, «Уровень») — тест: вкл/выкл жёлтую offline-тему
+      var waveBtn = e.target.closest('.hero__chat-icon-btn[aria-label="Уровень"]');
+      if (waveBtn) {
+        forced = (forced === true) ? null : true;   // null = снова следить за navigator.onLine
+        syncNet();
+        return;
+      }
+
       // Остальные кнопки в toolbar-right → hit
       var anyBtn = e.target.closest('.hero__chat-icon-btn, .hero__chat-model-name, .hero__chat-quality, .hero__chat-sep');
       if (anyBtn) {

@@ -3787,12 +3787,12 @@ body.theme-light .fx-hit {
           backdrop-filter: sepia(0.9) hue-rotate(-10deg) saturate(2.2);
 }
 .fx-hit.is-active {
-  animation: fx-hit 450ms cubic-bezier(0.22, 0.9, 0.3, 1) both;
+  animation: fx-hit 900ms ease-in-out both;
 }
 @keyframes fx-hit {
-  0%   { opacity: 0; }
-  10%  { opacity: 1; }
-  100% { opacity: 0; }
+  0%      { opacity: 0; }
+  33.33%  { opacity: 1; }   /* 300 мс плавно нарастает */
+  100%    { opacity: 0; }   /* 600 мс плавно уходит */
 }
 
 /* Красный режим (микрофон): постоянный overlay без виньетки */
@@ -3815,3 +3815,24 @@ body.theme-light .fx-red {
 .fx-red.is-on { opacity: 1; }
 /* Скрыть red когда offline активен */
 .fx-offline.is-on ~ .fx-red { opacity: 0 !important; }
+
+
+/* Матрица: полоски-«шторки» для укороченных колонок (JS ставит left/top/height).
+   Градиент такой же, как у .hero::after — гасит символы к концу колонки. */
+.matrix-fence {
+  position: absolute;
+  z-index: 1;                 /* над canvas (z 1, раньше в DOM), под .hero::after (z 2) */
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent 0%, #0a0a0a 50%, #0a0a0a 100%);
+}
+body.theme-light .matrix-fence {
+  background: linear-gradient(
+    to bottom,
+    rgba(242, 243, 247, 0) 0%,
+    rgba(242, 243, 247, 0.08) 15%,
+    rgba(242, 243, 247, 0.25) 35%,
+    rgba(242, 243, 247, 0.55) 60%,
+    rgba(242, 243, 247, 0.85) 85%,
+    #f2f3f7 100%
+  );
+}
