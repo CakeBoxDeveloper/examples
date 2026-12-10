@@ -3770,6 +3770,13 @@ html.theme-fade *:not(canvas):not(#heroLottie):not(#heroLottie *):not(.lottie-ar
   transition: opacity 400ms ease-in-out;
 }
 .fx-offline.is-on { opacity: 1; }
+/* Светлая тема: вместо бежевого фильтра — настоящий жёлтый (умножение) */
+body.theme-light .fx-offline {
+  -webkit-backdrop-filter: none;
+          backdrop-filter: none;
+  background: rgb(255, 222, 60);
+  mix-blend-mode: multiply;
+}
 
 /* Красный HUD-удар: короткая заметная вспышка без виньетки */
 .fx-hit {
@@ -3782,9 +3789,13 @@ body:not(.theme-light) .fx-hit {
           backdrop-filter: hue-rotate(-140deg) saturate(1.9) contrast(1.12);
 }
 /* Светлая тема: sepia + hue-rotate для окраски серого */
+/* Светлая тема: backdrop-filter даёт бежевый/жёлтый (sepia), поэтому красим умножением:
+   белый × красный = красный, тёмные тексты остаются тёмными */
 body.theme-light .fx-hit {
-  -webkit-backdrop-filter: sepia(0.9) hue-rotate(-10deg) saturate(2.2);
-          backdrop-filter: sepia(0.9) hue-rotate(-10deg) saturate(2.2);
+  -webkit-backdrop-filter: none;
+          backdrop-filter: none;
+  background: rgb(255, 85, 85);
+  mix-blend-mode: multiply;
 }
 .fx-hit.is-active {
   animation: fx-hit 900ms ease-in-out both;
@@ -3808,9 +3819,10 @@ body:not(.theme-light) .fx-red {
 }
 /* Светлая тема */
 body.theme-light .fx-red {
-  -webkit-backdrop-filter: sepia(0.8) hue-rotate(-10deg) saturate(2.0);
-          backdrop-filter: sepia(0.8) hue-rotate(-10deg) saturate(2.0);
-  background: rgba(255, 60, 40, 0.06);
+  -webkit-backdrop-filter: none;
+          backdrop-filter: none;
+  background: rgb(255, 85, 85);
+  mix-blend-mode: multiply;
 }
 .fx-red.is-on { opacity: 1; }
 /* Скрыть red когда offline активен */
