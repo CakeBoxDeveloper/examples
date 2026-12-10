@@ -16,7 +16,7 @@
       font-display: swap;
     }
   </style>
-  <link rel="stylesheet" href="style.css?v=156" />
+  <link rel="stylesheet" href="style.css?v=157" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
@@ -1412,20 +1412,32 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
   new MutationObserver(theme).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 
-  var last = 0, sig = '';
-  function frame(now) {
+  var sig = '';
+  function drawNow() {
     var cr = chat.getBoundingClientRect(), hr = hero.getBoundingClientRect();
     var s2 = [cr.width, cr.height, cr.left - hr.left, cr.top - hr.top, hr.width, hr.height]
       .map(function (v) { return Math.round(v * 10); }).join();
     if (s2 !== sig) { sig = s2; layout(); }
-    if (dirty || now - last >= 48) {
-      last = now;
-      dirty = false;
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bg);
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    }
-    requestAnimationFrame(frame);
+    // Завжди малюємо (текстура matrix постійно змінюється)
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bg);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
-  requestAnimationFrame(frame);
+  
+  // RAF з throttle до ~20fps (синхронізовано з matrix)
+  var rafGlass = 0, lastGlass = 0;
+  function frameGlass(now) {
+    if (now - lastGlass >= 48) { // ~20fps
+      lastGlass = now;
+      drawNow();
+    }
+    rafGlass = requestAnimationFrame(frameGlass);
+  }
+  
+  // Expose для додаткових викликів (resize/theme)
+  window.__heroGlassDraw = drawNow;
+  
+  // Початкова відмалювання + постійний loop
+  drawNow();
+  rafGlass = requestAnimationFrame(frameGlass);
 })();
 </script>

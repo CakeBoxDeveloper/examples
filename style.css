@@ -772,7 +772,9 @@ body:not(.theme-light) .hero__chat-icon-btn { color: #88aa8e; }
 body:not(.theme-light) .hero__chat-icon-btn:hover { color: #a8d8b8; }
 /* Активный красный режим (микрофон) */
 .hero__chat-icon-btn.is-red-active { color: #ff4444 !important; }
-body:not(.theme-light) .hero__chat-icon-btn.is-red-active { color: #ff5555 !important; }
+/* Тёмная тема: поверх лежит .fx-red (hue-rotate -126° + saturate 2.2 + brightness .94), поэтому прямой
+   красный фильтр уводил в синий. Берём цвет, который фильтр превращает в яркий красный (≈ #eb2626). */
+body:not(.theme-light) .hero__chat-icon-btn.is-red-active { color: #196c24 !important; }
 
 /* ═══════════════════════
    CASES SECTION
@@ -897,6 +899,7 @@ body:not(.theme-light) .cases-folder__panel {
 body.theme-light .cases-folder__panel {
   border-color: var(--border);
   background: #e4e5ec !important;
+  isolation: isolate; /* Виключаємо з color filter */
 }
 /* Убираем обёртку и cases-folder::after */
 .cases-folder__panel-wrap { display: contents; }
@@ -3003,6 +3006,7 @@ body.theme-light .cases-folder__intro {
   -webkit-backface-visibility: hidden;
   transform: translateZ(0);
   -webkit-transform: translateZ(0);
+  isolation: isolate; /* Виключаємо з color filter */
 }
 
 /* Элементы внутри экрана должны быть интерактивными */
@@ -3774,7 +3778,7 @@ html.theme-fade *:not(canvas):not(#heroLottie):not(#heroLottie *):not(.lottie-ar
 body.theme-light .fx-offline {
   -webkit-backdrop-filter: none;
           backdrop-filter: none;
-  background: rgb(255, 214, 0);
+  background: hsl(41, 100%, 50%); /* был rgb(255,214,0) ≈ 50° — чуть смещён к оранжевому */
   mix-blend-mode: color;
 }
 
@@ -3785,8 +3789,10 @@ body.theme-light .fx-offline {
 }
 /* Тёмная тема: hue-rotate зелёный→красный */
 body:not(.theme-light) .fx-hit {
-  -webkit-backdrop-filter: hue-rotate(-140deg) saturate(1.9) contrast(1.12);
-          backdrop-filter: hue-rotate(-140deg) saturate(1.9) contrast(1.12);
+  /* -126deg: тёмные фоны и приглушённый зелёный попадают на ≈0° (чистый красный);
+     при -130deg они уезжали на ≈356° — малиновый. saturate чуть выше, чтобы не было «розового» */
+  -webkit-backdrop-filter: hue-rotate(-126deg) saturate(2.3) contrast(1.1);
+          backdrop-filter: hue-rotate(-126deg) saturate(2.3) contrast(1.1);
 }
 /* Светлая тема: sepia + hue-rotate для окраски серого */
 /* Светлая тема: backdrop-filter даёт бежевый/жёлтый (sepia), поэтому красим режимом color:
@@ -3795,7 +3801,7 @@ body:not(.theme-light) .fx-hit {
 body.theme-light .fx-hit {
   -webkit-backdrop-filter: none;
           backdrop-filter: none;
-  background: rgb(255, 30, 30);
+  background: hsl(15, 100%, 56%); /* Червоно-помаранчевий замість чистого червоного */
   mix-blend-mode: color;
 }
 .fx-hit.is-active {
@@ -3814,15 +3820,15 @@ body.theme-light .fx-hit {
 }
 /* Тёмная тема */
 body:not(.theme-light) .fx-red {
-  -webkit-backdrop-filter: hue-rotate(-140deg) saturate(1.8);
-          backdrop-filter: hue-rotate(-140deg) saturate(1.8);
+  -webkit-backdrop-filter: hue-rotate(-126deg) saturate(2.2) brightness(0.94); /* чистый красный, без малинового */
+          backdrop-filter: hue-rotate(-126deg) saturate(2.2) brightness(0.94);
   background: rgba(255, 0, 0, 0.04);
 }
 /* Светлая тема */
 body.theme-light .fx-red {
   -webkit-backdrop-filter: none;
           backdrop-filter: none;
-  background: rgb(255, 30, 30);
+  background: hsl(15, 100%, 56%); /* Червоно-помаранчевий */
   mix-blend-mode: color;
 }
 .fx-red.is-on { opacity: 1; }
@@ -3867,6 +3873,23 @@ body.theme-light.fx-white .matrix-fence {
 }
 
 
+/* ════════════════════════════════════════════════════════════════
+   Светлая тема, активный жёлтый/красный эффект (body.fx-white, ставит app.js):
+   фоны экрана планшета, блока кейсов и карточек заявок остаются чисто белыми —
+   режим color оставляет белое белым, поэтому оверлей их не красит.
+   Надписи, иконки и кнопки внутри по-прежнему попадают под фильтр.
+════════════════════════════════════════════════════════════════ */
+body.theme-light.fx-white #tabletScreen,
+body.theme-light.fx-white .cases-folder,
+body.theme-light.fx-white .cstack { --bg-card: #fff; }
+
+body.theme-light.fx-white #tabletScreen,
+body.theme-light.fx-white .cases-folder__panel,
+body.theme-light.fx-white .cases-folder__intro,
+body.theme-light.fx-white .cform__header,
+body.theme-light.fx-white .cform__header--green,
+body.theme-light.fx-white .cform__header--yellow { background: #fff !important; }
+
 /* ── Подсветка полей с ошибкой: та же длина (1260 мс), те же ключевые точки (33.33%), что у fx-hit,
    поэтому обводка загорается и гаснет синхронно со вспышкой. 0%/100% не заданы — анимация
    стартует и приходит к обычной обводке поля. ── */
@@ -3876,8 +3899,9 @@ body.theme-light.fx-white .matrix-fence {
 .cform__input.fx-bad,
 .cform__textarea.fx-bad,
 .cform__checks.fx-bad .cform__check {
-  /* тёмная тема: поверх лежит hue-rotate(-140°) — берём «зелёный», который фильтр превращает в красный */
-  --fx-field-c: rgb(0, 115, 51);
+  /* тёмная тема: поверх лежит hue-rotate(-126°) + saturate(2.3) + contrast(1.1) —
+     берём «зелёный», который фильтр превращает в красный (≈ #ff2828) */
+  --fx-field-c: #00c11b;
   animation: fx-field 1260ms ease-in-out both;
 }
 body.theme-light .cform__input.fx-bad,
