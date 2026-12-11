@@ -141,10 +141,10 @@
     canvas: canvas,
     alpha: !IS_MOBILE,
     preserveDrawingBuffer: IS_MOBILE,
-    antialias: !IS_MOBILE || tier === 'high',
+    antialias: true,
     powerPreference: 'high-performance'
   });
-  renderer.setPixelRatio(IS_MOBILE ? (tier === 'fast-fbo' ? 1 : Math.min(window.devicePixelRatio || 1, 1.5)) : Math.min(window.devicePixelRatio || 1, 1.5));
+  renderer.setPixelRatio(IS_MOBILE ? Math.min(window.devicePixelRatio || 1, tier === 'fast-fbo' ? 1.5 : 2) : Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.shadowMap.enabled = false;
   var secW = sec.offsetWidth || window.innerWidth;
   var secH = sec.offsetHeight || window.innerHeight;
@@ -297,7 +297,7 @@
   window.addEventListener('edel:glasstier', function (e) {
     if (e.detail && e.detail.tier === 'fast-fbo' && IS_MOBILE) {
       tier = 'fast-fbo';
-      renderer.setPixelRatio(1);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
       handleResize();
       sdFps = 20;
       sdStep = 1000 / sdFps - 1;

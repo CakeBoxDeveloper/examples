@@ -761,7 +761,7 @@ window.addEventListener('DOMContentLoaded', () => {
     
     if (getTheme() === 'light') {
       cachedPalette = {
-        bg:     fxWhite ? 'rgba(255,255,255,0.25)' : 'rgba(240,241,245,0.25)',
+        bg:     fxWhite ? 'rgba(255,255,255,0.25)' : 'rgba(242,243,247,0.25)',
         white:  'rgba(60,60,70,1.0)',
         bright: 'rgba(90,95,110,0.85)',
         mid:    'rgba(130,135,150,0.6)',
@@ -858,7 +858,7 @@ window.addEventListener('DOMContentLoaded', () => {
     // Сразу заливаем canvas цветом текущей темы (не пустой кадр)
     const p = palette();
     const light = getTheme() === 'light';
-    ctx.fillStyle = light ? (document.body.classList.contains('fx-white') ? '#fff' : '#f0f1f5') : '#0a0a0a';
+    ctx.fillStyle = light ? (document.body.classList.contains('fx-white') ? '#fff' : '#f2f3f7') : '#0a0a0a';
     ctx.fillRect(0, 0, w, h);
     
     if (widthChanged || prevW === 0) {
@@ -910,7 +910,7 @@ window.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  function draw() {
+  function draw(noStep) {
     const p = palette();
     ctx.fillStyle = p.bg;
     ctx.fillRect(0, 0, w, h);
@@ -919,7 +919,7 @@ window.addEventListener('DOMContentLoaded', () => {
     const white = [], bright = [], mid = [], dim = [];
     
     for (const d of drops) {
-      stepCol(d);
+      if (!noStep) stepCol(d);
       const start = Math.max(0, d.head - d.length);
       const end   = Math.min(colHi(d.index), d.head + 3);
       for (let row = start; row < end; row++) {
@@ -958,7 +958,7 @@ window.addEventListener('DOMContentLoaded', () => {
       dim.forEach(s => ctx.fillText(s.ch, s.x, s.y));
     }
     if (typeof window.__heroGlassDraw === 'function') window.__heroGlassDraw();
-    else window.dispatchEvent(new CustomEvent('hero:rendered'));
+    window.dispatchEvent(new CustomEvent('hero:rendered'));
   }
 
   let startTimeout = null;
@@ -1017,22 +1017,23 @@ window.addEventListener('DOMContentLoaded', () => {
     start();
   }
 
-  // Принудительная перерисовка при смене темы (только при реальной смене)
-  let lastThemeState = document.body.classList.contains('theme-light');
+  // Принудительная перерисовка при смене темы или fx-white (только при реальной смене)
+  let lastThemeState = getTheme() + '|' + document.body.classList.contains('fx-white');
   const themeObserver = new MutationObserver(() => {
-    const currentThemeState = document.body.classList.contains('theme-light');
+    const fxWhite = document.body.classList.contains('fx-white');
+    const currentThemeState = getTheme() + '|' + fxWhite;
     if (currentThemeState !== lastThemeState) {
       lastThemeState = currentThemeState;
       lastTheme = null; // Сброс кеша палитры
       updateFence();    // высота шторки зависит от темы
-      
-      // ПОЛНОСТЬЮ очищаем canvas цветом НОВОЙ темы
+
+      // ПОЛНОСТЬЮ очищаем canvas цветом НОВОЙ темы (включая #fff при fx-white)
       const light = getTheme() === 'light';
-      ctx.fillStyle = light ? (document.body.classList.contains('fx-white') ? '#fff' : '#f0f1f5') : '#0a0a0a';
+      ctx.fillStyle = light ? (fxWhite ? '#fff' : '#f2f3f7') : '#0a0a0a';
       ctx.fillRect(0, 0, w, h);
-      
-      // Перерисовываем символы с новыми цветами
-      if (live || calm) draw();
+
+      // Перерисовываем текущие символы без сдвига капель, чтобы шторки совпали по цвету в 0 мс
+      draw(true);
     }
   });
   themeObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });
