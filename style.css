@@ -493,8 +493,14 @@ body.theme-light .hero__chat-wave {
 body:not(.theme-light) .hero__chat-icon {
   filter: invert(55%) sepia(60%) saturate(600%) hue-rotate(100deg) brightness(115%);
 }
+body:not(.theme-light) .hero__chat-icon.is-webp {
+  filter: none;
+}
 body.theme-light .hero__chat-icon { 
   filter: brightness(0) invert(20%) sepia(0%) saturate(0%);
+}
+body.theme-light .hero__chat-icon.is-webp {
+  filter: none;
 }
 
 /* Grid-обёртка для синхронизации ширины адреса и тегов */

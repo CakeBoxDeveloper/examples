@@ -157,21 +157,46 @@ window.__HERO_SPEED = 1; // скорость hero-лотти; лоадер пл�
       function phaseAt(t) { return f0 + fps * dSec * (V0 * t + (V1 - V0) * t * t / 2); }
 
       if (heroLottie) heroLottie.style.opacity = '0';
+      var heroCanvas = heroLottie ? heroLottie.querySelector('canvas') : null;
 
       var t0 = performance.now();
       function frame(now) {
         var t = Math.min(1, Math.max(0, (now - t0) / DURATION)), e = ease(t);
+        var ph = phaseAt(t) % total;
+
+        // Кроссфейд + мягкий блюр-морф во время зума (e: 0.2 -> 0.9), синхронная фаза обоих цветков
+        var heroReady = !hero || !hero.isReady || hero.isReady();
+        var rawB = heroReady ? Math.max(0, Math.min(1, (e - 0.2) / 0.7)) : 0;
+        var b = rawB * rawB * (3 - 2 * rawB);
+        var blurL = (b * 4.5).toFixed(2);
+        var blurH = ((1 - b) * 4.5).toFixed(2);
+
         loaderLottie.style.transform = 'scale(' + (1 + e * (LARGE / SMALL - 1)) + ')';
-        loaderLottie.style.filter = loaderFilter(e);
+        loaderLottie.style.opacity = String(1 - b);
+        loaderLottie.style.filter = loaderFilter(e) + (b > 0.01 ? ' blur(' + blurL + 'px)' : '');
+
+        if (heroLottie) {
+          heroLottie.style.opacity = String(b);
+          if (heroCanvas) {
+            heroCanvas.style.filter = (1 - b) > 0.01 ? 'blur(' + blurH + 'px)' : '';
+            heroCanvas.style.transform = 'scale(' + (0.86 + 0.14 * b).toFixed(4) + ')';
+          }
+        }
+
         loaderEl.style.setProperty('--bg-a', String(1 - e));
         // Плавно включаем barrel от 0 до 1
         if (window.EdelBarrel) window.EdelBarrel.setProgress(e);
-        var ph = phaseAt(t) % total;
+
         loaderAnim.goToAndStop(ph, true);
+        if (hero) hero.goToAndStop(hero.totalFrames ? (ph / total) * hero.totalFrames : ph, true);
+
         if (t < 1) { requestAnimationFrame(frame); return; }
 
-        if (hero) hero.goToAndPlay(ph, true);
+        if (hero) hero.goToAndPlay(hero.totalFrames ? (ph / total) * hero.totalFrames : ph, true);
         if (heroLottie) { heroLottie.style.transition = 'none'; heroLottie.style.opacity = ''; }
+        if (heroCanvas) { heroCanvas.style.filter = ''; heroCanvas.style.transform = ''; }
+        loaderLottie.style.opacity = '';
+        loaderLottie.style.filter = loaderFilter(1);
         loaderEl.style.visibility = 'hidden';
         // Финальный setProgress(1) в конце
         if (window.EdelBarrel) window.EdelBarrel.setProgress(1);
@@ -1067,42 +1092,412 @@ window.addEventListener('DOMContentLoaded', () => {
 })();
 
 /* ═══════════════════════════════════════
-   HERO CHAT — Lottie typing indicator
+   HERO CHAT — Animated WebP (W4HeroGreen.webp) + mouse-driven + Lottie fallback
 ═══════════════════════════════════════ */
 (function () {
   var el = document.getElementById('heroLottie');
-  if (!el || typeof lottie === 'undefined') return;
+  if (!el) return;
 
-  var anim = lottie.loadAnimation({
-    container: el,
-    renderer: 'svg',
-    loop: true,
-    autoplay: false, // ⚡ контролируем вручную
-    path: 'https://raw.githubusercontent.com/CakeBoxDeveloper/examples/main/Edelweiss.json',
-  });
+  var HERO_URLS = {
+    dark:  'https://raw.githubusercontent.com/CakeBoxDeveloper/examples/main/W4HeroGreen.webp',
+    light: 'https://raw.githubusercontent.com/CakeBoxDeveloper/examples/main/W4HeroGrey.webp'
+  };
+
+  var cv = document.createElement('canvas');
+  cv.setAttribute('content', 'drawable');
+  cv.style.cssText = 'width:100%;height:100%;display:block;';
+  el.appendChild(cv);
+  var ctx = cv.getContext('2d');
+
+  var atlases = { dark: null, light: null };
+  var atlasPromises = { dark: null, light: null };
+  function getThemeKey() {
+    return document.body.classList.contains('theme-light') ? 'light' : 'dark';
+  }
+  var currentThemeKey = getThemeKey();
+
+  var atlas = null;
+  var cols = 1;
+  var frameW = 250;
+  var frameH = 250;
+  var totalFrames = 59; // начальное значение до декода, обновится из файла
+  var totalDurMs = 2457;
+  var speed = window.__HERO_SPEED || 1;
+  var framePos = 0;
+  var lastDrawn = -1;
+  var isPlaying = false;
+  var rafId = 0;
+  var lastTs = 0;
+  var ready = false;
+  var fallbackLottie = null;
+  var pendingStartTime = 0;
+
+  var isHovering = false;
+  var resumeTimer = null;
+  var mouseEnabled = false; // включается после лоадера
+  var canMouseDrive = !!(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches);
+
+  function drawFrame(idx, fromHover) {
+    if (!ready || !atlas || !ctx) return;
+    var i = ((Math.floor(idx) % totalFrames) + totalFrames) % totalFrames;
+    if (i === lastDrawn) return;
+    lastDrawn = i;
+    var sx = (i % cols) * frameW;
+    var sy = Math.floor(i / cols) * frameH;
+    ctx.clearRect(0, 0, frameW, frameH);
+    ctx.drawImage(atlas, sx, sy, frameW, frameH, 0, 0, frameW, frameH);
+    if (fromHover) {
+      window.dispatchEvent(new CustomEvent('hero:rendered'));
+    }
+  }
+
+  function tick(now) {
+    rafId = 0;
+    if (!isPlaying || !ready || isHovering) return;
+    if (!window.__vis || !window.__vis.hero || document.visibilityState !== 'visible') return;
+    if (!lastTs) lastTs = now;
+    var dt = Math.min(now - lastTs, 100);
+    lastTs = now;
+    framePos = (framePos + dt * (totalFrames / totalDurMs) * speed) % totalFrames;
+    drawFrame(framePos, false);
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function startLoop() {
+    if (rafId || !isPlaying || !ready || isHovering) return;
+    if (!window.__vis || !window.__vis.hero || document.visibilityState !== 'visible') return;
+    lastTs = 0;
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function stopLoop() {
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+    lastTs = 0;
+  }
+
+  var anim = {
+    get totalFrames() {
+      return fallbackLottie ? fallbackLottie.totalFrames : totalFrames;
+    },
+    isReady: function () {
+      return ready || !!fallbackLottie;
+    },
+    setSpeed: function (s) {
+      speed = s || 1;
+      if (fallbackLottie) fallbackLottie.setSpeed(speed);
+    },
+    play: function () {
+      if (fallbackLottie) { fallbackLottie.play(); return; }
+      isPlaying = true;
+      if (!ready && !pendingStartTime) pendingStartTime = performance.now();
+      startLoop();
+    },
+    pause: function () {
+      if (fallbackLottie) { fallbackLottie.pause(); return; }
+      isPlaying = false;
+      stopLoop();
+    },
+    goToAndStop: function (f, isFrame) {
+      if (fallbackLottie) { fallbackLottie.goToAndStop(f, isFrame); return; }
+      isPlaying = false;
+      stopLoop();
+      framePos = ((f % totalFrames) + totalFrames) % totalFrames;
+      drawFrame(framePos, isHovering);
+    },
+    goToAndPlay: function (f, isFrame) {
+      if (fallbackLottie) { fallbackLottie.goToAndPlay(f, isFrame); return; }
+      framePos = ((f % totalFrames) + totalFrames) % totalFrames;
+      pendingStartTime = performance.now();
+      isPlaying = true;
+      drawFrame(framePos, false);
+      startLoop();
+    }
+  };
 
   window.__heroLottieAnim = anim;
 
-  anim.setSpeed(window.__HERO_SPEED); // скорость hero-лотти
+  // ── Pure-JS ANMF splitter fallback для iOS Safari 14–18 / Firefox (где нет ImageDecoder) ──
+  function u32(b, o) { return (b[o] | (b[o + 1] << 8) | (b[o + 2] << 16) | (b[o + 3] << 24)) >>> 0; }
+  function u24(b, o) { return b[o] | (b[o + 1] << 8) | (b[o + 2] << 16); }
+  function tag4(b, o) { return String.fromCharCode(b[o], b[o + 1], b[o + 2], b[o + 3]); }
 
-  var isHovering = false;
-  var totalFrames = 0;
-  var resumeTimer = null;
-  var mouseEnabled = false; // включается после лоадера
+  function decodeViaImg(blob) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(blob);
+      var img = new Image();
+      img.onload = function () { URL.revokeObjectURL(url); resolve(img); };
+      img.onerror = function (err) { URL.revokeObjectURL(url); reject(err); };
+      img.src = url;
+    });
+  }
 
-  anim.addEventListener('DOMLoaded', function () {
-    totalFrames = anim.totalFrames;
-  });
+  function decodeBlob(blob) {
+    if (typeof createImageBitmap === 'function') {
+      return createImageBitmap(blob).catch(function () { return decodeViaImg(blob); });
+    }
+    return decodeViaImg(blob);
+  }
 
-  // Разрешаем mouse-driven после скрытия лоадера
+  function buildStandaloneWebP(fw, fh, sub) {
+    var hasAlpha = false;
+    var sp = 0;
+    while (sp + 8 <= sub.length) {
+      var st = tag4(sub, sp);
+      var ss = u32(sub, sp + 4);
+      if (st === 'ALPH' || st === 'VP8L') hasAlpha = true;
+      sp += 8 + ss + (ss & 1);
+    }
+    var paddedLen = sub.length + (sub.length & 1);
+    var riffSize = 4 + 18 + paddedLen;
+    var out = new Uint8Array(8 + riffSize);
+    // 'RIFF'
+    out[0] = 82; out[1] = 73; out[2] = 70; out[3] = 70;
+    out[4] = riffSize & 255; out[5] = (riffSize >> 8) & 255; out[6] = (riffSize >> 16) & 255; out[7] = (riffSize >>> 24) & 255;
+    // 'WEBP'
+    out[8] = 87; out[9] = 69; out[10] = 66; out[11] = 80;
+    // 'VP8X'
+    out[12] = 86; out[13] = 80; out[14] = 56; out[15] = 88;
+    out[16] = 10; out[17] = 0; out[18] = 0; out[19] = 0;
+    out[20] = hasAlpha ? 0x10 : 0x00;
+    var wm1 = fw - 1, hm1 = fh - 1;
+    out[24] = wm1 & 255; out[25] = (wm1 >> 8) & 255; out[26] = (wm1 >> 16) & 255;
+    out[27] = hm1 & 255; out[28] = (hm1 >> 8) & 255; out[29] = (hm1 >> 16) & 255;
+    out.set(sub, 30);
+    return new Blob([out], { type: 'image/webp' });
+  }
+
+  async function decodeWebPChunks(buf) {
+    var bytes = new Uint8Array(buf);
+    if (tag4(bytes, 0) !== 'RIFF' || tag4(bytes, 8) !== 'WEBP') {
+      throw new Error('Invalid WebP header');
+    }
+    var W = 250, H = 250;
+    var frames = [];
+    var pos = 12;
+    while (pos + 8 <= bytes.length) {
+      var tag = tag4(bytes, pos);
+      var size = u32(bytes, pos + 4);
+      var start = pos + 8;
+      var payload = bytes.subarray(start, Math.min(start + size, bytes.length));
+      if (tag === 'VP8X' && payload.length >= 10) {
+        W = u24(payload, 4) + 1;
+        H = u24(payload, 7) + 1;
+      } else if (tag === 'ANMF' && payload.length >= 16) {
+        var flags = payload[15];
+        frames.push({
+          fx: u24(payload, 0) * 2,
+          fy: u24(payload, 3) * 2,
+          fw: u24(payload, 6) + 1,
+          fh: u24(payload, 9) + 1,
+          dur: u24(payload, 12) || 42,
+          dispose: (flags & 1) !== 0,
+          noBlend: (flags & 2) !== 0,
+          sub: payload.subarray(16)
+        });
+      }
+      pos = start + size + (size & 1);
+    }
+
+    if (!frames.length) {
+      var single = await decodeBlob(new Blob([bytes], { type: 'image/webp' }));
+      var sw = single.width || W, sh = single.height || H;
+      var sc = document.createElement('canvas');
+      sc.width = sw; sc.height = sh;
+      sc.getContext('2d').drawImage(single, 0, 0);
+      if (typeof single.close === 'function') single.close();
+      return { atlas: sc, cols: 1, frameW: sw, frameH: sh, count: 1, totalDur: 2500 };
+    }
+
+    var bitmaps = await Promise.all(frames.map(function (f) {
+      return decodeBlob(buildStandaloneWebP(f.fw, f.fh, f.sub));
+    }));
+
+    var count = frames.length;
+    var cCols = Math.ceil(Math.sqrt(count));
+    var cRows = Math.ceil(count / cCols);
+    var workCv = document.createElement('canvas');
+    workCv.width = W; workCv.height = H;
+    var workCtx = workCv.getContext('2d');
+    var atlasCv = document.createElement('canvas');
+    atlasCv.width = cCols * W; atlasCv.height = cRows * H;
+    var atlasCtx = atlasCv.getContext('2d');
+
+    var totalDur = 0;
+    var prev = null;
+    for (var i = 0; i < count; i++) {
+      var f = frames[i];
+      if (prev && prev.dispose) {
+        workCtx.clearRect(prev.fx, prev.fy, prev.fw, prev.fh);
+      }
+      if (f.noBlend) {
+        workCtx.clearRect(f.fx, f.fy, f.fw, f.fh);
+      }
+      workCtx.drawImage(bitmaps[i], f.fx, f.fy, f.fw, f.fh);
+      if (bitmaps[i] && typeof bitmaps[i].close === 'function') bitmaps[i].close();
+      atlasCtx.drawImage(workCv, (i % cCols) * W, Math.floor(i / cCols) * H);
+      totalDur += f.dur;
+      prev = f;
+    }
+    return { atlas: atlasCv, cols: cCols, frameW: W, frameH: H, count: count, totalDur: totalDur || 2457 };
+  }
+
+  async function decodeWithImageDecoder(buf) {
+    var dec = new ImageDecoder({ data: buf, type: 'image/webp' });
+    await dec.tracks.ready;
+    var track = dec.tracks.selectedTrack;
+    var count = (track && track.frameCount) ? track.frameCount : 1;
+    var r0 = await dec.decode({ frameIndex: 0 });
+    var W = r0.image.displayWidth || r0.image.codedWidth || 250;
+    var H = r0.image.displayHeight || r0.image.codedHeight || 250;
+    var cCols = Math.ceil(Math.sqrt(count));
+    var cRows = Math.ceil(count / cCols);
+    var atlasCv = document.createElement('canvas');
+    atlasCv.width = cCols * W; atlasCv.height = cRows * H;
+    var atlasCtx = atlasCv.getContext('2d');
+    var totalDur = 0;
+    try {
+      atlasCtx.drawImage(r0.image, 0, 0, W, H);
+      totalDur += r0.image.duration ? r0.image.duration / 1000 : 42;
+    } finally {
+      r0.image.close();
+    }
+    for (var i = 1; i < count; i++) {
+      var ri = await dec.decode({ frameIndex: i });
+      try {
+        atlasCtx.drawImage(ri.image, (i % cCols) * W, Math.floor(i / cCols) * H, W, H);
+        totalDur += ri.image.duration ? ri.image.duration / 1000 : 42;
+      } finally {
+        ri.image.close();
+      }
+    }
+    dec.close();
+    return { atlas: atlasCv, cols: cCols, frameW: W, frameH: H, count: count, totalDur: totalDur || 2457 };
+  }
+
+  function applyAtlas(data, redrawNow) {
+    if (!data || !cv || !ctx) return;
+    var prevCount = totalFrames || 59;
+    var phase01 = ((framePos % prevCount) + prevCount) % prevCount / prevCount;
+    atlas = data.atlas;
+    cols = data.cols;
+    frameW = data.frameW;
+    frameH = data.frameH;
+    totalFrames = data.count;
+    totalDurMs = data.totalDur;
+    if (cv.width !== frameW || cv.height !== frameH) {
+      cv.width = frameW;
+      cv.height = frameH;
+    }
+    framePos = phase01 * totalFrames;
+    ready = true;
+    el.classList.add('is-webp');
+    lastDrawn = -1;
+    if (redrawNow) drawFrame(framePos, true);
+  }
+
+  function loadThemeAtlas(key) {
+    if (atlases[key]) return Promise.resolve(atlases[key]);
+    if (atlasPromises[key]) return atlasPromises[key];
+
+    atlasPromises[key] = (async function () {
+      var resp = await fetch(HERO_URLS[key], { mode: 'cors' });
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      var buf = await resp.arrayBuffer();
+      var decoded;
+      if (typeof ImageDecoder === 'function') {
+        try {
+          decoded = await decodeWithImageDecoder(buf);
+        } catch (e) {
+          decoded = await decodeWebPChunks(buf);
+        }
+      } else {
+        decoded = await decodeWebPChunks(buf);
+      }
+      atlases[key] = decoded;
+      return decoded;
+    })();
+    return atlasPromises[key];
+  }
+
+  function startLottieFallback(err) {
+    if (fallbackLottie || ready) return;
+    console.warn('[heroWebP] fallback to Lottie:', err);
+    if (cv && cv.parentNode) cv.parentNode.removeChild(cv);
+    cv = null; ctx = null;
+    if (typeof lottie !== 'undefined') {
+      fallbackLottie = lottie.loadAnimation({
+        container: el,
+        renderer: 'svg',
+        loop: true,
+        autoplay: false,
+        path: 'https://raw.githubusercontent.com/CakeBoxDeveloper/examples/main/Edelweiss.json',
+      });
+      fallbackLottie.setSpeed(speed);
+      if (mouseEnabled && !isHovering && window.__vis && window.__vis.hero) {
+        fallbackLottie.play();
+      }
+    }
+  }
+
+  async function initHeroWebP() {
+    var firstKey = getThemeKey();
+    var otherKey = firstKey === 'light' ? 'dark' : 'light';
+    try {
+      var firstData = await loadThemeAtlas(firstKey);
+      if (getThemeKey() === firstKey) {
+        applyAtlas(firstData, false);
+        if (isPlaying && pendingStartTime) {
+          var elapsed = Math.max(0, performance.now() - pendingStartTime);
+          framePos = (framePos + elapsed * (totalFrames / totalDurMs) * speed) % totalFrames;
+        }
+        drawFrame(framePos, true);
+        if (mouseEnabled && !isHovering) startLoop();
+      }
+      // Фоновая предзагрузка WebP второй темы для мгновенного переключения День <-> Ночь
+      loadThemeAtlas(otherKey).then(function (otherData) {
+        if (getThemeKey() === otherKey && !fallbackLottie) {
+          applyAtlas(otherData, true);
+          if (mouseEnabled && !isHovering) startLoop();
+        }
+      }).catch(function () {});
+    } catch (err) {
+      startLottieFallback(err);
+    }
+  }
+
+  initHeroWebP();
+
+  // Синхронизация WebP при переключении День <-> Ночь (без потери текущей фазы)
+  new MutationObserver(function () {
+    var nextKey = getThemeKey();
+    if (nextKey === currentThemeKey) return;
+    currentThemeKey = nextKey;
+    if (fallbackLottie) return;
+    var cached = atlases[nextKey];
+    if (cached) {
+      applyAtlas(cached, true);
+    } else {
+      loadThemeAtlas(nextKey).then(function (data) {
+        if (getThemeKey() === nextKey && !fallbackLottie) {
+          applyAtlas(data, true);
+          if (mouseEnabled && !isHovering) startLoop();
+        }
+      }).catch(function () {});
+    }
+  }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+
+  // Разрешаем управление после скрытия лоадера
   document.addEventListener('loaderDone', function () {
     mouseEnabled = true;
     updatePlayState(); // стартуем если hero виден
   });
-  
+
   // ⚡ Управление паузой по видимости
   function updatePlayState() {
-    const visible = window.__vis && window.__vis.hero;
+    var visible = window.__vis && window.__vis.hero && document.visibilityState === 'visible';
     if (!visible) {
       anim.pause();
       isHovering = false;
@@ -1112,55 +1507,60 @@ window.addEventListener('DOMContentLoaded', () => {
     }
   }
   window.addEventListener('edel:vis', updatePlayState);
+  document.addEventListener('visibilitychange', updatePlayState);
   updatePlayState();
 
-  // Радиус зоны реакции вокруг центра лотти (px)
-  var RADIUS = 160;
-  var cachedCenter = null;
+  // Mouse-driven ТОЛЬКО на устройствах с точной мышью (на телефонах/тапах отключён)
+  if (canMouseDrive) {
+    var RADIUS = 160;
+    var cachedCenter = null;
 
-  function invalidateCenter() { cachedCenter = null; }
-  window.addEventListener('resize', invalidateCenter, { passive: true });
-  window.addEventListener('scroll', invalidateCenter, { passive: true });
-  window.addEventListener('load', invalidateCenter);
+    function invalidateCenter() { cachedCenter = null; }
+    window.addEventListener('resize', invalidateCenter, { passive: true });
+    window.addEventListener('scroll', invalidateCenter, { passive: true });
+    window.addEventListener('load', invalidateCenter);
 
-  function getCenterOf(el) {
-    if (!cachedCenter) {
-      var r = el.getBoundingClientRect();
-      cachedCenter = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    function getCenterOf(target) {
+      if (!cachedCenter) {
+        var r = target.getBoundingClientRect();
+        cachedCenter = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+      }
+      return cachedCenter;
     }
-    return cachedCenter;
+
+    document.addEventListener('mousemove', function (e) {
+      if (e.sourceCapabilities && e.sourceCapabilities.firesTouchEvents) return;
+      var count = fallbackLottie ? fallbackLottie.totalFrames : (ready ? totalFrames : 0);
+      if (!count || !mouseEnabled) return;
+      if (!window.__vis || !window.__vis.hero) return; // ⚡ skip когда !visible
+      var c = getCenterOf(el);
+      var dx = e.clientX - c.x;
+      var dy = e.clientY - c.y;
+      var dist = Math.sqrt(dx * dx + dy * dy);
+
+      if (dist < RADIUS) {
+        if (!isHovering) {
+          isHovering = true;
+          anim.pause();
+          clearTimeout(resumeTimer);
+        }
+        // Угол от -PI до PI, сдвигаем чтобы 0 был сверху (-PI/2)
+        var angle = Math.atan2(dy, dx) + Math.PI / 2;
+        if (angle < 0) angle += Math.PI * 2;
+        // Нормализуем в 0..1
+        var progress = angle / (Math.PI * 2);
+        anim.goToAndStop(progress * count, true);
+      } else {
+        if (isHovering) {
+          isHovering = false;
+          // Плавный возврат к автоплею через 300ms
+          resumeTimer = setTimeout(function () {
+            if (window.__vis && window.__vis.hero && !isHovering) anim.play();
+          }, 300);
+        }
+      }
+    }, { passive: true });
   }
-
-  document.addEventListener('mousemove', function (e) {
-    if (!totalFrames || !mouseEnabled) return;
-    if (!window.__vis || !window.__vis.hero) return; // ⚡ skip когда !visible
-    var c = getCenterOf(el);
-    var dx = e.clientX - c.x;
-    var dy = e.clientY - c.y;
-    var dist = Math.sqrt(dx * dx + dy * dy);
-
-    if (dist < RADIUS) {
-      if (!isHovering) {
-        isHovering = true;
-        anim.pause();
-        clearTimeout(resumeTimer);
-      }
-      // Угол от -PI до PI, сдвигаем чтобы 0 был сверху (-PI/2)
-      var angle = Math.atan2(dy, dx) + Math.PI / 2;
-      if (angle < 0) angle += Math.PI * 2;
-      // Нормализуем в 0..1
-      var progress = angle / (Math.PI * 2);
-      anim.goToAndStop(progress * totalFrames, true);
-    } else {
-      if (isHovering) {
-        isHovering = false;
-        // Плавный возврат к автоплею через 300ms
-        resumeTimer = setTimeout(function () {
-          if (window.__vis && window.__vis.hero) anim.play(); // ⚡ только если виден
-        }, 300);
-      }
-    }
-  }, { passive: true });
 })();
 
 
