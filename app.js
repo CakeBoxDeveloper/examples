@@ -729,7 +729,7 @@ window.__HERO_SPEED = 1; // скорость hero-лотти; лоадер пл�
     }, { once: true });
   }
 
-  desyncIntroAvatars(overlay);
+  if (window.innerWidth > 860) desyncIntroAvatars(overlay);
   btn.addEventListener('click', dismiss);
 
   // Показываем только при первом скролле до секции cases

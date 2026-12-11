@@ -29,11 +29,45 @@
     return c;
   }
 
-  // SD-карты вместо плиток
-  const PLATES = [
-    { file: 'Cardreader.glb' },
-    { file: 'MicrSD.glb' },
+  // SD-карты + плитки проектов вперемешку
+  const TILE_FILES = [
+    'MSE.glb',
+    'LC.glb',
+    'TTM.glb',
+    'Panacea.glb',
+    'Prism.glb',
+    'Glitch.glb',
+    'Kremua.glb',
   ];
+  const CARD_FILES = [
+    'Cardreader.glb',
+    'MicrSD.glb',
+  ];
+
+  function shuffleArr(arr) {
+    for (var i = arr.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = arr[i];
+      arr[i] = arr[j];
+      arr[j] = tmp;
+    }
+    return arr;
+  }
+
+  function buildMixedSlots(total) {
+    var cardCount = Math.floor(total / 2);
+    var tileCount = total - cardCount;
+    var cardsShuffled = shuffleArr(CARD_FILES.slice());
+    var tilesShuffled = shuffleArr(TILE_FILES.slice());
+    var slots = [];
+    for (var i = 0; i < cardCount; i++) {
+      slots.push({ file: cardsShuffled[i % cardsShuffled.length], isCard: true });
+    }
+    for (var j = 0; j < tileCount; j++) {
+      slots.push({ file: tilesShuffled[j % tilesShuffled.length], isCard: false });
+    }
+    return shuffleArr(slots);
+  }
 
   const COLS = 4, ROWS = 3;
   const IS_MOBILE = window.innerWidth < 860;
@@ -47,14 +81,17 @@
   const TILT_X_SPD = 0.00045;
   const TILT_Y_SPD = 0.00038;
 
-  /* ── Загружаем GLB ── */
-  function loadPlate(plate) {
-    console.log('[sdcards] Loading plate:', plate.file);
-    return new Promise(function(resolve) {
-      if (typeof THREE.GLTFLoader === 'undefined') { 
-        console.warn('[sdcards] GLTFLoader not found'); 
-        resolve(null); 
-        return; 
+  /* ── Загружаем GLB (с общим кэшем между секциями) ── */
+  if (!window.__edelGlbCache) window.__edelGlbCache = {};
+
+  function loadPlateParts(file) {
+    if (window.__edelGlbCache[file]) return window.__edelGlbCache[file];
+    console.log('[sdcards] Loading plate:', file);
+    window.__edelGlbCache[file] = new Promise(function(resolve) {
+      if (typeof THREE.GLTFLoader === 'undefined') {
+        console.warn('[sdcards] GLTFLoader not found');
+        resolve(null);
+        return;
       }
       var loader = new THREE.GLTFLoader();
 
@@ -95,16 +132,11 @@
           var tScale  = new THREE.Matrix4().makeScale(1/maxDim, 1/maxDim, 1/maxDim);
           var final   = new THREE.Matrix4().multiplyMatrices(tScale, tCenter);
 
-          var group = new THREE.Group();
-          group.userData.maxDim = 1;
           meshes.forEach(function(item) {
             item.geom.applyMatrix4(final);
-            var m = new THREE.Mesh(item.geom, item.mat);
-            m.name = item.name;
-            group.add(m);
           });
 
-          resolve(group);
+          resolve(meshes);
         }, null, function(err) {
           console.error('Failed to load:', src, err);
           if (fallbackSrc) tryLoad(fallbackSrc, null);
@@ -112,8 +144,32 @@
         });
       }
 
-      tryLoad(BASE + plate.file, './' + plate.file);
+      tryLoad(BASE + file, './' + file);
     });
+    return window.__edelGlbCache[file];
+  }
+
+  function instantiatePlate(meshes) {
+    if (!meshes || !meshes.length) return null;
+    var group = new THREE.Group();
+    group.userData.maxDim = 1;
+    meshes.forEach(function(item) {
+      var mat = Array.isArray(item.mat)
+        ? item.mat.map(function(m) {
+            var c = m.clone();
+            if (m.userData.origColor) c.userData.origColor = m.userData.origColor.clone();
+            return c;
+          })
+        : (function(m) {
+            var c = m.clone();
+            if (m.userData.origColor) c.userData.origColor = m.userData.origColor.clone();
+            return c;
+          })(item.mat);
+      var mesh = new THREE.Mesh(item.geom.clone(), mat);
+      mesh.name = item.name;
+      group.add(mesh);
+    });
+    return group;
   }
 
   /* ── Ждём DOM ── */
@@ -197,11 +253,22 @@
     window.dispatchEvent(new CustomEvent('sdcards:rendered'));
   }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 
-  /* ── Загружаем GLB ── */
-  var plateData = await Promise.all(PLATES.map(loadPlate));
+  /* ── Загружаем GLB (карточки + плитки вперемешку) ── */
+  var activeCols = IS_MOBILE ? ACTUAL_COLS : COLS;
+  var activeRows = IS_MOBILE ? ACTUAL_ROWS : ROWS;
+  var slots = buildMixedSlots(IS_MOBILE ? activeCols * activeRows : activeCols * activeRows - 2);
+  var uniqueFiles = [];
+  slots.forEach(function(s) {
+    if (uniqueFiles.indexOf(s.file) === -1) uniqueFiles.push(s.file);
+  });
+  var loadedMap = {};
+  await Promise.all(uniqueFiles.map(function(f) {
+    return loadPlateParts(f).then(function(m) { loadedMap[f] = m; });
+  }));
 
-  /* ── Строим плитки ── */
+  /* ── Строим плитки и карточки ── */
   var tiles = [];
+  var slotIdx = 0;
 
   var flipPool = [];
   function nextFlip() {
@@ -209,21 +276,19 @@
     return flipPool.pop();
   }
 
-  for (var row = 0; row < (IS_MOBILE ? ACTUAL_ROWS : ROWS); row++) {
-    for (var col = 0; col < (IS_MOBILE ? ACTUAL_COLS : COLS); col++) {
+  for (var row = 0; row < activeRows; row++) {
+    for (var col = 0; col < activeCols; col++) {
       if (!IS_MOBILE && row === 1 && (col === 1 || col === 2)) continue;
 
-      // Случайный выбор модели для разброса
-      var idx  = Math.floor(Math.random() * PLATES.length);
-      var data = plateData[idx];
-      if (!data) {
-        for (var fi = 0; fi < plateData.length; fi++) {
-          if (plateData[fi]) { data = plateData[fi]; break; }
+      var slot = slots[slotIdx++] || slots[0];
+      var meshes = loadedMap[slot.file];
+      if (!meshes) {
+        for (var fi = 0; fi < uniqueFiles.length; fi++) {
+          if (loadedMap[uniqueFiles[fi]]) { meshes = loadedMap[uniqueFiles[fi]]; break; }
         }
       }
-      if (!data) continue;
-
-      var mesh = data.clone();
+      var mesh = instantiatePlate(meshes);
+      if (!mesh) continue;
 
       var z  = 0.3 + Math.random() * 0.7;
       var ts = 42 + z * 22;
@@ -231,8 +296,8 @@
       mesh.scale.set(ts / md, ts / md, ts / md);
       scene.add(mesh);
 
-      var backRotX = PLATES[idx].rotX !== undefined ? PLATES[idx].rotX : Math.PI;
-      var showFront = nextFlip();
+      var backRotX = Math.PI;
+      var showFront = slot.isCard ? nextFlip() : false;
 
       tiles.push({
         mesh:       mesh,
@@ -240,7 +305,7 @@
         row:        row,
         z:          z,
         baseRotX:   showFront ? backRotX + Math.PI : backRotX,
-        baseRotZ:   PLATES[idx].rotZ !== undefined ? PLATES[idx].rotZ : 0,
+        baseRotZ:   0,
         phase:      Math.random() * Math.PI * 2,
         phaseRot:   (Math.random() - 0.5) * Math.PI / 18,
         swayPhase:  Math.random() * Math.PI * 2,

@@ -19,17 +19,17 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" />
-  <link rel="stylesheet" href="style.css?v=173" />
+  <link rel="stylesheet" href="style.css?v=174" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/renderers/CSS3DRenderer.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
   <script src="barrel-gl.js?v=18" defer></script>
-  <script src="app.js?v=50" defer></script>
+  <script src="app.js?v=51" defer></script>
   <script src="glass.js?v=10" defer></script>
-  <script src="orbit3d.js?v=6" defer></script>
-  <script src="sdcards.js?v=6" defer></script>
+  <script src="orbit3d.js?v=7" defer></script>
+  <script src="sdcards.js?v=7" defer></script>
   <script defer>
 /* ════════════════════════════════════════════════════════════════
    Мобильная версия (≤860px): стеклянный дизайн для кейсов/заявок
@@ -668,13 +668,55 @@
       <!-- Оверлей "О проектах" -->
       <div class="cases-folder__intro" id="casesFolderIntro">
         <div class="intro-content">
-          <div class="intro-addr" aria-label="HTTPS/GATE/EDELWEI.CC/CORE/PROJECTS">
+          <div class="checkpoint intro-mobile-only" style="margin-bottom: 18px;">
+            <div class="checkpoint__line"></div>
+            <div class="checkpoint__badge">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 7a2 2 0 0 1 2-2h3.172a2 2 0 0 1 1.414.586L10.414 6.4A2 2 0 0 0 11.828 7H19a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg>
+              Мои проекты
+            </div>
+            <div class="checkpoint__line"></div>
+          </div>
+
+          <p class="intro-text intro-mobile-only">Здесь собраны все мои работы. Показываю даже то, что ещё не сделал — потому что процесс интереснее результата. Каждый проект отмечен статусом:</p>
+
+          <div class="think-tree intro-mobile-only">
+            <div class="think-tree__node">
+              <div class="think-tree__dot"></div>
+              <div class="think-tree__content">
+                <div class="think-tree__label">Смотреть</div>
+                <div class="think-tree__desc">Завершённые проекты, доступные для просмотра прямо сейчас</div>
+              </div>
+            </div>
+            <div class="think-tree__node">
+              <div class="think-tree__dot"></div>
+              <div class="think-tree__content">
+                <div class="think-tree__label">Ещё делаю</div>
+                <div class="think-tree__desc">Показываю все процессы в реальном времени, можно поддержать для ускорения релиза</div>
+              </div>
+            </div>
+            <div class="think-tree__node">
+              <div class="think-tree__dot"></div>
+              <div class="think-tree__content">
+                <div class="think-tree__label">NDA</div>
+                <div class="think-tree__desc">Проекты под договором конфиденциальности, показать не могу</div>
+              </div>
+            </div>
+            <div class="think-tree__node">
+              <div class="think-tree__dot"></div>
+              <div class="think-tree__content">
+                <div class="think-tree__label">Open Source</div>
+                <div class="think-tree__desc">Мои бесплатные проекты, которые можно поддержать донатом</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="intro-addr intro-desktop-only" aria-label="HTTPS/GATE/EDELWEI.CC/CORE/PROJECTS">
             <span class="intro-addr__path">
               <span>HTTPS</span><span class="intro-addr__sep">/</span><span>GATE</span><span class="intro-addr__sep">/</span><span class="intro-addr__host">EDELWEI.CC</span><span class="intro-addr__sep">/</span><span>CORE</span><span class="intro-addr__sep">/</span><span>PROJECTS</span>
             </span>
           </div>
 
-          <div class="intro-agents">
+          <div class="intro-agents intro-desktop-only">
             <div class="intro-agent">
               <img class="intro-agent__avatar" data-anim-offset="0" src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/main/WAgent1.webp" width="74" height="74" alt="" decoding="async" />
               <div class="intro-agent__body">
