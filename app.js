@@ -47,11 +47,12 @@ window.__HERO_SPEED = 1; // скорость hero-лотти; лоадер пл�
     if (isDaytime) {
       return 'brightness(0) invert(' + lerp(0.08, 0.22, e) + ') opacity(' + lerp(0.88, 1, e) + ')';
     }
-    return 'invert(' + lerp(45, 55, e) + '%) ' +
-           'sepia(' + lerp(15, 60, e) + '%) ' +
-           'saturate(' + lerp(300, 600, e) + '%) ' +
-           'hue-rotate(' + lerp(90, 100, e) + 'deg) ' +
-           'brightness(' + lerp(85, 115, e) + '%)';
+    return 'brightness(0) invert(' + lerp(62, 68, e) + '%) ' +
+           'sepia(98%) ' +
+           'saturate(' + lerp(1600, 2000, e) + '%) ' +
+           'hue-rotate(96deg) ' +
+           'brightness(' + lerp(95, 106, e) + '%) ' +
+           'contrast(106%)';
   }
 
   // Динамические размеры на основе hero-иконки
@@ -231,12 +232,14 @@ window.__HERO_SPEED = 1; // скорость hero-лотти; лоадер пл�
     fetch(LOADER_JSON_URL, { mode: 'cors' })
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function (animData) {
-        var colFallback0 = isDaytime ? [0.08, 0.08, 0.08, 0.88] : [0.22, 0.44, 0.25, 1.0];
+        var colFallback0 = isDaytime ? [0.08, 0.08, 0.08, 0.88] : [0.0, 0.82, 0.30, 1.0];
         var col0 = sampleCssFilterRGBA(loaderFilter(0), colFallback0);
-        patchLottieFills(animData, col0);
-        loaderLottie.style.filter = 'none';
-        if (col0[3] < 0.999) loaderLottie.style.opacity = col0[3].toFixed(3);
-        loaderColorBaked = true;
+        if (isDaytime) {
+          patchLottieFills(animData, col0);
+          loaderLottie.style.filter = 'none';
+          if (col0[3] < 0.999) loaderLottie.style.opacity = col0[3].toFixed(3);
+          loaderColorBaked = true;
+        }
         bindLoaderAnim(lottie.loadAnimation(createLoaderConfig({ animationData: animData })));
       })
       .catch(function () {
@@ -480,8 +483,8 @@ window.__HERO_SPEED = 1; // скорость hero-лотти; лоадер пл�
       var canWebGLMorph = !!(loaderSrcCanvas && heroReady && heroChild && heroChild.tagName === 'CANVAS');
       var morph = canWebGLMorph ? createWebGLBlobMorph(lcx, lcy, morphBox) : null;
 
-      var colFallback0 = isDaytime ? [0.08, 0.08, 0.08, 0.88] : [0.22, 0.44, 0.25, 1.0];
-      var colFallback1 = isDaytime ? [0.22, 0.22, 0.22, 1.00] : [0.28, 0.72, 0.36, 1.0];
+      var colFallback0 = isDaytime ? [0.08, 0.08, 0.08, 0.88] : [0.0, 0.82, 0.30, 1.0];
+      var colFallback1 = isDaytime ? [0.22, 0.22, 0.22, 1.00] : [0.0, 0.92, 0.36, 1.0];
       var loaderCol0 = morph ? sampleCssFilterRGBA(loaderFilter(0), colFallback0) : colFallback0;
       var loaderCol1 = morph ? sampleCssFilterRGBA(loaderFilter(1), colFallback1) : colFallback1;
 
@@ -586,6 +589,7 @@ window.__HERO_SPEED = 1; // скорость hero-лотти; лоадер пл�
         loaderLottie.style.filter = loaderColorBaked ? 'none' : baseFilter;
         // Финальный setProgress(1) в конце
         if (window.EdelBarrel) window.EdelBarrel.setProgress(1);
+        window.__loaderDone = true;
         document.dispatchEvent(new CustomEvent('loaderDone'));
         setTimeout(function () {
           loaderEl.classList.add('is-hidden');
@@ -685,41 +689,6 @@ window.__HERO_SPEED = 1; // скорость hero-лотти; лоадер пл�
   const folder  = document.getElementById('casesFolder');
   if (!overlay || !btn || !folder) return;
 
-  function desyncIntroAvatars(root) {
-    if (!root) return;
-    const start = performance.now();
-    root.querySelectorAll('.intro-agent__avatar[data-anim-offset]').forEach((img) => {
-      const offset = parseInt(img.getAttribute('data-anim-offset'), 10) || 0;
-      if (offset <= 0 || img._desynced || img._edelInlinedSrc) return;
-      img._desynced = true;
-      const origSrc = img.getAttribute('src');
-      if (!origSrc || origSrc.startsWith('data:')) return;
-      fetch(origSrc, { mode: 'cors' })
-        .then((r) => { if (!r.ok) throw new Error(r.status); return r.blob(); })
-        .then((blob) => {
-          const blobUrl = URL.createObjectURL(blob);
-          const pre = new Image();
-          pre.src = blobUrl;
-          const swap = () => {
-            if (!img.isConnected || img._edelInlinedSrc) {
-              URL.revokeObjectURL(blobUrl);
-              return;
-            }
-            img.src = blobUrl;
-          };
-          const delay = Math.max(0, offset - (performance.now() - start));
-          setTimeout(() => {
-            if (typeof pre.decode === 'function') {
-              pre.decode().then(swap, swap);
-            } else {
-              swap();
-            }
-          }, delay);
-        })
-        .catch(() => {});
-    });
-  }
-
   function dismiss() {
     if (overlay.classList.contains('is-hidden')) return;
     overlay.classList.add('is-hidden');
@@ -729,7 +698,6 @@ window.__HERO_SPEED = 1; // скорость hero-лотти; лоадер пл�
     }, { once: true });
   }
 
-  if (window.innerWidth > 860) desyncIntroAvatars(overlay);
   btn.addEventListener('click', dismiss);
 
   // Показываем только при первом скролле до секции cases
@@ -944,18 +912,12 @@ window.addEventListener('DOMContentLoaded', () => {
   startWire();
 });
 
-/* ── Lottie стрелки — пауза когда hero не виден ── */
+/* ── Lottie стрелки — единый fetch + пауза когда секция не видна ── */
 const LOTTIE_URL = 'https://raw.githubusercontent.com/CakeBoxDeveloper/examples/main/Scroll%20down.json';
 window.addEventListener('DOMContentLoaded', () => {
   const arrows = {};
-  ['lottieArrow1L','lottieArrow1R','lottieArrow2L','lottieArrow2R'].forEach(id => {
-    const el = document.getElementById(id);
-    if (!el || typeof lottie === 'undefined') return;
-    const anim = lottie.loadAnimation({ container: el, renderer: 'svg', loop: true, autoplay: false, path: LOTTIE_URL });
-    arrows[id] = anim;
-  });
-  
-  // ⚡ Управление паузой по видимости секций (hero -> 1L/1R, cases -> 2L/2R)
+  const ids = ['lottieArrow1L','lottieArrow1R','lottieArrow2L','lottieArrow2R'];
+
   function updateArrows() {
     const heroVis = !!(window.__vis && window.__vis.hero);
     const casesVis = !!(window.__vis && window.__vis.cases);
@@ -965,7 +927,27 @@ window.addEventListener('DOMContentLoaded', () => {
     if (arrows.lottieArrow2R) { if (casesVis) arrows.lottieArrow2R.play(); else arrows.lottieArrow2R.pause(); }
   }
   window.addEventListener('edel:vis', updateArrows);
-  updateArrows();
+
+  if (typeof lottie === 'undefined') return;
+  fetch(LOTTIE_URL, { mode: 'cors' })
+    .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(data => {
+      ids.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const animData = typeof structuredClone === 'function' ? structuredClone(data) : JSON.parse(JSON.stringify(data));
+        arrows[id] = lottie.loadAnimation({ container: el, renderer: 'svg', loop: true, autoplay: false, animationData: animData });
+      });
+      updateArrows();
+    })
+    .catch(() => {
+      ids.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        arrows[id] = lottie.loadAnimation({ container: el, renderer: 'svg', loop: true, autoplay: false, path: LOTTIE_URL });
+      });
+      updateArrows();
+    });
 });
 
 /* ═══════════════════════════════════════

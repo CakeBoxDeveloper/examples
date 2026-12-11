@@ -145,7 +145,7 @@ body.theme-light {
   width: 110px; /* fallback, JS переопределит */
   height: 110px;
   flex-shrink: 0;
-  filter: invert(45%) sepia(15%) saturate(300%) hue-rotate(90deg) brightness(85%);
+  filter: brightness(0) invert(62%) sepia(98%) saturate(1600%) hue-rotate(96deg) brightness(95%) contrast(106%);
   transform-origin: center center;
 }
 .loader.loader--day .loader__lottie {
