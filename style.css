@@ -45,8 +45,6 @@
   --r-check: 12px;
   --r-btn: 12px;
 
-  transition: --bg 0.5s ease, --text 0.5s ease, --bg-card 0.5s ease;
-
   /* Glass box-shadow — зеленоватая объёмная рамка (сниженная сатурация для cases) */
   --glass-shadow:
     inset 0 0 0 1.3px color-mix(in srgb, var(--accent) 25%, color-mix(in srgb, #fff 8%, transparent)),
@@ -166,7 +164,7 @@ body {
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
-  transition: background-color 0.5s ease, color 0.5s ease;
+  transition: none;
 }
 img    { display: block; max-width: 100%; user-select: none; }
 a      { color: inherit; text-decoration: none; }
@@ -2734,18 +2732,12 @@ body.theme-light .case-item {
   flex: 1 1 auto;
   min-height: 0;
   justify-content: center;
-  gap: clamp(5px, 0.75svh, 8px);
+  gap: clamp(6px, 1svh, 10px);
 }
 
 #tabletScreen .intro-agent {
-  gap: 15px;
-  padding: 6px 12px;
+  padding: 11px 14px;
   border-radius: 14px;
-}
-
-#tabletScreen .intro-agent__avatar {
-  width: clamp(54px, 7svh, 68px);
-  height: clamp(54px, 7svh, 68px);
 }
 
 #tabletScreen .intro-agent__title {

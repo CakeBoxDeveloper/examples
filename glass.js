@@ -768,7 +768,20 @@ void main(){
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(function () { layout(); drawNow(false); });
     }
-    new MutationObserver(function () { uniformsDirty = true; drawNow(false); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    let lastThemeLight = document.body.classList.contains('theme-light');
+    new MutationObserver(function () {
+      const nextLight = document.body.classList.contains('theme-light');
+      if (nextLight === lastThemeLight) return;
+      lastThemeLight = nextLight;
+      uniformsDirty = true;
+      if (performance.now() - lastDrawTime >= 8) {
+        drawNow(false);
+      } else {
+        applyUniforms();
+        uniformsDirty = false;
+        drawNow(true);
+      }
+    }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 
     window.EdelGlassCore.onTierChange(function (newTier) {
       if (newTier === tier) return;

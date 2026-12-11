@@ -187,6 +187,36 @@
   console.log('[sdcards] Canvas found:', canvas);
   var sec = canvas.parentElement;
 
+  // На ПК откладываем тяжёлый WebGL/GLB старт за пределы критического пути (после лоадера или при подходе к секции)
+  if (!IS_MOBILE) {
+    await new Promise(function (resolve) {
+      var loaderEl = document.getElementById('loader');
+      if (window.scrollY > 120 || window.__loaderDone || !loaderEl || loaderEl.classList.contains('is-hidden')) {
+        resolve();
+        return;
+      }
+      var done = false;
+      var io = null;
+      function fire(immediate) {
+        if (done) return;
+        done = true;
+        if (io) { io.disconnect(); io = null; }
+        document.removeEventListener('loaderDone', onLoader);
+        if (immediate) resolve();
+        else setTimeout(resolve, 110);
+      }
+      function onLoader() { fire(false); }
+      document.addEventListener('loaderDone', onLoader);
+      if ('IntersectionObserver' in window && sec) {
+        io = new IntersectionObserver(function (entries) {
+          if (entries[0] && entries[0].isIntersecting) fire(true);
+        }, { rootMargin: '650px 0px' });
+        io.observe(sec);
+      }
+      setTimeout(function () { fire(false); }, 4500);
+    });
+  }
+
   /* ── Renderer ── */
   const params = new URLSearchParams(location.search);
   const FORCE_3D = params.has('g3d') ? params.get('g3d') === '1' : null;
@@ -244,13 +274,19 @@
   renderOnce();
   window.dispatchEvent(new CustomEvent('sdcards:rendered'));
 
+  var lastThemeLight = isLight();
   new MutationObserver(function() {
+    var light = isLight();
+    if (light === lastThemeLight) return;
+    lastThemeLight = light;
     updateLights();
     if (typeof recolorAll === 'function') {
       recolorAll();
     }
-    renderOnce();
-    window.dispatchEvent(new CustomEvent('sdcards:rendered'));
+    if (IS_MOBILE || (window.__vis && window.__vis.cases)) {
+      renderOnce();
+      window.dispatchEvent(new CustomEvent('sdcards:rendered'));
+    }
   }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 
   /* ── Загружаем GLB (карточки + плитки вперемешку) ── */
@@ -443,7 +479,8 @@
     if (!casesVisible || !tabVisible) return;
     liveSD = true;
     lastTs = null;
-    lastSDRender = performance.now();
+    lastSDRender = 0;
+    renderOnce();
     rafSD = requestAnimationFrame(animate);
   }
   

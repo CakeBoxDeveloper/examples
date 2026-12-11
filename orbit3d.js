@@ -179,6 +179,36 @@
   if (!canvas) return;
   var sec = canvas.parentElement;
 
+  // На ПК откладываем тяжёлый WebGL/GLB старт за пределы критического пути (после лоадера или при подходе к секции)
+  if (!IS_MOBILE) {
+    await new Promise(function (resolve) {
+      var loaderEl = document.getElementById('loader');
+      if (window.scrollY > 120 || window.__loaderDone || !loaderEl || loaderEl.classList.contains('is-hidden')) {
+        resolve();
+        return;
+      }
+      var done = false;
+      var io = null;
+      function fire(immediate) {
+        if (done) return;
+        done = true;
+        if (io) { io.disconnect(); io = null; }
+        document.removeEventListener('loaderDone', onLoader);
+        if (immediate) resolve();
+        else setTimeout(resolve, 260);
+      }
+      function onLoader() { fire(false); }
+      document.addEventListener('loaderDone', onLoader);
+      if ('IntersectionObserver' in window && sec) {
+        io = new IntersectionObserver(function (entries) {
+          if (entries[0] && entries[0].isIntersecting) fire(true);
+        }, { rootMargin: '750px 0px' });
+        io.observe(sec);
+      }
+      setTimeout(function () { fire(false); }, 4700);
+    });
+  }
+
   /* ── Renderer ── */
   const params = new URLSearchParams(location.search);
   const FORCE_3D = params.has('g3d') ? params.get('g3d') === '1' : null;
@@ -231,11 +261,17 @@
   window.__orbitRenderNow();
   window.dispatchEvent(new CustomEvent('orbit:rendered'));
 
+  var lastThemeLight = isLight();
   new MutationObserver(function() {
+    var light = isLight();
+    if (light === lastThemeLight) return;
+    lastThemeLight = light;
     updateLights();
     if (typeof recolorAll === 'function') recolorAll();
-    renderer.render(scene, cam);
-    window.dispatchEvent(new CustomEvent('orbit:rendered'));
+    if (IS_MOBILE || (window.__vis && window.__vis.contact)) {
+      renderer.render(scene, cam);
+      window.dispatchEvent(new CustomEvent('orbit:rendered'));
+    }
   }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 
   /* ── Загружаем GLB (карточки + плитки вперемешку) ── */
@@ -428,6 +464,8 @@
     if (!contactVisible || !tabVisible) return;
     liveOrbit = true;
     lastTs = null;
+    lastFrameTime = 0;
+    renderer.render(scene, cam);
     rafOrbit = requestAnimationFrame(animate);
   }
   

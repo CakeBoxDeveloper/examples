@@ -28,6 +28,44 @@
 
   console.log('[tablet.js] Screen size:', SCREEN_W, '×', SCREEN_H);
 
+  function runAfterHero(cb) {
+    var loaderEl = document.getElementById('loader');
+    if (window.scrollY > 120 || window.__loaderDone || !loaderEl || loaderEl.classList.contains('is-hidden')) {
+      cb();
+      return;
+    }
+    var prevVis = folderEl.style.visibility;
+    folderEl.style.visibility = 'hidden';
+    var done = false;
+    var io = null;
+    function fire(immediate) {
+      if (done) return;
+      done = true;
+      if (io) { io.disconnect(); io = null; }
+      document.removeEventListener('loaderDone', onLoader);
+      if (immediate) {
+        cb();
+        folderEl.style.visibility = prevVis;
+      } else {
+        setTimeout(function () {
+          cb();
+          folderEl.style.visibility = prevVis;
+        }, 20);
+      }
+    }
+    function onLoader() { fire(false); }
+    document.addEventListener('loaderDone', onLoader);
+    if ('IntersectionObserver' in window) {
+      io = new IntersectionObserver(function (entries) {
+        if (entries[0] && entries[0].isIntersecting) fire(true);
+      }, { rootMargin: '650px 0px' });
+      io.observe(folderEl);
+    }
+    setTimeout(function () { fire(false); }, 4500);
+  }
+
+  runAfterHero(function initTablet() {
+
   /* ── Параметры планшета ── */
   var BEZEL_SIDE = 44, BEZEL_TOP = 48, BEZEL_BOTTOM = 92;
   var BODY_R = 72, DEPTH = 28, BEVEL = 10;
@@ -446,52 +484,16 @@
     var introEl = screenEl.querySelector('#casesFolderIntro');
     var panel = screenEl.querySelector('.cases-folder__panel');
 
-    function desyncIntroAvatars(root) {
-      if (!root) return;
-      var start = performance.now();
-      root.querySelectorAll('.intro-agent__avatar[data-anim-offset]').forEach(function(img) {
-        var offset = parseInt(img.getAttribute('data-anim-offset'), 10) || 0;
-        if (offset <= 0 || img._desynced || img._edelInlinedSrc) return;
-        img._desynced = true;
-        var origSrc = img.getAttribute('src');
-        if (!origSrc || origSrc.indexOf('data:') === 0) return;
-        fetch(origSrc, { mode: 'cors' })
-          .then(function(r) { if (!r.ok) throw new Error(r.status); return r.blob(); })
-          .then(function(blob) {
-            var blobUrl = URL.createObjectURL(blob);
-            var pre = new Image();
-            pre.src = blobUrl;
-            var swap = function() {
-              if (!img.isConnected || img._edelInlinedSrc) {
-                URL.revokeObjectURL(blobUrl);
-                return;
-              }
-              img.src = blobUrl;
-            };
-            var delay = Math.max(0, offset - (performance.now() - start));
-            setTimeout(function() {
-              if (typeof pre.decode === 'function') {
-                pre.decode().then(swap, swap);
-              } else {
-                swap();
-              }
-            }, delay);
-          })
-          .catch(function() {});
-      });
-    }
-
     function dismissIntro() {
       if (!introEl || introEl.classList.contains('is-hidden')) return;
       introEl.classList.add('is-hidden');
       setTimeout(function() {
         introEl.style.display = 'none';
         if (panel) panel.style.display = 'flex';
+        window.dispatchEvent(new CustomEvent('tablet:rendered'));
         console.log('[tablet.js] Intro hidden, panel shown');
       }, 300);
     }
-
-    desyncIntroAvatars(introEl);
     
     if (dismissBtn && introEl) {
       console.log('[tablet.js] Dismiss button found after render');
@@ -505,8 +507,11 @@
   }, 100);
 
   /* ── Смена темы ── */
+  var lastThemeLight = null;
   function updateTheme() {
     var light = isLight();
+    if (light === lastThemeLight) return;
+    lastThemeLight = light;
     
     // Обновляем все цвета
     plastic.color.setHex(light ? desaturateAndLighten(PLASTIC_DARK) : PLASTIC_DARK);
@@ -524,8 +529,8 @@
       glowEdgeMesh.material.opacity = light ? 0 : 0.28;
     }
     
-    // Рендерим сразу, даже если вне экрана
-    if (typeof renderOnce === 'function') {
+    // Оффскрин-планшет не рендерим при переключении темы (отрендерится при входе в экран)
+    if (inView && typeof renderOnce === 'function') {
       renderOnce();
     }
   }
@@ -569,6 +574,7 @@
     gl.render(scene, camera);
     css.render(cssScene, camera);
     lastRender = performance.now();
+    if (inView) window.dispatchEvent(new CustomEvent('tablet:rendered'));
   }
 
   function frame(now) {
@@ -624,4 +630,5 @@
   renderOnce();
 
   console.log('[tablet.js] Initialized successfully');
+  }); // end initTablet
 })();

@@ -771,7 +771,11 @@
           screenY: e.screenY
         });
         target.dispatchEvent(synth);
-        pulsePaint(420);
+        if (target.closest('#chatModeDay, #chatModeNight, #themeToggle')) {
+          markDirty(false);
+        } else {
+          pulsePaint(420);
+        }
       }
     }, true);
 
@@ -1073,10 +1077,35 @@
       window.addEventListener('scroll', onScrollHandler, { passive: true });
       window.addEventListener('resize', onResizeHandler, { passive: true });
 
-      // Слушаем события рендера от эффектов
-      window.addEventListener('hero:rendered', function () { markDirty(false); });
-      window.addEventListener('orbit:rendered', function () { markDirty(false); });
-      window.addEventListener('sdcards:rendered', function () { markDirty(false); });
+      // Перерисовка при смене темы/эффектов на body (1 синхронный кадр)
+      new MutationObserver(function () {
+        markDirty(false);
+      }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+
+      // Слушаем события рендера только видимых секций (и не тратим кадры, пока лоадер полностью перекрывает экран)
+      function isLoaderCovering() {
+        return hasActiveLoader && animationProgress === 0 && paintCount >= 1;
+      }
+      window.addEventListener('hero:rendered', function () {
+        if (isLoaderCovering()) return;
+        if (window.__vis && !window.__vis.hero) return;
+        markDirty(false);
+      });
+      window.addEventListener('tablet:rendered', function () {
+        if (isLoaderCovering()) return;
+        if (window.__vis && !window.__vis.cases) return;
+        markDirty(false);
+      });
+      window.addEventListener('orbit:rendered', function () {
+        if (isLoaderCovering()) return;
+        if (window.__vis && !window.__vis.contact) return;
+        markDirty(false);
+      });
+      window.addEventListener('sdcards:rendered', function () {
+        if (isLoaderCovering()) return;
+        if (window.__vis && !window.__vis.cases) return;
+        markDirty(false);
+      });
 
       // Страховка: если loader не доходит до setProgress, включаем barrel
       if (hasActiveLoader) {
