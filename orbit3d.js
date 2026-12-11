@@ -140,11 +140,11 @@
   var renderer = new THREE.WebGLRenderer({
     canvas: canvas,
     alpha: !IS_MOBILE,
-    preserveDrawingBuffer: IS_MOBILE,
+    preserveDrawingBuffer: false,
     antialias: true,
     powerPreference: 'high-performance'
   });
-  renderer.setPixelRatio(IS_MOBILE ? Math.min(window.devicePixelRatio || 1, tier === 'fast-fbo' ? 1.5 : 2) : Math.min(window.devicePixelRatio || 1, 1.5));
+  renderer.setPixelRatio(IS_MOBILE ? Math.min(window.devicePixelRatio || 1, tier === 'fast-fbo' ? 1.15 : 1.5) : Math.min(window.devicePixelRatio || 1, 1.25));
   renderer.shadowMap.enabled = false;
   var secW = sec.offsetWidth || window.innerWidth;
   var secH = sec.offsetHeight || window.innerHeight;
@@ -179,7 +179,8 @@
   updateLights();
 
   // Первый пустой кадр сразу, чтобы мобильное стекло стартовало мгновенно
-  renderer.render(scene, cam);
+  window.__orbitRenderNow = function () { renderer.render(scene, cam); };
+  window.__orbitRenderNow();
   window.dispatchEvent(new CustomEvent('orbit:rendered'));
 
   new MutationObserver(function() {
@@ -324,14 +325,14 @@
     }
   }
   
-  let fpsTarget = IS_MOBILE ? (tier === 'fast-fbo' ? 20 : 30) : 30;
+  let fpsTarget = IS_MOBILE ? (tier === 'fast-fbo' ? 20 : 24) : 24;
   let frameInterval = 1000 / fpsTarget - 1;
   let lastFrameTime = 0;
 
   window.addEventListener('edel:glasstier', function (e) {
     if (e.detail && e.detail.tier === 'fast-fbo' && IS_MOBILE) {
       tier = 'fast-fbo';
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.15));
       handleResize();
       fpsTarget = 20;
       frameInterval = 1000 / fpsTarget - 1;

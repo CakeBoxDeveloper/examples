@@ -155,7 +155,7 @@
 
   /* ── Рендереры ── */
   var gl = new THREE.WebGLRenderer({ alpha: true, antialias: true });
-  gl.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+  gl.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
   gl.setClearColor(0x000000, 0);
   gl.domElement.style.cssText = 'position:absolute;inset:0;z-index:2;pointer-events:none;';
   stage.appendChild(gl.domElement);
@@ -522,7 +522,7 @@
   var rafId = 0;
   var t0 = performance.now();
   var lastRender = 0;
-  var TABLET_FPS = 30;
+  var TABLET_FPS = 24;
   var TABLET_STEP = 1000 / TABLET_FPS - 1;
 
   function renderOnce() {

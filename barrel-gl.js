@@ -305,6 +305,7 @@
       }
       
       // Удаляем созданные элементы
+      if (noiseOverlayEl) noiseOverlayEl.style.zIndex = '';
       if (stage && stage.parentNode) stage.parentNode.removeChild(stage);
       if (spacer && spacer.parentNode) spacer.parentNode.removeChild(spacer);
       
@@ -314,7 +315,8 @@
     }
   }
 
-  // Переносим position:fixed элементы в fixedLayer
+  // Переносим position:fixed элементы в fixedLayer (кроме .noise: SVG-фильтр оставляем вне texElementSubImage2D)
+  var noiseOverlayEl = null;
   function moveFixedElements() {
     // Добавляем CSS-класс для fixed-элементов
     var style = document.createElement('style');
@@ -324,7 +326,6 @@
     // Находим все fixed-элементы по ID/классу
     var fixedSelectors = [
       '#loader',
-      '.noise',
       '.theme-toggle',
       '.copy-toast'
     ];
@@ -343,6 +344,14 @@
         fixedLayer.appendChild(el);
       }
     });
+
+    noiseOverlayEl = document.querySelector('.noise');
+    if (noiseOverlayEl) {
+      if (contentWrap.contains(noiseOverlayEl)) {
+        document.body.appendChild(noiseOverlayEl);
+      }
+      noiseOverlayEl.style.zIndex = '9600';
+    }
   }
 
   // Помечаем все canvas как drawable
@@ -362,16 +371,17 @@
       }
     });
 
-    // Также ищем все canvas в документе
-    var allCanvas = contentWrap.querySelectorAll('canvas');
+    // Также ищем все canvas в документе (включая fixedLayer)
+    var allCanvas = root.querySelectorAll('canvas');
     for (var i = 0; i < allCanvas.length; i++) {
       allCanvas[i].setAttribute('content', 'drawable');
     }
 
-    // MutationObserver для поздних canvas (qrcode.js)
+    // MutationObserver для поздних canvas (lottie preloader, qrcode.js)
     var observer = new MutationObserver(function (mutations) {
       mutations.forEach(function (mut) {
         mut.addedNodes.forEach(function (node) {
+          if (!node || node.nodeType !== 1) return;
           if (node.tagName === 'CANVAS') {
             node.setAttribute('content', 'drawable');
           }
@@ -384,7 +394,7 @@
         });
       });
     });
-    observer.observe(contentWrap, { childList: true, subtree: true });
+    observer.observe(root, { childList: true, subtree: true });
   }
 
   // Синхронизация высоты распорки с contentWrap
@@ -553,7 +563,7 @@
   // ═══════════════════════════════════════════════════════════
 
   function setupResize() {
-    var MAX_PX = 4200000;
+    var MAX_PX = 3100000;
     var ro = new ResizeObserver(function (entries) {
       var e = entries[0];
       var d = e.devicePixelContentBoxSize;
@@ -765,6 +775,7 @@
     var lastHoverTarget = null;
     var hoverScheduled = false;
     var lastMouseX = -1, lastMouseY = -1;
+    var lastCheckedX = -999, lastCheckedY = -999;
     var cachedScrollTarget = null;
     var wheelBound = false;
 
@@ -846,10 +857,13 @@
       lastMouseX = e.clientX;
       lastMouseY = e.clientY;
       if (hoverScheduled) return;
+      if (Math.abs(lastMouseX - lastCheckedX) + Math.abs(lastMouseY - lastCheckedY) < 4) return;
       hoverScheduled = true;
 
       requestAnimationFrame(function () {
         hoverScheduled = false;
+        lastCheckedX = lastMouseX;
+        lastCheckedY = lastMouseY;
         updateHoverAt(lastMouseX, lastMouseY);
       });
     }, { passive: true });

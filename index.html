@@ -19,17 +19,17 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" />
-  <link rel="stylesheet" href="style.css?v=162" />
+  <link rel="stylesheet" href="style.css?v=164" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/renderers/CSS3DRenderer.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
-  <script src="barrel-gl.js?v=14" defer></script>
-  <script src="app.js?v=37" defer></script>
-  <script src="glass.js?v=9" defer></script>
-  <script src="orbit3d.js?v=5" defer></script>
-  <script src="sdcards.js?v=5" defer></script>
+  <script src="barrel-gl.js?v=16" defer></script>
+  <script src="app.js?v=48" defer></script>
+  <script src="glass.js?v=10" defer></script>
+  <script src="orbit3d.js?v=6" defer></script>
+  <script src="sdcards.js?v=6" defer></script>
   <script defer>
 /* ════════════════════════════════════════════════════════════════
    Мобильная версия (≤860px): стеклянный дизайн для кейсов/заявок
@@ -83,6 +83,7 @@
       casesGlass = window.createGlassLayer({
         section: sec,
         getSource: () => document.getElementById('sdCardsCanvas'),
+        ensureSource: () => { if (typeof window.__sdRenderNow === 'function') window.__sdRenderNow(); },
         getShapes: () => {
           const shapes = [];
 
@@ -137,7 +138,7 @@
     tryInit();
     window.addEventListener('sdcards:rendered', () => {
       tryInit();
-      if (casesGlass) casesGlass.markDirty();
+      if (casesGlass) casesGlass.syncFromSource();
     });
   }
   
@@ -181,6 +182,7 @@
       contactGlass = window.createGlassLayer({
         section: sec,
         getSource: () => document.getElementById('orbitCanvas'),
+        ensureSource: () => { if (typeof window.__orbitRenderNow === 'function') window.__orbitRenderNow(); },
         getShapes: () => {
           const shapes = [];
           const panel = folder.querySelector('.contact-folder__panel');
@@ -216,7 +218,7 @@
     tryInit();
     window.addEventListener('orbit:rendered', () => {
       tryInit();
-      if (contactGlass) contactGlass.markDirty();
+      if (contactGlass) contactGlass.syncFromSource();
     });
   }
   
@@ -306,9 +308,9 @@
   }
 })();
   </script>
-  <script src="tablet.js?v=2" defer></script>
+  <script src="tablet.js?v=3" defer></script>
   <script src="reasoning_fix.js?v=5" defer></script>
-  <script src="hero_fit.js?v=4" defer></script>
+  <script src="hero_fit.js?v=5" defer></script>
   <script src="send_button.js" defer></script>
 </head>
 <body>

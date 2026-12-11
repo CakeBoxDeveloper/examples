@@ -15,7 +15,7 @@ window.__HERO_SPEED = 1; // скорость hero-лотти; лоадер пл�
         window.dispatchEvent(new CustomEvent('edel:vis', { detail: window.__vis }));
       }
     });
-  }, { rootMargin: '20px 0px' });
+  }, { rootMargin: '0px' });
   
   ['hero', 'cases', 'contact'].forEach(function(id) {
     var el = document.getElementById(id);
@@ -45,7 +45,7 @@ window.__HERO_SPEED = 1; // скорость hero-лотти; лоадер пл�
   // Плавная смена цвета лоадер-лотти на цвет hero-лотти.
   function loaderFilter(e) {
     if (isDaytime) {
-      return 'brightness(0) invert(' + lerp(0, 0.2, e) + ') opacity(' + lerp(0.55, 1, e) + ')';
+      return 'brightness(0) invert(' + lerp(0.08, 0.22, e) + ') opacity(' + lerp(0.88, 1, e) + ')';
     }
     return 'invert(' + lerp(45, 55, e) + '%) ' +
            'sepia(' + lerp(15, 60, e) + '%) ' +
@@ -56,6 +56,7 @@ window.__HERO_SPEED = 1; // скорость hero-лотти; лоадер пл�
 
   // Динамические размеры на основе hero-иконки
   var SMALL, LARGE;
+  var loaderAnim = null;
   
   function updateSizes() {
     if (!heroLottie) return;
@@ -76,128 +77,513 @@ window.__HERO_SPEED = 1; // скорость hero-лотти; лоадер пл�
     updateSizes();
     
     var r = heroLottie.getBoundingClientRect();
+    var elR = loaderEl.getBoundingClientRect();
     
     // Учитываем fit-масштаб hero
     var fitScale = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hero-fit') || '1');
     var size = SMALL * fitScale;
     
-    var cx = r.left + r.width  / 2;
-    var cy = r.top  + r.height / 2;
+    var cx = r.left + r.width  / 2 - elR.left;
+    var cy = r.top  + r.height / 2 - elR.top;
     loaderLottie.style.left = (cx - size / 2) + 'px';
     loaderLottie.style.top  = (cy - size / 2) + 'px';
     loaderLottie.style.width = size + 'px';
     loaderLottie.style.height = size + 'px';
+    if (loaderAnim && typeof loaderAnim.resize === 'function') loaderAnim.resize();
   }
+  window.__positionLoader = positionLoader;
 
   // Вызываем positionLoader при разных событиях
   document.addEventListener('DOMContentLoaded', positionLoader);
+  window.addEventListener('load', positionLoader);
   window.addEventListener('resize', positionLoader);
   window.addEventListener('orientationchange', positionLoader);
+  window.addEventListener('hero:fit', positionLoader);
   
   if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(positionLoader);
+    document.fonts.ready.then(function () {
+      positionLoader();
+      requestAnimationFrame(positionLoader);
+    });
   }
   
   if (window.ResizeObserver) {
     var ro = new ResizeObserver(positionLoader);
     if (heroLottie) ro.observe(heroLottie);
+    var heroEl = document.getElementById('hero');
+    if (heroEl) ro.observe(heroEl);
+    var heroCenter = document.querySelector('.hero__center');
+    if (heroCenter) ro.observe(heroCenter);
     var heroChat = document.querySelector('.hero__chat');
     if (heroChat) ro.observe(heroChat);
+    var heroBody = document.querySelector('.hero__chat-body');
+    if (heroBody) ro.observe(heroBody);
   }
   
   // На случай если скрипт запускается после DOMContentLoaded
   if (document.readyState !== 'loading') positionLoader();
 
-  var loaderAnim = lottie.loadAnimation({
-    container: loaderLottie,
-    renderer:  'svg',
-    loop:      true,
-    autoplay:  true,
-    path: 'https://raw.githubusercontent.com/CakeBoxDeveloper/examples/main/Edelweiss.json',
-  });
+  function sampleCssFilterRGBA(cssFilter, fallback) {
+    try {
+      var c = document.createElement('canvas');
+      c.width = 1; c.height = 1;
+      var x = c.getContext('2d');
+      if (!x || typeof x.filter !== 'string') return fallback;
+      x.filter = cssFilter || 'none';
+      x.fillStyle = '#020203';
+      x.fillRect(0, 0, 1, 1);
+      var d = x.getImageData(0, 0, 1, 1).data;
+      return [d[0] / 255, d[1] / 255, d[2] / 255, d[3] / 255];
+    } catch (e) {
+      return fallback;
+    }
+  }
 
-  loaderAnim.setSpeed(3);
+  function patchLottieFills(node, col) {
+    if (!node || typeof node !== 'object') return;
+    if (Array.isArray(node)) {
+      for (var i = 0; i < node.length; i++) patchLottieFills(node[i], col);
+      return;
+    }
+    if ((node.ty === 'fl' || node.ty === 'st') && node.c && Array.isArray(node.c.k)) {
+      node.c.k = [col[0], col[1], col[2], 1];
+    }
+    for (var k in node) {
+      if (Object.prototype.hasOwnProperty.call(node, k) && typeof node[k] === 'object') {
+        patchLottieFills(node[k], col);
+      }
+    }
+  }
 
+  var LOADER_JSON_URL = 'https://raw.githubusercontent.com/CakeBoxDeveloper/examples/main/Edelweiss.json';
+  var loaderColorBaked = false;
   var pageReady    = false;
   var cycleCount   = 0;
   var dismissed    = false;
+  var waitHeroTimer = 0;
 
-  loaderAnim.addEventListener('loopComplete', function () {
-    cycleCount++;
-    if (pageReady && cycleCount >= 3 && !dismissed) dismiss();
-  });
+  function canStartDismiss() {
+    if (!loaderAnim || !pageReady || dismissed) return;
+    var readyCycle = cycleCount >= 3 || (cycleCount === 2 && (loaderAnim.currentFrame || 0) >= (loaderAnim.totalFrames || 150) * 0.55);
+    if (!readyCycle) return;
+    var hero = window.__heroLottieAnim;
+    if (hero && hero.isReady && !hero.isReady()) {
+      if (!waitHeroTimer) {
+        waitHeroTimer = setTimeout(function () {
+          waitHeroTimer = 0;
+          if (!dismissed) dismiss();
+        }, 1400);
+        window.addEventListener('hero:webpReady', function onHeroReady() {
+          window.removeEventListener('hero:webpReady', onHeroReady);
+          if (waitHeroTimer) { clearTimeout(waitHeroTimer); waitHeroTimer = 0; }
+          if (!dismissed) dismiss();
+        });
+      }
+      return;
+    }
+    dismiss();
+  }
+
+  function onLoaderEnterFrame() {
+    if (dismissed) return;
+    if (window.EdelBarrel) window.EdelBarrel.setProgress(0);
+    if (!pageReady || cycleCount < 2) return;
+    canStartDismiss();
+  }
+
+  function bindLoaderAnim(anim) {
+    loaderAnim = anim;
+    loaderAnim.setSpeed(3);
+    loaderAnim.addEventListener('DOMLoaded', function () {
+      var lc = loaderLottie.querySelector('canvas');
+      if (lc) {
+        lc.setAttribute('content', 'drawable');
+        lc.style.width = '100%';
+        lc.style.height = '100%';
+        lc.style.display = 'block';
+      }
+      positionLoader();
+      if (window.EdelBarrel) window.EdelBarrel.setProgress(0);
+    });
+    loaderAnim.addEventListener('enterFrame', onLoaderEnterFrame);
+    loaderAnim.addEventListener('loopComplete', function () {
+      cycleCount++;
+      canStartDismiss();
+    });
+  }
+
+  function createLoaderConfig(extra) {
+    var cfg = {
+      container: loaderLottie,
+      renderer:  'canvas',
+      loop:      true,
+      autoplay:  true,
+      rendererSettings: {
+        clearCanvas: true,
+        dpr: Math.min(window.devicePixelRatio || 1, 2)
+      }
+    };
+    for (var k in extra) cfg[k] = extra[k];
+    return cfg;
+  }
+
+  if (typeof fetch === 'function') {
+    fetch(LOADER_JSON_URL, { mode: 'cors' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (animData) {
+        var colFallback0 = isDaytime ? [0.08, 0.08, 0.08, 0.88] : [0.22, 0.44, 0.25, 1.0];
+        var col0 = sampleCssFilterRGBA(loaderFilter(0), colFallback0);
+        patchLottieFills(animData, col0);
+        loaderLottie.style.filter = 'none';
+        if (col0[3] < 0.999) loaderLottie.style.opacity = col0[3].toFixed(3);
+        loaderColorBaked = true;
+        bindLoaderAnim(lottie.loadAnimation(createLoaderConfig({ animationData: animData })));
+      })
+      .catch(function () {
+        bindLoaderAnim(lottie.loadAnimation(createLoaderConfig({ path: LOADER_JSON_URL })));
+      });
+  } else {
+    bindLoaderAnim(lottie.loadAnimation(createLoaderConfig({ path: LOADER_JSON_URL })));
+  }
 
   window.addEventListener('load', function () {
     pageReady = true;
-    if (cycleCount >= 3 && !dismissed) dismiss();
+    canStartDismiss();
   });
+
+  function clamp01(v) { return v < 0 ? 0 : (v > 1 ? 1 : v); }
+  function smoothstep(a, b, x) {
+    var t = clamp01((x - a) / (b - a));
+    return t * t * (3 - 2 * t);
+  }
+
+  function createWebGLBlobMorph(cx, cy, boxSize) {
+    var cv = document.createElement('canvas');
+    cv.setAttribute('content', 'drawable');
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = Math.max(1, Math.round(boxSize * dpr));
+    cv.height = Math.max(1, Math.round(boxSize * dpr));
+    cv.style.cssText =
+      'position:absolute;left:' + (cx - boxSize / 2) + 'px;top:' + (cy - boxSize / 2) + 'px;' +
+      'width:' + boxSize + 'px;height:' + boxSize + 'px;pointer-events:none;';
+
+    var gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false });
+    if (!gl) return null;
+
+    var vsSrc =
+      'attribute vec2 a;varying vec2 vUv;' +
+      'void main(){vUv=vec2(a.x*0.5+0.5,0.5-a.y*0.5);gl_Position=vec4(a,0.,1.);}';
+
+    var fsSrc =
+      'precision highp float;' +
+      'varying vec2 vUv;' +
+      'uniform sampler2D uTexL,uTexH;' +
+      'uniform float uBox,uSizeL,uSizeH,uDisp,uBlur,uTime,uOpL,uOpH;' +
+      'uniform vec2 uOff;' +
+      'uniform vec4 uColL;' +
+      'vec2 h22(vec2 p){' +
+        'vec2 s=p+vec2(12.7,31.4);' +
+        'vec3 p3=fract(vec3(s.x,s.y,s.x)*vec3(0.1031,0.1030,0.0973));' +
+        'p3+=dot(p3,p3.yzx+33.33);' +
+        'float a=fract((p3.x+p3.y)*p3.z)*6.2831853;' +
+        'return vec2(cos(a),sin(a));' +
+      '}' +
+      'float gnoise(vec2 p){' +
+        'vec2 i=floor(p),f=fract(p);' +
+        'vec2 u=f*f*f*(f*(f*6.0-15.0)+10.0);' +
+        'float n00=dot(h22(i),f);' +
+        'float n10=dot(h22(i+vec2(1.0,0.0)),f-vec2(1.0,0.0));' +
+        'float n01=dot(h22(i+vec2(0.0,1.0)),f-vec2(0.0,1.0));' +
+        'float n11=dot(h22(i+vec2(1.0,1.0)),f-vec2(1.0,1.0));' +
+        'return mix(mix(n00,n10,u.x),mix(n01,n11,u.x),u.y);' +
+      '}' +
+      'float fbm(vec2 p){' +
+        'return gnoise(p)*0.56+gnoise(p*2.13+vec2(3.7,-1.9))*0.29+gnoise(p*4.31+vec2(-5.1,2.3))*0.15;' +
+      '}' +
+      'vec2 dispField(vec2 p,float normSz){' +
+        'if(uDisp<=0.01)return vec2(0.0);' +
+        'vec2 pn=p/max(normSz,1.0);' +
+        'vec2 q=pn*7.6;' +
+        'float dx=fbm(q+vec2(uTime*0.62,-uTime*0.45))*1.65;' +
+        'float dy=fbm(q+vec2(17.3,-9.4)+vec2(-uTime*0.41,uTime*0.58))*1.65;' +
+        'float hubStab=1.0-0.58*exp(-dot(pn,pn)*12.0);' +
+        'return vec2(dx,dy)*(uDisp*hubStab);' +
+      '}' +
+      'vec4 sampleL(vec2 p){' +
+        'vec2 uv=p/max(uSizeL,1.0)+0.5;' +
+        'if(uv.x<=0.001||uv.x>=0.999||uv.y<=0.001||uv.y>=0.999)return vec4(0.);' +
+        'float a=texture2D(uTexL,uv).a*uColL.a;' +
+        'return vec4(uColL.rgb*a,a);' +
+      '}' +
+      'vec4 sampleH(vec2 p){' +
+        'vec2 uv=p/max(uSizeH,1.0)+0.5;' +
+        'if(uv.x<=0.001||uv.x>=0.999||uv.y<=0.001||uv.y>=0.999)return vec4(0.);' +
+        'vec4 c=texture2D(uTexH,uv);' +
+        'return vec4(c.rgb*c.a,c.a);' +
+      '}' +
+      'vec4 evalTap(vec2 p){' +
+        'vec4 acc=vec4(0.);' +
+        'if(uOpL>0.001)acc+=sampleL(p)*uOpL;' +
+        'if(uOpH>0.001)acc+=sampleH(p)*uOpH;' +
+        'return acc;' +
+      '}' +
+      'void main(){' +
+        'vec2 p=(vUv-0.5)*uBox-uOff;' +
+        'float normSz=mix(uSizeL,uSizeH,clamp(uOpH,0.0,1.0));' +
+        'vec2 pd=p+dispField(p,normSz);' +
+        'vec4 col;' +
+        'if(uBlur<=0.05){' +
+          'col=evalTap(pd);' +
+        '}else{' +
+          'col=evalTap(pd)*0.22;' +
+          'for(int i=0;i<8;i++){' +
+            'float ang=float(i)*0.7853982;' +
+            'float rad=(mod(float(i),2.0)<0.5?1.0:0.55)*uBlur;' +
+            'col+=evalTap(pd+vec2(cos(ang),sin(ang))*rad)*(0.78/8.0);' +
+          '}' +
+        '}' +
+        'gl_FragColor=clamp(col,0.0,1.0);' +
+      '}';
+
+    function compile(type, src) {
+      var s = gl.createShader(type);
+      gl.shaderSource(s, src);
+      gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) return null;
+      return s;
+    }
+    var vs = compile(gl.VERTEX_SHADER, vsSrc);
+    var fs = compile(gl.FRAGMENT_SHADER, fsSrc);
+    if (!vs || !fs) return null;
+
+    var prog = gl.createProgram();
+    gl.attachShader(prog, vs);
+    gl.attachShader(prog, fs);
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
+
+    gl.useProgram(prog);
+    var buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+    var aLoc = gl.getAttribLocation(prog, 'a');
+    gl.enableVertexAttribArray(aLoc);
+    gl.vertexAttribPointer(aLoc, 2, gl.FLOAT, false, 0, 0);
+
+    function mkTex(unit) {
+      var t = gl.createTexture();
+      gl.activeTexture(gl.TEXTURE0 + unit);
+      gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0,0,0,0]));
+      return t;
+    }
+    var texL = mkTex(0);
+    var texH = mkTex(1);
+
+    var uTexL = gl.getUniformLocation(prog, 'uTexL');
+    var uTexH = gl.getUniformLocation(prog, 'uTexH');
+    var uBox = gl.getUniformLocation(prog, 'uBox');
+    var uSizeL = gl.getUniformLocation(prog, 'uSizeL');
+    var uSizeH = gl.getUniformLocation(prog, 'uSizeH');
+    var uDisp = gl.getUniformLocation(prog, 'uDisp');
+    var uBlur = gl.getUniformLocation(prog, 'uBlur');
+    var uTime = gl.getUniformLocation(prog, 'uTime');
+    var uOpL = gl.getUniformLocation(prog, 'uOpL');
+    var uOpH = gl.getUniformLocation(prog, 'uOpH');
+    var uOff = gl.getUniformLocation(prog, 'uOff');
+    var uColL = gl.getUniformLocation(prog, 'uColL');
+
+    gl.uniform1i(uTexL, 0);
+    gl.uniform1i(uTexH, 1);
+    gl.uniform1f(uBox, boxSize);
+
+    loaderEl.appendChild(cv);
+
+    return {
+      render: function (srcL, srcH, opts) {
+        if (srcL && srcL.width > 0 && opts.opL > 0.001) {
+          gl.activeTexture(gl.TEXTURE0);
+          gl.bindTexture(gl.TEXTURE_2D, texL);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, srcL);
+        }
+        if (srcH && srcH.width > 0 && opts.opH > 0.001) {
+          gl.activeTexture(gl.TEXTURE1);
+          gl.bindTexture(gl.TEXTURE_2D, texH);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, srcH);
+        }
+        gl.viewport(0, 0, cv.width, cv.height);
+        gl.disable(gl.BLEND);
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.useProgram(prog);
+        gl.uniform1f(uSizeL, opts.sizeL);
+        gl.uniform1f(uSizeH, opts.sizeH);
+        gl.uniform1f(uDisp, opts.disp);
+        gl.uniform1f(uBlur, opts.blur);
+        gl.uniform1f(uTime, opts.time);
+        gl.uniform1f(uOpL, opts.opL);
+        gl.uniform1f(uOpH, opts.opH);
+        gl.uniform2f(uOff, opts.offX || 0, opts.offY || 0);
+        gl.uniform4f(uColL, opts.colL[0], opts.colL[1], opts.colL[2], opts.colL[3]);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      },
+      destroy: function () {
+        var lose = gl.getExtension('WEBGL_lose_context');
+        if (lose) lose.loseContext();
+        if (cv.parentNode) cv.parentNode.removeChild(cv);
+      }
+    };
+  }
 
   function dismiss() {
     if (dismissed) return;
     dismissed = true;
-
-    setTimeout(run, 150);
+    if (waitHeroTimer) { clearTimeout(waitHeroTimer); waitHeroTimer = 0; }
+    run();
 
     function run() {
       // Перед анимацией убедимся, что размеры актуальны
       positionLoader();
-      
+
       var hero = window.__heroLottieAnim;
 
       loaderAnim.pause();
       var total = loaderAnim.totalFrames || 1;
       var f0 = loaderAnim.currentFrame || 0;
-      var fps = loaderAnim.frameRate || 30;
-      var DURATION = 600;
+      var fps = (loaderAnim.animationData && loaderAnim.animationData.fr) || loaderAnim.frameRate || 60;
+      var DURATION = 900;
       var dSec = DURATION / 1000;
       var V0 = 3;
       var V1 = window.__HERO_SPEED || 1;
 
       function ease(t) { return t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2; }
+      function easeOut(t) { var u = 1 - clamp01(t); return 1 - u * u * u; }
       function phaseAt(t) { return f0 + fps * dSec * (V0 * t + (V1 - V0) * t * t / 2); }
 
-      if (heroLottie) heroLottie.style.opacity = '0';
-      var heroCanvas = heroLottie ? heroLottie.querySelector('canvas') : null;
+      var loaderSrcCanvas = loaderLottie.querySelector('canvas');
+      var heroChild = heroLottie ? (heroLottie.querySelector('canvas') || heroLottie.firstElementChild) : null;
+      var heroReady = !hero || !hero.isReady || hero.isReady();
+      var baseFilter = loaderFilter(1);
 
+      var elR = loaderEl.getBoundingClientRect();
+      var lr = loaderLottie.getBoundingClientRect();
+      var hr = heroLottie ? heroLottie.getBoundingClientRect() : null;
+      var hcx = hr ? (hr.left + hr.width / 2 - elR.left) : (window.innerWidth / 2);
+      var hcy = hr ? (hr.top + hr.height / 2 - elR.top) : (window.innerHeight / 2);
+      var lcx = (lr.width > 0) ? (lr.left + lr.width / 2 - elR.left) : hcx;
+      var lcy = (lr.height > 0) ? (lr.top + lr.height / 2 - elR.top) : hcy;
+      var morphBox = Math.max(180, Math.round(LARGE * 1.56));
+      var canWebGLMorph = !!(loaderSrcCanvas && heroReady && heroChild && heroChild.tagName === 'CANVAS');
+      var morph = canWebGLMorph ? createWebGLBlobMorph(lcx, lcy, morphBox) : null;
+
+      var colFallback0 = isDaytime ? [0.08, 0.08, 0.08, 0.88] : [0.22, 0.44, 0.25, 1.0];
+      var colFallback1 = isDaytime ? [0.22, 0.22, 0.22, 1.00] : [0.28, 0.72, 0.36, 1.0];
+      var loaderCol0 = morph ? sampleCssFilterRGBA(loaderFilter(0), colFallback0) : colFallback0;
+      var loaderCol1 = morph ? sampleCssFilterRGBA(loaderFilter(1), colFallback1) : colFallback1;
+
+      if (heroReady) {
+        if (heroLottie) {
+          heroLottie.style.transition = 'none';
+          heroLottie.style.opacity = '0';
+        }
+        if (hero) {
+          var startPh = ((phaseAt(0.38) - fps * dSec * 0.38 * V1) % total + total) % total;
+          hero.goToAndPlay(hero.totalFrames ? (startPh / total) * hero.totalFrames : startPh, true);
+        }
+      }
+
+      var loaderHidden = false;
       var t0 = performance.now();
       function frame(now) {
-        var t = Math.min(1, Math.max(0, (now - t0) / DURATION)), e = ease(t);
+        var t = clamp01((now - t0) / DURATION);
         var ph = phaseAt(t) % total;
 
-        // Кроссфейд + мягкий блюр-морф во время зума (e: 0.2 -> 0.9), синхронная фаза обоих цветков
-        var heroReady = !hero || !hero.isReady || hero.isReady();
-        var rawB = heroReady ? Math.max(0, Math.min(1, (e - 0.2) / 0.7)) : 0;
-        var b = rawB * rawB * (3 - 2 * rawB);
-        var blurL = (b * 4.5).toFixed(2);
-        var blurH = ((1 - b) * 4.5).toFixed(2);
+        // 1) Обновляем текущий кадр крутящегося лоадера (Lottie canvas — 0 DOM/SVG лага)
+        loaderAnim.goToAndStop(ph, true);
 
-        loaderLottie.style.transform = 'scale(' + (1 + e * (LARGE / SMALL - 1)) + ')';
-        loaderLottie.style.opacity = String(1 - b);
-        loaderLottie.style.filter = loaderFilter(e) + (b > 0.01 ? ' blur(' + blurL + 'px)' : '');
+        // 2) Единый рост размера от SMALL к LARGE и единый колокол кляксы
+        var growT = ease(clamp01((t - 0.16) / 0.76));
+        var visualSize = lerp(SMALL, LARGE, growT);
+        var blobBuild = easeOut(clamp01(t / 0.24));
+        var blobShrink = 1 - easeOut(clamp01((t - 0.42) / 0.56));
+        var blobWeight = blobBuild * blobShrink; // 0 -> 1 (на 0.24..0.42) -> 0 (на 0.98)
 
-        if (heroLottie) {
-          heroLottie.style.opacity = String(b);
-          if (heroCanvas) {
-            heroCanvas.style.filter = (1 - b) > 0.01 ? 'blur(' + blurH + 'px)' : '';
-            heroCanvas.style.transform = 'scale(' + (0.86 + 0.14 * b).toFixed(4) + ')';
+        if (morph) {
+          var opH = smoothstep(0.24, 0.48, t);
+          var opL = 1 - opH;
+          var cMix = clamp01(t / 0.32);
+          var curCol = [
+            lerp(loaderCol0[0], loaderCol1[0], cMix),
+            lerp(loaderCol0[1], loaderCol1[1], cMix),
+            lerp(loaderCol0[2], loaderCol1[2], cMix),
+            lerp(loaderCol0[3], loaderCol1[3], cMix)
+          ];
+          var dispPx = visualSize * 0.115 * blobWeight;
+          var blurPx = 1.9 * blobWeight;
+
+          morph.render(loaderSrcCanvas, heroChild, {
+            sizeL: visualSize * lerp(1.0, 1.08, cMix),
+            sizeH: visualSize,
+            disp: dispPx,
+            blur: blurPx,
+            time: t * 2.4,
+            opL: opL,
+            opH: opH,
+            offX: (hcx - lcx) * growT,
+            offY: (hcy - lcy) * growT,
+            colL: curCol
+          });
+          if (!loaderHidden) {
+            loaderHidden = true;
+            loaderLottie.style.visibility = 'hidden';
+          }
+        } else {
+          // Фолбек без WebGL: плавный кроссфейд и компактный blur без тормозного SVG feTurbulence
+          var lScale = (visualSize / SMALL) * 1.08;
+          var hScale = visualSize / LARGE;
+          var lFade = heroReady ? (1 - smoothstep(0.30, 0.52, t)) : (1 - smoothstep(0.32, 0.85, t));
+          loaderLottie.style.transform = 'scale(' + lScale.toFixed(4) + ')';
+          loaderLottie.style.opacity = lFade.toFixed(3);
+          loaderLottie.style.filter = (loaderColorBaked ? '' : loaderFilter(clamp01(t / 0.36)) + ' ') + 'blur(' + (4.5 * blobBuild).toFixed(2) + 'px)';
+          if (heroReady) {
+            if (heroLottie) heroLottie.style.opacity = smoothstep(0.24, 0.46, t).toFixed(3);
+            if (heroChild) {
+              heroChild.style.transformOrigin = 'center center';
+              heroChild.style.transform = 'scale(' + hScale.toFixed(4) + ')';
+              heroChild.style.filter = 'blur(' + ((4.5 / Math.max(0.35, hScale)) * blobShrink).toFixed(2) + 'px)';
+            }
           }
         }
 
-        loaderEl.style.setProperty('--bg-a', String(1 - e));
-        // Плавно включаем barrel от 0 до 1
-        if (window.EdelBarrel) window.EdelBarrel.setProgress(e);
-
-        loaderAnim.goToAndStop(ph, true);
-        if (hero) hero.goToAndStop(hero.totalFrames ? (ph / total) * hero.totalFrames : ph, true);
+        // Фон и barrel уходят синхронно с ростом кляксы (growT)
+        loaderEl.style.setProperty('--bg-a', (1 - growT).toFixed(3));
+        if (window.EdelBarrel) {
+          window.EdelBarrel.setProgress(growT);
+        }
 
         if (t < 1) { requestAnimationFrame(frame); return; }
 
-        if (hero) hero.goToAndPlay(hero.totalFrames ? (ph / total) * hero.totalFrames : ph, true);
-        if (heroLottie) { heroLottie.style.transition = 'none'; heroLottie.style.opacity = ''; }
-        if (heroCanvas) { heroCanvas.style.filter = ''; heroCanvas.style.transform = ''; }
-        loaderLottie.style.opacity = '';
-        loaderLottie.style.filter = loaderFilter(1);
+        if (!heroReady && hero) {
+          hero.goToAndPlay(hero.totalFrames ? (ph / total) * hero.totalFrames : ph, true);
+        }
+        if (heroLottie) {
+          heroLottie.style.transition = 'none';
+          heroLottie.style.opacity = '';
+        }
+        if (heroChild) {
+          heroChild.style.filter = '';
+          heroChild.style.transform = '';
+        }
+        if (morph) morph.destroy();
         loaderEl.style.visibility = 'hidden';
+        loaderLottie.style.visibility = '';
+        loaderLottie.style.opacity = '';
+        loaderLottie.style.transform = '';
+        loaderLottie.style.filter = loaderColorBaked ? 'none' : baseFilter;
         // Финальный setProgress(1) в конце
         if (window.EdelBarrel) window.EdelBarrel.setProgress(1);
         document.dispatchEvent(new CustomEvent('loaderDone'));
@@ -532,12 +918,14 @@ window.addEventListener('DOMContentLoaded', () => {
     arrows[id] = anim;
   });
   
-  // ⚡ Управление паузой по видимости
+  // ⚡ Управление паузой по видимости секций (hero -> 1L/1R, cases -> 2L/2R)
   function updateArrows() {
-    const visible = window.__vis && window.__vis.hero;
-    Object.values(arrows).forEach(anim => {
-      if (visible) anim.play(); else anim.pause();
-    });
+    const heroVis = !!(window.__vis && window.__vis.hero);
+    const casesVis = !!(window.__vis && window.__vis.cases);
+    if (arrows.lottieArrow1L) { if (heroVis) arrows.lottieArrow1L.play(); else arrows.lottieArrow1L.pause(); }
+    if (arrows.lottieArrow1R) { if (heroVis) arrows.lottieArrow1R.play(); else arrows.lottieArrow1R.pause(); }
+    if (arrows.lottieArrow2L) { if (casesVis) arrows.lottieArrow2L.play(); else arrows.lottieArrow2L.pause(); }
+    if (arrows.lottieArrow2R) { if (casesVis) arrows.lottieArrow2R.play(); else arrows.lottieArrow2R.pause(); }
   }
   window.addEventListener('edel:vis', updateArrows);
   updateArrows();
@@ -982,7 +1370,7 @@ window.addEventListener('DOMContentLoaded', () => {
       ctx.fillStyle = p.dim;
       dim.forEach(s => ctx.fillText(s.ch, s.x, s.y));
     }
-    if (typeof window.__heroGlassDraw === 'function') window.__heroGlassDraw();
+    if (typeof window.__heroGlassDraw === 'function') window.__heroGlassDraw(true);
     window.dispatchEvent(new CustomEvent('hero:rendered'));
   }
 
@@ -1311,9 +1699,16 @@ window.addEventListener('DOMContentLoaded', () => {
       return { atlas: sc, cols: 1, frameW: sw, frameH: sh, count: 1, totalDur: 2500 };
     }
 
-    var bitmaps = await Promise.all(frames.map(function (f) {
-      return decodeBlob(buildStandaloneWebP(f.fw, f.fh, f.sub));
-    }));
+    var bitmaps = [];
+    for (var bi = 0; bi < frames.length; bi += 8) {
+      var batch = await Promise.all(frames.slice(bi, bi + 8).map(function (f) {
+        return decodeBlob(buildStandaloneWebP(f.fw, f.fh, f.sub));
+      }));
+      for (var bj = 0; bj < batch.length; bj++) bitmaps.push(batch[bj]);
+      if (bi + 8 < frames.length) {
+        await new Promise(function (r) { setTimeout(r, 0); });
+      }
+    }
 
     var count = frames.length;
     var cCols = Math.ceil(Math.sqrt(count));
@@ -1391,11 +1786,13 @@ window.addEventListener('DOMContentLoaded', () => {
       cv.width = frameW;
       cv.height = frameH;
     }
+    var wasReady = ready;
     framePos = phase01 * totalFrames;
     ready = true;
     el.classList.add('is-webp');
     lastDrawn = -1;
     if (redrawNow) drawFrame(framePos, true);
+    if (!wasReady) window.dispatchEvent(new CustomEvent('hero:webpReady'));
   }
 
   function loadThemeAtlas(key) {
@@ -1436,15 +1833,38 @@ window.addEventListener('DOMContentLoaded', () => {
         path: 'https://raw.githubusercontent.com/CakeBoxDeveloper/examples/main/Edelweiss.json',
       });
       fallbackLottie.setSpeed(speed);
+      window.dispatchEvent(new CustomEvent('hero:webpReady'));
       if (mouseEnabled && !isHovering && window.__vis && window.__vis.hero) {
         fallbackLottie.play();
       }
     }
   }
 
+  var otherPreloadScheduled = false;
+  function scheduleOtherThemePreload() {
+    if (otherPreloadScheduled || fallbackLottie) return;
+    otherPreloadScheduled = true;
+    var otherKey = getThemeKey() === 'light' ? 'dark' : 'light';
+    if (atlases[otherKey]) return;
+    function runPreload() {
+      loadThemeAtlas(otherKey).then(function (otherData) {
+        if (getThemeKey() === otherKey && !fallbackLottie) {
+          applyAtlas(otherData, true);
+          if (mouseEnabled && !isHovering) startLoop();
+        }
+      }).catch(function () {});
+    }
+    setTimeout(function () {
+      if (typeof requestIdleCallback === 'function') {
+        requestIdleCallback(runPreload, { timeout: 2000 });
+      } else {
+        runPreload();
+      }
+    }, 2200);
+  }
+
   async function initHeroWebP() {
     var firstKey = getThemeKey();
-    var otherKey = firstKey === 'light' ? 'dark' : 'light';
     try {
       var firstData = await loadThemeAtlas(firstKey);
       if (getThemeKey() === firstKey) {
@@ -1456,13 +1876,7 @@ window.addEventListener('DOMContentLoaded', () => {
         drawFrame(framePos, true);
         if (mouseEnabled && !isHovering) startLoop();
       }
-      // Фоновая предзагрузка WebP второй темы для мгновенного переключения День <-> Ночь
-      loadThemeAtlas(otherKey).then(function (otherData) {
-        if (getThemeKey() === otherKey && !fallbackLottie) {
-          applyAtlas(otherData, true);
-          if (mouseEnabled && !isHovering) startLoop();
-        }
-      }).catch(function () {});
+      if (mouseEnabled) scheduleOtherThemePreload();
     } catch (err) {
       startLottieFallback(err);
     }
@@ -1493,6 +1907,7 @@ window.addEventListener('DOMContentLoaded', () => {
   document.addEventListener('loaderDone', function () {
     mouseEnabled = true;
     updatePlayState(); // стартуем если hero виден
+    if (ready && !fallbackLottie) scheduleOtherThemePreload();
   });
 
   // ⚡ Управление паузой по видимости

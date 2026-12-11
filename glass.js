@@ -654,6 +654,8 @@ void main(){
     let cachedOffX = 0, cachedOffY = 0, cachedHeroW = 1, cachedHeroH = 1;
     let cachedLw = 480, cachedLh = 600, cachedScale = 1, cachedRadius = 40;
     let cachedDpr = 1;
+    let uniformsDirty = true;
+    let lastDrawTime = 0;
 
     function layout() {
       const cr = chat.getBoundingClientRect();
@@ -662,7 +664,7 @@ void main(){
       const lh = chat.offsetHeight || cr.height || 600;
       const s = lw ? cr.width / lw : 1;
       const isMob = window.innerWidth <= 860;
-      const maxDpr = isMob ? (FORCE_DPR || (tier === 'fast-fbo' ? 1.25 : 2)) : 2;
+      const maxDpr = isMob ? (FORCE_DPR || (tier === 'fast-fbo' ? 1.15 : 1.5)) : 1.5;
       const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
 
       const nw = Math.max(1, Math.round(cr.width * dpr));
@@ -679,6 +681,7 @@ void main(){
       cachedScale = s;
       cachedDpr = dpr;
       cachedRadius = parseFloat(getComputedStyle(chat).borderTopLeftRadius) || 40;
+      uniformsDirty = true;
     }
 
     function applyUniforms() {
@@ -701,11 +704,12 @@ void main(){
       gl.uniform1f(u.uGrain, TUNE_GRAIN !== null ? TUNE_GRAIN : ht.grain);
     }
 
-    function drawNow() {
+    function drawNow(skipEvent) {
       const bg = getSource ? getSource() : null;
       if (!bg || bg.width === 0 || bg.height === 0) return;
 
       const tStart = performance.now();
+      lastDrawTime = tStart;
 
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, tex);
@@ -724,7 +728,10 @@ void main(){
       gl.enableVertexAttribArray(aLoc);
       gl.vertexAttribPointer(aLoc, 2, gl.FLOAT, false, 0, 0);
 
-      applyUniforms();
+      if (uniformsDirty) {
+        applyUniforms();
+        uniformsDirty = false;
+      }
 
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, tex);
@@ -740,59 +747,65 @@ void main(){
       if (tier === 'high' && window.innerWidth <= 860) {
         reportFrameMs(performance.now() - tStart);
       }
-      window.dispatchEvent(new CustomEvent('hero:rendered'));
+      if (!skipEvent) {
+        window.dispatchEvent(new CustomEvent('hero:rendered'));
+      }
     }
 
     layout();
-    drawNow();
+    drawNow(false);
 
     // Обновление геометрии только при реальных изменениях, а не на каждом кадре
     if (window.ResizeObserver) {
-      const ro = new ResizeObserver(function () { layout(); drawNow(); });
+      const ro = new ResizeObserver(function () { layout(); drawNow(false); });
       ro.observe(chat);
       ro.observe(hero);
     }
-    window.addEventListener('resize', function () { layout(); drawNow(); });
-    window.addEventListener('orientationchange', function () { layout(); drawNow(); });
-    window.addEventListener('pageshow', function () { layout(); drawNow(); });
-    window.addEventListener('load', function () { layout(); drawNow(); });
+    window.addEventListener('resize', function () { layout(); drawNow(false); });
+    window.addEventListener('orientationchange', function () { layout(); drawNow(false); });
+    window.addEventListener('pageshow', function () { layout(); drawNow(false); });
+    window.addEventListener('load', function () { layout(); drawNow(false); });
     if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(function () { layout(); drawNow(); });
+      document.fonts.ready.then(function () { layout(); drawNow(false); });
     }
-    new MutationObserver(drawNow).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    new MutationObserver(function () { uniformsDirty = true; drawNow(false); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 
     window.EdelGlassCore.onTierChange(function (newTier) {
       if (newTier === tier) return;
       tier = newTier;
       if (compileProgramForTier(tier)) {
+        uniformsDirty = true;
         layout();
-        drawNow();
+        drawNow(false);
       }
     });
 
-    // Цикл перерисовки ТОЛЬКО когда Hero виден и вкладка активна (синхронизировано с Matrix 20fps)
-    let rafGlass = 0;
-    let live = false;
-    let lastGlass = 0;
-
-    function frameGlass(now) {
-      if (!live) return;
-      if (now - lastGlass >= 48) {
-        lastGlass = now;
-        drawNow();
-      }
-      rafGlass = requestAnimationFrame(frameGlass);
+    // Синхронизировано с Matrix (matrixCanvas вызывает __heroGlassDraw(true));
+    // резервный редкий таймер просыпается ТОЛЬКО если матрица не рисовала >220мс
+    let backupTimer = 0;
+    function scheduleBackup() {
+      if (backupTimer) clearTimeout(backupTimer);
+      const visible = (!window.__vis || window.__vis.hero) && document.visibilityState === 'visible';
+      if (!visible) return;
+      backupTimer = setTimeout(function tickBackup() {
+        backupTimer = 0;
+        const visNow = (!window.__vis || window.__vis.hero) && document.visibilityState === 'visible';
+        if (!visNow) return;
+        if (performance.now() - lastDrawTime > 220) {
+          drawNow(false);
+        }
+        backupTimer = setTimeout(tickBackup, 250);
+      }, 250);
     }
 
     function syncVisibility() {
       const visible = (!window.__vis || window.__vis.hero) && document.visibilityState === 'visible';
-      if (visible && !live) {
-        live = true;
-        lastGlass = 0;
-        rafGlass = requestAnimationFrame(frameGlass);
-      } else if (!visible && live) {
-        live = false;
-        if (rafGlass) { cancelAnimationFrame(rafGlass); rafGlass = 0; }
+      if (visible) {
+        drawNow(false);
+        scheduleBackup();
+      } else if (backupTimer) {
+        clearTimeout(backupTimer);
+        backupTimer = 0;
       }
     }
 
@@ -801,8 +814,8 @@ void main(){
     syncVisibility();
     startMobileFrameMonitor();
 
-    window.__heroGlassLayout = function () { layout(); drawNow(); };
-    window.__heroGlassDraw = drawNow;
+    window.__heroGlassLayout = function () { layout(); drawNow(false); };
+    window.__heroGlassDraw = function (fromMatrix) { drawNow(!!fromMatrix); };
 
     return { layout: layout, draw: drawNow };
   };
@@ -812,7 +825,7 @@ void main(){
   // ═══════════════════════════════════════════════════════════════
   const __registry = [];
 
-  window.createGlassLayer = function ({ section, getSource, getShapes, onUpdate }) {
+  window.createGlassLayer = function ({ section, getSource, ensureSource, getShapes, onUpdate }) {
     if (!section) throw new Error('glass.js: section required');
 
     const isMobile = window.innerWidth <= 860;
@@ -1027,7 +1040,7 @@ void main(){
       return { render(){}, start(){}, stop(){}, destroy(){}, markDirty(){}, markLayoutDirty(){} };
     }
 
-    let live = false, dirty = true, layoutDirty = true;
+    let live = false, dirty = true, layoutDirty = true, sourceDirty = true, texUploaded = false;
     let observer = null;
     let resizeObs = null;
     let shapeObservers = [];
@@ -1127,7 +1140,7 @@ void main(){
       layoutDirty = false;
     }
 
-    function render() {
+    function render(sourceAlreadyFresh) {
       if (!live || !dirty) return;
 
       const source = getSource ? getSource() : null;
@@ -1142,7 +1155,7 @@ void main(){
       if (!lay || lay.srW <= 0 || lay.srH <= 0) return;
 
       const baseDpr = devicePixelRatio || 1;
-      const maxDpr = isMobile ? (FORCE_DPR || (tier === 'fast-fbo' ? 1.25 : 2)) : 2;
+      const maxDpr = isMobile ? (FORCE_DPR || (tier === 'fast-fbo' ? 1.15 : 1.5)) : 1.5;
       const dpr = Math.min(baseDpr, maxDpr);
 
       const w = Math.round(lay.srW * dpr);
@@ -1155,12 +1168,17 @@ void main(){
         lastDpr = dpr;
       }
 
-      gl.activeTexture(gl.TEXTURE0);
-      gl.bindTexture(gl.TEXTURE_2D, tex);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
+      if (!texUploaded || sourceDirty) {
+        if (!sourceAlreadyFresh && ensureSource) ensureSource();
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
 
-      if (tier === 'fast-fbo' && pyramid) {
-        pyramid.update(tex, source.width, source.height);
+        if (tier === 'fast-fbo' && pyramid) {
+          pyramid.update(tex, source.width, source.height);
+        }
+        sourceDirty = false;
+        texUploaded = true;
       }
 
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
@@ -1322,6 +1340,15 @@ void main(){
       if (live) scheduleRender();
     }
 
+    function syncFromSource() {
+      sourceDirty = true;
+      dirty = true;
+      if (live) {
+        if (rafRender) { cancelAnimationFrame(rafRender); rafRender = 0; }
+        render(true);
+      }
+    }
+
     function destroy() {
       stop();
       if (observer) { observer.disconnect(); observer = null; }
@@ -1344,6 +1371,8 @@ void main(){
       tier = newTier;
       if (compileProgramForTier(tier)) {
         layoutDirty = true;
+        texUploaded = false;
+        sourceDirty = true;
         markDirty();
       }
     });
@@ -1356,10 +1385,12 @@ void main(){
     canvas.addEventListener('webglcontextrestored', function () {
       console.log('[glass.js] Context restored');
       layoutDirty = true;
+      texUploaded = false;
+      sourceDirty = true;
       markDirty();
     });
 
-    return { render: render, start: start, stop: stop, destroy: destroy, markDirty: markDirty, markLayoutDirty: markLayoutDirty };
+    return { render: render, start: start, stop: stop, destroy: destroy, markDirty: markDirty, markLayoutDirty: markLayoutDirty, syncFromSource: syncFromSource };
   };
 
 })();

@@ -48,6 +48,8 @@
 
     // стеклу нужно пересчитать canvas после смены масштаба
     if (typeof window.__heroGlassLayout === 'function') window.__heroGlassLayout();
+    if (typeof window.__positionLoader === 'function') window.__positionLoader();
+    else window.dispatchEvent(new CustomEvent('hero:fit'));
   }
 
   function schedule() {

@@ -151,7 +151,7 @@ body.theme-light {
   transform-origin: center center;
 }
 .loader.loader--day .loader__lottie {
-  filter: brightness(0) opacity(0.55);
+  filter: brightness(0) invert(0.08) opacity(0.88);
 }
 .loader.is-hiding { opacity: 0; pointer-events: none; }
 .loader.is-hidden { display: none; }
@@ -250,7 +250,7 @@ body.theme-light .section-scroll-btn { color: var(--text); }
    HERO
 ═══════════════════════ */
 .hero {
-  contain: layout style paint;
+  contain: layout style;
   height: 100svh;
   display: flex; align-items: center; justify-content: center;
   padding-inline: var(--pg);
@@ -429,8 +429,6 @@ body.theme-light .hero__chat {
   margin-bottom: -8px;
   position: relative;
   z-index: 10;
-  backdrop-filter: blur(3px); /* Уменьшено с 6px */
-  -webkit-backdrop-filter: blur(3px);
 }
 /* Тёмная тема: зелёный */
 body:not(.theme-light) .hero__reasoning-badge {
@@ -541,8 +539,6 @@ body.theme-light .hero__chat-icon.is-webp {
   width: 100% !important;
   min-width: 0 !important;
   box-sizing: border-box !important;
-  backdrop-filter: blur(3px) !important;
-  -webkit-backdrop-filter: blur(3px) !important;
 }
 
 /* Domain с кастомным шрифтом и container query масштабированием */
@@ -603,8 +599,6 @@ body.theme-light .hero__chat-greeting p {
   background: var(--chat-input-bg);
   color: var(--chat-muted); font-size: 0.68rem; font-weight: 500;
   cursor: default; white-space: nowrap; flex-shrink: 0;
-  backdrop-filter: blur(3px); /* Уменьшено с 6px */
-  -webkit-backdrop-filter: blur(3px);
 }
 .hero__chat-tag svg { flex-shrink: 0; opacity: 0.6; }
 /* Тёмная тема: зелёный текст на полупрозрачной подложке */
@@ -785,7 +779,7 @@ body:not(.theme-light) .hero__chat-icon-btn.is-red-active { color: #196c24 !impo
    CASES SECTION
 ═══════════════════════ */
 .cases {
-  contain: layout style paint;
+  contain: layout style;
   height: 100svh; padding: 60px 0 0 0; background: var(--bg);
   position: relative;
   display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
@@ -1002,7 +996,7 @@ body.theme-light .case-item__title { color: var(--text); }
    CONTACT
 ═══════════════════════ */
 .contact {
-  contain: layout style paint;
+  contain: layout style;
   min-height: 100svh;
   display: flex; align-items: center; justify-content: center;
   position: relative; z-index: 10; background: var(--bg);
@@ -1030,7 +1024,7 @@ body.theme-light .case-item__title { color: var(--text); }
 .cstack__card {
   position: absolute; top: 0; left: 0; width: 100%; height: var(--cstack-h);
   border-radius: 14px; 
-  will-change: transform, opacity, filter;
+  will-change: transform;
   transition: transform 0.225s cubic-bezier(0.4,0,0.2,1), opacity 0.225s ease, box-shadow 0.225s ease, filter 0.225s cubic-bezier(0.4,0,0.2,1);
   box-shadow: 0 8px 32px rgba(0,0,0,0.5); 
   cursor: pointer; 
