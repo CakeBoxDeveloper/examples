@@ -170,11 +170,15 @@
   var paintStartTime = performance.now();
   var paintErrors = 0;
   
-  var rafRunning = false;
+  var rafId = 0;
+  var scrollPending = false;
+  var lastScrollY = -1;
+  var pulseUntil = 0;
   var originalBodyChildren = []; // для отката DOM
 
   var blurPx = 0; // motion blur при скролле
   var scrollAnim = null;
+  var IDENTITY_MATRIX = typeof DOMMatrix !== 'undefined' ? new DOMMatrix() : null;
 
   // ═══════════════════════════════════════════════════════════
   // ИНЛАЙН ВНЕШНИХ ИЗОБРАЖЕНИЙ (для Canvas API)
@@ -396,13 +400,51 @@
   }
 
   // ═══════════════════════════════════════════════════════════
-  // СКРОЛЛ
+  // СКРОЛЛ И ПЛАНИРОВЩИК ПЕРЕРИСОВКИ
   // ═══════════════════════════════════════════════════════════
 
-  function syncScroll() {
-    var scrollY = window.pageYOffset || document.documentElement.scrollTop;
-    contentWrap.style.transform = 'translate3d(0, ' + (-scrollY) + 'px, 0)';
+  function applyScrollTransform() {
+    var scrollY = window.pageYOffset || document.documentElement.scrollTop || 0;
+    if (scrollY !== lastScrollY) {
+      lastScrollY = scrollY;
+      contentWrap.style.transform = 'translate3d(0, ' + (-scrollY) + 'px, 0)';
+    }
+  }
+
+  function paintTick(now) {
+    rafId = 0;
+    if (document.visibilityState === 'hidden') return;
+
+    if (scrollPending) {
+      scrollPending = false;
+      applyScrollTransform();
+    }
+
+    if (dirty || now < pulseUntil) {
+      dirty = false;
+      stage.requestPaint();
+      if (now < pulseUntil) {
+        rafId = requestAnimationFrame(paintTick);
+      }
+    }
+  }
+
+  function markDirty(fromScroll) {
+    if (fromScroll) scrollPending = true;
     dirty = true;
+    if (!rafId && document.visibilityState !== 'hidden') {
+      rafId = requestAnimationFrame(paintTick);
+    }
+  }
+
+  function pulsePaint(durationMs) {
+    var target = performance.now() + (durationMs || 420);
+    if (target > pulseUntil) pulseUntil = target;
+    markDirty(false);
+  }
+
+  function syncScroll() {
+    markDirty(true);
   }
 
   // ═══════════════════════════════════════════════════════════
@@ -430,19 +472,19 @@
       '    vec2 p = v*2.-1.;\n' +
       '    float r2 = (p.x*p.x + p.y*p.y)*.5;\n' +
       '    float f = -k*(1.-r2);\n' +
-      '    float wx = smoothstep(cw, cw+fx, abs(p.x));\n' +
-      '    float wy = smoothstep(ch, ch+fy, abs(p.y));\n' +
+      '    float wx = fx > .0001 ? smoothstep(cw, cw+fx, abs(p.x)) : 1.0;\n' +
+      '    float wy = fy > .0001 ? smoothstep(ch, ch+fy, abs(p.y)) : 1.0;\n' +
       '    vec2 s = p + p*f*vec2(wx, wy);\n' +
       '    uv = s*.5+.5;\n' +
       '  }\n' +
       '  vec3 c;\n' +
       '  if (mb > .0001) {\n' +
       '    c = vec3(0.);\n' +
-      '    for (int i = 0; i < 16; i++) {\n' +
-      '      float f = (float(i) + .5) / 16. - .5;\n' +
+      '    for (int i = 0; i < 8; i++) {\n' +
+      '      float f = (float(i) + .5) / 8. - .5;\n' +
       '      c += texture(t, vec2(uv.x, clamp(uv.y + f*mb, 0., 1.))).rgb;\n' +
       '    }\n' +
-      '    c /= 16.;\n' +
+      '    c /= 8.;\n' +
       '  } else c = texture(t, uv).rgb;\n' +
       '  o = vec4(c, 1.);\n' +
       '}';
@@ -511,15 +553,21 @@
   // ═══════════════════════════════════════════════════════════
 
   function setupResize() {
+    var MAX_PX = 4200000;
     var ro = new ResizeObserver(function (entries) {
       var e = entries[0];
       var d = e.devicePixelContentBoxSize;
-      
-      // Физические пиксели
-      stage.width = d ? d[0].inlineSize : Math.round(e.contentRect.width * devicePixelRatio);
-      stage.height = d ? d[0].blockSize : Math.round(e.contentRect.height * devicePixelRatio);
-      
-      dirty = true;
+      var rw = d ? d[0].inlineSize : Math.round(e.contentRect.width * devicePixelRatio);
+      var rh = d ? d[0].blockSize : Math.round(e.contentRect.height * devicePixelRatio);
+      var total = rw * rh;
+      if (total > MAX_PX) {
+        var s = Math.sqrt(MAX_PX / total);
+        rw = Math.max(1, Math.round(rw * s));
+        rh = Math.max(1, Math.round(rh * s));
+      }
+      stage.width = rw;
+      stage.height = rh;
+      markDirty(false);
     });
 
     var opts = ('devicePixelContentBoxSize' in ResizeObserverEntry.prototype) 
@@ -568,7 +616,7 @@
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
         // Геометрия для hit-test (identity)
-        stage.updateElementGeometry(root, { canvasTransform: new DOMMatrix() });
+        stage.updateElementGeometry(root, { canvasTransform: IDENTITY_MATRIX || new DOMMatrix() });
 
         paintCount++;
         paintErrors = 0; // успешная отрисовка
@@ -583,36 +631,26 @@
   }
 
   // ═══════════════════════════════════════════════════════════
-  // RAF LOOP (только когда dirty)
+  // ON-DEMAND RAF (только при изменениях, без холостого цикла)
   // ═══════════════════════════════════════════════════════════
 
   function startRAF() {
-    if (rafRunning) return;
-    rafRunning = true;
-
-    function loop() {
-      if (!rafRunning) return;
-
-      if (document.visibilityState !== 'hidden' && dirty) {
-        stage.requestPaint();
-        dirty = false;
-      }
-
-      requestAnimationFrame(loop);
-    }
-
-    requestAnimationFrame(loop);
+    markDirty(true);
   }
   
   function stopRAF() {
-    rafRunning = false;
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
   }
   
   // Обработчик visibilitychange
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState === 'visible') {
-      dirty = true;
-      startRAF();
+      markDirty(false);
+    } else {
+      stopRAF();
     }
   });
 
@@ -697,6 +735,7 @@
           screenY: e.screenY
         });
         target.dispatchEvent(synth);
+        pulsePaint(420);
       }
     }, true);
 
@@ -717,83 +756,126 @@
             var len = focusable.value.length;
             focusable.setSelectionRange(len, len);
           }
+          markDirty(false);
         }
       }
     }, true);
 
-    // Mousemove (курсор + hover, throttled через RAF)
+    // Mousemove (курсор + hover + ленивый поиск вложенного скроллера, throttled через RAF)
     var lastHoverTarget = null;
     var hoverScheduled = false;
+    var lastMouseX = -1, lastMouseY = -1;
+    var cachedScrollTarget = null;
+    var wheelBound = false;
+
+    function findScrollable(el) {
+      var cur = el;
+      while (cur && cur !== contentWrap) {
+        var style = getComputedStyle(cur);
+        var ov = style.overflowY;
+        if ((ov === 'auto' || ov === 'scroll') && cur.scrollHeight > cur.clientHeight) {
+          return cur;
+        }
+        cur = cur.parentElement;
+      }
+      return null;
+    }
+
+    function onStageWheel(e) {
+      var sc = cachedScrollTarget;
+      if (sc && sc.scrollHeight > sc.clientHeight) {
+        var dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+        sc.scrollTop += dy;
+        e.preventDefault();
+        markDirty(false);
+      }
+    }
+
+    function syncWheelBinding(target) {
+      cachedScrollTarget = target ? findScrollable(target) : null;
+      if (cachedScrollTarget && !wheelBound) {
+        stage.addEventListener('wheel', onStageWheel, { passive: false });
+        wheelBound = true;
+      } else if (!cachedScrollTarget && wheelBound) {
+        stage.removeEventListener('wheel', onStageWheel, { passive: false });
+        wheelBound = false;
+      }
+    }
+
+    function updateHoverAt(cx, cy) {
+      var p = undistort(cx, cy);
+      var target = realTargetAt(p.x, p.y);
+
+      if (debugMode && debugDot && debugHUD) {
+        debugDot.style.left = p.x + 'px';
+        debugDot.style.top = p.y + 'px';
+
+        if (target) {
+          var tag = target.tagName.toLowerCase();
+          var id = target.id ? '#' + target.id : '';
+          var cls = target.className && typeof target.className === 'string'
+            ? '.' + target.className.split(' ').join('.')
+            : '';
+          debugHUD.textContent =
+            'x: ' + Math.round(p.x) + '\n' +
+            'y: ' + Math.round(p.y) + '\n' +
+            'target: ' + tag + id + cls;
+        } else {
+          debugHUD.textContent = 'x: ' + Math.round(p.x) + '\ny: ' + Math.round(p.y) + '\ntarget: null';
+        }
+      }
+
+      if (target !== lastHoverTarget) {
+        if (lastHoverTarget) {
+          lastHoverTarget.dispatchEvent(new MouseEvent('mouseout', { bubbles: true }));
+          lastHoverTarget.dispatchEvent(new PointerEvent('pointerout', { bubbles: true }));
+        }
+        if (target) {
+          target.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+          target.dispatchEvent(new PointerEvent('pointerover', { bubbles: true }));
+          stage.style.cursor = getComputedStyle(target).cursor;
+        } else {
+          stage.style.cursor = '';
+        }
+        syncWheelBinding(target);
+        lastHoverTarget = target;
+      }
+    }
 
     stage.addEventListener('mousemove', function (e) {
+      lastMouseX = e.clientX;
+      lastMouseY = e.clientY;
       if (hoverScheduled) return;
       hoverScheduled = true;
 
       requestAnimationFrame(function () {
         hoverScheduled = false;
-
-        var p = undistort(e.clientX, e.clientY);
-        var target = realTargetAt(p.x, p.y);
-        
-        // Debug: показываем точку и info
-        if (debugMode && debugDot && debugHUD) {
-          debugDot.style.left = p.x + 'px';
-          debugDot.style.top = p.y + 'px';
-          
-          if (target) {
-            var tag = target.tagName.toLowerCase();
-            var id = target.id ? '#' + target.id : '';
-            var cls = target.className ? '.' + target.className.split(' ').join('.') : '';
-            debugHUD.textContent = 
-              'x: ' + Math.round(p.x) + '\n' +
-              'y: ' + Math.round(p.y) + '\n' +
-              'target: ' + tag + id + cls;
-          } else {
-            debugHUD.textContent = 'x: ' + Math.round(p.x) + '\ny: ' + Math.round(p.y) + '\ntarget: null';
-          }
-        }
-
-        if (target !== lastHoverTarget) {
-          if (lastHoverTarget) {
-            lastHoverTarget.dispatchEvent(new MouseEvent('mouseout', { bubbles: true }));
-            lastHoverTarget.dispatchEvent(new PointerEvent('pointerout', { bubbles: true }));
-          }
-          if (target) {
-            target.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
-            target.dispatchEvent(new PointerEvent('pointerover', { bubbles: true }));
-            var cursor = getComputedStyle(target).cursor;
-            stage.style.cursor = cursor;
-          }
-          lastHoverTarget = target;
-        }
+        updateHoverAt(lastMouseX, lastMouseY);
       });
-    });
+    }, { passive: true });
 
-    // Wheel (нативный скролл + вложенные скроллеры)
-    stage.addEventListener('wheel', function (e) {
-      var p = undistort(e.clientX, e.clientY);
-      var target = realTargetAt(p.x, p.y);
-
-      if (target) {
-        // Ищем вложенный скроллер
-        var scrollable = target;
-        while (scrollable && scrollable !== contentWrap) {
-          var style = getComputedStyle(scrollable);
-          var overflowY = style.overflowY;
-          if ((overflowY === 'auto' || overflowY === 'scroll') &&
-              scrollable.scrollHeight > scrollable.clientHeight) {
-            // Вложенный скроллер найден
-            scrollable.scrollTop += e.deltaY;
-            e.preventDefault();
-            dirty = true;
-            return;
-          }
-          scrollable = scrollable.parentElement;
-        }
+    // После остановки скролла страницы обновляем hover/scrollable под курсором
+    var scrollHoverTimer = 0;
+    function refreshHoverAfterScroll() {
+      if (lastMouseX >= 0 && lastMouseY >= 0) {
+        updateHoverAt(lastMouseX, lastMouseY);
       }
+    }
+    if ('onscrollend' in window) {
+      window.addEventListener('scrollend', refreshHoverAfterScroll, { passive: true });
+    } else {
+      window.addEventListener('scroll', function () {
+        clearTimeout(scrollHoverTimer);
+        scrollHoverTimer = setTimeout(refreshHoverAfterScroll, 140);
+      }, { passive: true });
+    }
 
-      // Иначе — нативный скролл окна (не preventDefault)
-    }, { passive: false });
+    setupEvents._unbindWheel = function () {
+      if (wheelBound) {
+        stage.removeEventListener('wheel', onStageWheel, { passive: false });
+        wheelBound = false;
+      }
+    };
   }
 
   // ═══════════════════════════════════════════════════════════
@@ -804,7 +886,7 @@
 
   function cancelScrollAnim() {
     if (scrollAnim) { cancelAnimationFrame(scrollAnim); scrollAnim = null; }
-    blurPx = 0; dirty = true;
+    blurPx = 0; markDirty(false);
   }
 
   function smoothScrollTo(target, opts) {
@@ -838,10 +920,10 @@
 
       prevY = y; prevT = now;
 
-      dirty = true;
+      markDirty(true);
 
       if (p < 1) scrollAnim = requestAnimationFrame(step);
-      else { scrollAnim = null; blurPx = 0; dirty = true; }
+      else { scrollAnim = null; blurPx = 0; markDirty(true); }
     }
 
     scrollAnim = requestAnimationFrame(step);
@@ -859,32 +941,30 @@
   window.EdelBarrel = {
     set: function (newK) {
       k = newK;
-      dirty = true;
+      markDirty(false);
     },
 
     blur: function (val) {
-      // TODO: пока не реализовано
       console.warn('[barrel-gl] blur() not implemented yet');
     },
 
     grain: function (val) {
-      // TODO: пока не реализовано
       console.warn('[barrel-gl] grain() not implemented yet');
     },
 
     setProgress: function (val) {
       animationProgress = Math.max(0, Math.min(1, val));
-      dirty = true;
+      markDirty(false);
     },
 
     on: function () {
       enabled = true;
-      dirty = true;
+      markDirty(false);
     },
 
     off: function () {
       enabled = false;
-      dirty = true;
+      markDirty(false);
     },
 
     info: function () {
@@ -912,6 +992,7 @@
 
   function teardown(reason) {
     stopRAF();
+    if (setupEvents._unbindWheel) setupEvents._unbindWheel();
     window.removeEventListener('scroll', onScrollHandler);
     window.removeEventListener('resize', onResizeHandler);
     rollbackDOM();
@@ -943,16 +1024,19 @@
         teardown('webgl context lost');
       });
 
-      // Перерисовка при подгрузке изображений
-      contentWrap.addEventListener('load', function () { dirty = true; }, true);
+      // Перерисовка при подгрузке изображений и вводе в формы
+      contentWrap.addEventListener('load', function () { markDirty(false); }, true);
+      contentWrap.addEventListener('input', function () { markDirty(false); }, true);
+      contentWrap.addEventListener('change', function () { markDirty(false); }, true);
 
       // Синхронизация скролла
       window.addEventListener('scroll', onScrollHandler, { passive: true });
       window.addEventListener('resize', onResizeHandler, { passive: true });
 
       // Слушаем события рендера от эффектов
-      window.addEventListener('orbit:rendered', function () { dirty = true; });
-      window.addEventListener('sdcards:rendered', function () { dirty = true; });
+      window.addEventListener('hero:rendered', function () { markDirty(false); });
+      window.addEventListener('orbit:rendered', function () { markDirty(false); });
+      window.addEventListener('sdcards:rendered', function () { markDirty(false); });
 
       // Страховка: если loader не доходит до setProgress, включаем barrel
       if (hasActiveLoader) {
@@ -960,7 +1044,7 @@
         document.addEventListener('loaderDone', function () {
           if (animationProgress === 0) {
             animationProgress = 1;
-            dirty = true;
+            markDirty(false);
             console.log('[barrel-gl] Включён через loaderDone (страховка)');
           }
         });
@@ -970,7 +1054,7 @@
           setTimeout(function () {
             if (animationProgress === 0) {
               animationProgress = 1;
-              dirty = true;
+              markDirty(false);
               console.log('[barrel-gl] Включён через таймаут 10с (страховка)');
             }
           }, 10000);

@@ -15,7 +15,7 @@ window.__HERO_SPEED = 1; // скорость hero-лотти; лоадер пл�
         window.dispatchEvent(new CustomEvent('edel:vis', { detail: window.__vis }));
       }
     });
-  }, { rootMargin: '200px 0px' });
+  }, { rootMargin: '20px 0px' });
   
   ['hero', 'cases', 'contact'].forEach(function(id) {
     var el = document.getElementById(id);
@@ -318,18 +318,20 @@ function initFade(pageEl) {
   update();
 }
 
-/* ── Form toggle ── */
-document.querySelectorAll('.cform__check input').forEach((input) => {
-  input.closest('.cform__check').classList.toggle('is-checked', input.checked);
-  input.addEventListener('change', () => {
-    if (input.type === 'radio') {
-      document.querySelectorAll(`.cform__check input[name="${input.name}"]`).forEach((r) => {
-        r.closest('.cform__check').classList.toggle('is-checked', r === input);
-      });
-    } else {
-      input.closest('.cform__check').classList.toggle('is-checked', input.checked);
-    }
-  });
+/* ── Form toggle (делегирование: работает и в мобильных клонах) ── */
+document.addEventListener('change', (e) => {
+  const input = e.target && e.target.closest ? e.target.closest('.cform__check input') : null;
+  if (!input) return;
+  const scope = input.closest('.cform__wrap') || document;
+  if (input.type === 'radio') {
+    scope.querySelectorAll(`.cform__check input[name="${input.name}"]`).forEach((r) => {
+      const lbl = r.closest('.cform__check');
+      if (lbl) lbl.classList.toggle('is-checked', r === input);
+    });
+  } else {
+    const lbl = input.closest('.cform__check');
+    if (lbl) lbl.classList.toggle('is-checked', input.checked);
+  }
 });
 
 /* ── Shimmer на кнопке заявки когда форма готова ── */
@@ -372,10 +374,11 @@ window.addEventListener('DOMContentLoaded', () => {
 window.addEventListener('DOMContentLoaded', () => {
   const canvas = document.getElementById('wireCanvas');
   if (!canvas) return;
+  const dots   = Array.from(document.querySelectorAll('.hero .wire-dot'));
+  if (!dots.length || getComputedStyle(canvas).display === 'none') return;
   const ctx = canvas.getContext('2d');
 
   const target = document.getElementById('wireTarget');
-  const dots   = Array.from(document.querySelectorAll('.hero .wire-dot'));
 
   let rafWire = 0;
   let liveWire = false;
@@ -606,19 +609,6 @@ window.addEventListener('DOMContentLoaded', () => {
     });
     stack.addEventListener('pointercancel', function () { startX = null; });
   })();
-
-  stack.addEventListener('click', function (e) {
-    // Только кнопки "Скопировать" (aria-label="Скопировать"), не QR
-    const btn = e.target.closest('.donate__copy[aria-label="Скопировать"]');
-    if (!btn) return;
-    e.stopPropagation();
-    const text = btn.dataset.copy;
-    if (!text) return;
-    navigator.clipboard.writeText(text).then(() => {
-      btn.classList.add('copied');
-      setTimeout(() => btn.classList.remove('copied'), 1500);
-    });
-  });
 
   // Инициализация
   window.addEventListener('load', () => { applyLayout(); updateHeight(); });
@@ -967,6 +957,8 @@ window.addEventListener('DOMContentLoaded', () => {
       ctx.fillStyle = p.dim;
       dim.forEach(s => ctx.fillText(s.ch, s.x, s.y));
     }
+    if (typeof window.__heroGlassDraw === 'function') window.__heroGlassDraw();
+    else window.dispatchEvent(new CustomEvent('hero:rendered'));
   }
 
   let startTimeout = null;
@@ -1123,10 +1115,19 @@ window.addEventListener('DOMContentLoaded', () => {
 
   // Радиус зоны реакции вокруг центра лотти (px)
   var RADIUS = 160;
+  var cachedCenter = null;
+
+  function invalidateCenter() { cachedCenter = null; }
+  window.addEventListener('resize', invalidateCenter, { passive: true });
+  window.addEventListener('scroll', invalidateCenter, { passive: true });
+  window.addEventListener('load', invalidateCenter);
 
   function getCenterOf(el) {
-    var r = el.getBoundingClientRect();
-    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    if (!cachedCenter) {
+      var r = el.getBoundingClientRect();
+      cachedCenter = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    }
+    return cachedCenter;
   }
 
   document.addEventListener('mousemove', function (e) {
@@ -1158,7 +1159,7 @@ window.addEventListener('DOMContentLoaded', () => {
         }, 300);
       }
     }
-  });
+  }, { passive: true });
 })();
 
 
@@ -1184,18 +1185,25 @@ window.addEventListener('DOMContentLoaded', () => {
     var wrap = card.querySelector('.cform__wrap');
     if (wrap) {
       var clone = wrap.cloneNode(true);
+      // КРИТИЧНО: снимаем inert (он был поставлен на боковые карточки в cstack)
+      clone.removeAttribute('inert');
+      clone.querySelectorAll('[inert]').forEach(function(el) {
+        el.removeAttribute('inert');
+      });
       // Убираем border-radius у header
       var header = clone.querySelector('.cform__header');
       if (header) header.style.borderRadius = '0';
-      // Убираем id у форм в клоне (дублирующиеся id ломают DOM)
-      // и блокируем нативный submit
+      // Убираем все дублирующиеся id в клоне (формы, инпуты, кнопки, донат-элементы)
+      clone.querySelectorAll('[id]').forEach(function(el) {
+        el.removeAttribute('id');
+      });
       clone.querySelectorAll('form').forEach(function(f) {
-        f.removeAttribute('id');
         f.addEventListener('submit', function(e) { e.preventDefault(); });
       });
-      // Убираем id у кнопок в клоне
-      clone.querySelectorAll('button[id]').forEach(function(b) {
-        b.removeAttribute('id');
+      // Синхронизируем класс .is-checked для чекбоксов/радио
+      clone.querySelectorAll('.cform__check input').forEach(function(inp) {
+        var lbl = inp.closest('.cform__check');
+        if (lbl) lbl.classList.toggle('is-checked', inp.checked);
       });
       page.appendChild(clone);
     }
@@ -1214,30 +1222,16 @@ window.addEventListener('DOMContentLoaded', () => {
 })();
 
 /* ═══════════════════════════════════════
-   DL-BUTTON Lottie — инициализация иконок
-═══════════════════════════════════════ */
-/* Lottie для кнопок отправки — не используется (кнопки заменены на простые) */
-
-/* ═══════════════════════════════════════
-   DL-BUTTON — оригинальный jQuery-код + авто-сброс через 3с
-═══════════════════════════════════════ */
-/* ═══════════════════════════════════════
-   SUBMIT BUTTONS — простые кнопки отправки
+   SUBMIT BUTTONS — единая обработка для ПК (.cstack) и мобильной версии (.contact-folder)
 ═══════════════════════════════════════ */
 (function () {
-  [
-    { btnId: 'feedbackSubmitBtn', formId: 'feedbackForm' },
-    { btnId: 'contactSubmitBtn',  formId: 'contactForm'  },
-  ].forEach(function (cfg) {
-    var btn  = document.getElementById(cfg.btnId);
-    var form = document.getElementById(cfg.formId);
-    if (!btn) return;
+  document.querySelectorAll('.cform__wrap .send-btn').forEach(function (btn) {
+    var wrap = btn.closest('.cform__wrap');
+    var form = wrap ? wrap.querySelector('form.cform, form') : null;
 
     btn.addEventListener('click', function (e) {
       e.preventDefault();
       if (btn.disabled) return;
-
-      var origText = btn.textContent.trim().replace(/\s+/g,' ');
 
       btn.disabled = true;
       btn.style.opacity = '0.7';
@@ -1248,7 +1242,12 @@ window.addEventListener('DOMContentLoaded', () => {
         /* сброс через 3с */
         setTimeout(function () {
           btn.disabled = false;
-          if (form) form.reset();
+          if (form) {
+            form.reset();
+            form.querySelectorAll('.cform__check.is-checked').forEach(function (c) {
+              c.classList.remove('is-checked');
+            });
+          }
         }, 3000);
       }, 1200);
     });
@@ -1256,94 +1255,124 @@ window.addEventListener('DOMContentLoaded', () => {
 })();
 
 /* ═══════════════════════════════════════
-   DONATE — слайд-QR + «СПАСИБО»
+   DONATE — копирование + слайд-QR (работает и в .cstack, и в .contact-folder)
 ═══════════════════════════════════════ */
 (function () {
-  var slider    = document.querySelector('.donate__slider');
-  var listSlide = document.querySelector('.donate__slide--list');
-  var qrCanvas  = document.getElementById('donateQrCanvas');
-  var addrEl    = document.getElementById('donateQrAddr');
-  var footer    = document.getElementById('donateFooter');
-  var grid      = document.querySelector('.cform--donate .donate__grid');
-  if (!slider || !qrCanvas || !footer) return;
-
-  var toastTimer = null;
-
-  function openQr(address, net) {
-    if (!address || typeof QRCode === 'undefined') return;
-
-    qrCanvas.innerHTML = '';
-    var isDark = !document.body.classList.contains('theme-light');
-
-    /* Фиксируем высоту слайдера ДО добавления QR — чтобы рамка не росла */
-    var listH = listSlide.getBoundingClientRect().height;
-    slider.style.height = listH + 'px';
-
-    new QRCode(qrCanvas, {
-      text:         address,
-      width:        256,
-      height:       256,
-      colorDark:    isDark ? '#4daf6a' : '#1a1c26',
-      colorLight:   isDark ? '#101f12' : '#f2f3f7',
-      correctLevel: QRCode.CorrectLevel.M,
-    });
-
-    /* убираем инлайн размеры которые ставит qrcodejs */
-    setTimeout(function () {
-      var img = qrCanvas.querySelector('img');
-      if (img) {
-        img.removeAttribute('style');
-        img.style.width = '75%';
-        img.style.height = 'auto';
-        img.style.display = 'block';
-        img.style.borderRadius = '4px';
-      }
-    }, 50);
-
-    if (addrEl) addrEl.textContent = net || '';
-    slider.classList.add('qr-open');
-  }
-
-  function closeQr() {
-    slider.classList.remove('qr-open');
-    slider.style.height = '';
-  }
-
-  /* Клики по QR-кнопкам — только когда список НЕ задвинут */
-  if (grid) {
-    grid.addEventListener('click', function (e) {
-      if (slider.classList.contains('qr-open')) return; /* задвинут — игнорируем */
-      var btn = e.target.closest('[data-qr]');
-      if (!btn || btn.getAttribute('aria-label') !== 'QR-код') return;
-      e.stopPropagation();
-      openQr(btn.dataset.qr || btn.dataset.copy, btn.dataset.net || '');
-    });
-  }
-
-  /* Клик по заблюренному списку — только закрываем QR, всё остальное блокируем */
-  if (listSlide) {
-    listSlide.addEventListener('click', function (e) {
-      if (!slider.classList.contains('qr-open')) return;
-      e.stopPropagation();
-      e.preventDefault();
-      closeQr();
-    }, true); /* capture — перехватываем до дочерних элементов */
-  }
-
-  /* Toast при копировании — только когда список НЕ задвинут */
-  if (grid) {
-    grid.addEventListener('click', function (e) {
-      if (slider.classList.contains('qr-open')) return; /* задвинут — игнорируем */
-      var btn = e.target.closest('.donate__copy[aria-label="Скопировать"]');
+  function copyText(text, btn) {
+    if (!text) return;
+    function done() {
       if (!btn) return;
-      var text = btn.dataset.copy;
-      if (!text) return;
-      navigator.clipboard.writeText(text).then(function () {
-        btn.classList.add('copied');
-        setTimeout(function () { btn.classList.remove('copied'); }, 1500);
+      btn.classList.add('copied');
+      setTimeout(function () { btn.classList.remove('copied'); }, 1500);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(function () {
+        fallbackCopy(text);
+        done();
       });
-    });
+    } else {
+      fallbackCopy(text);
+      done();
+    }
   }
+
+  function fallbackCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.cssText = 'position:fixed;opacity:0;pointer-events:none;';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    } catch (e) {}
+  }
+
+  document.querySelectorAll('.cform--donate').forEach(function (donateWrap) {
+    var wrap      = donateWrap.closest('.cform__wrap') || donateWrap.parentElement;
+    var slider    = donateWrap.querySelector('.donate__slider');
+    var listSlide = donateWrap.querySelector('.donate__slide--list');
+    var qrCanvas  = donateWrap.querySelector('.donate__qr-canvas-inline');
+    var addrEl    = donateWrap.querySelector('.donate__qr-addr');
+    var grid      = donateWrap.querySelector('.donate__grid');
+    if (!slider || !grid) return;
+
+    function openQr(address, net) {
+      if (!address || typeof QRCode === 'undefined' || !qrCanvas) return;
+
+      qrCanvas.innerHTML = '';
+      var isDark = !document.body.classList.contains('theme-light');
+
+      if (listSlide) {
+        var listH = listSlide.getBoundingClientRect().height;
+        if (listH > 0) slider.style.height = listH + 'px';
+      }
+
+      new QRCode(qrCanvas, {
+        text:         address,
+        width:        256,
+        height:       256,
+        colorDark:    isDark ? '#4daf6a' : '#1a1c26',
+        colorLight:   isDark ? '#101f12' : '#f2f3f7',
+        correctLevel: QRCode.CorrectLevel.M,
+      });
+
+      setTimeout(function () {
+        var img = qrCanvas.querySelector('img');
+        if (img) {
+          img.removeAttribute('style');
+          img.style.width = '75%';
+          img.style.height = 'auto';
+          img.style.display = 'block';
+          img.style.borderRadius = '4px';
+        }
+      }, 50);
+
+      if (addrEl) addrEl.textContent = net || '';
+      slider.classList.add('qr-open');
+    }
+
+    function closeQr() {
+      slider.classList.remove('qr-open');
+      slider.style.height = '';
+    }
+
+    grid.addEventListener('click', function (e) {
+      if (slider.classList.contains('qr-open')) return;
+
+      var qrBtn = e.target.closest('[data-qr]');
+      if (qrBtn && qrBtn.getAttribute('aria-label') === 'QR-код') {
+        e.stopPropagation();
+        openQr(qrBtn.dataset.qr || qrBtn.dataset.copy, qrBtn.dataset.net || '');
+        return;
+      }
+
+      var copyBtn = e.target.closest('.donate__copy[aria-label="Скопировать"]');
+      if (copyBtn) {
+        e.stopPropagation();
+        copyText(copyBtn.dataset.copy, copyBtn);
+        return;
+      }
+
+      // На мобильных: клик по всей плашке валюты копирует адрес
+      if (window.innerWidth <= 860) {
+        var cell = e.target.closest('.donate__cell');
+        if (cell) {
+          var cellCopy = cell.querySelector('.donate__copy[aria-label="Скопировать"]');
+          if (cellCopy) copyText(cellCopy.dataset.copy, cellCopy);
+        }
+      }
+    });
+
+    if (listSlide) {
+      listSlide.addEventListener('click', function (e) {
+        if (!slider.classList.contains('qr-open')) return;
+        e.stopPropagation();
+        e.preventDefault();
+        closeQr();
+      }, true);
+    }
+  });
 })();
 
 /* ═══════════════════════════════════════
@@ -1378,30 +1407,6 @@ window.addEventListener('DOMContentLoaded', () => {
     setTimeout(initMarquee, 200);
   }
   window.addEventListener('resize', initMarquee);
-})();
-
-/* ═══════════════════════════════════════
-   MOBILE DONATE — копирование по клику на плашку валюты
-═══════════════════════════════════════ */
-(function () {
-  if (window.innerWidth > 860) return;
-
-  document.querySelectorAll('.donate__cell').forEach(function (cell) {
-    cell.addEventListener('click', function (e) {
-      /* если кликнули на кнопку копировать — не дублируем */
-      if (e.target.closest('.donate__copy')) return;
-
-      var copyBtn = cell.querySelector('.donate__copy[aria-label="Скопировать"]');
-      if (!copyBtn) return;
-      var text = copyBtn.dataset.copy;
-      if (!text) return;
-
-      navigator.clipboard.writeText(text).then(function () {
-        copyBtn.classList.add('copied');
-        setTimeout(function () { copyBtn.classList.remove('copied'); }, 1500);
-      }).catch(function () {});
-    });
-  });
 })();
 
 
@@ -1480,7 +1485,7 @@ window.addEventListener('DOMContentLoaded', () => {
 ═══════════════════════════════════════ */
 (function () {
   const grid = document.getElementById('binaryGrid');
-  if (!grid) return;
+  if (!grid || getComputedStyle(grid).display === 'none') return;
 
   // Вычисляем количество ячеек на основе размера экрана
   const cellSize = 48;
@@ -1760,4 +1765,28 @@ window.addEventListener('DOMContentLoaded', () => {
     var mode = window.siteFX && window.siteFX.hit ? window.siteFX.hit() : 'hit';   // вспышка / подсветка / ничего
     if (mode !== 'offline') flashFields(bad);   // обводка полей: при обычной вспышке и в красном режиме (там — только она)
   }, true);
+})();
+
+/* ═══════════════════════════════════════
+   RASTER NOISE TILE — заменяет SVG feTurbulence (быстрее в barrel-gl)
+═══════════════════════════════════════ */
+(function () {
+  var noiseEl = document.querySelector('.noise');
+  if (!noiseEl) return;
+  try {
+    var sz = 128;
+    var cv = document.createElement('canvas');
+    cv.width = sz;
+    cv.height = sz;
+    var ctx = cv.getContext('2d');
+    var img = ctx.createImageData(sz, sz);
+    var d = img.data;
+    for (var i = 0; i < d.length; i += 4) {
+      var v = (Math.random() * 256) | 0;
+      d[i] = v; d[i + 1] = v; d[i + 2] = v; d[i + 3] = 255;
+    }
+    ctx.putImageData(img, 0, 0);
+    noiseEl.style.backgroundImage = 'url("' + cv.toDataURL('image/png') + '")';
+    noiseEl.style.backgroundSize = sz + 'px ' + sz + 'px';
+  } catch (e) {}
 })();

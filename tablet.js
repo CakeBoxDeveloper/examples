@@ -155,7 +155,7 @@
 
   /* ── Рендереры ── */
   var gl = new THREE.WebGLRenderer({ alpha: true, antialias: true });
-  gl.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  gl.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   gl.setClearColor(0x000000, 0);
   gl.domElement.style.cssText = 'position:absolute;inset:0;z-index:2;pointer-events:none;';
   stage.appendChild(gl.domElement);
@@ -515,10 +515,11 @@
   window.addEventListener('resize', resize);
   resize();
 
-  /* ── Анимация ── */
+  /* ── Анимация (с реальной остановкой rAF вне экрана) ── */
   var D2R = Math.PI / 180;
   var TAU = Math.PI * 2;
-  var running = true;
+  var inView = false;
+  var rafId = 0;
   var t0 = performance.now();
   var lastRender = 0;
   var TABLET_FPS = 30;
@@ -527,12 +528,19 @@
   function renderOnce() {
     gl.render(scene, camera);
     css.render(cssScene, camera);
-    if (typeof lastRender !== 'undefined') {
-      lastRender = performance.now();
-    }
+    lastRender = performance.now();
   }
 
   function frame(now) {
+    if (!inView || document.hidden) {
+      rafId = 0;
+      return;
+    }
+
+    rafId = requestAnimationFrame(frame);
+
+    if (now - lastRender < TABLET_STEP) return;
+
     var t = (now - t0) / 1000;
     var rx = Math.sin(TAU * t / PERIOD.x) * TILT.x * D2R;
     var ry = Math.sin(TAU * t / PERIOD.y + 1.3) * TILT.y * D2R;
@@ -544,26 +552,36 @@
     cssTablet.rotation.set(rx, ry, rz);
     cssTablet.position.y = py;
 
-    // Рендер только если running И прошло достаточно времени И вкладка видима
-    if (running && !document.hidden && now - lastRender >= TABLET_STEP) {
-      renderOnce();
-    }
-    
-    requestAnimationFrame(frame);
+    renderOnce();
   }
-  requestAnimationFrame(frame);
+
+  function syncTabletLoop() {
+    var shouldRun = inView && !document.hidden;
+    if (shouldRun && !rafId) {
+      lastRender = 0;
+      rafId = requestAnimationFrame(frame);
+    } else if (!shouldRun && rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+  }
+
+  document.addEventListener('visibilitychange', syncTabletLoop);
 
   /* ── Пауза вне экрана ── */
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(function (e) {
-      var wasRunning = running;
-      running = e[0].isIntersecting;
-      // Если стал видимым, рендерим сразу
-      if (running && !wasRunning) {
-        renderOnce();
-      }
-    }, { rootMargin: '300px 0px' }).observe(stage);
+      inView = e[0].isIntersecting;
+      if (inView) renderOnce();
+      syncTabletLoop();
+    }, { rootMargin: '20px 0px' }).observe(stage);
+  } else {
+    inView = true;
+    syncTabletLoop();
   }
+
+  // Первый статичный кадр для корректного вида до скролла
+  renderOnce();
 
   console.log('[tablet.js] Initialized successfully');
 })();

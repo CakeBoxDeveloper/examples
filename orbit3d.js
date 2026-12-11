@@ -134,17 +134,31 @@
   /* ── Renderer ── */
   const params = new URLSearchParams(location.search);
   const FORCE_3D = params.has('g3d') ? params.get('g3d') === '1' : null;
-  const is3DEnabled = IS_MOBILE ? (FORCE_3D === null ? false : FORCE_3D) : true;
-  
-  var renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: !IS_MOBILE });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  renderer.shadowMap.enabled = is3DEnabled;
-  renderer.shadowMap.type    = THREE.PCFSoftShadowMap;
-  renderer.setSize(sec.offsetWidth, sec.offsetHeight);
+  let tier = window.EdelGlassCore ? window.EdelGlassCore.getTier() : (IS_MOBILE ? 'fast-fbo' : 'high');
+  if (FORCE_3D === true) tier = 'high';
+
+  var renderer = new THREE.WebGLRenderer({
+    canvas: canvas,
+    alpha: !IS_MOBILE,
+    preserveDrawingBuffer: IS_MOBILE,
+    antialias: !IS_MOBILE || tier === 'high',
+    powerPreference: 'high-performance'
+  });
+  renderer.setPixelRatio(IS_MOBILE ? (tier === 'fast-fbo' ? 1 : Math.min(window.devicePixelRatio || 1, 1.5)) : Math.min(window.devicePixelRatio || 1, 1.5));
+  renderer.shadowMap.enabled = false;
+  var secW = sec.offsetWidth || window.innerWidth;
+  var secH = sec.offsetHeight || window.innerHeight;
+  renderer.setSize(secW, secH);
+
+  function syncClearColor() {
+    if (IS_MOBILE) {
+      renderer.setClearColor(isLight() ? 0xf2f3f7 : 0x0a0a0a, 1);
+    }
+  }
+  syncClearColor();
 
   /* ── Ортокамера ── */
-  var W = sec.offsetWidth, H = sec.offsetHeight;
-  var cam = new THREE.OrthographicCamera(-W/2, W/2, H/2, -H/2, 1, 1000);
+  var cam = new THREE.OrthographicCamera(-secW/2, secW/2, secH/2, -secH/2, 1, 1000);
   cam.position.z = 500;
 
   /* ── Сцена + свет ── */
@@ -152,20 +166,28 @@
   scene.add(new THREE.AmbientLight(0xffffff, 0.7));
   var dir = new THREE.DirectionalLight(0xffffff, 1.5);
   dir.position.set(200, 300, 400);
-  dir.castShadow = is3DEnabled;
-  dir.shadow.mapSize.set(512, 512);
   scene.add(dir);
   var rim = new THREE.DirectionalLight(0x88ff99, 0.35);
   rim.position.set(-200, -100, 100);
   scene.add(rim);
 
-  // В светлой теме убираем зелёный rim
+  // В светлой теме убираем зелёный rim и обновляем фон на мобиле
   function updateLights() {
     rim.intensity = isLight() ? 0 : 0.35;
+    syncClearColor();
   }
   updateLights();
-  new MutationObserver(function() { updateLights(); recolorAll(); })
-    .observe(document.body, { attributes: true, attributeFilter: ['class'] });
+
+  // Первый пустой кадр сразу, чтобы мобильное стекло стартовало мгновенно
+  renderer.render(scene, cam);
+  window.dispatchEvent(new CustomEvent('orbit:rendered'));
+
+  new MutationObserver(function() {
+    updateLights();
+    if (typeof recolorAll === 'function') recolorAll();
+    renderer.render(scene, cam);
+    window.dispatchEvent(new CustomEvent('orbit:rendered'));
+  }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 
   /* ── Загружаем GLB ── */
   var plateData = await Promise.all(PLATES.map(loadPlate));
@@ -189,8 +211,6 @@
       if (!data) continue;
 
       var mesh = data.clone();
-      mesh.castShadow = is3DEnabled;
-      mesh.traverse(function(c) { if (c.isMesh) c.castShadow = is3DEnabled; });
 
       var z  = 0.3 + Math.random() * 0.7;
       var ts = 42 + z * 22;
@@ -237,21 +257,26 @@
   recolorAll();
 
   /* ── Resize ── */
-  window.addEventListener('resize', function() {
-    var w = sec.offsetWidth, h = sec.offsetHeight;
-    renderer.setSize(w, h);
-    cam.left = -w/2; cam.right  =  w/2;
-    cam.top  =  h/2; cam.bottom = -h/2;
+  function handleResize() {
+    secW = sec.offsetWidth || window.innerWidth;
+    secH = sec.offsetHeight || window.innerHeight;
+    renderer.setSize(secW, secH);
+    cam.left = -secW/2; cam.right  =  secW/2;
+    cam.top  =  secH/2; cam.bottom = -secH/2;
     cam.updateProjectionMatrix();
-  });
+  }
+  window.addEventListener('resize', handleResize);
+  if (window.ResizeObserver) {
+    new ResizeObserver(handleResize).observe(sec);
+  }
 
-  /* ── Анимация с паузой по видимості ── */
+  /* ── Анимация с паузой по видимости ── */
   var lastTs = null;
   var rafOrbit = 0;
   var liveOrbit = false;
   
   function updatePositions(dt) {
-    var W2 = sec.offsetWidth, H2 = sec.offsetHeight;
+    var W2 = secW, H2 = secH;
     var activeCols = IS_MOBILE ? ACTUAL_COLS : COLS;
     var activeRows = IS_MOBILE ? ACTUAL_ROWS : ROWS;
     var cellW = W2 / activeCols, cellH = H2 / activeRows;
@@ -278,7 +303,7 @@
     });
 
     /* ── Коллижн: попарное отталкивание ── */
-    var MIN_DIST = window.innerWidth < 860 ? 38 : 52;
+    var MIN_DIST = IS_MOBILE ? 38 : 52;
     for (var i = 0; i < tiles.length; i++) {
       for (var j = i + 1; j < tiles.length; j++) {
         var a = tiles[i].mesh.position;
@@ -299,17 +324,26 @@
     }
   }
   
-  const FPS_TARGET = IS_MOBILE ? 30 : 60;
-  const FRAME_INTERVAL = 1000 / FPS_TARGET;
+  let fpsTarget = IS_MOBILE ? (tier === 'fast-fbo' ? 20 : 30) : 30;
+  let frameInterval = 1000 / fpsTarget - 1;
   let lastFrameTime = 0;
+
+  window.addEventListener('edel:glasstier', function (e) {
+    if (e.detail && e.detail.tier === 'fast-fbo' && IS_MOBILE) {
+      tier = 'fast-fbo';
+      renderer.setPixelRatio(1);
+      handleResize();
+      fpsTarget = 20;
+      frameInterval = 1000 / fpsTarget - 1;
+    }
+  });
   
   function animate(ts) {
     if (!liveOrbit) return;
     
     rafOrbit = requestAnimationFrame(animate);
     
-    // Throttle FPS на мобилках
-    if (IS_MOBILE && ts - lastFrameTime < FRAME_INTERVAL) return;
+    if (ts - lastFrameTime < frameInterval) return;
     lastFrameTime = ts;
     
     if (lastTs === null) lastTs = ts;
