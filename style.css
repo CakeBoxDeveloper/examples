@@ -3610,8 +3610,15 @@ body.theme-light .card {
   background: rgba(255, 255, 255, 0.5);
 }
 
-body.theme-light .cstack__card {
-  background: var(--bg-card);
+body.theme-light .cstack {
+  --bg-card: #fff;
+}
+
+body.theme-light .cstack__card,
+body.theme-light .cstack .cform__header,
+body.theme-light .cstack .cform__header--green,
+body.theme-light .cstack .cform__header--yellow {
+  background: #fff;
 }
 
 body.theme-light .contact-folder__panel,

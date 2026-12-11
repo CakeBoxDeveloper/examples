@@ -1766,27 +1766,3 @@ window.addEventListener('DOMContentLoaded', () => {
     if (mode !== 'offline') flashFields(bad);   // обводка полей: при обычной вспышке и в красном режиме (там — только она)
   }, true);
 })();
-
-/* ═══════════════════════════════════════
-   RASTER NOISE TILE — заменяет SVG feTurbulence (быстрее в barrel-gl)
-═══════════════════════════════════════ */
-(function () {
-  var noiseEl = document.querySelector('.noise');
-  if (!noiseEl) return;
-  try {
-    var sz = 128;
-    var cv = document.createElement('canvas');
-    cv.width = sz;
-    cv.height = sz;
-    var ctx = cv.getContext('2d');
-    var img = ctx.createImageData(sz, sz);
-    var d = img.data;
-    for (var i = 0; i < d.length; i += 4) {
-      var v = (Math.random() * 256) | 0;
-      d[i] = v; d[i + 1] = v; d[i + 2] = v; d[i + 3] = 255;
-    }
-    ctx.putImageData(img, 0, 0);
-    noiseEl.style.backgroundImage = 'url("' + cv.toDataURL('image/png') + '")';
-    noiseEl.style.backgroundSize = sz + 'px ' + sz + 'px';
-  } catch (e) {}
-})();
