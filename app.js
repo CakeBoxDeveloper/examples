@@ -685,7 +685,43 @@ window.__HERO_SPEED = 1; // скорость hero-лотти; лоадер пл�
   const folder  = document.getElementById('casesFolder');
   if (!overlay || !btn || !folder) return;
 
+  function desyncIntroAvatars(root) {
+    if (!root) return;
+    const start = performance.now();
+    root.querySelectorAll('.intro-agent__avatar[data-anim-offset]').forEach((img) => {
+      const offset = parseInt(img.getAttribute('data-anim-offset'), 10) || 0;
+      if (offset <= 0 || img._desynced || img._edelInlinedSrc) return;
+      img._desynced = true;
+      const origSrc = img.getAttribute('src');
+      if (!origSrc || origSrc.startsWith('data:')) return;
+      fetch(origSrc, { mode: 'cors' })
+        .then((r) => { if (!r.ok) throw new Error(r.status); return r.blob(); })
+        .then((blob) => {
+          const blobUrl = URL.createObjectURL(blob);
+          const pre = new Image();
+          pre.src = blobUrl;
+          const swap = () => {
+            if (!img.isConnected || img._edelInlinedSrc) {
+              URL.revokeObjectURL(blobUrl);
+              return;
+            }
+            img.src = blobUrl;
+          };
+          const delay = Math.max(0, offset - (performance.now() - start));
+          setTimeout(() => {
+            if (typeof pre.decode === 'function') {
+              pre.decode().then(swap, swap);
+            } else {
+              swap();
+            }
+          }, delay);
+        })
+        .catch(() => {});
+    });
+  }
+
   function dismiss() {
+    if (overlay.classList.contains('is-hidden')) return;
     overlay.classList.add('is-hidden');
     // после окончания transition убираем из потока
     overlay.addEventListener('transitionend', () => {
@@ -693,6 +729,7 @@ window.__HERO_SPEED = 1; // скорость hero-лотти; лоадер пл�
     }, { once: true });
   }
 
+  desyncIntroAvatars(overlay);
   btn.addEventListener('click', dismiss);
 
   // Показываем только при первом скролле до секции cases

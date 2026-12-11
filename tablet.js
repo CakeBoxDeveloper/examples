@@ -92,22 +92,22 @@
   // ── Логика переключения табов ──
   var tabs = screenEl.querySelectorAll('.cases-folder__tab');
   var pages = screenEl.querySelectorAll('.cases-folder__page');
+
+  function switchTab(idx) {
+    if (isNaN(idx) || idx < 0 || idx >= tabs.length) return;
+    tabs.forEach(function(t) { t.classList.remove('is-active'); });
+    pages.forEach(function(p) { p.classList.remove('is-active'); });
+    tabs[idx].classList.add('is-active');
+    if (pages[idx]) {
+      pages[idx].classList.add('is-active');
+    }
+    console.log('[tablet.js] Tab switched to:', idx);
+  }
   
   tabs.forEach(function(tab) {
     tab.addEventListener('click', function() {
       var idx = parseInt(tab.getAttribute('data-idx'), 10);
-      
-      // Убираем активный класс у всех табов и страниц
-      tabs.forEach(function(t) { t.classList.remove('is-active'); });
-      pages.forEach(function(p) { p.classList.remove('is-active'); });
-      
-      // Добавляем активный класс к выбранному табу и странице
-      tab.classList.add('is-active');
-      if (pages[idx]) {
-        pages[idx].classList.add('is-active');
-      }
-      
-      console.log('[tablet.js] Tab switched to:', idx);
+      switchTab(idx);
     });
   });
 
@@ -445,6 +445,53 @@
     var dismissBtn = screenEl.querySelector('#casesFolderIntroDismiss');
     var introEl = screenEl.querySelector('#casesFolderIntro');
     var panel = screenEl.querySelector('.cases-folder__panel');
+
+    function desyncIntroAvatars(root) {
+      if (!root) return;
+      var start = performance.now();
+      root.querySelectorAll('.intro-agent__avatar[data-anim-offset]').forEach(function(img) {
+        var offset = parseInt(img.getAttribute('data-anim-offset'), 10) || 0;
+        if (offset <= 0 || img._desynced || img._edelInlinedSrc) return;
+        img._desynced = true;
+        var origSrc = img.getAttribute('src');
+        if (!origSrc || origSrc.indexOf('data:') === 0) return;
+        fetch(origSrc, { mode: 'cors' })
+          .then(function(r) { if (!r.ok) throw new Error(r.status); return r.blob(); })
+          .then(function(blob) {
+            var blobUrl = URL.createObjectURL(blob);
+            var pre = new Image();
+            pre.src = blobUrl;
+            var swap = function() {
+              if (!img.isConnected || img._edelInlinedSrc) {
+                URL.revokeObjectURL(blobUrl);
+                return;
+              }
+              img.src = blobUrl;
+            };
+            var delay = Math.max(0, offset - (performance.now() - start));
+            setTimeout(function() {
+              if (typeof pre.decode === 'function') {
+                pre.decode().then(swap, swap);
+              } else {
+                swap();
+              }
+            }, delay);
+          })
+          .catch(function() {});
+      });
+    }
+
+    function dismissIntro() {
+      if (!introEl || introEl.classList.contains('is-hidden')) return;
+      introEl.classList.add('is-hidden');
+      setTimeout(function() {
+        introEl.style.display = 'none';
+        if (panel) panel.style.display = 'flex';
+        console.log('[tablet.js] Intro hidden, panel shown');
+      }, 300);
+    }
+
+    desyncIntroAvatars(introEl);
     
     if (dismissBtn && introEl) {
       console.log('[tablet.js] Dismiss button found after render');
@@ -452,14 +499,7 @@
         console.log('[tablet.js] Dismiss button clicked');
         e.preventDefault();
         e.stopPropagation();
-        
-        // Скрываем intro
-        introEl.classList.add('is-hidden');
-        setTimeout(function() {
-          introEl.style.display = 'none';
-          if (panel) panel.style.display = 'flex';
-          console.log('[tablet.js] Intro hidden, panel shown');
-        }, 300);
+        dismissIntro();
       });
     }
   }, 100);

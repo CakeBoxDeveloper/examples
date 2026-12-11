@@ -207,14 +207,32 @@
   function inlineExternalImages() {
     Array.prototype.forEach.call(contentWrap.querySelectorAll('img'), function (img) {
       var src = img.getAttribute('src');
-      if (!src || src.indexOf('data:') === 0 || img.dataset.edelInlined) return;
+      if (!src || src.indexOf('data:') === 0 || img._edelInlinedSrc === src) return;
 
       var u = new URL(src, location.href);
       if (u.origin === location.origin && location.protocol !== 'file:') return;
 
-      img.dataset.edelInlined = '1';
+      img._edelInlinedSrc = src;
 
-      toDataUrl(u.href).then(function (d) { img.src = d; })
+      var animOffset = parseInt(img.getAttribute('data-anim-offset'), 10) || 0;
+      var t0 = performance.now();
+
+      toDataUrl(u.href).then(function (d) {
+        var apply = function () {
+          if (!img.isConnected) return;
+          img.src = d;
+          img._edelInlinedSrc = d;
+          dirty = true;
+        };
+        var wait = animOffset - (performance.now() - t0);
+        if (wait > 16) {
+          var pre = new Image();
+          pre.src = d;
+          setTimeout(apply, wait);
+        } else {
+          apply();
+        }
+      })
         .catch(function (e) { console.warn('[barrel-gl] img inline failed', u.href, e); });
     });
   }
@@ -377,22 +395,30 @@
       allCanvas[i].setAttribute('content', 'drawable');
     }
 
-    // MutationObserver для поздних canvas (lottie preloader, qrcode.js)
+    // MutationObserver для поздних canvas (lottie preloader, qrcode.js) и клонированных img (tablet.js)
     var observer = new MutationObserver(function (mutations) {
+      var hasNewImg = false;
       mutations.forEach(function (mut) {
         mut.addedNodes.forEach(function (node) {
           if (!node || node.nodeType !== 1) return;
           if (node.tagName === 'CANVAS') {
             node.setAttribute('content', 'drawable');
           }
+          if (node.tagName === 'IMG') {
+            hasNewImg = true;
+          }
           if (node.querySelectorAll) {
             var nested = node.querySelectorAll('canvas');
             for (var j = 0; j < nested.length; j++) {
               nested[j].setAttribute('content', 'drawable');
             }
+            if (!hasNewImg && node.querySelector('img')) {
+              hasNewImg = true;
+            }
           }
         });
       });
+      if (hasNewImg) inlineExternalImages();
     });
     observer.observe(root, { childList: true, subtree: true });
   }
