@@ -59,6 +59,77 @@
     return arr;
   }
 
+  function createBinaryPart(digit) {
+    var shape = new THREE.Shape();
+    if (digit === '0') {
+      var w = 0.62, h = 0.96, r = 0.22;
+      shape.moveTo(-w / 2 + r, -h / 2);
+      shape.lineTo(w / 2 - r, -h / 2);
+      shape.quadraticCurveTo(w / 2, -h / 2, w / 2, -h / 2 + r);
+      shape.lineTo(w / 2, h / 2 - r);
+      shape.quadraticCurveTo(w / 2, h / 2, w / 2 - r, h / 2);
+      shape.lineTo(-w / 2 + r, h / 2);
+      shape.quadraticCurveTo(-w / 2, h / 2, -w / 2, h / 2 - r);
+      shape.lineTo(-w / 2, -h / 2 + r);
+      shape.quadraticCurveTo(-w / 2, -h / 2, -w / 2 + r, -h / 2);
+
+      var hole = new THREE.Path();
+      var hw = 0.26, hh = 0.56, hr = 0.1;
+      hole.moveTo(-hw / 2 + hr, -hh / 2);
+      hole.lineTo(hw / 2 - hr, -hh / 2);
+      hole.quadraticCurveTo(hw / 2, -hh / 2, hw / 2, -hh / 2 + hr);
+      hole.lineTo(hw / 2, hh / 2 - hr);
+      hole.quadraticCurveTo(hw / 2, hh / 2, hw / 2 - hr, hh / 2);
+      hole.lineTo(-hw / 2 + hr, hh / 2);
+      hole.quadraticCurveTo(-hw / 2, hh / 2, -hw / 2, hh / 2 - hr);
+      hole.lineTo(-hw / 2, -hh / 2 + hr);
+      hole.quadraticCurveTo(-hw / 2, -hh / 2, -hw / 2 + hr, -hh / 2);
+      shape.holes.push(hole);
+    } else {
+      shape.moveTo(-0.18, -0.48);
+      shape.lineTo(0.18, -0.48);
+      shape.lineTo(0.18, -0.32);
+      shape.lineTo(0.09, -0.32);
+      shape.lineTo(0.09, 0.48);
+      shape.lineTo(-0.07, 0.48);
+      shape.lineTo(-0.24, 0.28);
+      shape.lineTo(-0.14, 0.16);
+      shape.lineTo(-0.07, 0.24);
+      shape.lineTo(-0.07, -0.32);
+      shape.lineTo(-0.18, -0.32);
+      shape.closePath();
+    }
+    var geom = new THREE.ExtrudeGeometry(shape, {
+      depth: 0.18,
+      bevelEnabled: true,
+      bevelThickness: 0.03,
+      bevelSize: 0.025,
+      bevelSegments: 2,
+      curveSegments: 10
+    });
+    geom.center();
+    var col = new THREE.Color(0x172c16);
+    var mat = new THREE.MeshStandardMaterial({
+      color: col,
+      emissive: new THREE.Color(isLight() ? 0x000000 : 0x040d04),
+      metalness: 0.15,
+      roughness: 0.45,
+      side: THREE.DoubleSide
+    });
+    mat.userData.origColor = col.clone();
+    mat.userData.origEmissive = new THREE.Color(0x040d04);
+    geom.computeBoundingBox();
+    var box = geom.boundingBox;
+    var size = new THREE.Vector3();
+    box.getSize(size);
+    var maxDim = Math.max(size.x, size.y, size.z) || 1;
+    geom.scale(1 / maxDim, 1 / maxDim, 1 / maxDim);
+    geom.computeVertexNormals();
+    var parts = [{ geom: geom, mat: mat, name: 'bin_' + digit }];
+    parts.maxDim = 1;
+    return parts;
+  }
+
   function buildMixedSlots(total) {
     var cardCount = Math.floor(total / 2);
     var tileCount = total - cardCount;
@@ -90,6 +161,9 @@
   if (!window.__edelGlbCache) window.__edelGlbCache = {};
 
   function loadPlateParts(file) {
+    if (file === 'BIN_0' || file === 'BIN_1') {
+      return Promise.resolve(createBinaryPart(file.slice(-1)));
+    }
     if (window.__edelGlbCache[file]) return window.__edelGlbCache[file];
     window.__edelGlbCache[file] = new Promise(function(resolve) {
       if (typeof THREE.GLTFLoader === 'undefined') { resolve(null); return; }
@@ -156,11 +230,13 @@
         ? item.mat.map(function(m) {
             var c = m.clone();
             if (m.userData.origColor) c.userData.origColor = m.userData.origColor.clone();
+            if (m.userData.origEmissive) c.userData.origEmissive = m.userData.origEmissive.clone();
             return c;
           })
         : (function(m) {
             var c = m.clone();
             if (m.userData.origColor) c.userData.origColor = m.userData.origColor.clone();
+            if (m.userData.origEmissive) c.userData.origEmissive = m.userData.origEmissive.clone();
             return c;
           })(item.mat);
       var mesh = new THREE.Mesh(item.geom.clone(), mat);
@@ -312,7 +388,7 @@
       if (!mesh) continue;
 
       var z  = 0.3 + Math.random() * 0.7;
-      var ts = 42 + z * 22;
+      var ts = 48;
       var md = (mesh.userData && mesh.userData.maxDim) ? mesh.userData.maxDim : 1;
       mesh.scale.set(ts / md, ts / md, ts / md);
       scene.add(mesh);
@@ -325,6 +401,8 @@
         col:        col,
         row:        row,
         z:          z,
+        offsetX:    (Math.random() - 0.5) * 0.44,
+        offsetY:    (Math.random() - 0.5) * 0.44,
         baseRotX:   showFront ? backRotX + Math.PI : backRotX,
         baseRotZ:   0,
         phase:      Math.random() * Math.PI * 2,
@@ -337,10 +415,44 @@
     }
   }
 
+  /* ── Отдельный слой мелких 0 и 1 в перекрестьях между большими плитками + параллакс (только ПК) ── */
+  var binTiles = [];
+  if (!IS_MOBILE) {
+    var binNodes = [];
+    var xInter = [0.25, 0.50, 0.75];
+    var yInter = [0.06, 0.333, 0.667, 0.94];
+    for (var yi = 0; yi < yInter.length; yi++) {
+      for (var xi = 0; xi < xInter.length; xi++) {
+        if (xi === 1 && (yi === 1 || yi === 2)) continue;
+        binNodes.push({ u: xInter[xi], v: yInter[yi] });
+      }
+    }
+    binNodes.push({ u: 0.04, v: 0.333 }, { u: 0.96, v: 0.333 }, { u: 0.04, v: 0.667 }, { u: 0.96, v: 0.667 });
+    binNodes.forEach(function(nd, idx) {
+      var bParts = createBinaryPart(idx % 2 === 0 ? '0' : '1');
+      var bMesh = instantiatePlate(bParts);
+      if (!bMesh) return;
+      var bScale = 22 / (bParts.maxDim || 1);
+      bMesh.scale.set(bScale, bScale, bScale);
+      scene.add(bMesh);
+      binTiles.push({
+        mesh: bMesh,
+        u: nd.u,
+        v: nd.v,
+        depth: Math.random(),
+        phase: Math.random() * Math.PI * 2,
+        swayPhase: Math.random() * Math.PI * 2,
+        tiltXPhase: Math.random() * Math.PI * 2,
+        tiltYPhase: Math.random() * Math.PI * 2,
+        orbitDir: Math.random() < 0.5 ? 1 : -1
+      });
+    });
+  }
+
   /* ── Desaturate при смене темы ── */
   function recolorAll() {
     var light = isLight();
-    tiles.forEach(function(t) {
+    tiles.concat(binTiles).forEach(function(t) {
       var meshIdx = 0;
       t.mesh.traverse(function(child) {
         if (!child.isMesh) return;
@@ -350,6 +462,9 @@
           var orig = m.userData.origColor;
           if (!orig) return;
           m.color.copy(light ? colorForLight(orig, meshIdx) : orig);
+          if (m.emissive && m.userData.origEmissive) {
+            m.emissive.copy(light ? new THREE.Color(0x000000) : m.userData.origEmissive);
+          }
         });
         meshIdx++;
       });
@@ -391,8 +506,8 @@
         t.tiltYPhase += TILT_Y_SPD * dt;
       }
 
-      var cx = cellW * t.col + cellW * 0.5 - W2 / 2;
-      var cy = H2 / 2 - (cellH * t.row + cellH * 0.5);
+      var cx = cellW * t.col + cellW * 0.5 - W2 / 2 + cellW * t.offsetX;
+      var cy = H2 / 2 - (cellH * t.row + cellH * 0.5) + cellH * t.offsetY;
       var r  = ORBIT_R * (0.6 + t.z * 0.7);
 
       var px = cx + Math.cos(t.phase) * r;
@@ -402,6 +517,40 @@
       t.mesh.rotation.z = t.baseRotZ + t.phaseRot + Math.sin(t.swayPhase) * SWAY_AMP;
       t.mesh.rotation.x = t.baseRotX + Math.sin(t.tiltXPhase) * TILT_AMP;
       t.mesh.rotation.y = Math.sin(t.tiltYPhase) * TILT_AMP;
+    });
+
+    /* ── Отдельный слой 0 и 1 в промежутках между плитками с параллаксом и анти-коллизией ── */
+    var scrollDelta = (window.scrollY || window.pageYOffset || 0) - (sec.offsetTop || 0);
+    binTiles.forEach(function(b) {
+      if (dt > 0) {
+        b.phase      += ORBIT_SPD * 0.7 * dt * b.orbitDir;
+        b.swayPhase  += SWAY_SPD  * 0.8 * dt;
+        b.tiltXPhase += TILT_X_SPD * 0.8 * dt;
+        b.tiltYPhase += TILT_Y_SPD * 0.8 * dt;
+      }
+      var bx = (b.u - 0.5) * W2;
+      var by = (0.5 - b.v) * H2;
+      var parallaxY = scrollDelta * (0.16 + b.depth * 0.24);
+      var px = bx + Math.cos(b.phase) * 10;
+      var py = by + Math.sin(b.phase) * 10 + parallaxY;
+
+      var minTileDist = IS_MOBILE ? 48 : 64;
+      for (var ti = 0; ti < tiles.length; ti++) {
+        var tp = tiles[ti].mesh.position;
+        var dx = px - tp.x;
+        var dy = py - tp.y;
+        var d = Math.sqrt(dx * dx + dy * dy);
+        if (d < minTileDist && d > 0.001) {
+          var push = minTileDist - d;
+          px += (dx / d) * push;
+          py += (dy / d) * push;
+        }
+      }
+
+      b.mesh.position.set(px, py, -45 - b.depth * 30);
+      b.mesh.rotation.z = Math.sin(b.swayPhase) * SWAY_AMP;
+      b.mesh.rotation.x = Math.sin(b.tiltXPhase) * TILT_AMP;
+      b.mesh.rotation.y = Math.sin(b.tiltYPhase) * TILT_AMP;
     });
 
     /* ── Коллижн: попарное отталкивание ── */

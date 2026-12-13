@@ -2601,3 +2601,102 @@ window.addEventListener('DOMContentLoaded', () => {
     if (mode !== 'offline') flashFields(bad);   // обводка полей: при обычной вспышке и в красном режиме (там — только она)
   }, true);
 })();
+
+/* ── Hero chat input: отправка переносит в раздел заявок ── */
+(function () {
+  var input = document.getElementById('heroChatInput');
+  var btn = document.getElementById('heroChatSendBtn');
+  if (!input || !btn) return;
+  var inputRow = input.closest('.hero__chat-input-row');
+  function syncFilled() {
+    if (!inputRow) return;
+    if ((input.value || '').trim().length > 0) inputRow.classList.add('is-filled');
+    else inputRow.classList.remove('is-filled');
+  }
+  input.addEventListener('input', syncFilled);
+  function submitHeroChat() {
+    var val = (input.value || '').trim();
+    if (!val) {
+      var mode = window.siteFX && window.siteFX.hit ? window.siteFX.hit() : 'hit';
+      if (mode !== 'offline' && inputRow) {
+        inputRow.classList.remove('fx-bad');
+        void inputRow.offsetWidth;
+        inputRow.classList.add('fx-bad');
+        var done = function () {
+          inputRow.classList.remove('fx-bad');
+          inputRow.removeEventListener('animationend', done);
+        };
+        inputRow.addEventListener('animationend', done);
+      }
+      input.focus();
+      return;
+    }
+    var contact = document.getElementById('contact');
+    var taskInput = contact && contact.querySelector('input[type="text"], textarea');
+    if (taskInput && !taskInput.value) taskInput.value = val;
+    input.value = '';
+    syncFilled();
+    if (contact) {
+      if (window.EdelBarrel && typeof window.EdelBarrel.scrollTo === 'function') {
+        window.EdelBarrel.scrollTo(contact);
+      } else {
+        contact.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+  }
+  btn.addEventListener('click', submitHeroChat);
+  input.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      submitHeroChat();
+    }
+  });
+})();
+
+/* ── Рандомные конкретные плейсхолдеры при каждой загрузке ── */
+(function () {
+  function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+  var sets = [
+    {
+      sel: '#heroChatInput',
+      list: [
+        'Нужен лендинг для SaaS-сервиса с 3D-сценой и формой заявки...',
+        'Сделать Telegram Mini App для заказа и оплаты услуг...',
+        'Разработать 3D-модель корпуса под 3D-печать (STEP / STL)...',
+        'Оформить брендбук, логотип и моушн-ролик для запуска продукта...',
+        'Нужен корпоративный сайт под ключ с анимациями и админкой...'
+      ]
+    },
+    {
+      sel: 'input[name="name"]',
+      list: [
+        'Лендинг для крипто/AI-проекта под ключ',
+        'Telegram-бот + Mini App с оплатой',
+        '3D-визуализация и прототип под печать',
+        'Редизайн сайта и фирменный стиль',
+        'Моушн-ролик 15 сек для рекламы'
+      ]
+    },
+    {
+      sel: 'textarea[name="comment"]',
+      list: [
+        'Бюджет ~80к, запуск через 3 недели, референс: linear.app',
+        'Нужен современный тёмный стиль, адаптив под мобилку, дедлайн — 10 дней',
+        'Есть макет в Figma, нужна вёрстка + анимации на WebGL / Three.js',
+        'Нужна консультация по срокам и стеку, готов созвониться завтра'
+      ]
+    },
+    {
+      sel: 'textarea[name="fb_message"]',
+      list: [
+        'Привет! Хочу обсудить разработку сайта и сроки запуска...',
+        'Подскажите, сколько будет стоить 3D-моделирование и печать прототипа?',
+        'Нужен дизайн + вёрстка лендинга, когда сможете взять в работу?'
+      ]
+    }
+  ];
+  sets.forEach(function (s) {
+    var el = document.querySelector(s.sel);
+    if (el) el.setAttribute('placeholder', pick(s.list));
+  });
+})();
