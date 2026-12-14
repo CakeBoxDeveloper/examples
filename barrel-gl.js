@@ -114,6 +114,23 @@
   }
   // barrelParam === 'gl' или null → продолжаем GL-режим
 
+  if (barrelParam !== 'gl' && ((navigator.hardwareConcurrency || 8) < 12 || (navigator.deviceMemory || 8) <= 4)) {
+    disableBarrel('low-tier hardware');
+    return;
+  }
+  if (barrelParam !== 'gl') {
+    try {
+      var probeC = document.createElement('canvas');
+      var probeGl = probeC.getContext('webgl2') || probeC.getContext('webgl');
+      var dbg = probeGl && probeGl.getExtension('WEBGL_debug_renderer_info');
+      var ren = dbg ? String(probeGl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || '') : '';
+      if (/Intel|Iris|UHD|HD Graphics|Vega|Radeon\(TM\) Graphics|SwiftShader|Basic Render/i.test(ren)) {
+        disableBarrel('integrated/software gpu: ' + ren);
+        return;
+      }
+    } catch (e) {}
+  }
+
   // Только desktop
   function isDesktop() {
     return window.matchMedia('(hover: hover) and (pointer: fine)').matches &&
