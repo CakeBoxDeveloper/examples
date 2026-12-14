@@ -4292,6 +4292,9 @@ body.theme-light .hero__chat-send-pill:hover {
     transform: translateY(22px) scale(1.22);
   }
 
+  .hero__chat-icon {
+    transform: translateY(14px) scale(1.12);
+  }
   .hero__chat-id {
     grid-template-columns: 1fr !important;
     width: 92% !important;
@@ -4377,8 +4380,13 @@ fieldset.cform__group {
   flex-direction: column;
 }
 .cform__field > .cform__input,
-.cform__field > .cform__textarea {
+.cform__field > .cform__textarea,
+body.theme-light .cform__field > .cform__input,
+body.theme-light .cform__field > .cform__textarea,
+.contact-folder__page .cform__field > .cform__input,
+.contact-folder__page .cform__field > .cform__textarea {
   border-color: transparent !important;
+  box-shadow: none !important;
   background: transparent !important;
 }
 .cform__notch {
@@ -4658,6 +4666,9 @@ body.theme-light .cform__attach-chip {
     flex-direction: column;
     padding-inline: 14px !important;
     padding-bottom: 0 !important;
+  }
+  .hero__chat-icon {
+    transform: translateY(14px) scale(1.12);
   }
   .hero__chat-id {
     grid-template-columns: 1fr;
