@@ -4716,3 +4716,126 @@ body.theme-light .cform__attach-chip {
     row-gap: 14px;
   }
 }
+
+/* ── Ретро-браузер для экрана интро планшета (только ПК) ── */
+@media (min-width: 861px) {
+  #casesFolderIntro {
+    border: 2px solid rgba(184, 224, 196, 0.28) !important;
+    border-radius: 5px !important;
+    padding: 8px !important;
+    box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.14), inset -1px -1px 0 rgba(0, 0, 0, 0.45);
+  }
+  body.theme-light #casesFolderIntro {
+    border-color: rgba(74, 80, 96, 0.35) !important;
+    box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.8), inset -1px -1px 0 rgba(0, 0, 0, 0.2);
+  }
+  .intro-retro-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 5px 8px;
+    margin-bottom: 6px;
+    border: 1px solid rgba(184, 224, 196, 0.28);
+    border-radius: 3px;
+    background: rgba(77, 175, 106, 0.16);
+    box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.12), inset -1px -1px 0 rgba(0, 0, 0, 0.35);
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    color: #d8f3e0;
+  }
+  body.theme-light .intro-retro-bar {
+    border-color: rgba(74, 80, 96, 0.35);
+    background: rgba(74, 80, 96, 0.14);
+    color: #2c313d;
+    box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.7), inset -1px -1px 0 rgba(0, 0, 0, 0.15);
+  }
+  .intro-retro-bar__btns {
+    display: inline-flex;
+    gap: 3px;
+  }
+  .intro-retro-bar__btns span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 15px;
+    height: 15px;
+    font-size: 0.62rem;
+    line-height: 1;
+    border: 1px solid rgba(184, 224, 196, 0.32);
+    border-radius: 2px;
+    background: rgba(16, 31, 18, 0.75);
+    box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.12), inset -1px -1px 0 rgba(0, 0, 0, 0.4);
+  }
+  body.theme-light .intro-retro-bar__btns span {
+    border-color: rgba(74, 80, 96, 0.35);
+    background: #eef0f5;
+  }
+
+  #casesFolderIntro .intro-addr {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-radius: 3px !important;
+    padding: 5px 8px !important;
+    box-shadow: inset 1px 1px 3px rgba(0, 0, 0, 0.35);
+  }
+  .intro-retro-nav {
+    display: inline-flex;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .intro-retro-nav span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    font-size: 0.6rem;
+    border: 1px solid rgba(184, 224, 196, 0.28);
+    border-radius: 2px;
+    background: rgba(77, 175, 106, 0.1);
+  }
+  body.theme-light .intro-retro-nav span {
+    border-color: rgba(74, 80, 96, 0.3);
+    background: rgba(255, 255, 255, 0.7);
+  }
+
+  #casesFolderIntro .intro-agent {
+    border-radius: 4px !important;
+    box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.06), inset -1px -1px 0 rgba(0, 0, 0, 0.28);
+  }
+  #casesFolderIntro #casesFolderIntroDismiss {
+    border-radius: 4px !important;
+    box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.25), inset -1px -1px 0 rgba(0, 0, 0, 0.35);
+  }
+}
+
+@media (min-width: 861px) {
+  .intro-addr__label {
+    font-size: 0.62rem;
+    opacity: 0.65;
+    flex-shrink: 0;
+  }
+  #casesFolderIntro .intro-addr__path {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 3px 7px;
+    border: 1px solid rgba(184, 224, 196, 0.24);
+    border-radius: 2px;
+    background: rgba(8, 16, 10, 0.55);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.68rem;
+    text-transform: lowercase;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  body.theme-light #casesFolderIntro .intro-addr__path {
+    border-color: rgba(74, 80, 96, 0.28);
+    background: #ffffff;
+    color: #2c313d;
+  }
+}
