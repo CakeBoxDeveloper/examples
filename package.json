@@ -1,0 +1,7 @@
+{
+  "name": "portfolio-site",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Статический сайт + /api/lead (Vercel Function → Telegram)",
+  "engines": { "node": ">=18" }
+}
