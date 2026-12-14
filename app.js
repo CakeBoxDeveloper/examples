@@ -2555,20 +2555,28 @@ window.addEventListener('DOMContentLoaded', () => {
     function q(name) { return form.querySelector('[name="' + name + '"]'); }
 
     // форма «Обратная связь»
-    if (q('fb_contact')) {
-      if (!contactOk(val(form, 'fb_contact'), '')) bad.push(q('fb_contact'));
+    if (form.id === 'feedbackForm') {
+      var fbInputs = form.querySelectorAll('.cform__contact-input');
+      var hasFbContact = false;
+      for (var fi = 0; fi < fbInputs.length; fi++) {
+        if ((fbInputs[fi].value || '').trim().length >= 2) { hasFbContact = true; break; }
+      }
+      if (!hasFbContact) bad.push(form.querySelector('#feedbackChannels') || form);
       if (!textOk(val(form, 'fb_message'), 3, 2000)) bad.push(q('fb_message'));
       return bad;
     }
     // форма «Заявка»
-    if (q('contact')) {
-      var chEl = form.querySelector('input[name="channel"]:checked');
-      var channel = chEl ? chEl.value : '';
+    if (form.id === 'contactForm') {
       if (!form.querySelector('input[name="type"]:checked')) {
         bad.push(form.querySelector('.cform__checks') || q('type'));
       }
       if (!textOk(val(form, 'name'), 3, 200)) bad.push(q('name'));
-      if (!contactOk(val(form, 'contact'), channel)) bad.push(q('contact'));
+      var chInputs = form.querySelectorAll('.cform__contact-input');
+      var hasContact = false;
+      for (var ci = 0; ci < chInputs.length; ci++) {
+        if ((chInputs[ci].value || '').trim().length >= 2) { hasContact = true; break; }
+      }
+      if (!hasContact) bad.push(form.querySelector('#contactChannels') || form);
       if ((val(form, 'comment') || '').trim().length > 2000) bad.push(q('comment'));  // комментарий необязателен
     }
     return bad;
@@ -2689,14 +2697,71 @@ window.addEventListener('DOMContentLoaded', () => {
     {
       sel: 'textarea[name="fb_message"]',
       list: [
-        'Привет! Хочу обсудить разработку сайта и сроки запуска...',
-        'Подскажите, сколько будет стоить 3D-моделирование и печать прототипа?',
-        'Нужен дизайн + вёрстка лендинга, когда сможете взять в работу?'
+        'Факт: лепестки эдельвейса покрыты микроволосками, которые работают как природный УФ-фильтр на высоте до 3000 м...',
+        'Факт: название «эдельвейс» происходит от немецкого Edelweiß — «благородный белый»...',
+        'Факт: эдельвейс способен выдерживать сильные горные морозы и ветры благодаря плотному войлочному опушению...',
+        'Факт: в Альпах эдельвейс считается символом мужества, верности и редкой природной чистоты...'
       ]
     }
   ];
   sets.forEach(function (s) {
     var el = document.querySelector(s.sel);
     if (el) el.setAttribute('placeholder', pick(s.list));
+  });
+})();
+
+/* ── Центрирование горизонтального слайдера направлений по умолчанию ── */
+(function () {
+  var checks = document.querySelector('#contactForm .cform__checks');
+  if (!checks) return;
+  function centerChecks() {
+    if (checks.scrollWidth > checks.clientWidth) {
+      checks.scrollLeft = Math.round((checks.scrollWidth - checks.clientWidth) / 2);
+    }
+  }
+  centerChecks();
+  window.addEventListener('load', centerChecks);
+})();
+
+/* ── Интерактивные кнопки контактов + слайдер файлов в обратной связи ── */
+(function () {
+  var slots = document.querySelectorAll('.cform__contact-slot');
+  slots.forEach(function (slot) {
+    var pill = slot.querySelector('.cform__contact-pill');
+    var inp = slot.querySelector('.cform__contact-input');
+    if (!pill || !inp) return;
+    pill.addEventListener('click', function () {
+      slot.classList.add('is-editing');
+      inp.focus();
+    });
+    inp.addEventListener('input', function () {
+      if ((inp.value || '').trim().length > 0) slot.classList.add('is-filled');
+      else slot.classList.remove('is-filled');
+    });
+    inp.addEventListener('blur', function () {
+      slot.classList.remove('is-editing');
+      if ((inp.value || '').trim().length > 0) slot.classList.add('is-filled');
+      else slot.classList.remove('is-filled');
+    });
+  });
+
+  var fi = document.getElementById('fbFileInput');
+  var list = document.getElementById('fbFileList');
+  if (!fi || !list) return;
+  function midTruncate(str, max) {
+    if (str.length <= max) return str;
+    var keep = Math.floor((max - 3) / 2);
+    return str.slice(0, keep) + '...' + str.slice(str.length - keep);
+  }
+  fi.addEventListener('change', function () {
+    list.innerHTML = '';
+    if (!fi.files || !fi.files.length) return;
+    for (var i = 0; i < fi.files.length; i++) {
+      var chip = document.createElement('span');
+      chip.className = 'cform__attach-chip';
+      chip.title = fi.files[i].name;
+      chip.textContent = midTruncate(fi.files[i].name, 13);
+      list.appendChild(chip);
+    }
   });
 })();

@@ -21,14 +21,14 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" />
-  <link rel="stylesheet" href="style.css?v=194" />
+  <link rel="stylesheet" href="style.css?v=204" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/renderers/CSS3DRenderer.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
   <script src="barrel-gl.js?v=26" defer></script>
-  <script src="app.js?v=61" defer></script>
+  <script src="app.js?v=65" defer></script>
   <script src="glass.js?v=11" defer></script>
   <script src="orbit3d.js?v=23" defer></script>
   <script src="sdcards.js?v=18" defer></script>
@@ -926,10 +926,39 @@
             </div>
             <form class="cform" id="feedbackForm" novalidate onsubmit="return false">
               <div class="cform__group">
-                <input class="cform__input" type="text" name="fb_contact" placeholder="@username" autocomplete="off" />
+                <div class="cform__messenger-btns cform__messenger-btns--grid" id="feedbackChannels">
+                  <div class="cform__contact-slot" data-channel="telegram">
+                    <span class="cform__contact-label">Telegram</span>
+                    <button type="button" class="cform__contact-pill">Telegram</button>
+                    <input type="text" class="cform__contact-input" name="fb_contact_telegram" placeholder="@username" autocomplete="off" />
+                  </div>
+                  <div class="cform__contact-slot" data-channel="whatsapp">
+                    <span class="cform__contact-label">WhatsApp</span>
+                    <button type="button" class="cform__contact-pill">WhatsApp</button>
+                    <input type="text" class="cform__contact-input" name="fb_contact_whatsapp" placeholder="+7..." autocomplete="off" />
+                  </div>
+                  <div class="cform__contact-slot" data-channel="viber">
+                    <span class="cform__contact-label">Viber</span>
+                    <button type="button" class="cform__contact-pill">Viber</button>
+                    <input type="text" class="cform__contact-input" name="fb_contact_viber" placeholder="+7..." autocomplete="off" />
+                  </div>
+                  <div class="cform__contact-slot" data-channel="email">
+                    <span class="cform__contact-label">Email</span>
+                    <button type="button" class="cform__contact-pill">Email</button>
+                    <input type="text" class="cform__contact-input" name="fb_contact_email" placeholder="you@mail" autocomplete="off" />
+                  </div>
+                </div>
               </div>
               <div class="cform__group cform__group--grow">
                 <textarea class="cform__textarea cform__textarea--grow" name="fb_message" placeholder="Ваше сообщение…"></textarea>
+                <div class="cform__attach">
+                  <input type="file" id="fbFileInput" name="fb_files" multiple hidden />
+                  <label for="fbFileInput" class="cform__attach-btn">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+                    <span>Прикрепить файл</span>
+                  </label>
+                  <div class="cform__attach-list" id="fbFileList"></div>
+                </div>
               </div>
             </form>
             <button type="button" id="feedbackSubmitBtn" class="btn btn--primary cform__submit cform__submit--green send-btn">
@@ -1083,33 +1112,56 @@
                 src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/776dcaacaee6e54fb0bbc8934bb78b888a4097b0/order-svgrepo-com.svg"
                 alt="" aria-hidden="true" />
             </div>
+            <p class="cform__subtitle">Расскажите о проекте</p>
             <form class="cform" id="contactForm" novalidate onsubmit="return false">
 
               <fieldset class="cform__group">
                 <div class="cform__checks">
                   <label class="cform__check"><input type="checkbox" name="type" value="web" /><span>Веб-сайт</span></label>
+                  <label class="cform__check"><input type="checkbox" name="type" value="uiux" /><span>UI/UX</span></label>
+                  <label class="cform__check"><input type="checkbox" name="type" value="branding" /><span>Брендинг</span></label>
                   <label class="cform__check"><input type="checkbox" name="type" value="ad" /><span>Реклама</span></label>
                   <label class="cform__check"><input type="checkbox" name="type" value="print" /><span>Полиграфия</span></label>
                   <label class="cform__check"><input type="checkbox" name="type" value="motion" /><span>Моушн</span></label>
                   <label class="cform__check"><input type="checkbox" name="type" value="video" /><span>Видео</span></label>
                   <label class="cform__check"><input type="checkbox" name="type" value="3d" /><span>3D</span></label>
+                  <label class="cform__check"><input type="checkbox" name="type" value="bots" /><span>Боты</span></label>
+                  <label class="cform__check"><input type="checkbox" name="type" value="miniapp" /><span>Mini Apps</span></label>
                 </div>
               </fieldset>
 
               <div class="cform__group">
+                <label class="cform__label" for="name">Что разрабатываем</label>
                 <input class="cform__input" type="text" id="name" name="name" placeholder="Суть задачи, кратко..." autocomplete="name" />
               </div>
 
-              <div class="cform__group cform__group--row">
-                <input class="cform__input cform__input--half" type="text" id="contact" name="contact" placeholder="@username" autocomplete="off" />
-                <div class="cform__messenger-btns">
-                  <label class="cform__check"><input type="radio" name="channel" value="telegram" /><span>Telegram</span></label>
-                  <label class="cform__check"><input type="radio" name="channel" value="whatsapp" /><span>WhatsApp</span></label>
-                  <label class="cform__check"><input type="radio" name="channel" value="email" /><span>Email</span></label>
+              <div class="cform__group">
+                <div class="cform__messenger-btns cform__messenger-btns--grid" id="contactChannels">
+                  <div class="cform__contact-slot" data-channel="telegram">
+                    <span class="cform__contact-label">Telegram</span>
+                    <button type="button" class="cform__contact-pill">Telegram</button>
+                    <input type="text" class="cform__contact-input" name="contact_telegram" placeholder="@username" autocomplete="off" />
+                  </div>
+                  <div class="cform__contact-slot" data-channel="whatsapp">
+                    <span class="cform__contact-label">WhatsApp</span>
+                    <button type="button" class="cform__contact-pill">WhatsApp</button>
+                    <input type="text" class="cform__contact-input" name="contact_whatsapp" placeholder="+7..." autocomplete="off" />
+                  </div>
+                  <div class="cform__contact-slot" data-channel="viber">
+                    <span class="cform__contact-label">Viber</span>
+                    <button type="button" class="cform__contact-pill">Viber</button>
+                    <input type="text" class="cform__contact-input" name="contact_viber" placeholder="+7..." autocomplete="off" />
+                  </div>
+                  <div class="cform__contact-slot" data-channel="email">
+                    <span class="cform__contact-label">Email</span>
+                    <button type="button" class="cform__contact-pill">Email</button>
+                    <input type="text" class="cform__contact-input" name="contact_email" placeholder="you@mail" autocomplete="off" />
+                  </div>
                 </div>
               </div>
 
               <div class="cform__group">
+                <label class="cform__label" for="comment">Пожелания</label>
                 <textarea class="cform__textarea" id="comment" name="comment" rows="3" placeholder="Пожелания, референсы, сроки…"></textarea>
               </div>
 
