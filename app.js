@@ -2731,6 +2731,8 @@ window.addEventListener('DOMContentLoaded', () => {
     var inp = slot.querySelector('.cform__contact-input');
     if (!pill || !inp) return;
     pill.addEventListener('click', function () {
+      var group = slot.closest('.cform__messenger-btns');
+      if (group) group.classList.remove('fx-bad');
       slot.classList.add('is-editing');
       inp.focus();
     });
