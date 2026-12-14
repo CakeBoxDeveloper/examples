@@ -4337,6 +4337,7 @@ body.theme-light .hero__chat-send-pill:hover {
 fieldset.cform__group {
   min-width: 0 !important;
   width: 100%;
+  flex-shrink: 0;
   overflow: hidden;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 18px, #000 calc(100% - 18px), transparent);
   mask-image: linear-gradient(90deg, transparent, #000 18px, #000 calc(100% - 18px), transparent);
@@ -4344,12 +4345,14 @@ fieldset.cform__group {
 .cform__checks {
   display: flex !important;
   flex-wrap: nowrap !important;
+  align-items: center;
   gap: 8px;
   width: 100%;
+  min-height: 36px;
   overflow-x: auto;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
-  padding: 2px 16px;
+  padding: 4px 16px;
   box-sizing: border-box;
 }
 .cform__checks::-webkit-scrollbar {
@@ -4418,14 +4421,22 @@ body.theme-light .cform__notch legend {
   animation: placeholderShimmer 2.6s ease-in-out infinite;
 }
 
-.cform__subtitle {
-  margin: 14px 0 10px;
-  text-align: center;
-  font-size: 0.8rem;
-  font-weight: 500;
-  letter-spacing: 0.02em;
-  opacity: 0.72;
+.cform__intro-box {
+  margin: 10px 20px 2px;
+  padding: 8px 12px;
+  border-radius: var(--r);
+  border: 1px solid var(--border);
+  background: rgba(77, 175, 106, 0.05);
+  font-size: 0.72rem;
+  line-height: 1.3;
   color: var(--text);
+  opacity: 0.78;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+body.theme-light .cform__intro-box {
+  background: rgba(74, 80, 96, 0.04);
 }
 
 @keyframes fx-legend {
@@ -4435,12 +4446,14 @@ body.theme-light .cform__notch legend {
   33.33% { box-shadow: inset 0 0 0 1.5px var(--fx-field-c); }
 }
 .cform__field:has(.fx-bad) .cform__notch,
+.cform__contact-slot.fx-bad .cform__notch,
 .cform__messenger-btns.fx-bad .cform__contact-slot.is-editing .cform__notch,
 .cform__messenger-btns.fx-bad .cform__contact-slot.is-filled .cform__notch {
   --fx-field-c: #00c11b;
   animation: fx-field 1260ms ease-in-out both;
 }
 .cform__field:has(.fx-bad) .cform__notch legend,
+.cform__contact-slot.fx-bad .cform__notch legend,
 .cform__messenger-btns.fx-bad .cform__contact-slot.is-editing .cform__notch legend,
 .cform__messenger-btns.fx-bad .cform__contact-slot.is-filled .cform__notch legend {
   --fx-field-c: #00c11b;
@@ -4452,6 +4465,8 @@ body.theme-light .cform__notch legend {
 }
 body.fx-red-on:not(.theme-light) .cform__field:has(.fx-bad) .cform__notch,
 body.fx-red-on:not(.theme-light) .cform__field:has(.fx-bad) .cform__notch legend,
+body.fx-red-on:not(.theme-light) .cform__contact-slot.fx-bad .cform__notch,
+body.fx-red-on:not(.theme-light) .cform__contact-slot.fx-bad .cform__notch legend,
 body.fx-red-on:not(.theme-light) .cform__messenger-btns.fx-bad .cform__contact-slot.is-editing .cform__notch,
 body.fx-red-on:not(.theme-light) .cform__messenger-btns.fx-bad .cform__contact-slot.is-editing .cform__notch legend,
 body.fx-red-on:not(.theme-light) .cform__messenger-btns.fx-bad .cform__contact-slot.is-filled .cform__notch,
@@ -4461,12 +4476,20 @@ body.fx-red-on:not(.theme-light) .cform__messenger-btns.fx-bad .cform__contact-p
 }
 body.theme-light .cform__field:has(.fx-bad) .cform__notch,
 body.theme-light .cform__field:has(.fx-bad) .cform__notch legend,
+body.theme-light .cform__contact-slot.fx-bad .cform__notch,
+body.theme-light .cform__contact-slot.fx-bad .cform__notch legend,
 body.theme-light .cform__messenger-btns.fx-bad .cform__contact-slot.is-editing .cform__notch,
 body.theme-light .cform__messenger-btns.fx-bad .cform__contact-slot.is-editing .cform__notch legend,
 body.theme-light .cform__messenger-btns.fx-bad .cform__contact-slot.is-filled .cform__notch,
 body.theme-light .cform__messenger-btns.fx-bad .cform__contact-slot.is-filled .cform__notch legend,
 body.theme-light .cform__messenger-btns.fx-bad .cform__contact-pill {
   --fx-field-c: #ff1f1f;
+}
+
+/* Плавный переход фона страницы в светлой теме при fx-white */
+body.theme-light,
+body.theme-light .hero {
+  transition: background-color 420ms ease-in-out !important;
 }
 
 .cform__attach {

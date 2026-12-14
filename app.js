@@ -2532,7 +2532,7 @@ window.addEventListener('DOMContentLoaded', () => {
     var v = (value || '').trim();
     if (!v) return false;
     if (channel === 'telegram') return isTelegram(v);
-    if (channel === 'whatsapp') return isPhone(v);
+    if (channel === 'whatsapp' || channel === 'viber') return isPhone(v);
     if (channel === 'email')    return isEmail(v);
     return isTelegram(v) || isEmail(v) || isPhone(v);
   }
@@ -2558,11 +2558,16 @@ window.addEventListener('DOMContentLoaded', () => {
     // форма «Обратная связь»
     if (form.dataset.form === 'feedback') {
       var fbInputs = form.querySelectorAll('.cform__contact-input');
-      var hasFbContact = false;
+      var hasFbAny = false;
       for (var fi = 0; fi < fbInputs.length; fi++) {
-        if ((fbInputs[fi].value || '').trim().length >= 2) { hasFbContact = true; break; }
+        var fv = (fbInputs[fi].value || '').trim();
+        if (!fv) continue;
+        hasFbAny = true;
+        var fSlot = fbInputs[fi].closest('.cform__contact-slot');
+        var fCh = fSlot ? fSlot.dataset.channel : '';
+        if (!contactOk(fv, fCh)) bad.push(fSlot || fbInputs[fi]);
       }
-      if (!hasFbContact) bad.push(form.querySelector('.cform__messenger-btns--grid') || form);
+      if (!hasFbAny) bad.push(form.querySelector('.cform__messenger-btns--grid') || form);
       if (!textOk(val(form, 'fb_message'), 3, 2000)) bad.push(q('fb_message'));
       return bad;
     }
@@ -2573,11 +2578,16 @@ window.addEventListener('DOMContentLoaded', () => {
       }
       if (!textOk(val(form, 'name'), 3, 200)) bad.push(q('name'));
       var chInputs = form.querySelectorAll('.cform__contact-input');
-      var hasContact = false;
+      var hasAny = false;
       for (var ci = 0; ci < chInputs.length; ci++) {
-        if ((chInputs[ci].value || '').trim().length >= 2) { hasContact = true; break; }
+        var cv = (chInputs[ci].value || '').trim();
+        if (!cv) continue;
+        hasAny = true;
+        var cSlot = chInputs[ci].closest('.cform__contact-slot');
+        var cCh = cSlot ? cSlot.dataset.channel : '';
+        if (!contactOk(cv, cCh)) bad.push(cSlot || chInputs[ci]);
       }
-      if (!hasContact) bad.push(form.querySelector('.cform__messenger-btns--grid') || form);
+      if (!hasAny) bad.push(form.querySelector('.cform__messenger-btns--grid') || form);
       if ((val(form, 'comment') || '').trim().length > 2000) bad.push(q('comment'));  // комментарий необязателен
     }
     return bad;
