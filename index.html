@@ -21,14 +21,14 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" />
-  <link rel="stylesheet" href="style.css?v=207" />
+  <link rel="stylesheet" href="style.css?v=208" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/renderers/CSS3DRenderer.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
   <script src="barrel-gl.js?v=26" defer></script>
-  <script src="app.js?v=66" defer></script>
+  <script src="app.js?v=67" defer></script>
   <script src="glass.js?v=11" defer></script>
   <script src="orbit3d.js?v=23" defer></script>
   <script src="sdcards.js?v=18" defer></script>
@@ -887,27 +887,27 @@
       <!-- Мобильная версия — folder tabs -->
       <div class="contact-folder" id="contactFolder">
         <div class="contact-folder__tabs" id="contactFolderTabs">
-          <button class="contact-folder__tab is-active" data-idx="0">
+          <button class="contact-folder__tab" data-idx="0">
             <img class="contact-folder__tab-icon" src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/776dcaacaee6e54fb0bbc8934bb78b888a4097b0/mail-alt-svgrepo-com.svg" alt="" />
             <span class="contact-folder__tab-label">Обратная связь</span>
           </button>
-          <button class="contact-folder__tab" data-idx="1">
-            <img class="contact-folder__tab-icon" src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/776dcaacaee6e54fb0bbc8934bb78b888a4097b0/credit-card-01-svgrepo-com.svg" alt="" />
-            <span class="contact-folder__tab-label">Поддержать</span>
-          </button>
-          <button class="contact-folder__tab" data-idx="2">
+          <button class="contact-folder__tab is-active" data-idx="1">
             <img class="contact-folder__tab-icon" src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/776dcaacaee6e54fb0bbc8934bb78b888a4097b0/order-svgrepo-com.svg" alt="" />
             <span class="contact-folder__tab-label">Заявка</span>
           </button>
+          <button class="contact-folder__tab" data-idx="2">
+            <img class="contact-folder__tab-icon" src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/776dcaacaee6e54fb0bbc8934bb78b888a4097b0/credit-card-01-svgrepo-com.svg" alt="" />
+            <span class="contact-folder__tab-label">Поддержать</span>
+          </button>
         </div>
         <div class="contact-folder__panel" id="contactFolderPanel">
-          <div class="contact-folder__page is-active" data-page="0">
-            <!-- форма заявки — клонируется JS -->
-          </div>
-          <div class="contact-folder__page" data-page="1">
+          <div class="contact-folder__page" data-page="0" data-card="feedback">
             <!-- форма обратной связи — клонируется JS -->
           </div>
-          <div class="contact-folder__page" data-page="2">
+          <div class="contact-folder__page is-active" data-page="1" data-card="order">
+            <!-- форма заявки — клонируется JS -->
+          </div>
+          <div class="contact-folder__page" data-page="2" data-card="donate">
             <!-- донат — клонируется JS -->
           </div>
         </div>
@@ -924,40 +924,40 @@
                 src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/776dcaacaee6e54fb0bbc8934bb78b888a4097b0/mail-alt-svgrepo-com.svg"
                 alt="" aria-hidden="true" />
             </div>
-            <form class="cform" id="feedbackForm" novalidate onsubmit="return false">
+            <form class="cform" id="feedbackForm" data-form="feedback" novalidate onsubmit="return false">
               <div class="cform__group">
                 <div class="cform__messenger-btns cform__messenger-btns--grid" id="feedbackChannels">
                   <div class="cform__contact-slot" data-channel="telegram">
-                    <span class="cform__contact-label">Telegram</span>
                     <button type="button" class="cform__contact-pill">Telegram</button>
                     <input type="text" class="cform__contact-input" name="fb_contact_telegram" placeholder="@username" autocomplete="off" />
+                    <fieldset class="cform__notch cform__notch--slot" aria-hidden="true"><legend>Telegram</legend></fieldset>
                   </div>
                   <div class="cform__contact-slot" data-channel="whatsapp">
-                    <span class="cform__contact-label">WhatsApp</span>
                     <button type="button" class="cform__contact-pill">WhatsApp</button>
                     <input type="text" class="cform__contact-input" name="fb_contact_whatsapp" placeholder="+7..." autocomplete="off" />
+                    <fieldset class="cform__notch cform__notch--slot" aria-hidden="true"><legend>WhatsApp</legend></fieldset>
                   </div>
                   <div class="cform__contact-slot" data-channel="viber">
-                    <span class="cform__contact-label">Viber</span>
                     <button type="button" class="cform__contact-pill">Viber</button>
                     <input type="text" class="cform__contact-input" name="fb_contact_viber" placeholder="+7..." autocomplete="off" />
+                    <fieldset class="cform__notch cform__notch--slot" aria-hidden="true"><legend>Viber</legend></fieldset>
                   </div>
                   <div class="cform__contact-slot" data-channel="email">
-                    <span class="cform__contact-label">Email</span>
                     <button type="button" class="cform__contact-pill">Email</button>
                     <input type="text" class="cform__contact-input" name="fb_contact_email" placeholder="you@mail" autocomplete="off" />
+                    <fieldset class="cform__notch cform__notch--slot" aria-hidden="true"><legend>Email</legend></fieldset>
                   </div>
                 </div>
               </div>
               <div class="cform__group cform__group--grow">
                 <textarea class="cform__textarea cform__textarea--grow" name="fb_message" placeholder="Ваше сообщение…"></textarea>
                 <div class="cform__attach">
-                  <input type="file" id="fbFileInput" name="fb_files" multiple hidden />
-                  <label for="fbFileInput" class="cform__attach-btn">
+                  <label class="cform__attach-btn">
+                    <input type="file" name="fb_files" multiple hidden />
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
                     <span>Прикрепить файл</span>
                   </label>
-                  <div class="cform__attach-list" id="fbFileList"></div>
+                  <div class="cform__attach-list"></div>
                 </div>
               </div>
             </form>
@@ -1113,7 +1113,7 @@
                 alt="" aria-hidden="true" />
             </div>
             <p class="cform__subtitle">Расскажите о проекте</p>
-            <form class="cform" id="contactForm" novalidate onsubmit="return false">
+            <form class="cform" id="contactForm" data-form="order" novalidate onsubmit="return false">
 
               <fieldset class="cform__group">
                 <div class="cform__checks">
@@ -1131,38 +1131,42 @@
               </fieldset>
 
               <div class="cform__group">
-                <label class="cform__label" for="name">Что разрабатываем</label>
-                <input class="cform__input" type="text" id="name" name="name" placeholder="Суть задачи, кратко..." autocomplete="name" />
+                <div class="cform__field">
+                  <input class="cform__input" type="text" id="name" name="name" placeholder="Суть задачи, кратко..." autocomplete="name" />
+                  <fieldset class="cform__notch" aria-hidden="true"><legend>Что разрабатываем</legend></fieldset>
+                </div>
               </div>
 
               <div class="cform__group">
                 <div class="cform__messenger-btns cform__messenger-btns--grid" id="contactChannels">
                   <div class="cform__contact-slot" data-channel="telegram">
-                    <span class="cform__contact-label">Telegram</span>
                     <button type="button" class="cform__contact-pill">Telegram</button>
                     <input type="text" class="cform__contact-input" name="contact_telegram" placeholder="@username" autocomplete="off" />
+                    <fieldset class="cform__notch cform__notch--slot" aria-hidden="true"><legend>Telegram</legend></fieldset>
                   </div>
                   <div class="cform__contact-slot" data-channel="whatsapp">
-                    <span class="cform__contact-label">WhatsApp</span>
                     <button type="button" class="cform__contact-pill">WhatsApp</button>
                     <input type="text" class="cform__contact-input" name="contact_whatsapp" placeholder="+7..." autocomplete="off" />
+                    <fieldset class="cform__notch cform__notch--slot" aria-hidden="true"><legend>WhatsApp</legend></fieldset>
                   </div>
                   <div class="cform__contact-slot" data-channel="viber">
-                    <span class="cform__contact-label">Viber</span>
                     <button type="button" class="cform__contact-pill">Viber</button>
                     <input type="text" class="cform__contact-input" name="contact_viber" placeholder="+7..." autocomplete="off" />
+                    <fieldset class="cform__notch cform__notch--slot" aria-hidden="true"><legend>Viber</legend></fieldset>
                   </div>
                   <div class="cform__contact-slot" data-channel="email">
-                    <span class="cform__contact-label">Email</span>
                     <button type="button" class="cform__contact-pill">Email</button>
                     <input type="text" class="cform__contact-input" name="contact_email" placeholder="you@mail" autocomplete="off" />
+                    <fieldset class="cform__notch cform__notch--slot" aria-hidden="true"><legend>Email</legend></fieldset>
                   </div>
                 </div>
               </div>
 
               <div class="cform__group">
-                <label class="cform__label" for="comment">Пожелания</label>
-                <textarea class="cform__textarea" id="comment" name="comment" rows="3" placeholder="Пожелания, референсы, сроки…"></textarea>
+                <div class="cform__field">
+                  <textarea class="cform__textarea" id="comment" name="comment" rows="3" placeholder="Пожелания, референсы, сроки…"></textarea>
+                  <fieldset class="cform__notch" aria-hidden="true"><legend>Пожелания</legend></fieldset>
+                </div>
               </div>
 
             </form>

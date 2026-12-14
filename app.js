@@ -2013,9 +2013,9 @@ window.addEventListener('DOMContentLoaded', () => {
   var cards  = Array.from(document.querySelectorAll('.cstack .cstack__card'));
   if (!folder || !tabs.length || !cards.length) return;
 
-  // Клонируем содержимое каждой карточки в соответствующую страницу
-  cards.forEach(function(card, i) {
-    var page = pages[i];
+  // Клонируем содержимое каждой карточки в соответствующую страницу по data-card
+  cards.forEach(function(card) {
+    var page = document.querySelector('#contactFolderPanel .contact-folder__page[data-card="' + card.dataset.card + '"]');
     if (!page) return;
     var wrap = card.querySelector('.cform__wrap');
     if (wrap) {
@@ -2047,13 +2047,14 @@ window.addEventListener('DOMContentLoaded', () => {
   function switchTo(idx) {
     tabs.forEach(function(t, i)  { t.classList.toggle('is-active', i === idx); });
     pages.forEach(function(p, i) { p.classList.toggle('is-active', i === idx); });
+    if (pages[idx] && window.__centerChecks) window.__centerChecks(pages[idx]);
   }
 
   tabs.forEach(function(tab, i) {
     tab.addEventListener('click', function() { switchTo(i); });
   });
 
-  switchTo(0);
+  switchTo(1);
 })();
 
 /* ═══════════════════════════════════════
@@ -2555,18 +2556,18 @@ window.addEventListener('DOMContentLoaded', () => {
     function q(name) { return form.querySelector('[name="' + name + '"]'); }
 
     // форма «Обратная связь»
-    if (form.id === 'feedbackForm') {
+    if (form.dataset.form === 'feedback') {
       var fbInputs = form.querySelectorAll('.cform__contact-input');
       var hasFbContact = false;
       for (var fi = 0; fi < fbInputs.length; fi++) {
         if ((fbInputs[fi].value || '').trim().length >= 2) { hasFbContact = true; break; }
       }
-      if (!hasFbContact) bad.push(form.querySelector('#feedbackChannels') || form);
+      if (!hasFbContact) bad.push(form.querySelector('.cform__messenger-btns--grid') || form);
       if (!textOk(val(form, 'fb_message'), 3, 2000)) bad.push(q('fb_message'));
       return bad;
     }
     // форма «Заявка»
-    if (form.id === 'contactForm') {
+    if (form.dataset.form === 'order') {
       if (!form.querySelector('input[name="type"]:checked')) {
         bad.push(form.querySelector('.cform__checks') || q('type'));
       }
@@ -2576,7 +2577,7 @@ window.addEventListener('DOMContentLoaded', () => {
       for (var ci = 0; ci < chInputs.length; ci++) {
         if ((chInputs[ci].value || '').trim().length >= 2) { hasContact = true; break; }
       }
-      if (!hasContact) bad.push(form.querySelector('#contactChannels') || form);
+      if (!hasContact) bad.push(form.querySelector('.cform__messenger-btns--grid') || form);
       if ((val(form, 'comment') || '').trim().length > 2000) bad.push(q('comment'));  // комментарий необязателен
     }
     return bad;
@@ -2705,23 +2706,24 @@ window.addEventListener('DOMContentLoaded', () => {
     }
   ];
   sets.forEach(function (s) {
-    var el = document.querySelector(s.sel);
-    if (el) el.setAttribute('placeholder', pick(s.list));
+    var chosen = pick(s.list);
+    document.querySelectorAll(s.sel).forEach(function (el) {
+      el.setAttribute('placeholder', chosen);
+    });
   });
 })();
 
 /* ── Центрирование горизонтального слайдера направлений по умолчанию ── */
-(function () {
-  var checks = document.querySelector('#contactForm .cform__checks');
-  if (!checks) return;
-  function centerChecks() {
-    if (checks.scrollWidth > checks.clientWidth) {
-      checks.scrollLeft = Math.round((checks.scrollWidth - checks.clientWidth) / 2);
-    }
+function centerEl(el) {
+  if (el && el.scrollWidth > el.clientWidth) {
+    el.scrollLeft = Math.round((el.scrollWidth - el.clientWidth) / 2);
   }
-  centerChecks();
-  window.addEventListener('load', centerChecks);
-})();
+}
+window.__centerChecks = function (root) {
+  (root || document).querySelectorAll('.cform__checks').forEach(centerEl);
+};
+window.__centerChecks();
+window.addEventListener('load', function () { window.__centerChecks(); });
 
 /* ── Интерактивные кнопки контактов + слайдер файлов в обратной связи ── */
 (function () {
@@ -2747,23 +2749,25 @@ window.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  var fi = document.getElementById('fbFileInput');
-  var list = document.getElementById('fbFileList');
-  if (!fi || !list) return;
   function midTruncate(str, max) {
     if (str.length <= max) return str;
     var keep = Math.floor((max - 3) / 2);
     return str.slice(0, keep) + '...' + str.slice(str.length - keep);
   }
-  fi.addEventListener('change', function () {
-    list.innerHTML = '';
-    if (!fi.files || !fi.files.length) return;
-    for (var i = 0; i < fi.files.length; i++) {
-      var chip = document.createElement('span');
-      chip.className = 'cform__attach-chip';
-      chip.title = fi.files[i].name;
-      chip.textContent = midTruncate(fi.files[i].name, 13);
-      list.appendChild(chip);
-    }
+  document.querySelectorAll('.cform__attach').forEach(function (attach) {
+    var fi = attach.querySelector('input[type="file"]');
+    var list = attach.querySelector('.cform__attach-list');
+    if (!fi || !list) return;
+    fi.addEventListener('change', function () {
+      list.innerHTML = '';
+      if (!fi.files || !fi.files.length) return;
+      for (var i = 0; i < fi.files.length; i++) {
+        var chip = document.createElement('span');
+        chip.className = 'cform__attach-chip';
+        chip.title = fi.files[i].name;
+        chip.textContent = midTruncate(fi.files[i].name, 13);
+        list.appendChild(chip);
+      }
+    });
   });
 })();
