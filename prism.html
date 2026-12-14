@@ -404,6 +404,12 @@
       .tech__cell:nth-last-child(-n+2) { border-bottom: none; }
     }
   </style>
+<style id="mob-opt">
+@media (max-width: 860px) {
+  * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+  section, article, .case-section, .bento-grid, .timeline { content-visibility: auto; contain-intrinsic-size: 1px 500px; }
+}
+</style>
 </head>
 <body>
 
@@ -502,7 +508,7 @@
       </div>
 
       <div class="article__callout article__callout--info">
-        <img class="article__callout-icon" src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/5be0ebe96952423e33590c003c2c07aefb0927bf/info-svgrepo-com.svg" alt="">
+        <img loading="lazy" decoding="async" class="article__callout-icon" src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/5be0ebe96952423e33590c003c2c07aefb0927bf/info-svgrepo-com.svg" alt="">
         <p>Масштабируемость: приложение способно управлять фермой из десятков принтеров без потери производительности. ThreadPoolExecutor позволяет загружать файлы на всех принтерах параллельно, экономя время.</p>
       </div>
 
@@ -580,7 +586,7 @@ with ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:
       <p>Каждое задание загрузки получает уникальный ID и отслеживается через in-memory хранилище с блокировкой потоков. Пользователь видит статусы в реальном времени через WebSocket или REST API. Поддерживаются статусы: ожидание, загрузка, успешно, ошибка.</p>
 
       <div class="article__callout article__callout--tip">
-        <img class="article__callout-icon" src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/5be0ebe96952423e33590c003c2c07aefb0927bf/bulb-on-svgrepo-com.svg" alt="">
+        <img loading="lazy" decoding="async" class="article__callout-icon" src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/5be0ebe96952423e33590c003c2c07aefb0927bf/bulb-on-svgrepo-com.svg" alt="">
         <p>Конфигурация принтеров хранится в printers.json и загружается при старте приложения. Пользователь может добавлять/удалять принтеры через веб-интерфейс, и данные сохраняются между сеансами.</p>
       </div>
 
@@ -649,7 +655,7 @@ with ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:
       </div>
 
       <div class="article__callout article__callout--info">
-        <img class="article__callout-icon" src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/5be0ebe96952423e33590c003c2c07aefb0927bf/info-svgrepo-com.svg" alt="">
+        <img loading="lazy" decoding="async" class="article__callout-icon" src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/5be0ebe96952423e33590c003c2c07aefb0927bf/info-svgrepo-com.svg" alt="">
         <p><strong>Для фермовода:</strong> Это идеальный инструмент. Централизованное управление, параллельные загрузки, real-time мониторинг. Вся ферма под контролем одного приложения.</p>
       </div>
 
@@ -792,7 +798,7 @@ with ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:
       const camera = new THREE.PerspectiveCamera(45, W / H, 0.1, 1000);
       camera.position.z = 6.5;
       const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-      renderer.setSize(W, H); renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(W, H); renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.innerWidth <= 860 ? 1.25 : 2));
       wrap.appendChild(renderer.domElement);
 
       scene.add(new THREE.AmbientLight(0xffffff, 1.2));
@@ -1018,7 +1024,7 @@ with ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:
     const scene=new THREE.Scene(), camera=new THREE.OrthographicCamera(-1,1,1,-1,1,1000);
     camera.position.z=500;
     const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.innerWidth <= 860 ? 1.25 : 2));
     scene.add(new THREE.AmbientLight(0xffffff,0.8));
     const dir=new THREE.DirectionalLight(0xffffff,1.6); dir.position.set(200,300,400); scene.add(dir);
     const rim=new THREE.DirectionalLight(0xeeeeee,0.3); rim.position.set(-200,-100,100); scene.add(rim);

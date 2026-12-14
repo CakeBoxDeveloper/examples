@@ -673,6 +673,12 @@
     }
 
   </style>
+<style id="mob-opt">
+@media (max-width: 860px) {
+  * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+  section, article, .case-section, .bento-grid, .timeline { content-visibility: auto; contain-intrinsic-size: 1px 500px; }
+}
+</style>
 </head>
 <body>
 
@@ -756,7 +762,7 @@
       <!-- Вариант 1: центральная — 60% ширины, фейд снизу -->
       <figure class="article__img article__img--center">
         <div class="article__img-wrap">
-          <img src="https://i.ibb.co/G3pd7WGG/image.jpg" alt="Скриншот интерфейса">
+          <img loading="lazy" decoding="async" src="https://i.ibb.co/G3pd7WGG/image.jpg" alt="Скриншот интерфейса">
         </div>
       </figure>
 
@@ -765,7 +771,7 @@
       <!-- Вариант 2: слева, текст справа, фейд вправо -->
       <figure class="article__img article__img--left">
         <div class="article__img-wrap">
-          <img src="https://i.ibb.co/G3pd7WGG/image.jpg" alt="Скриншот интерфейса">
+          <img loading="lazy" decoding="async" src="https://i.ibb.co/G3pd7WGG/image.jpg" alt="Скриншот интерфейса">
         </div>
         <p class="article__img-caption-text">Главный экран платформы — карта с кластеризацией объектов. Пользователь видит все 340+ объектов одновременно, может фильтровать по статусу и открыть паспорт любого за один клик.<br><br>Маркеры группируются в кластеры на малых масштабах и раскрываются при приближении. Цвет маркера отражает статус объекта: зелёный — норма, жёлтый — внимание, красный — авария.</p>
       </figure>
@@ -801,7 +807,7 @@
           </div>
         </div>
         <div class="article__img-wrap">
-          <img src="https://i.ibb.co/G3pd7WGG/image.jpg" alt="Скриншот мобильной версии">
+          <img loading="lazy" decoding="async" src="https://i.ibb.co/G3pd7WGG/image.jpg" alt="Скриншот мобильной версии">
         </div>
       </figure>
 
@@ -846,7 +852,7 @@ ws.onclose = () => {
       <p class="article__h1">Сложности и решения</p>
 
       <div class="article__callout article__callout--warn">
-        <img class="article__callout-icon" src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/5be0ebe96952423e33590c003c2c07aefb0927bf/attention-svgrepo-com.svg" alt="">
+        <img loading="lazy" decoding="async" class="article__callout-icon" src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/5be0ebe96952423e33590c003c2c07aefb0927bf/attention-svgrepo-com.svg" alt="">
         <p>Основная техническая сложность — рендер 10 000+ маркеров на карте без деградации FPS. Стандартный подход Mapbox с DOM-маркерами не подходил.</p>
       </div>
 
@@ -884,7 +890,7 @@ ws.onclose = () => {
       </div>
 
       <div class="article__callout article__callout--tip">
-        <img class="article__callout-icon" src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/5be0ebe96952423e33590c003c2c07aefb0927bf/bulb-on-svgrepo-com.svg" alt="">
+        <img loading="lazy" decoding="async" class="article__callout-icon" src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/5be0ebe96952423e33590c003c2c07aefb0927bf/bulb-on-svgrepo-com.svg" alt="">
         <p>Для быстрого radius-search в PostGIS достаточно добавить <code style="color:var(--accent);font-family:monospace;">GIST-индекс</code> по geometry-колонке — время запроса падает с 200 мс до 5 мс на таблице из 50 000 строк.</p>
       </div>
 
@@ -892,7 +898,7 @@ ws.onclose = () => {
       <p>Платформа принята в эксплуатацию в марте 2024. Время на поиск нужного объекта сократилось с ~4 минут (переключение между системами) до 15 секунд. Команда из 12 диспетчеров работает в системе ежедневно.</p>
 
       <div class="article__callout article__callout--info">
-        <img class="article__callout-icon" src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/5be0ebe96952423e33590c003c2c07aefb0927bf/info-svgrepo-com.svg" alt="">
+        <img loading="lazy" decoding="async" class="article__callout-icon" src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/5be0ebe96952423e33590c003c2c07aefb0927bf/info-svgrepo-com.svg" alt="">
         <p>Проект выполнен в рамках NDA — скриншоты интерфейса и название заказчика не раскрываются. Демонстрация возможна по запросу.</p>
       </div>
 
@@ -970,27 +976,27 @@ ws.onclose = () => {
       <!-- REACTIONS COMMENTED OUT
       <div class="article__reactions">
         <button class="reaction-btn" data-reaction="like" onclick="handleReaction(this)">
-          <img class="reaction-btn__icon" src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/ad1086f6b591ad08751b0964e821b902841912e6/like-svgrepo-com.svg" alt="лайк">
+          <img loading="lazy" decoding="async" class="reaction-btn__icon" src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/ad1086f6b591ad08751b0964e821b902841912e6/like-svgrepo-com.svg" alt="лайк">
           <span class="reaction-btn__count">0</span>
         </button>
         <button class="reaction-btn" data-reaction="dislike" onclick="handleReaction(this)">
-          <img class="reaction-btn__icon" src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/ad1086f6b591ad08751b0964e821b902841912e6/like-svgrepo-com.svg" alt="дизлайк" style="transform: scaleY(-1); display:block;">
+          <img loading="lazy" decoding="async" class="reaction-btn__icon" src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/ad1086f6b591ad08751b0964e821b902841912e6/like-svgrepo-com.svg" alt="дизлайк" style="transform: scaleY(-1); display:block;">
           <span class="reaction-btn__count">0</span>
         </button>
         <button class="reaction-btn" data-reaction="fire" onclick="handleReaction(this)">
-          <img class="reaction-btn__icon" src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/12042b4a847ee5b7ffb58b5a5175ff37803d9378/fire-svgrepo-com.svg" alt="огонь">
+          <img loading="lazy" decoding="async" class="reaction-btn__icon" src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/12042b4a847ee5b7ffb58b5a5175ff37803d9378/fire-svgrepo-com.svg" alt="огонь">
           <span class="reaction-btn__count">0</span>
         </button>
         <button class="reaction-btn" data-reaction="heart" onclick="handleReaction(this)">
-          <img class="reaction-btn__icon" src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/12042b4a847ee5b7ffb58b5a5175ff37803d9378/heart-svgrepo-com%20(3).svg" alt="сердце">
+          <img loading="lazy" decoding="async" class="reaction-btn__icon" src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/12042b4a847ee5b7ffb58b5a5175ff37803d9378/heart-svgrepo-com%20(3).svg" alt="сердце">
           <span class="reaction-btn__count">0</span>
         </button>
         <button class="reaction-btn" data-reaction="clap" onclick="handleReaction(this)">
-          <img class="reaction-btn__icon" src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/12042b4a847ee5b7ffb58b5a5175ff37803d9378/clap-svgrepo-com%20(1).svg" alt="аплодисменты">
+          <img loading="lazy" decoding="async" class="reaction-btn__icon" src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/12042b4a847ee5b7ffb58b5a5175ff37803d9378/clap-svgrepo-com%20(1).svg" alt="аплодисменты">
           <span class="reaction-btn__count">0</span>
         </button>
         <button class="reaction-btn" data-reaction="spark" onclick="handleReaction(this)">
-          <img class="reaction-btn__icon" src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/12042b4a847ee5b7ffb58b5a5175ff37803d9378/celebration-spark-svgrepo-com.svg" alt="праздник">
+          <img loading="lazy" decoding="async" class="reaction-btn__icon" src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/12042b4a847ee5b7ffb58b5a5175ff37803d9378/celebration-spark-svgrepo-com.svg" alt="праздник">
           <span class="reaction-btn__count">0</span>
         </button>
       </div>
@@ -1097,7 +1103,7 @@ ws.onclose = () => {
 
       const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
       renderer.setSize(W, H);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.innerWidth <= 860 ? 1.25 : 2));
       wrap.appendChild(renderer.domElement);
 
       scene.add(new THREE.AmbientLight(0xffffff, 1.2));
@@ -1441,7 +1447,7 @@ ws.onclose = () => {
     camera.position.z = 500;
 
     const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.innerWidth <= 860 ? 1.25 : 2));
 
     scene.add(new THREE.AmbientLight(0xffffff, 0.8));
     const dir = new THREE.DirectionalLight(0xffffff, 1.6);

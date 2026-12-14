@@ -453,6 +453,12 @@
       .tech__cell:nth-last-child(-n+2) { border-bottom: none; }
     }
   </style>
+<style id="mob-opt">
+@media (max-width: 860px) {
+  * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+  section, article, .case-section, .bento-grid, .timeline { content-visibility: auto; contain-intrinsic-size: 1px 500px; }
+}
+</style>
 </head>
 <body>
 
@@ -555,7 +561,7 @@
       </div>
 
       <div class="article__callout article__callout--info">
-        <img class="article__callout-icon" src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/5be0ebe96952423e33590c003c2c07aefb0927bf/info-svgrepo-com.svg" alt="">
+        <img loading="lazy" decoding="async" class="article__callout-icon" src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/5be0ebe96952423e33590c003c2c07aefb0927bf/info-svgrepo-com.svg" alt="">
         <p>Графитовая цветовая схема — без ярких акцентов, чтобы не отвлекать от контента. Белые элементы на тёмном фоне, минимализм в типографике, GSAP-анимации для плавных переходов.</p>
       </div>
 
@@ -619,7 +625,7 @@
       </div>
 
       <div class="article__callout article__callout--tip">
-        <img class="article__callout-icon" src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/5be0ebe96952423e33590c003c2c07aefb0927bf/bulb-on-svgrepo-com.svg" alt="">
+        <img loading="lazy" decoding="async" class="article__callout-icon" src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/5be0ebe96952423e33590c003c2c07aefb0927bf/bulb-on-svgrepo-com.svg" alt="">
         <p>Firebase Realtime Database позволяет видеть изменения в реалтайме: если тренер обновил программу, спортсмен видит это мгновенно. Без перезагрузки, без задержек.</p>
       </div>
 
@@ -785,7 +791,7 @@ onValue(workoutsRef, (snapshot) => {
       const camera = new THREE.PerspectiveCamera(45, W / H, 0.1, 1000);
       camera.position.z = 6.5;
       const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-      renderer.setSize(W, H); renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(W, H); renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.innerWidth <= 860 ? 1.25 : 2));
       wrap.appendChild(renderer.domElement);
 
       scene.add(new THREE.AmbientLight(0xffffff, 1.2));
@@ -1012,7 +1018,7 @@ onValue(workoutsRef, (snapshot) => {
     const scene=new THREE.Scene(), camera=new THREE.OrthographicCamera(-1,1,1,-1,1,1000);
     camera.position.z=500;
     const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.innerWidth <= 860 ? 1.25 : 2));
     scene.add(new THREE.AmbientLight(0xffffff,0.8));
     const dir=new THREE.DirectionalLight(0xffffff,1.6); dir.position.set(200,300,400); scene.add(dir);
     const rim=new THREE.DirectionalLight(0xeeeeee,0.3); rim.position.set(-200,-100,100); scene.add(rim);
