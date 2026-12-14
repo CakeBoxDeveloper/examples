@@ -2072,6 +2072,53 @@ window.addEventListener('DOMContentLoaded', () => {
       btn.disabled = true;
       btn.style.opacity = '0.7';
 
+      if (form && location.protocol !== 'file:') {
+        (async function () {
+          try {
+            var kind = form.dataset.form === 'feedback' ? 'feedback' : 'order';
+            var contacts = [];
+            form.querySelectorAll('.cform__contact-slot').forEach(function (slot) {
+              var inp = slot.querySelector('.cform__contact-input');
+              var v = inp ? (inp.value || '').trim() : '';
+              if (v) contacts.push({ channel: slot.dataset.channel || 'contact', value: v });
+            });
+            var payload = { kind: kind, contacts: contacts };
+            if (kind === 'order') {
+              payload.types = Array.from(form.querySelectorAll('input[name="type"]:checked')).map(function (c) { return c.value; });
+              var taskEl = form.querySelector('[name="name"]');
+              var commEl = form.querySelector('[name="comment"]');
+              payload.task = taskEl ? taskEl.value.trim() : '';
+              payload.comment = commEl ? commEl.value.trim() : '';
+            } else {
+              var msgEl = form.querySelector('[name="fb_message"]');
+              payload.message = msgEl ? msgEl.value.trim() : '';
+              var fi = form.querySelector('input[type="file"]');
+              if (fi && fi.files && fi.files.length) {
+                payload.files = await Promise.all(Array.from(fi.files).map(function (file) {
+                  return new Promise(function (resolve) {
+                    var r = new FileReader();
+                    r.onload = function () {
+                      var b64 = String(r.result || '').split(',')[1] || '';
+                      resolve({ name: file.name, type: file.type || 'application/octet-stream', data: b64 });
+                    };
+                    r.onerror = function () { resolve(null); };
+                    r.readAsDataURL(file);
+                  });
+                }));
+                payload.files = payload.files.filter(Boolean);
+              }
+            }
+            await fetch('/api/lead', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            });
+          } catch (err) {
+            console.warn('[lead] send error:', err);
+          }
+        })();
+      }
+
       setTimeout(function () {
         btn.style.opacity = '1';
 
@@ -2771,6 +2818,18 @@ window.addEventListener('load', function () { window.__centerChecks(); });
     fi.addEventListener('change', function () {
       list.innerHTML = '';
       if (!fi.files || !fi.files.length) return;
+      var totalSize = 0;
+      for (var s = 0; s < fi.files.length; s++) totalSize += fi.files[s].size;
+      if (fi.files.length > 5 || totalSize > 3.5 * 1024 * 1024) {
+        fi.value = '';
+        var err = document.createElement('span');
+        err.className = 'cform__attach-chip';
+        err.style.width = 'auto';
+        err.textContent = 'Макс. 5 файлов до 3.5 МБ';
+        list.appendChild(err);
+        if (window.siteFX && window.siteFX.hit) window.siteFX.hit();
+        return;
+      }
       for (var i = 0; i < fi.files.length; i++) {
         var chip = document.createElement('span');
         chip.className = 'cform__attach-chip';
