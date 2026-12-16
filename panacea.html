@@ -202,7 +202,390 @@
     .file-tree__connector::after { content: ''; width: 5px; height: 5px; border-radius: 50%; border: 1px solid var(--text-dim); background: var(--bg-alt); flex-shrink: 0; position: relative; z-index: 1; }
     .file-tree__badge { margin-left: auto; flex-shrink: 0; font-size: 0.65rem; font-weight: 600; padding: 2px 8px; border-radius: 4px; background: hsla(28, 55%, 48%, 0.1); color: var(--accent); border: 1px solid hsla(28, 55%, 48%, 0.2); }
 
-    /* Модели — сетка карточек */
+    /* ── Avatar stack моделей (на всю ширину) ── */
+.avatar-stack {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin: 24px 0 22px;
+  padding: 6px 0;
+}
+.avatar-stack__item {
+  width: clamp(56px, 15.5vw, 118px);
+  height: clamp(56px, 15.5vw, 118px);
+  border-radius: 50%;
+  object-fit: cover;
+  border: 4px solid var(--bg, #0a0a0a);
+  background: #141815;
+  flex-shrink: 0;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+}
+.avatar-stack__item + .avatar-stack__item {
+  margin-left: clamp(-22px, -3.2vw, -12px);
+}
+@media (max-width: 600px) {
+  .avatar-stack__item {
+    border-width: 3px;
+  }
+}
+
+/* ── Единый шаблон интерактивных блоков (.interactive-frame) ── */
+.interactive-frame {
+  margin: 24px 0 28px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.02);
+  overflow: hidden;
+  transition: border-color 0.2s ease;
+}
+.interactive-frame:hover {
+  border-color: rgba(255, 255, 255, 0.24);
+}
+.interactive-frame__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.03);
+  font-size: 0.72rem;
+}
+.interactive-frame__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 0.66rem;
+  color: #d2bea5;
+}
+.interactive-frame__lottie {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  filter: brightness(0) invert(82%) sepia(18%) saturate(350%) hue-rotate(355deg);
+}
+.interactive-frame__hint {
+  opacity: 0.6;
+  font-size: 0.7rem;
+}
+.interactive-frame__body {
+  padding: 22px 16px;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+/* ── Модалка Panacea Plus ── */
+.panacea-plus-modal {
+  max-width: 340px;
+  margin: 22px auto 26px;
+  padding: 20px 18px 16px;
+  border-radius: 16px;
+  background: #d8cbb8;
+  color: #2b241d;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.4);
+}
+.panacea-plus-modal__title {
+  text-align: center;
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+.panacea-plus-modal__note {
+  padding: 9px 11px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.06);
+  text-align: center;
+  font-size: 0.72rem;
+  line-height: 1.4;
+  margin-bottom: 14px;
+}
+.panacea-plus-modal__list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 0 14px;
+}
+.panacea-plus-modal__item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.71rem;
+  line-height: 1.3;
+}
+.panacea-plus-modal__btn {
+  width: 100%;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(0, 0, 0, 0.14);
+  background: rgba(0, 0, 0, 0.08);
+  color: #2b241d;
+  font-weight: 600;
+  font-size: 0.76rem;
+  text-align: center;
+}
+.panacea-plus-modal__skip {
+  text-align: center;
+  margin-top: 8px;
+  font-size: 0.68rem;
+  opacity: 0.55;
+}
+
+/* ── Анимированная флип-карточка оплаты ── */
+.pay-demo .panacea-flip__inner {
+  height: 520px;
+}
+.pay-demo__input {
+  padding: 8px 10px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 0.74rem;
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  color: #efe7dc;
+}
+.pay-demo__btn {
+  margin-top: auto;
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: rgba(210, 190, 165, 0.16);
+  border: 1px solid rgba(210, 190, 165, 0.25);
+  text-align: center;
+  font-size: 0.74rem;
+  font-weight: 600;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+.pay-demo__btn.is-pressed {
+  transform: scale(0.96);
+  background: rgba(210, 190, 165, 0.3);
+}
+.pay-demo__status {
+  margin: auto 0;
+  text-align: center;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.pay-demo__status.is-ok {
+  color: #1f6e38;
+}
+
+/* ── Интерактивная флип-карточка Panacea (Новый сеанс / Архив) ── */
+.panacea-flip {
+  width: 100%;
+  max-width: 340px;
+  margin: 24px auto 26px;
+  perspective: 1200px;
+  cursor: pointer;
+  user-select: none;
+}
+.panacea-flip__inner {
+  position: relative;
+  width: 100%;
+  height: 430px;
+  transform-style: preserve-3d;
+  transition: transform 0.65s cubic-bezier(0.4, 0.2, 0.2, 1);
+}
+.panacea-flip.is-flipped .panacea-flip__inner {
+  transform: rotateY(180deg);
+}
+.panacea-flip__face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: 14px;
+  padding: 18px 18px 14px;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+}
+.panacea-flip__face--front {
+  background: #241e18;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #efe7dc;
+}
+.panacea-flip__face--back {
+  background: #d8cbb8;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  color: #2b241d;
+  transform: rotateY(180deg);
+}
+.panacea-flip__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.panacea-flip__title {
+  font-size: 1rem;
+  font-weight: 600;
+}
+.panacea-flip__corner {
+  font-size: 0.85rem;
+  opacity: 0.7;
+}
+.panacea-flip__note {
+  padding: 9px 11px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  font-size: 0.7rem;
+  line-height: 1.35;
+  opacity: 0.72;
+  margin-bottom: 12px;
+}
+.panacea-flip__q {
+  font-size: 0.68rem;
+  opacity: 0.75;
+  margin: 6px 0 4px;
+}
+.panacea-flip__sel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 10px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.06);
+  font-size: 0.72rem;
+  opacity: 0.65;
+}
+.panacea-flip__cta {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  font-size: 0.76rem;
+  font-weight: 500;
+}
+.panacea-flip__support {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.07);
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+.panacea-flip__support small {
+  display: block;
+  font-weight: 400;
+  font-size: 0.66rem;
+  opacity: 0.68;
+}
+.panacea-flip__empty {
+  margin: auto 0;
+  text-align: center;
+  font-size: 0.72rem;
+  line-height: 1.45;
+  opacity: 0.6;
+  padding: 0 12px;
+}
+.panacea-flip__login {
+  text-align: center;
+  padding-top: 10px;
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+  font-size: 0.72rem;
+  opacity: 0.65;
+}
+
+.panacea-flip__hint {
+  margin-top: 10px;
+  text-align: center;
+  font-size: 0.72rem;
+  opacity: 0.58;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.panacea-flip:hover .panacea-flip__inner {
+  transform: rotateY(8deg);
+}
+.panacea-flip.is-flipped:hover .panacea-flip__inner {
+  transform: rotateY(172deg);
+}
+
+/* Полноценные блоки описания моделей */
+.model-details {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  margin: 24px 0 32px;
+}
+.model-detail {
+  padding: 20px 22px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.025);
+}
+.model-detail__head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+.model-detail__ava {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid rgba(255, 255, 255, 0.16);
+  flex-shrink: 0;
+}
+.model-detail__title {
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: #fff;
+  margin: 0;
+}
+.model-detail__role {
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.65;
+  margin-top: 2px;
+}
+.model-detail__table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px 0 14px;
+  font-size: 0.82rem;
+}
+.model-detail__table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+.model-detail__table td:first-child {
+  width: 36%;
+  opacity: 0.58;
+}
+.model-detail__text {
+  font-size: 0.92rem;
+  line-height: 1.6;
+  opacity: 0.86;
+  margin: 0 0 10px;
+}
+.model-detail__tree {
+  margin: 12px 0 0;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.76rem;
+  line-height: 1.5;
+  opacity: 0.78;
+  white-space: pre-wrap;
+}
+
+/* Модели — сетка карточек */
     .models-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 24px 0; }
     .model-card { background: var(--bg-card); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 8px; box-shadow: var(--glass-shadow); }
     .model-card__name { font-size: 1rem; font-weight: 800; color: var(--text); letter-spacing: -0.01em; }
@@ -602,6 +985,49 @@
       <p class="article__h1">Одна карточка — весь интерфейс</p>
       <p>Вся навигация построена на одном экране: это физическая карточка с двумя сторонами. Лицевая — анкета перед сеансом. Обратная — архив всех прошлых разговоров. Переключение происходит по клику на угол карточки: карточка плавно переворачивается, как игральная.</p>
 
+      <div class="interactive-frame">
+        <div class="interactive-frame__bar">
+          <span class="interactive-frame__badge"><span class="interactive-frame__lottie" id="interactiveLottie" aria-hidden="true"></span>Интерактивный элемент</span>
+          <span class="interactive-frame__hint">Нажмите на карточку, чтобы перевернуть</span>
+        </div>
+        <div class="interactive-frame__body">
+          <div class="panacea-flip" style="margin:0 auto;" onclick="this.classList.toggle('is-flipped')" role="button" tabindex="0" aria-label="Перевернуть карточку Panacea">
+            <div class="panacea-flip__inner">
+              <div class="panacea-flip__face panacea-flip__face--front">
+                <div class="panacea-flip__head">
+                  <span class="panacea-flip__title">Новый сеанс</span>
+                  <img class="panacea-flip__corner" src="https://raw.githubusercontent.com/CakeBoxDeveloper/Psy/a37d30f04ddf3ec51d7e23c0f99227132c45bff0/color-switch-svgrepo-com.svg" alt="" style="width:15px;height:15px;filter:invert(80%) sepia(20%) saturate(300%) hue-rotate(10deg) brightness(95%);" />
+                </div>
+                <div class="panacea-flip__note">Опиши свой вопрос. Это поможет настроить сеанс именно под тебя</div>
+                <div class="panacea-flip__q">Что тебя беспокоит?</div>
+                <div class="panacea-flip__sel"><span>Выбери тему</span><span>⌄</span></div>
+                <div class="panacea-flip__q">Как ты себя чувствуешь сейчас?</div>
+                <div class="panacea-flip__sel"><span>Выбери состояние</span><span>⌄</span></div>
+                <div class="panacea-flip__q">Как часто обращаешься за советом?</div>
+                <div class="panacea-flip__sel"><span>Выбери вариант</span><span>⌄</span></div>
+                <div class="panacea-flip__q">Чего ожидаешь от сеанса?</div>
+                <div class="panacea-flip__sel"><span>Выбери цель</span><span>⌄</span></div>
+                <div class="panacea-flip__cta"><span>Начать сеанс</span><img src="https://raw.githubusercontent.com/CakeBoxDeveloper/Psy/09eec5a30d5df884937b3b146abfe78e437fa2fc/torch-2-svgrepo-com.svg" alt="" style="width:15px;height:15px;filter:invert(80%) sepia(20%) saturate(300%) hue-rotate(10deg) brightness(95%);" /></div>
+              </div>
+              <div class="panacea-flip__face panacea-flip__face--back">
+                <div class="panacea-flip__head">
+                  <span class="panacea-flip__title">Архив</span>
+                  <img class="panacea-flip__corner" src="https://raw.githubusercontent.com/CakeBoxDeveloper/Psy/a37d30f04ddf3ec51d7e23c0f99227132c45bff0/color-switch-svgrepo-com.svg" alt="" style="width:15px;height:15px;opacity:0.75;" />
+                </div>
+                <div class="panacea-flip__support">
+                  <div>Поддержка<small>Оракул</small></div>
+                  <img src="https://raw.githubusercontent.com/CakeBoxDeveloper/Psy/a1bdd4590d87398e75ae73f50af1119c5faf306c/PanaceaKey45.svg" alt="" style="width:16px;height:16px;opacity:0.75;" />
+                </div>
+                <div class="panacea-flip__empty">
+                  История сеансов недоступна в гостевом режиме.<br>Войдите через Google или Apple, чтобы сохранять сеансы.
+                </div>
+                <div class="panacea-flip__login">Войти в аккаунт</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <div class="article__callout article__callout--info">
         <img loading="lazy" decoding="async" class="article__callout-icon" src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/5be0ebe96952423e33590c003c2c07aefb0927bf/info-svgrepo-com.svg" alt="">
         <p>Никакого меню, никаких вкладок. Одна карточка → флип → архив. Это намеренное решение: меньше интерфейса — больше фокуса на самом разговоре.</p>
@@ -621,44 +1047,141 @@
       <p class="article__h1">Шесть AI-моделей с личностями</p>
       <p>Каждая модель — не просто набор промптов. У каждой есть имя, стиль речи, область знаний и характер. Они обучены на реальной литературе: юнгианская психология, нарративная терапия, классическая астрология, Таро Уэйта, нумерология Пифагора, тексты по регрессионной терапии. Датасет формировался вручную — из первоисточников, не из Википедии.</p>
 
-      <div class="image-placeholder" role="img" aria-label="Загрузка изображения">
-        <svg class="image-placeholder__icon" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="23.5" cy="18.5" r="4.5" fill="currentColor"/>
-          <path d="M10.5 48 C7.5 48 5.8 44.6 7.6 42.2 L16.2 30.8 C18.1 28.3 21.8 28.3 23.7 30.8 L28.4 37 L35.2 24.4 C37.2 20.8 42.3 20.8 44.3 24.4 L55.4 42.2 C57 44.8 55.2 48 52.1 48 Z" fill="currentColor"/>
-        </svg>
+      <div class="avatar-stack" aria-label="Аватары шести AI-моделей">
+        <img class="avatar-stack__item" loading="lazy" decoding="async" src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/main/panacea/1.webp" alt="Тара" />
+        <img class="avatar-stack__item" loading="lazy" decoding="async" src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/main/panacea/2.webp" alt="Карма" />
+        <img class="avatar-stack__item" loading="lazy" decoding="async" src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/main/panacea/3.webp" alt="Астра" />
+        <img class="avatar-stack__item" loading="lazy" decoding="async" src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/main/panacea/4.webp" alt="Ева" />
+        <img class="avatar-stack__item" loading="lazy" decoding="async" src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/main/panacea/5.webp" alt="Психея" />
+        <img class="avatar-stack__item" loading="lazy" decoding="async" src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/main/panacea/6.webp" alt="Гера" />
       </div>
 
-      <div class="models-grid">
-        <div class="model-card">
-          <div class="model-card__name">Тара</div>
-          <div class="model-card__spec">Таролог</div>
-          <div class="model-card__desc">Символический язык карт. Говорит образами, не советами. Помогает увидеть скрытое за поверхностью событий.</div>
-        </div>
-        <div class="model-card">
-          <div class="model-card__name">Карма</div>
-          <div class="model-card__spec">Кармолог</div>
-          <div class="model-card__desc">Читает повторяющиеся сценарии и незакрытые циклы. Опирается на концепции индийской философии — без эзотерического флёра.</div>
-        </div>
-        <div class="model-card">
-          <div class="model-card__name">Астра</div>
-          <div class="model-card__spec">Астролог</div>
-          <div class="model-card__desc">Натальные карты, транзиты, планетарные циклы. Объясняет механику, а не предсказывает будущее.</div>
-        </div>
-        <div class="model-card">
-          <div class="model-card__name">Ева</div>
-          <div class="model-card__spec">Регрессолог</div>
-          <div class="model-card__desc">Работает с памятью и корнями притяжений. Мягкий проводник — не давит, не интерпретирует за тебя.</div>
-        </div>
-        <div class="model-card">
-          <div class="model-card__name">Психея</div>
-          <div class="model-card__spec">Психолог</div>
-          <div class="model-card__desc">Юнгианский анализ и нарративная терапия. Слышит не только слова, но и то, что стоит за ними.</div>
-        </div>
-        <div class="model-card">
-          <div class="model-card__name">Гера</div>
-          <div class="model-card__spec">Нумеролог</div>
-          <div class="model-card__desc">Числа, даты, имена. Расшифровывает числовой код — без мистики, с логикой системы.</div>
-        </div>
+      <div class="model-details">
+        <article class="model-detail">
+          <div class="model-detail__head">
+            <img class="model-detail__ava" loading="lazy" decoding="async" src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/main/panacea/1.webp" alt="Тара" />
+            <div>
+              <h3 class="model-detail__title">Тара</h3>
+              <div class="model-detail__role">Таролог · Символический анализ</div>
+            </div>
+          </div>
+          <table class="model-detail__table">
+            <tr><td>База знаний</td><td>Таро Уэйта, Кроули, юнгианские архетипы</td></tr>
+            <tr><td>Стиль речи</td><td>Образный, спокойный, без директивных советов</td></tr>
+            <tr><td>Фокус</td><td>Скрытые мотивы, текущие развилки и внутренние конфликты</td></tr>
+          </table>
+          <p class="model-detail__text">Тара не «предсказывает судьбу» в бытовом смысле — она использует карты как зеркало для бессознательного. Каждый расклад переводится в понятную психологическую метафору, помогая увидеть, что именно человек избегает замечать.</p>
+          <p class="model-detail__text">В диалоге она задаёт уточняющие вопросы к образам арканов и при необходимости прикрепляет визуальную карточку расклада прямо в чат.</p>
+          <pre class="model-detail__tree">tara/
+├─ persona.md        # Тон, запрет на фатализм
+├─ rag/waite_78.idx  # Индекс значений и сочетаний
+└─ tools/spread_card # Генерация карточки расклада</pre>
+        </article>
+
+        <article class="model-detail">
+          <div class="model-detail__head">
+            <img class="model-detail__ava" loading="lazy" decoding="async" src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/main/panacea/2.webp" alt="Карма" />
+            <div>
+              <h3 class="model-detail__title">Карма</h3>
+              <div class="model-detail__role">Кармолог · Причинно-следственные сценарии</div>
+            </div>
+          </div>
+          <table class="model-detail__table">
+            <tr><td>База знаний</td><td>Индийская философия, паттерны поведения</td></tr>
+            <tr><td>Стиль речи</td><td>Структурный, ясный, без эзотерического тумана</td></tr>
+            <tr><td>Фокус</td><td>Повторяющиеся циклы, незакрытые решения</td></tr>
+          </table>
+          <p class="model-detail__text">Карма разбирает ситуации, которые повторяются у человека из года в год: одни и те же конфликты, выгорание или тупики в проектах. Она ищет точку, где автоматическая реакция запускает привычный цикл.</p>
+          <p class="model-detail__text">Вместо абстрактных «уроков вселенной» модель раскладывает цепочку «триггер → выбор → последствие» и предлагает конкретный шаг для выхода из петли.</p>
+          <pre class="model-detail__tree">karma/
+├─ persona.md        # Логика причин и следствий
+├─ rag/cycles.idx    # Паттерны и философские тексты
+└─ tools/loop_map    # Схема повторяющегося сценария</pre>
+        </article>
+
+        <article class="model-detail">
+          <div class="model-detail__head">
+            <img class="model-detail__ava" loading="lazy" decoding="async" src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/main/panacea/3.webp" alt="Астра" />
+            <div>
+              <h3 class="model-detail__title">Астра</h3>
+              <div class="model-detail__role">Астролог · Натальные карты и циклы</div>
+            </div>
+          </div>
+          <table class="model-detail__table">
+            <tr><td>База знаний</td><td>Классическая астрология, аспекты, транзиты</td></tr>
+            <tr><td>Стиль речи</td><td>Аналитический, точный, с разбором механики</td></tr>
+            <tr><td>Фокус</td><td>Тайминг, периоды нагрузки и точки роста</td></tr>
+          </table>
+          <p class="model-detail__text">Астра строит разбор на основе положения планет, домов и текущих транзитов. Она объясняет, почему в конкретный период легче запускать новое, а когда лучше закрывать старые хвосты.</p>
+          <p class="model-detail__text">Подача максимально приземлённая: без запугиваний «ретроградным Меркурием», только понятная карта сильных сторон и зон внимания.</p>
+          <pre class="model-detail__tree">astra/
+├─ persona.md        # Разбор механики без фатализма
+├─ rag/ephemeris.idx # Аспекты, дома и транзиты
+└─ tools/natal_chart # Расчёт базовой карты</pre>
+        </article>
+
+        <article class="model-detail">
+          <div class="model-detail__head">
+            <img class="model-detail__ava" loading="lazy" decoding="async" src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/main/panacea/4.webp" alt="Ева" />
+            <div>
+              <h3 class="model-detail__title">Ева</h3>
+              <div class="model-detail__role">Регрессолог · Работа с памятью и корнями</div>
+            </div>
+          </div>
+          <table class="model-detail__table">
+            <tr><td>База знаний</td><td>Регрессионная терапия, соматические маркеры</td></tr>
+            <tr><td>Стиль речи</td><td>Мягкий, бережный, поддерживающий</td></tr>
+            <tr><td>Фокус</td><td>Глубинные триггеры, эмоциональные блоки</td></tr>
+          </table>
+          <p class="model-detail__text">Ева ведёт диалог в темпе пользователя — не давит и не навязывает готовых трактовок. Она помогает аккуратно распутать, откуда взялась острая реакция на вроде бы нейтральное событие.</p>
+          <p class="model-detail__text">В ответах используются короткие направляющие вопросы и техники заземления, чтобы человек сам пришёл к инсайту в безопасной обстановке.</p>
+          <pre class="model-detail__tree">eva/
+├─ persona.md        # Бережный темп, без давления
+├─ rag/regression.idx# Протоколы мягкого погружения
+└─ tools/grounding   # Упражнения на заземление</pre>
+        </article>
+
+        <article class="model-detail">
+          <div class="model-detail__head">
+            <img class="model-detail__ava" loading="lazy" decoding="async" src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/main/panacea/5.webp" alt="Психея" />
+            <div>
+              <h3 class="model-detail__title">Психея</h3>
+              <div class="model-detail__role">Психолог · Юнгианский и нарративный подход</div>
+            </div>
+          </div>
+          <table class="model-detail__table">
+            <tr><td>База знаний</td><td>Юнгианский анализ, КПТ, нарративная терапия</td></tr>
+            <tr><td>Стиль речи</td><td>Глубокий, эмпатичный, рефлексивный</td></tr>
+            <tr><td>Фокус</td><td>Самооценка, личные границы, внутренний диалог</td></tr>
+          </table>
+          <p class="model-detail__text">Психея замечает не только то, что сказано напрямую, но и интонацию, противоречия и скрытые установки за словами. Она помогает пересобрать личную историю так, чтобы в ней появилась опора.</p>
+          <p class="model-detail__text">При необходимости модель предлагает короткие психологические тесты или письменные практики для закрепления результата после сессии.</p>
+          <pre class="model-detail__tree">psyche/
+├─ persona.md        # Юнгианская + нарративная рамка
+├─ rag/therapy.idx   # Первоисточники по психотерапии
+└─ tools/self_test   # Интерактивные опросники</pre>
+        </article>
+
+        <article class="model-detail">
+          <div class="model-detail__head">
+            <img class="model-detail__ava" loading="lazy" decoding="async" src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/main/panacea/6.webp" alt="Гера" />
+            <div>
+              <h3 class="model-detail__title">Гера</h3>
+              <div class="model-detail__role">Нумеролог · Числовые матрицы и системный код</div>
+            </div>
+          </div>
+          <table class="model-detail__table">
+            <tr><td>База знаний</td><td>Нумерология Пифагора, матрицы, циклы дат</td></tr>
+            <tr><td>Стиль речи</td><td>Чёткий, системный, фактологичный</td></tr>
+            <tr><td>Фокус</td><td>Профиль личности, совместимость, ключевые даты</td></tr>
+          </table>
+          <p class="model-detail__text">Гера работает с числами, датами рождения и именами как со структурированной матрицей. Она переводит сухие расчёты в понятный профиль сильных сторон и зон риска.</p>
+          <p class="model-detail__text">Никакой воды — в ответе всегда есть конкретная схема расчёта, ключевые показатели и практический вывод под запрос пользователя.</p>
+          <pre class="model-detail__tree">hera/
+├─ persona.md        # Системная логика без мистики
+├─ rag/pythagoras.idx# Матрицы и числовые коды
+└─ tools/num_matrix  # Построение матрицы по дате</pre>
+        </article>
       </div>
 
       <div class="checkpoint">
@@ -668,13 +1191,6 @@
           Обучение
         </div>
         <div class="checkpoint__line"></div>
-      </div>
-
-      <div class="image-placeholder" role="img" aria-label="Загрузка изображения">
-        <svg class="image-placeholder__icon" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="23.5" cy="18.5" r="4.5" fill="currentColor"/>
-          <path d="M10.5 48 C7.5 48 5.8 44.6 7.6 42.2 L16.2 30.8 C18.1 28.3 21.8 28.3 23.7 30.8 L28.4 37 L35.2 24.4 C37.2 20.8 42.3 20.8 44.3 24.4 L55.4 42.2 C57 44.8 55.2 48 52.1 48 Z" fill="currentColor"/>
-        </svg>
       </div>
 
       <p class="article__h1">RAG, индексация и реальная литература</p>
@@ -740,6 +1256,81 @@ const response = await llm.complete(prompt);</code></pre>
 
       <p class="article__h1">Премиум-функции</p>
       <p>Подписка Panacea Plus доступна за Telegram Stars или криптовалюту — без карты, без банка. Открывает расширенные режимы и снимает ограничения. Функции постоянно развиваются: к эндпоинтам подключаются API лучших сервисов — лучшая озвучка, точнее распознавание речи, новые модели.</p>
+
+      <div class="panacea-plus-modal" aria-label="Возможности Panacea Plus">
+        <div class="panacea-plus-modal__title">Panacea Plus</div>
+        <div class="panacea-plus-modal__note">Откройте полный доступ к возможностям всех моделей и эксклюзивным режимам.</div>
+        <div class="panacea-plus-modal__list">
+          <div class="panacea-plus-modal__item"><img src="https://raw.githubusercontent.com/CakeBoxDeveloper/Psy/10976f34a645c35ee64f77d7f410fff17a10cb1d/infinity-svgrepo-com.svg" alt="" style="width:15px;height:15px;flex-shrink:0;opacity:0.75;" /><span>Нет ограничений на количество сеансов</span></div>
+          <div class="panacea-plus-modal__item"><img src="https://raw.githubusercontent.com/CakeBoxDeveloper/Psy/10976f34a645c35ee64f77d7f410fff17a10cb1d/history-3-svgrepo-com.svg" alt="" style="width:15px;height:15px;flex-shrink:0;opacity:0.75;" /><span>Можно отключить очистку истории через 24 часа</span></div>
+          <div class="panacea-plus-modal__item"><img src="https://raw.githubusercontent.com/CakeBoxDeveloper/Psy/14cb39a066a6acb2086a4696d504567fbbb8188e/scroll.svg" alt="" style="width:15px;height:15px;flex-shrink:0;opacity:0.75;" /><span>Скачать протокол каждого сеанса</span></div>
+          <div class="panacea-plus-modal__item"><img src="https://raw.githubusercontent.com/CakeBoxDeveloper/Psy/10976f34a645c35ee64f77d7f410fff17a10cb1d/eye-scan-svgrepo-com.svg" alt="" style="width:15px;height:15px;flex-shrink:0;opacity:0.75;" /><span>Оракул — система сама выбирает наиболее подходящую модель</span></div>
+          <div class="panacea-plus-modal__item"><img src="https://raw.githubusercontent.com/CakeBoxDeveloper/Psy/10976f34a645c35ee64f77d7f410fff17a10cb1d/discussion-square-svgrepo-com.svg" alt="" style="width:15px;height:15px;flex-shrink:0;opacity:0.75;" /><span>Консилиум — ответ содержит мнения всех шести моделей одновременно</span></div>
+          <div class="panacea-plus-modal__item"><img src="https://raw.githubusercontent.com/CakeBoxDeveloper/Psy/10976f34a645c35ee64f77d7f410fff17a10cb1d/quiz-submissions-svgrepo-com.svg" alt="" style="width:15px;height:15px;flex-shrink:0;opacity:0.75;" /><span>Тесты — в ходе общения используются интерактивные тесты</span></div>
+          <div class="panacea-plus-modal__item"><img src="https://raw.githubusercontent.com/CakeBoxDeveloper/Psy/10976f34a645c35ee64f77d7f410fff17a10cb1d/voice-recognition-frame-svgrepo-com.svg" alt="" style="width:15px;height:15px;flex-shrink:0;opacity:0.75;" /><span>Голосовой режим — можно общаться с моделями голосом и слышать их голосовые ответы</span></div>
+        </div>
+        <div class="panacea-plus-modal__btn" style="position:relative;overflow:hidden;">
+          <div style="position:absolute;top:0;left:-120%;width:120%;height:100%;background:linear-gradient(105deg,transparent 20%,rgba(255,255,255,0.28) 50%,transparent 80%);animation:shimmer 4.5s ease-in-out infinite;pointer-events:none;"></div>
+          Подключить Panacea Plus
+        </div>
+        <div class="panacea-plus-modal__skip">Не сейчас</div>
+      </div>
+
+      <p>Базовая версия Panacea остаётся бесплатной. Каждая подписка и донат напрямую финансируют развитие платформы: оплату токенов, аренду серверов для векторного поиска и интеграцию новых инструментов.</p>
+      <p>Основные направления, куда идут ресурсы: улучшение качества голосовой озвучки (TTS) и распознавания речи, расширение книжной RAG-базы новыми первоисточниками, а также обучение узкоспециализированных моделей.</p>
+
+      <div class="interactive-frame">
+        <div class="interactive-frame__bar">
+          <span class="interactive-frame__badge"><span class="interactive-frame__lottie js-interactive-lottie" aria-hidden="true"></span>Интерактивный элемент</span>
+          <span class="interactive-frame__hint">Автоматическая демонстрация оплаты</span>
+        </div>
+        <div class="interactive-frame__body">
+          <div class="panacea-flip pay-demo" id="payDemoCard" style="margin:0 auto;">
+            <div class="panacea-flip__inner">
+              <div class="panacea-flip__face panacea-flip__face--front">
+                <div class="panacea-flip__head">
+                  <span class="panacea-flip__title">Panacea Plus</span>
+                  <img src="https://raw.githubusercontent.com/CakeBoxDeveloper/Psy/a37d30f04ddf3ec51d7e23c0f99227132c45bff0/color-switch-svgrepo-com.svg" alt="" style="width:14px;height:14px;filter:invert(80%) sepia(20%) saturate(300%) hue-rotate(10deg) brightness(95%);" />
+                </div>
+                <div style="display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:8px;background:rgba(255,255,255,0.05);margin-bottom:8px;">
+                  <img src="https://raw.githubusercontent.com/CakeBoxDeveloper/Psy/a1bdd4590d87398e75ae73f50af1119c5faf306c/PanaceaKey45.svg" alt="" style="width:36px;height:36px;flex-shrink:0;filter:invert(80%) sepia(20%) saturate(300%) hue-rotate(10deg) brightness(95%);" />
+                  <div style="font-size:0.65rem;line-height:1.35;opacity:0.78;">Panacea работает и без подписки. Но именно твоя помощь позволяет им развиваться, обучаться и становиться лучше для всех.</div>
+                </div>
+                <div style="text-align:center;font-size:0.62rem;opacity:0.55;margin-bottom:8px;">Чтобы купить подписку для себя — войдите в аккаунт</div>
+                <div class="pay-demo__input" id="payDemoEmail" style="margin-bottom:8px;"></div>
+                <div style="display:flex;flex-direction:column;gap:6px;overflow:hidden;flex:1;">
+                  <div style="padding:8px 10px;border-radius:8px;background:rgba(255,255,255,0.04);font-size:0.66rem;line-height:1.3;"><b>Без ограничений</b><br><span style="opacity:0.65;">Неограниченное количество сеансов, безлимитный доступ.</span></div>
+                  <div style="padding:8px 10px;border-radius:8px;background:rgba(255,255,255,0.04);font-size:0.66rem;line-height:1.3;"><b>История навсегда</b><br><span style="opacity:0.65;">Можно отключить очистку истории через 24 часа.</span></div>
+                  <div style="padding:8px 10px;border-radius:8px;background:rgba(255,255,255,0.04);font-size:0.66rem;line-height:1.3;"><b>Протоколы сеансов</b><br><span style="opacity:0.65;">Скачай краткую выжимку сеанса в PDF.</span></div>
+                </div>
+                <div class="pay-demo__btn" id="payDemoGo" style="margin-top:8px;">Купить подписку в подарок</div>
+              </div>
+              <div class="panacea-flip__face panacea-flip__face--back">
+                <div class="panacea-flip__head">
+                  <span class="panacea-flip__title">Panacea Plus</span>
+                  <img src="https://raw.githubusercontent.com/CakeBoxDeveloper/Psy/a37d30f04ddf3ec51d7e23c0f99227132c45bff0/color-switch-svgrepo-com.svg" alt="" style="width:14px;height:14px;opacity:0.7;" />
+                </div>
+                <div style="display:flex;justify-content:space-between;padding:7px 10px;border-radius:7px;background:rgba(0,0,0,0.06);font-size:0.68rem;margin-bottom:8px;"><span>Panacea Plus в подарок</span><b>1 месяц</b></div>
+                <div style="padding:7px 10px;border-radius:7px;background:rgba(0,0,0,0.06);font-size:0.7rem;display:flex;justify-content:space-between;margin-bottom:10px;"><span>USDT — TRC-20 (Tron)</span><span>⌄</span></div>
+                <div style="width:92px;height:92px;margin:0 auto 10px;padding:6px;background:#efe7dc;border-radius:6px;display:flex;align-items:center;justify-content:center;border:1px solid rgba(0,0,0,0.12);">
+                  <svg viewBox="0 0 25 25" width="80" height="80" fill="#2b241d"><path d="M0 0h7v7H0zm2 2v3h3V2zm9-2h2v2h-2zm4 0h2v2h-2zm3 0h7v7h-7zm2 2v3h3V2zM0 9h2v2H0zm4 0h3v2H4zm5 0h2v4H9zm4 2h2v2h-2zm4-2h2v2h-2zm4 0h4v2h-4zM0 13h2v2H0zm4 0h2v2H4zm9 2h2v2h-2zm4-2h2v4h-2zm4 2h4v2h-4zM0 18h7v7H0zm2 2v3h3v-3zm9-2h2v2h-2zm4 2h2v5h-2zm4-2h2v2h-2zm4 2h2v5h-2z"/></svg>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px;font-size:0.62rem;">
+                  <div style="padding:6px 8px;border-radius:6px;background:rgba(0,0,0,0.06);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><div style="opacity:0.55;">АДРЕС</div>TMfDJhbJXc89oZgX...</div>
+                  <div style="padding:6px 8px;border-radius:6px;background:rgba(0,0,0,0.06);"><div style="opacity:0.55;">СУММА</div>5.04 USDT</div>
+                </div>
+                <div style="padding:8px 10px;border-radius:8px;background:rgba(0,0,0,0.06);font-size:0.64rem;line-height:1.35;margin-bottom:6px;">
+                  <div><b>I.</b> Выбери удобную сеть и скопируй адрес кошелька.</div>
+                  <div><b>II.</b> Нажми на поле «Сумма» — она скопируется.</div>
+                  <div><b>III.</b> Отправь транзакцию и нажми кнопку ниже.</div>
+                </div>
+                <div class="pay-demo__status" id="payDemoStatus" style="margin:2px 0;font-size:0.72rem;">Ожидание оплаты…</div>
+                <div class="pay-demo__btn" id="payDemoCheck" style="margin-top:auto;border-color:rgba(0,0,0,0.18);background:rgba(0,0,0,0.08);color:#2b241d;">Проверить оплату</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
 
       <div class="think-tree">
         <div class="think-tree__node think-tree__node--done">
@@ -1479,5 +2070,78 @@ const chosen = await selectModel(query, { temp: 0.3, max: 50 });
   })();
   </script>
 
+<script>
+  (function () {
+    if (typeof lottie !== 'undefined') {
+      document.querySelectorAll('#interactiveLottie, .js-interactive-lottie').forEach(function (el) {
+        lottie.loadAnimation({
+          container: el,
+          renderer: 'canvas',
+          loop: true,
+          autoplay: true,
+          path: 'https://raw.githubusercontent.com/CakeBoxDeveloper/examples/main/Edelweiss.json'
+        });
+      });
+    }
+
+    var card = document.getElementById('payDemoCard');
+    var emailEl = document.getElementById('payDemoEmail');
+    var goBtn = document.getElementById('payDemoGo');
+    var checkBtn = document.getElementById('payDemoCheck');
+    var statusEl = document.getElementById('payDemoStatus');
+    if (!card || !emailEl || !goBtn || !checkBtn || !statusEl) return;
+
+    var emails = ['alex.dev@gmail.com', 'kira.ui@icloud.com', 'max.pm@proton.me'];
+    var idx = 0;
+    var running = false;
+
+    function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+    async function runCycle() {
+      if (running) return;
+      running = true;
+      while (true) {
+        card.classList.remove('is-flipped');
+        statusEl.classList.remove('is-ok');
+        statusEl.textContent = 'Ожидание оплаты…';
+        emailEl.textContent = '';
+
+        var mail = emails[idx % emails.length];
+        idx++;
+        for (var i = 1; i <= mail.length; i++) {
+          emailEl.textContent = mail.slice(0, i);
+          await wait(55);
+        }
+        await wait(400);
+        goBtn.classList.add('is-pressed');
+        await wait(180);
+        goBtn.classList.remove('is-pressed');
+
+        card.classList.add('is-flipped');
+        await wait(950);
+
+        checkBtn.classList.add('is-pressed');
+        await wait(180);
+        checkBtn.classList.remove('is-pressed');
+
+        statusEl.textContent = 'Оплата подтверждена ✓';
+        statusEl.classList.add('is-ok');
+        await wait(1400);
+      }
+    }
+
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (entries) {
+        if (entries[0] && entries[0].isIntersecting) {
+          io.disconnect();
+          runCycle();
+        }
+      }, { threshold: 0.25 });
+      io.observe(card);
+    } else {
+      runCycle();
+    }
+  })();
+</script>
 </body>
 </html>
