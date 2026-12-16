@@ -3,13 +3,34 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Panacea — AI-пространство для психологии и эзотерики</title>
+  <title>Panacea. AI-пространство для психологии и эзотерики</title>
   <link rel="icon" type="image/svg+xml" href="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/31a84ffdfe125dd9756dadd19d72da85ce18bd6a/EdelFav.svg" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/SVGLoader.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+    @font-face {
+      font-family: 'Fraunces';
+      src: url('https://raw.githubusercontent.com/CakeBoxDeveloper/Psy/main/Fraunces/Fraunces-9ptBlack.woff2') format('woff2'),
+           url('https://raw.githubusercontent.com/CakeBoxDeveloper/Psy/main/Fraunces/Fraunces-9ptBlack.woff') format('woff');
+      font-weight: 900;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'TiemposHeadline';
+      src: url('https://raw.githubusercontent.com/CakeBoxDeveloper/Psy/main/Font/TiemposHeadline-Black.woff') format('woff'),
+           url('https://raw.githubusercontent.com/CakeBoxDeveloper/Psy/main/Font/TiemposHeadline-Black.ttf') format('truetype');
+      font-weight: 900;
+      font-style: normal;
+      font-display: swap;
+    }
+    @keyframes shimmer {
+      0% { left: -120%; }
+      65%, 100% { left: 180%; }
+    }
     *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 
     :root {
@@ -65,8 +86,7 @@
     .holocard-rays { position: absolute; pointer-events: none; z-index: 0; }
     .holocard-wrap:active { cursor: grabbing; }
     .holocard-wrap canvas:not(.holocard-rays) { width: 100% !important; height: 100% !important; border-radius: 18px; display: block; position: relative; z-index: 1; }
-    .hero__meta { text-align: center; display: flex; flex-direction: column; gap: 10px; align-items: center; width: var(--block-w); min-width: 240px; max-width: 480px; }
-    .hero__meta { text-align: center; display: flex; flex-direction: column; gap: 8px; align-items: center; }
+    .hero__meta { text-align: center; display: flex; flex-direction: column; gap: 10px; align-items: center; width: 100%; max-width: 640px; }
     .hero__title {
       font-size: clamp(1.6rem, 4vw, 2.4rem);
       font-weight: 800; letter-spacing: -0.03em; line-height: 1.15;
@@ -277,239 +297,1762 @@
   background-size: 16px 16px;
 }
 
-/* ── Модалка Panacea Plus ── */
+/* ── Модалка Panacea Plus (1:1 из app.html, светлая тема) ── */
 .panacea-plus-modal {
+  width: 100%;
   max-width: 340px;
-  margin: 22px auto 26px;
-  padding: 20px 18px 16px;
-  border-radius: 16px;
-  background: #d8cbb8;
-  color: #2b241d;
+  margin: 24px auto 28px;
+  background: rgb(235, 220, 200);
+  border-radius: 12px;
+  padding: 28px 22px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
   box-shadow: 0 14px 36px rgba(0, 0, 0, 0.4);
+  font-family: 'Inter', -apple-system, sans-serif;
 }
 .panacea-plus-modal__title {
+  color: rgb(40, 28, 20);
+  font-size: 20px;
+  font-weight: 900;
+  font-family: 'TiemposHeadline', serif;
   text-align: center;
-  font-size: 1.05rem;
-  font-weight: 700;
-  margin-bottom: 10px;
+  line-height: 1.3;
 }
 .panacea-plus-modal__note {
-  padding: 9px 11px;
-  border-radius: 8px;
-  background: rgba(0, 0, 0, 0.06);
+  background: rgba(60, 45, 35, 0.08);
+  color: rgb(40, 28, 20);
+  font-size: 12px;
+  line-height: 1.7;
   text-align: center;
-  font-size: 0.72rem;
-  line-height: 1.4;
-  margin-bottom: 14px;
+  border-radius: 8px;
+  padding: 10px 12px;
 }
 .panacea-plus-modal__list {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  margin: 0 0 14px;
+  gap: 8px;
 }
 .panacea-plus-modal__item {
   display: flex;
   align-items: flex-start;
-  gap: 8px;
-  font-size: 0.71rem;
-  line-height: 1.3;
+  gap: 10px;
+  color: rgb(40, 28, 20);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.panacea-plus-modal__marker {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  margin-top: 2px;
+  filter: brightness(0) saturate(100%) invert(10%) sepia(15%) saturate(500%) hue-rotate(340deg) brightness(40%);
+  opacity: 1;
 }
 .panacea-plus-modal__btn {
   width: 100%;
-  padding: 10px;
+  height: 42px;
+  background: rgba(60, 45, 35, 0.2);
+  border: 1px solid rgba(60, 45, 35, 0.3);
+  color: rgb(40, 28, 20);
   border-radius: 8px;
-  border: 1px solid rgba(0, 0, 0, 0.14);
-  background: rgba(0, 0, 0, 0.08);
-  color: #2b241d;
+  font-size: 13px;
   font-weight: 600;
-  font-size: 0.76rem;
-  text-align: center;
-}
-.panacea-plus-modal__skip {
-  text-align: center;
-  margin-top: 8px;
-  font-size: 0.68rem;
-  opacity: 0.55;
-}
-
-/* ── Анимированная флип-карточка оплаты ── */
-.pay-demo .panacea-flip__inner {
-  height: 520px;
-}
-.pay-demo__input {
-  padding: 8px 10px;
-  border-radius: 7px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  font-size: 0.74rem;
-  min-height: 32px;
+  font-family: 'Inter', sans-serif;
   display: flex;
   align-items: center;
-  color: #efe7dc;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
 }
-.pay-demo__btn {
-  margin-top: auto;
-  padding: 9px 12px;
-  border-radius: 8px;
-  background: rgba(210, 190, 165, 0.16);
-  border: 1px solid rgba(210, 190, 165, 0.25);
+.panacea-plus-modal__skip {
+  color: rgba(40, 28, 20, 0.5);
+  font-size: 12px;
+  font-family: 'Inter', sans-serif;
   text-align: center;
-  font-size: 0.74rem;
-  font-weight: 600;
-  transition: transform 0.15s ease, background 0.15s ease;
-}
-.pay-demo__btn.is-pressed {
-  transform: scale(0.96);
-  background: rgba(210, 190, 165, 0.3);
-}
-.pay-demo__status {
-  margin: auto 0;
-  text-align: center;
-  font-size: 0.8rem;
-  font-weight: 600;
-}
-.pay-demo__status.is-ok {
-  color: #1f6e38;
+  line-height: 1.3;
 }
 
-/* ── Интерактивная флип-карточка Panacea (Новый сеанс / Архив) ── */
-.panacea-flip {
+/* ── Карточка подписки и оплаты (1:1 из subscription.html) ── */
+.sub-scene {
   width: 100%;
-  max-width: 340px;
-  margin: 24px auto 26px;
+  max-width: 420px;
+  height: 676px;
+  margin: 0 auto;
   perspective: 1200px;
-  cursor: pointer;
+  font-family: 'Inter', -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
   user-select: none;
+  -webkit-user-select: none;
+  pointer-events: none;
 }
-.panacea-flip__inner {
-  position: relative;
+.sub-scene input {
+  user-select: text;
+  -webkit-user-select: text;
+}
+.sub-flipper {
   width: 100%;
-  height: 430px;
+  height: 100%;
+  position: relative;
   transform-style: preserve-3d;
-  transition: transform 0.65s cubic-bezier(0.4, 0.2, 0.2, 1);
+  transition: transform 0.65s cubic-bezier(0.4, 0, 0.2, 1);
 }
-.panacea-flip.is-flipped .panacea-flip__inner {
+.sub-flipper.flipped {
   transform: rotateY(180deg);
 }
-.panacea-flip__face {
+.sub-face {
   position: absolute;
   inset: 0;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-  border-radius: 14px;
-  padding: 18px 18px 14px;
-  display: flex;
-  flex-direction: column;
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
-}
-.panacea-flip__face--front {
-  background: #241e18;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  color: #efe7dc;
-}
-.panacea-flip__face--back {
-  background: #d8cbb8;
-  border: 1px solid rgba(0, 0, 0, 0.08);
-  color: #2b241d;
-  transform: rotateY(180deg);
-}
-.panacea-flip__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 12px;
-}
-.panacea-flip__title {
-  font-size: 1rem;
-  font-weight: 600;
-}
-.panacea-flip__corner {
-  font-size: 0.85rem;
-  opacity: 0.7;
-}
-.panacea-flip__note {
-  padding: 9px 11px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.05);
-  font-size: 0.7rem;
-  line-height: 1.35;
-  opacity: 0.72;
-  margin-bottom: 12px;
-}
-.panacea-flip__q {
-  font-size: 0.68rem;
-  opacity: 0.75;
-  margin: 6px 0 4px;
-}
-.panacea-flip__sel {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 7px 10px;
-  border-radius: 7px;
-  background: rgba(255, 255, 255, 0.06);
-  font-size: 0.72rem;
-  opacity: 0.65;
-}
-.panacea-flip__cta {
-  margin-top: auto;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 10px 12px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.06);
-  font-size: 0.76rem;
-  font-weight: 500;
-}
-.panacea-flip__support {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 10px 12px;
-  border-radius: 8px;
-  background: rgba(0, 0, 0, 0.07);
-  font-size: 0.76rem;
-  font-weight: 600;
-}
-.panacea-flip__support small {
-  display: block;
-  font-weight: 400;
-  font-size: 0.66rem;
-  opacity: 0.68;
-}
-.panacea-flip__empty {
-  margin: auto 0;
-  text-align: center;
-  font-size: 0.72rem;
-  line-height: 1.45;
-  opacity: 0.6;
-  padding: 0 12px;
-}
-.panacea-flip__login {
-  text-align: center;
-  padding-top: 10px;
-  border-top: 1px solid rgba(0, 0, 0, 0.08);
-  font-size: 0.72rem;
-  opacity: 0.65;
+  border-radius: 12px;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
 }
 
-.panacea-flip__hint {
-  margin-top: 10px;
+/* FRONT */
+.sub-face-front {
+  background: rgb(42, 36, 32);
+  display: flex;
+  flex-direction: column;
+  padding: 28px 24px 0;
+}
+.sub-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  flex-shrink: 0;
+}
+.sub-card-title {
+  font-family: 'Fraunces', serif;
+  font-weight: 900;
+  font-size: 20px;
+  line-height: 1.2;
+  color: rgba(210, 190, 165, 1);
+}
+.sub-card-icon {
+  width: 18px;
+  height: 18px;
+  filter: invert(82%) sepia(12%) saturate(250%) hue-rotate(5deg) brightness(100%);
+  opacity: 0.7;
+  cursor: pointer;
+}
+.sub-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 20px 0 0;
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 10px 10px 0 0;
+  flex-shrink: 0;
+  margin-bottom: 0;
+}
+.sub-hero-content {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 12px;
+  padding: 0 16px;
+}
+.sub-hero-icon {
+  width: 74px;
+  height: 74px;
+  flex-shrink: 0;
+  filter: brightness(0) invert(83%) sepia(16%) saturate(318%) hue-rotate(346deg) brightness(97%) contrast(88%);
+}
+.sub-hero-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.sub-hero-desc {
+  font-size: 12.5px;
+  color: rgba(210, 190, 165, 0.5);
+  line-height: 1.6;
+  text-align: left;
+}
+.sub-hero-divider {
+  width: 100%;
+  height: 1px;
+  background: rgba(210, 190, 165, 0.1);
+  flex-shrink: 0;
+}
+.sub-hero-status {
+  font-size: 11px;
+  line-height: 1.4;
+  width: 100%;
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 0 0 10px 10px;
+  margin-bottom: 8px;
+  flex-shrink: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: rgba(210, 190, 165, 0.55);
   text-align: center;
-  font-size: 0.72rem;
-  opacity: 0.58;
+}
+
+/* Gift row */
+.sub-gift-wrap {
+  flex-shrink: 0;
+  margin-bottom: 8px;
+  position: relative;
+  height: 44px;
+}
+.sub-gift-btn {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 44px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(210, 190, 165, 0.15);
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 500;
+  color: rgba(210, 190, 165, 0.8);
+  font-family: 'Inter', sans-serif;
+  cursor: pointer;
+  text-align: center;
+  transition: opacity 0.35s, filter 0.35s, background 0.15s;
+  overflow: hidden;
+}
+.sub-gift-btn::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 120%;
+  height: 100%;
+  background: linear-gradient(105deg, transparent 20%, rgba(210, 190, 165, 0.08) 50%, transparent 80%);
+  animation: shimmer 3s ease-in-out infinite;
+}
+.sub-gift-btn:hover {
+  background: rgba(255, 255, 255, 0.07);
+}
+.sub-gift-btn.hiding {
+  opacity: 0;
+  filter: blur(4px);
+  pointer-events: none;
+}
+.sub-gift-input-row {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  filter: blur(4px);
+  pointer-events: none;
+  transition: opacity 0.35s, filter 0.35s;
+}
+.sub-gift-input-row.show {
+  opacity: 1;
+  filter: blur(0px);
+  pointer-events: all;
+}
+.sub-gift-input {
+  width: 100%;
+  height: 44px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(210, 190, 165, 0.15);
+  border-radius: 10px;
+  padding: 0 100px 0 12px;
+  font-size: 13px;
+  color: rgba(210, 190, 165, 0.9);
+  font-family: 'Inter', sans-serif;
+  outline: none;
+  transition: border-color 0.15s;
+}
+.sub-gift-input::placeholder {
+  color: rgba(210, 190, 165, 0.3);
+}
+.sub-gift-input:focus {
+  border-color: rgba(210, 190, 165, 0.3);
+}
+.sub-gift-submit {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  height: calc(44px - 10px);
+  padding: 0 8px;
+  background: rgba(210, 190, 165, 0.15);
+  border: 1px solid rgba(210, 190, 165, 0.25);
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 600;
+  color: rgba(210, 190, 165, 1);
+  font-family: 'Inter', sans-serif;
+  cursor: pointer;
+  transition: all 0.15s;
+  display: none;
+  white-space: nowrap;
+}
+.sub-gift-submit.show {
+  display: block;
+}
+.sub-gift-submit:hover,
+.sub-gift-submit.is-pressed {
+  background: rgba(210, 190, 165, 0.28);
+}
+
+/* Features scroll */
+.sub-feats-outer {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+}
+.sub-feats-scroll {
+  height: 100%;
+  overflow-y: scroll;
+  scrollbar-width: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 2px 0;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+}
+.sub-feats-scroll::-webkit-scrollbar {
+  display: none;
+}
+.sub-feats-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.sub-fade-top,
+.sub-fade-bottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 28px;
+  pointer-events: none;
+  z-index: 1;
+  transition: opacity 0.2s;
+}
+.sub-fade-top {
+  top: 0;
+  background: linear-gradient(to bottom, rgb(42, 36, 32), transparent);
+}
+.sub-fade-bottom {
+  bottom: 0;
+  background: linear-gradient(to top, rgb(42, 36, 32), transparent);
+}
+.sub-fade-top.hidden,
+.sub-fade-bottom.hidden {
+  opacity: 0;
+}
+.sub-flipper.flipped .sub-fade-top,
+.sub-flipper.flipped .sub-fade-bottom {
+  opacity: 0 !important;
+  pointer-events: none;
+}
+.sub-feat {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 14px;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+.sub-feat-icon {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  margin-top: 2px;
+  filter: brightness(0) saturate(100%) invert(82%) sepia(15%) saturate(300%) hue-rotate(340deg) brightness(103%);
+  opacity: 1;
+}
+.sub-feat-text {
+  font-size: 12px;
+  color: rgba(210, 190, 165, 0.65);
+  line-height: 1.5;
+}
+.sub-feat-text strong {
+  color: rgba(210, 190, 165, 0.9);
+  font-weight: 600;
+  display: block;
+  margin-bottom: 1px;
+}
+.sub-back-btn {
+  background: none;
+  border: none;
+  color: rgba(210, 190, 165, 0.35);
+  font-size: 11px;
+  line-height: 1.35;
+  font-family: 'Inter', sans-serif;
+  cursor: pointer;
+  padding: 16px 0;
+  text-align: center;
+  width: 100%;
+  transition: color 0.15s;
+  flex-shrink: 0;
+  position: relative;
+}
+.sub-back-btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -24px;
+  right: -24px;
+  height: 1px;
+  background: rgba(210, 190, 165, 0.12);
+}
+.sub-back-btn:hover {
+  color: rgba(210, 190, 165, 0.6);
+}
+
+/* BACK (payment) */
+.sub-face-back {
+  background: rgb(232, 220, 200);
+  transform: rotateY(180deg);
+  display: flex;
+  flex-direction: column;
+  padding: 28px 24px 0;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.sub-pay-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  flex-shrink: 0;
+}
+.sub-pay-title {
+  font-family: 'Fraunces', serif;
+  font-weight: 900;
+  font-size: 20px;
+  line-height: 1.2;
+  color: rgb(55, 38, 22);
+}
+.sub-pay-icon {
+  width: 18px;
+  height: 18px;
+  filter: sepia(1) saturate(0.6) brightness(0.45);
+  opacity: 0.7;
+  transform: scale(-1, -1);
+  cursor: pointer;
+}
+.sub-pay-order {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(80, 50, 25, 0.07);
+  border: 1px solid rgba(80, 50, 25, 0.35);
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  flex-shrink: 0;
+  position: relative;
+  overflow: hidden;
+}
+.sub-pay-order::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 120%;
+  height: 100%;
+  background: linear-gradient(105deg, transparent 20%, rgba(80, 50, 25, 0.1) 50%, transparent 80%);
+  animation: shimmer 3s ease-in-out infinite;
+}
+.sub-pay-order-name {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: rgb(55, 38, 22);
+  white-space: nowrap;
+}
+.sub-pay-order-period {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: rgb(55, 38, 22);
+  white-space: nowrap;
+}
+.sub-pay-label {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: rgb(55, 38, 22);
+  margin-bottom: 6px;
+  flex-shrink: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+}
+.sub-pay-select-wrap {
+  position: relative;
+  flex-shrink: 0;
+  margin-bottom: 12px;
+}
+.sub-pay-select-trigger {
+  width: 100%;
+  height: 44px;
+  background: rgba(80, 50, 25, 0.07);
+  border: 1px solid rgba(80, 50, 25, 0.18);
+  border-radius: 10px;
+  padding: 0 36px 0 12px;
+  font-size: 13px;
+  font-weight: 500;
+  color: rgb(55, 38, 22);
+  font-family: 'Inter', sans-serif;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  transition: border-color 0.15s, border-radius 0.15s;
+  position: relative;
+}
+.sub-pay-select-trigger.open {
+  border-radius: 10px 10px 0 0;
+  border-color: rgba(80, 50, 25, 0.35);
+}
+.sub-pay-select-arrow {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
+  opacity: 0.45;
+  transition: transform 0.2s;
+}
+.sub-pay-select-trigger.open .sub-pay-select-arrow {
+  transform: translateY(-50%) rotate(180deg);
+}
+.sub-pay-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: rgb(228, 216, 196);
+  border: 1px solid rgba(80, 50, 25, 0.35);
+  border-top: none;
+  border-radius: 0 0 10px 10px;
+  overflow-y: auto;
+  max-height: 220px;
+  z-index: 50;
+  display: none;
+  scrollbar-width: none;
+}
+.sub-pay-dropdown::-webkit-scrollbar {
+  display: none;
+}
+.sub-pay-dropdown.open {
+  display: block;
+}
+.sub-pay-optgroup-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(55, 38, 22, 0.4);
+  padding: 8px 12px 4px;
+}
+.sub-pay-option {
+  padding: 9px 12px;
+  font-size: 13px;
+  line-height: 1.35;
+  color: rgb(55, 38, 22);
+  cursor: pointer;
+  transition: background 0.1s;
+}
+.sub-pay-option:hover {
+  background: rgba(80, 50, 25, 0.1);
+}
+.sub-pay-option.selected {
+  background: rgba(80, 50, 25, 0.15);
+  font-weight: 600;
+}
+.sub-pay-qr-wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0;
+}
+.sub-pay-qr-box {
+  width: 164px;
+  height: 164px;
+  background: transparent;
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
+  margin: 12px 0;
+}
+#subQrCanvas {
+  width: 164px;
+  height: 164px;
+  display: block;
+}
+.sub-pay-fields {
+  display: flex;
+  gap: 6px;
+  width: 100%;
+  flex-shrink: 0;
+  margin-bottom: 10px;
+}
+.sub-pay-field {
+  flex: 1;
+  background: rgba(80, 50, 25, 0.07);
+  border: 1px solid rgba(80, 50, 25, 0.35);
+  border-radius: 8px;
+  padding: 7px 10px;
+  cursor: pointer;
+  transition: background 0.15s;
+  min-width: 0;
+}
+.sub-pay-field:hover {
+  background: rgba(80, 50, 25, 0.13);
+}
+.sub-pay-field-label {
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: rgba(55, 38, 22, 0.5);
+  margin-bottom: 2px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.sub-pay-field-value {
+  font-size: 10px;
+  line-height: 1.4;
+  font-family: 'SF Mono', 'Fira Mono', monospace;
+  color: rgb(55, 38, 22);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sub-pay-field-copied-badge {
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: rgba(55, 38, 22, 0.5);
+  opacity: 0;
+  transition: opacity 0.2s;
+  pointer-events: none;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+.sub-pay-field.copied .sub-pay-field-copied-badge {
+  opacity: 1;
+}
+.sub-pay-instruction {
+  width: 100%;
+  flex-shrink: 0;
+  background: rgba(80, 50, 25, 0.07);
+  border: 1px solid rgba(80, 50, 25, 0.3);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.sub-pay-instruction-step {
+  font-size: 11px;
+  color: rgb(55, 38, 22);
+  line-height: 1.5;
+  display: flex;
+  gap: 7px;
+  align-items: flex-start;
+}
+.sub-pay-instruction-step b {
+  color: rgba(55, 38, 22, 0.5);
+  font-weight: 600;
+  flex-shrink: 0;
+}
+.sub-check-pay-wrap {
+  margin: 6px -12px -10px;
+  border-top: 1px solid rgba(80, 50, 25, 0.15);
+}
+.sub-check-pay-btn {
+  width: 100%;
+  height: 38px;
+  background: none;
+  border: none;
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(55, 38, 22, 0.6);
+  font-family: 'Inter', sans-serif;
+  cursor: pointer;
+  transition: color 0.15s, background 0.15s, opacity 0.15s;
+  padding: 0 12px;
+  text-align: center;
+}
+.sub-check-pay-btn:hover,
+.sub-check-pay-btn.is-pressed {
+  color: rgb(55, 38, 22);
+  background: rgba(80, 50, 25, 0.06);
+}
+.sub-check-pay-status {
+  text-align: center;
+  font-size: 11px;
+  color: rgb(55, 38, 22);
+  margin-top: 10px;
+  line-height: 1.5;
+  display: none;
+}
+.sub-pay-back {
+  background: none;
+  border: none;
+  color: rgba(55, 38, 22, 0.35);
+  font-size: 11px;
+  line-height: 1.35;
+  font-family: 'Inter', sans-serif;
+  cursor: pointer;
+  padding: 16px 0;
+  text-align: center;
+  width: 100%;
+  transition: color 0.15s;
+  flex-shrink: 0;
+  margin-top: 0;
+  position: relative;
+}
+.sub-pay-back::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -24px;
+  right: -24px;
+  height: 1px;
+  background: rgba(80, 50, 25, 0.15);
+}
+.sub-pay-back:hover {
+  color: rgba(55, 38, 22, 0.6);
+}
+@media (max-width: 480px) {
+  .sub-scene {
+    height: 670px;
+  }
+  .sub-face-front,
+  .sub-face-back {
+    padding: 22px 16px 0;
+  }
+  .sub-back-btn::before,
+  .sub-pay-back::before {
+    left: -16px;
+    right: -16px;
+  }
+  .sub-pay-qr-box,
+  #subQrCanvas {
+    width: 140px;
+    height: 140px;
+  }
+  .sub-pay-qr-box {
+    margin: 8px 0;
+  }
+}
+
+/* ── Интерактивный чат Panacea (1:1 из app.html #screen2) ── */
+.pchat-stage {
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+  perspective: 1200px;
+  pointer-events: none;
+}
+.pchat-flip-card {
+  position: relative;
+  width: 100%;
+  height: 560px;
+  transform-style: preserve-3d;
+}
+.pchat-flip-card.is-spinning {
+  transition: transform 0.85s cubic-bezier(0.4, 0, 0.2, 1);
+  transform: rotateY(360deg);
+}
+.pchat-flip-back {
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  background: rgb(42, 36, 32);
+  transform: rotateY(180deg);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
+}
+.pchat-flip-back img {
+  width: 54px;
+  height: 54px;
+  opacity: 0.28;
+  filter: invert(82%) sepia(12%) saturate(250%) hue-rotate(5deg) brightness(100%);
+}
+.pchat-shell {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: rgb(32, 26, 22);
+  border-radius: 12px;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  font-family: 'Inter', -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
+  transition: background 0.4s ease, color 0.4s ease;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.pchat-shell.light {
+  background: rgb(235, 220, 200);
+}
+.pchat-header {
+  padding: 12px 16px;
+  background: transparent;
+  flex-shrink: 0;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.pchat-header-left {
+  display: flex;
+  align-items: center;
+}
+.pchat-model-btn {
+  background: rgba(255, 255, 255, 0.08);
+  border: none;
+  color: rgba(210, 190, 165, 0.85);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-family: 'Inter', sans-serif;
+  transition: background 0.4s ease, color 0.4s ease;
+}
+.pchat-model-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: rgba(210, 190, 165, 1);
+}
+.pchat-shell.light .pchat-model-btn {
+  background: rgba(60, 45, 35, 0.25);
+  color: rgb(40, 28, 20);
+  font-weight: 600;
+  border: none;
+}
+.pchat-shell.light .pchat-model-btn:hover {
+  background: rgba(60, 45, 35, 0.35);
+}
+.pchat-dropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 16px;
+  background: rgb(42, 36, 32);
+  border: 1px solid rgba(210, 190, 165, 0.12);
+  border-radius: 10px;
+  min-width: 240px;
+  max-width: calc(100% - 32px);
+  z-index: 100;
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+.pchat-dropdown.show {
+  display: flex;
+}
+.pchat-shell.light .pchat-dropdown {
+  background: rgb(230, 215, 195);
+  border-color: rgba(60, 45, 35, 0.2);
+}
+.pchat-ditem {
+  padding: 10px 14px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  font-family: 'Inter', sans-serif;
+  transition: all 0.15s;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pchat-ditem:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+.pchat-ditem.active {
+  background: rgba(255, 255, 255, 0.08);
+}
+.pchat-shell.light .pchat-ditem:hover {
+  background: rgba(60, 45, 35, 0.08);
+}
+.pchat-shell.light .pchat-ditem.active {
+  background: rgba(60, 45, 35, 0.12);
+}
+.pchat-ditem-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+}
+.pchat-ditem-name {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: rgba(210, 190, 165, 0.9);
+}
+.pchat-ditem.active .pchat-ditem-name {
+  color: rgba(210, 190, 165, 1);
+}
+.pchat-shell.light .pchat-ditem-name {
+  color: rgba(40, 28, 20, 0.85);
+}
+.pchat-shell.light .pchat-ditem.active .pchat-ditem-name {
+  color: rgb(40, 28, 20);
+}
+.pchat-ditem-desc {
+  font-size: 11px;
+  line-height: 1.35;
+  color: rgba(210, 190, 165, 0.35);
+}
+.pchat-ditem.active .pchat-ditem-desc {
+  color: rgba(210, 190, 165, 0.45);
+}
+.pchat-shell.light .pchat-ditem-desc {
+  color: rgba(40, 28, 20, 0.55);
+}
+.pchat-shell.light .pchat-ditem.active .pchat-ditem-desc {
+  color: rgba(40, 28, 20, 0.7);
+}
+.pchat-ditem-check {
+  opacity: 0;
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(210, 190, 165, 0.9);
+  display: inline-block;
+  font-size: 0;
+}
+.pchat-ditem.active .pchat-ditem-check {
+  opacity: 1;
+}
+.pchat-shell.light .pchat-ditem-check {
+  background: rgb(40, 28, 20);
+}
+.pchat-ditem-star {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  filter: invert(82%) sepia(12%) saturate(250%) hue-rotate(5deg) brightness(100%);
+  opacity: 0.85;
+}
+.pchat-shell.light .pchat-ditem-star {
+  filter: invert(10%) sepia(10%) saturate(300%) brightness(15%);
+  opacity: 0.7;
+}
+.pchat-header-right {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.pchat-bulb-btn {
+  width: 36px;
+  height: 36px;
+  background: rgba(255, 255, 255, 0.06);
+  border: none;
+  color: rgba(210, 190, 165, 0.6);
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s;
+  flex-shrink: 0;
+}
+.pchat-bulb-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: rgba(210, 190, 165, 1);
+}
+.pchat-bulb-btn svg {
+  width: 16px;
+  height: 16px;
+}
+.pchat-icon-dove {
+  width: 16px;
+  height: 16px;
+  filter: invert(80%) sepia(20%) saturate(300%) hue-rotate(10deg) brightness(60%);
+  opacity: 0.7;
+}
+.pchat-shell.light .pchat-bulb-btn {
+  background: rgba(60, 45, 35, 0.1);
+  color: rgba(40, 28, 20, 0.55);
+}
+.pchat-shell.light .pchat-bulb-btn:hover {
+  background: rgba(60, 45, 35, 0.18);
+  color: rgb(40, 28, 20);
+}
+.pchat-shell.light .pchat-bulb-btn svg {
+  stroke: rgba(40, 28, 20, 0.7);
+}
+.pchat-shell.light .pchat-icon-dove {
+  filter: invert(15%) sepia(15%) saturate(200%) brightness(30%);
+  opacity: 0.75;
+}
+.pchat-area {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: transparent;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0px, black 48px, black calc(100% - 32px), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0px, black 48px, black calc(100% - 32px), transparent 100%);
+}
+.pchat-area.at-top {
+  -webkit-mask-image: linear-gradient(to bottom, black 0px, black calc(100% - 32px), transparent 100%);
+  mask-image: linear-gradient(to bottom, black 0px, black calc(100% - 32px), transparent 100%);
+}
+.pchat-area.at-bottom {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0px, black 48px, black 100%);
+  mask-image: linear-gradient(to bottom, transparent 0px, black 48px, black 100%);
+}
+.pchat-area.at-top.at-bottom {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.pchat-area::-webkit-scrollbar {
+  display: none;
+}
+.pchat-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: rgba(210, 190, 165, 0.3);
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.8;
+}
+.pchat-empty-state img {
+  filter: invert(80%) sepia(20%) saturate(300%) hue-rotate(10deg) brightness(60%);
+  opacity: 0.5;
+}
+.pchat-shell.light .pchat-empty-state {
+  color: rgba(40, 28, 20, 0.4);
+}
+.pchat-shell.light .pchat-empty-state img {
+  filter: invert(15%) sepia(15%) saturate(200%) brightness(40%);
+  opacity: 0.5;
+}
+@keyframes pchatMsgIn {
+  from {
+    opacity: 0;
+    filter: blur(8px);
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0);
+  }
+}
+.pchat-msg {
+  display: flex;
+  animation: pchatMsgIn 0.4s ease-out forwards;
+}
+.pchat-msg.user {
+  justify-content: flex-end;
+}
+.pchat-msg.centered {
+  justify-content: center;
+}
+.pchat-bubble {
+  max-width: 80%;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  line-height: 1.5;
+  word-wrap: break-word;
+  word-break: break-word;
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(210, 190, 165, 0.8);
+  position: relative;
+  transition: background 0.4s ease, color 0.4s ease;
+}
+.pchat-shell.light .pchat-bubble {
+  background: rgba(60, 45, 35, 0.1);
+  color: rgb(40, 28, 20);
+}
+.pchat-bubble-body {
+  display: block;
+}
+.pchat-bubble-sig-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px -12px 0;
+  padding: 6px 12px 0;
+  border-top: 1px solid rgba(210, 190, 165, 0.15);
+}
+.pchat-shell.light .pchat-bubble-sig-row {
+  border-top-color: rgba(40, 28, 20, 0.2);
+}
+.pchat-bubble-sig {
+  flex: 1;
+  margin: 0;
+  padding: 0;
+  border: none;
+  font-size: 11px;
+  color: rgba(210, 190, 165, 0.35);
+  text-align: center;
+  font-style: normal;
+}
+.pchat-shell.light .pchat-bubble-sig {
+  color: rgba(40, 28, 20, 0.65);
+}
+.pchat-tts-btn {
+  width: 22px;
+  height: 22px;
+  border: none;
+  background: rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+  padding: 0;
+  border-radius: 5px;
+  opacity: 0.5;
+  transition: opacity 0.15s, background 0.15s;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.pchat-tts-btn:hover {
+  opacity: 1;
+  background: rgba(255, 255, 255, 0.14);
+}
+.pchat-tts-btn img {
+  width: 11px;
+  height: 11px;
+  display: block;
+  filter: invert(82%) sepia(12%) saturate(250%) hue-rotate(5deg) brightness(100%);
+}
+.pchat-shell.light .pchat-tts-btn {
+  background: rgba(60, 45, 35, 0.1);
+}
+.pchat-shell.light .pchat-tts-btn:hover {
+  background: rgba(60, 45, 35, 0.18);
+}
+.pchat-shell.light .pchat-tts-btn img {
+  filter: brightness(0) saturate(100%) invert(10%) sepia(15%) saturate(500%) hue-rotate(340deg) brightness(40%);
+}
+.pchat-typing {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 14px;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 8px;
+  width: fit-content;
+}
+.pchat-shell.light .pchat-typing {
+  background: rgba(60, 45, 35, 0.1);
+}
+@keyframes pchatTyping {
+  0%, 60%, 100% {
+    opacity: 0.3;
+    transform: scale(1);
+  }
+  30% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+}
+.pchat-typing span {
+  width: 5px;
+  height: 5px;
+  background: #d2bea5;
+  border-radius: 50%;
+  animation: pchatTyping 1.2s infinite;
+}
+.pchat-shell.light .pchat-typing span {
+  background: #281c14;
+}
+.pchat-typing span:nth-child(2) { animation-delay: 0.2s; }
+.pchat-typing span:nth-child(3) { animation-delay: 0.4s; }
+
+/* Attach card (1:1 из app.html lines 563-591) */
+.pchat-attach-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 20px 16px 0;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 12px;
+  text-align: center;
+  width: 192px;
+  cursor: pointer;
+  transition: background 0.15s;
+  position: relative;
+}
+.pchat-attach-card:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+.pchat-attach-card img {
+  width: 48px;
+  height: 48px;
+  filter: invert(82%) sepia(12%) saturate(250%) hue-rotate(5deg) brightness(100%);
+}
+.pchat-attach-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding-bottom: 12px;
+  width: 100%;
+}
+.pchat-attach-title {
+  font-family: 'TiemposHeadline', serif;
+  font-weight: 900;
+  font-size: 15px;
+  color: rgba(210, 190, 165, 1);
+  line-height: 1.3;
+}
+.pchat-attach-desc {
+  font-size: 11px;
+  color: rgba(210, 190, 165, 0.55);
+  line-height: 1.5;
+}
+.pchat-attach-sig {
+  align-self: stretch;
+  margin: 0 -16px;
+  padding: 6px 16px 10px;
+  border-top: 1px solid rgba(210, 190, 165, 0.12);
+  font-size: 11px;
+  color: rgba(210, 190, 165, 0.35);
+  text-align: center;
+  line-height: 1.5;
+  transition: opacity 0.3s;
+}
+.pchat-shell.light .pchat-attach-card {
+  background: rgba(60, 45, 35, 0.08);
+}
+.pchat-shell.light .pchat-attach-card:hover {
+  background: rgba(60, 45, 35, 0.14);
+}
+.pchat-shell.light .pchat-attach-card img {
+  filter: brightness(0) saturate(100%) invert(10%) sepia(15%) saturate(500%) hue-rotate(340deg) brightness(40%);
+}
+.pchat-shell.light .pchat-attach-title {
+  color: rgb(40, 28, 20);
+}
+.pchat-shell.light .pchat-attach-desc {
+  color: rgba(40, 28, 20, 0.55);
+}
+.pchat-shell.light .pchat-attach-sig {
+  color: rgba(40, 28, 20, 0.45);
+  border-top-color: rgba(40, 28, 20, 0.12);
+}
+
+/* Slide-up Test / Parable Modal inside chat (1:1 из app.html lines 684-802) */
+@keyframes pchatSlideUp {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+.pchat-test-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 200;
+}
+.pchat-test-overlay.show {
+  display: flex;
+}
+.pchat-test-modal {
+  width: min(88%, 380px);
+  max-height: 88%;
+  background: rgb(32, 26, 22);
+  border-radius: 12px 12px 0 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: pchatSlideUp 0.35s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+.pchat-shell.light .pchat-test-modal {
+  background: rgb(235, 222, 205);
+}
+.pchat-test-header {
+  padding: 20px 20px 0;
+  flex-shrink: 0;
+}
+.pchat-test-title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 2px;
+}
+.pchat-test-title {
+  font-family: 'TiemposHeadline', serif;
+  font-weight: 900;
+  font-size: 18px;
+  text-align: left;
+  color: rgba(210, 190, 165, 1);
+  line-height: 1.3;
+  flex: 1;
+}
+.pchat-shell.light .pchat-test-title {
+  color: rgb(40, 28, 20);
+}
+.pchat-test-icon {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  filter: invert(82%) sepia(12%) saturate(250%) hue-rotate(5deg) brightness(100%);
+  opacity: 0.6;
+  margin-top: 2px;
+}
+.pchat-shell.light .pchat-test-icon {
+  filter: brightness(0) saturate(100%) invert(10%) sepia(15%) saturate(500%) hue-rotate(340deg) brightness(40%);
+}
+.pchat-test-subtitle {
+  font-size: 11px;
+  text-align: left;
+  color: rgba(210, 190, 165, 0.4);
+  margin-bottom: 16px;
+  margin-top: -2px;
+}
+.pchat-shell.light .pchat-test-subtitle {
+  color: rgba(40, 28, 20, 0.45);
+}
+.pchat-test-divider {
+  height: 1px;
+  background: rgba(210, 190, 165, 0.1);
+  margin: 0 -20px;
+}
+.pchat-shell.light .pchat-test-divider {
+  background: rgba(40, 28, 20, 0.12);
+}
+.pchat-test-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  scrollbar-width: none;
+}
+.pchat-test-body::-webkit-scrollbar {
+  display: none;
+}
+.pchat-test-q {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.pchat-test-q-text {
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(210, 190, 165, 0.9);
+  line-height: 1.5;
+}
+.pchat-shell.light .pchat-test-q-text {
+  color: rgb(40, 28, 20);
+}
+.pchat-test-opts {
+  display: flex;
+  flex-direction: column;
   gap: 6px;
 }
-.panacea-flip:hover .panacea-flip__inner {
-  transform: rotateY(8deg);
+.pchat-test-opt {
+  padding: 9px 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(210, 190, 165, 0.1);
+  border-radius: 8px;
+  font-size: 12px;
+  color: rgba(210, 190, 165, 0.7);
+  cursor: pointer;
+  transition: all 0.15s;
+  text-align: left;
+  font-family: 'Inter', sans-serif;
 }
-.panacea-flip.is-flipped:hover .panacea-flip__inner {
-  transform: rotateY(172deg);
+.pchat-test-opt:hover {
+  background: rgba(255, 255, 255, 0.09);
+  color: rgba(210, 190, 165, 0.9);
+}
+.pchat-test-opt.selected {
+  background: rgba(210, 190, 165, 0.15);
+  border-color: rgba(210, 190, 165, 0.4);
+  color: rgba(210, 190, 165, 1);
+}
+.pchat-shell.light .pchat-test-opt {
+  background: rgba(60, 45, 35, 0.06);
+  border-color: rgba(60, 45, 35, 0.15);
+  color: rgba(40, 28, 20, 0.7);
+}
+.pchat-shell.light .pchat-test-opt.selected {
+  background: rgba(60, 45, 35, 0.18);
+  border-color: rgba(60, 45, 35, 0.4);
+  color: rgb(40, 28, 20);
+}
+.pchat-test-footer {
+  padding: 12px 20px 18px;
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+  border-top: 1px solid rgba(210, 190, 165, 0.08);
+}
+.pchat-shell.light .pchat-test-footer {
+  border-top-color: rgba(40, 28, 20, 0.1);
+}
+.pchat-test-btn {
+  flex: 1;
+  height: 40px;
+  background: rgba(210, 190, 165, 0.12);
+  border: 1px solid rgba(210, 190, 165, 0.2);
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(210, 190, 165, 0.8);
+  font-family: 'Inter', sans-serif;
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+.pchat-test-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.pchat-test-btn:hover {
+  background: rgba(210, 190, 165, 0.2);
+  color: rgba(210, 190, 165, 1);
+}
+.pchat-shell.light .pchat-test-btn {
+  background: rgba(60, 45, 35, 0.08);
+  border-color: rgba(60, 45, 35, 0.18);
+  color: rgba(40, 28, 20, 0.7);
+}
+
+/* Input area */
+.pchat-input-area {
+  padding: 12px 16px;
+  background: transparent;
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+  align-items: center;
+}
+.pchat-input {
+  flex: 1;
+  min-width: 0;
+  background: rgba(255, 255, 255, 0.06);
+  border: none;
+  color: rgba(210, 190, 165, 0.85);
+  padding: 0 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  outline: none;
+  font-family: 'Inter', sans-serif;
+  height: 36px;
+  line-height: 36px;
+  overflow: hidden;
+  white-space: nowrap;
+  transition: background 0.4s ease, color 0.4s ease;
+}
+.pchat-input:empty::before {
+  content: attr(data-placeholder);
+  color: rgba(210, 190, 165, 0.3);
+}
+.pchat-shell.light .pchat-input {
+  background: rgba(60, 45, 35, 0.1);
+  color: rgb(40, 28, 20);
+}
+.pchat-shell.light .pchat-input:empty::before {
+  color: rgba(40, 28, 20, 0.35);
+}
+.pchat-voice-btn,
+.pchat-send-btn {
+  width: 36px;
+  height: 36px;
+  background: rgba(255, 255, 255, 0.06);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.15s, background 0.15s;
+  flex-shrink: 0;
+}
+.pchat-voice-btn:hover,
+.pchat-send-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+.pchat-voice-btn img,
+.pchat-send-btn img {
+  width: 16px;
+  height: 16px;
+  filter: invert(80%) sepia(20%) saturate(300%) hue-rotate(10deg) brightness(60%);
+  opacity: 0.7;
+}
+.pchat-send-btn.is-pressed {
+  transform: scale(0.95);
+  background: rgba(255, 255, 255, 0.12);
+}
+.pchat-shell.light .pchat-voice-btn,
+.pchat-shell.light .pchat-send-btn {
+  background: rgba(60, 45, 35, 0.1);
+}
+.pchat-shell.light .pchat-voice-btn:hover,
+.pchat-shell.light .pchat-send-btn:hover {
+  background: rgba(60, 45, 35, 0.18);
+}
+.pchat-shell.light .pchat-voice-btn img {
+  filter: invert(15%) sepia(15%) saturate(200%) brightness(30%);
+  opacity: 0.75;
+}
+.pchat-shell.light .pchat-send-btn img {
+  filter: invert(15%) sepia(15%) saturate(300%) hue-rotate(10deg) brightness(35%);
+  opacity: 0.7;
+}
+
+/* ── Интерактивная флип-карточка Panacea (1:1 из app.html #screen1b) ── */
+.s1b-demo-scene {
+  width: 100%;
+  max-width: 420px;
+  height: 620px;
+  margin: 0 auto;
+  perspective: 1200px;
+  font-family: 'Inter', -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.s1b-demo-inner {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.s1b-demo-inner.flipped {
+  transform: rotateY(180deg);
+}
+.s1b-demo-face {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  padding: 28px 24px 24px;
+  gap: 16px;
+  box-sizing: border-box;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
+  cursor: pointer;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
+}
+.s1b-demo-front {
+  background: rgb(42, 36, 32);
+}
+.s1b-demo-back {
+  background: rgb(220, 205, 185);
+  transform: rotateY(180deg);
+}
+.s1b-demo-face button,
+.s1b-demo-fields {
+  pointer-events: none;
+}
+.s1b-demo-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+  flex-shrink: 0;
+}
+.s1b-demo-title {
+  color: rgb(210, 190, 165);
+  font-size: 20px;
+  font-weight: 900;
+  font-family: 'TiemposHeadline', serif;
+  line-height: 1.2;
+}
+.s1b-demo-icon {
+  width: 18px;
+  height: 18px;
+  filter: invert(80%) sepia(20%) saturate(300%) hue-rotate(10deg) brightness(95%);
+  cursor: pointer;
+}
+.s1b-demo-note {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 12px;
+  color: rgba(210, 190, 165, 0.55);
+  line-height: 1.6;
+  flex-shrink: 0;
+}
+.s1b-demo-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.s1b-demo-fields::-webkit-scrollbar {
+  display: none;
+}
+.s1b-flabel {
+  color: rgb(180, 165, 145);
+  font-size: 11px;
+  line-height: 1.35;
+  letter-spacing: 0.3px;
+  margin-bottom: 4px;
+}
+.s1b-fcustom-wrap {
+  position: relative;
+  width: 100%;
+}
+.s1b-fcustom-trigger {
+  width: 100%;
+  background: rgb(55, 46, 40);
+  border: none;
+  color: rgba(210, 190, 165, 0.6);
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  outline: none;
+  font-family: 'Inter', sans-serif;
+  cursor: pointer !important;
+  text-align: left;
+  transition: background 0.15s, border-radius 0.15s;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.s1b-fcustom-trigger.open {
+  border-radius: 8px 8px 0 0;
+  background: rgb(60, 50, 44);
+}
+.s1b-fcustom-trigger.selected {
+  color: rgb(210, 190, 165);
+}
+.s1b-fcustom-arrow {
+  width: 10px;
+  height: 6px;
+  flex-shrink: 0;
+  transition: transform 0.2s;
+  opacity: 0.6;
+}
+.s1b-fcustom-trigger.open .s1b-fcustom-arrow {
+  transform: rotate(180deg);
+}
+.s1b-fcustom-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: rgb(50, 42, 37);
+  border-radius: 0 0 8px 8px;
+  overflow-y: auto;
+  max-height: 180px;
+  z-index: 100;
+  display: none;
+  scrollbar-width: none;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+}
+.s1b-fcustom-dropdown::-webkit-scrollbar {
+  display: none;
+}
+.s1b-fcustom-dropdown.open {
+  display: block;
+}
+.s1b-fcustom-option {
+  padding: 9px 12px;
+  font-size: 12px;
+  line-height: 1.35;
+  color: rgba(210, 190, 165, 0.85);
+  cursor: pointer;
+  transition: background 0.1s;
+}
+.s1b-fcustom-option:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+.s1b-fcustom-option.selected {
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(210, 190, 165, 1);
+}
+.s1b-submit-btn {
+  width: 100%;
+  height: 42px;
+  background: rgb(55, 46, 40);
+  border: none;
+  color: rgb(210, 190, 165);
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer !important;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 14px;
+  font-family: 'Inter', sans-serif;
+  transition: all 0.15s;
+  margin-top: auto;
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.s1b-submit-btn::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 120%;
+  height: 100%;
+  background: linear-gradient(105deg, transparent 20%, rgba(210, 190, 165, 0.08) 50%, transparent 80%);
+  animation: shimmer 3s ease-in-out infinite;
+}
+.s1b-submit-btn:hover {
+  background: rgb(65, 54, 47);
+}
+.s1b-submit-btn:active {
+  transform: scale(0.98);
+}
+@media (max-width: 480px) {
+  .s1b-demo-scene {
+    height: 600px;
+  }
+  .s1b-demo-face {
+    padding: 22px 18px 20px;
+  }
+  .pchat-flip-card {
+    height: 520px;
+  }
 }
 
 /* Полноценные блоки описания моделей */
@@ -668,7 +2211,7 @@
       animation: stripes-move 2s infinite linear;
     }
 
-    /* Фейдаут градиент: прозрачный в центре, сплошной цвет у краёв */
+    /* Фейдаут градиент под 45° в направлении диагональных полос (без вертикального среза на стыках) */
     .timeline-status__line::before {
       content: '';
       position: absolute;
@@ -676,10 +2219,12 @@
       pointer-events: none;
       z-index: 1;
       background: linear-gradient(
-        to right,
-        hsl(30, 55%, 35%) 0%,
-        transparent 20%,
-        transparent 80%,
+        45deg,
+        hsl(30, 55%, 35%) 0px,
+        hsl(30, 55%, 35%) 24px,
+        transparent 58px,
+        transparent calc(100% - 58px),
+        hsl(30, 55%, 35%) calc(100% - 24px),
         hsl(30, 55%, 35%) 100%
       );
     }
@@ -920,7 +2465,7 @@
           </svg>
           Центр ментального здоровья
         </span>
-        <p class="hero__desc">Платформа для диалога с AI-моделями в сфере психологии, астрологии, таро и работы с подсознанием. Шесть специализированных моделей, RAG-база из реальной литературы, голосовой режим и премиум-функции.</p>
+        <p class="hero__desc">Мой пет-проект и платформа для диалога с профильными AI-моделями в сфере психологии, астрологии, таро и саморефлексии. Внутри шесть персонажей со своей базой литературы на RAG, голосовой режим, интерактивные вложения и подписка.</p>
       </div>
     </div>
   </section>
@@ -969,9 +2514,9 @@
   <article class="article">
     <div class="article__inner">
 
-      <p class="article__h1">Пространство для внутреннего диалога</p>
-      <p>Panacea — это не чатбот и не гороскоп. Это среда, где можно поговорить с AI-моделью, специализирующейся именно в той области, которая нужна сейчас: разобрать сон, прочитать карту Таро, понять кармический сценарий или просто выговориться психологу, у которого есть время.</p>
-      <p>Работает как Telegram Mini App, как сайт и как PWA — одна кодовая база. Войти можно через Google или Apple, либо как гость — в этом случае история хранится в localStorage и очищается через 24 часа. Проект условно-бесплатный: базовые функции доступны всем, расширенные — по подписке.</p>
+      <p class="article__h1">Идея и формат проекта</p>
+      <p>Когда я начинал делать Panacea, мне хотелось уйти от ощущения безликого чатбота и шаблонных гороскопов. Я собирал спокойное пространство, где можно выбрать нужного собеседника под конкретный запрос: разобрать повторяющийся сценарий в жизни, посмотреть на ситуацию через символику Таро, изучить астрологический период или просто спокойно поговорить с психологом в любое время.</p>
+      <p>Всё приложение работает из одной кодовой базы сразу в трёх форматах: как Telegram Mini App, как обычный сайт и как устанавливаемая PWA. Авторизация сделана через Google и Apple, а если не хочется регистрироваться, можно зайти гостем. В гостевом режиме переписка сохраняется локально в браузере и автоматически очищается через сутки. Базовый функционал я оставил бесплатным, а расширенные режимы вынес в подписку Panacea Plus.</p>
 
       <div class="checkpoint">
         <div class="checkpoint__line"></div>
@@ -982,8 +2527,8 @@
         <div class="checkpoint__line"></div>
       </div>
 
-      <p class="article__h1">Одна карточка — весь интерфейс</p>
-      <p>Вся навигация построена на одном экране: это физическая карточка с двумя сторонами. Лицевая — анкета перед сеансом. Обратная — архив всех прошлых разговоров. Переключение происходит по клику на угол карточки: карточка плавно переворачивается, как игральная.</p>
+      <p class="article__h1">Весь интерфейс внутри одной карточки</p>
+      <p>Навигацию я сознательно свёл к одному экрану в виде двусторонней карточки. На лицевой стороне находится короткая анкета перед началом разговора, а на обратной лежит архив прошлых сеансов. Чтобы переключиться между ними, достаточно кликнуть по карточке или на иконку в углу, и она плавно перевернётся.</p>
 
       <div class="interactive-frame">
         <div class="interactive-frame__bar">
@@ -991,38 +2536,80 @@
           <span class="interactive-frame__hint">Нажмите на карточку, чтобы перевернуть</span>
         </div>
         <div class="interactive-frame__body">
-          <div class="panacea-flip" style="margin:0 auto;" onclick="this.classList.toggle('is-flipped')" role="button" tabindex="0" aria-label="Перевернуть карточку Panacea">
-            <div class="panacea-flip__inner">
-              <div class="panacea-flip__face panacea-flip__face--front">
-                <div class="panacea-flip__head">
-                  <span class="panacea-flip__title">Новый сеанс</span>
-                  <img class="panacea-flip__corner" src="https://raw.githubusercontent.com/CakeBoxDeveloper/Psy/a37d30f04ddf3ec51d7e23c0f99227132c45bff0/color-switch-svgrepo-com.svg" alt="" style="width:15px;height:15px;filter:invert(80%) sepia(20%) saturate(300%) hue-rotate(10deg) brightness(95%);" />
+          <div class="s1b-demo-scene" id="s1bDemoScene">
+            <div class="s1b-demo-inner" id="s1bDemoInner">
+
+              <!-- Front: Анкета (1:1 из app.html #screen1b) -->
+              <div class="s1b-demo-face s1b-demo-front">
+                <div class="s1b-demo-header">
+                  <div class="s1b-demo-title">Новый сеанс</div>
+                  <img class="s1b-demo-icon" id="s1bFlipFrontBtn" src="https://raw.githubusercontent.com/CakeBoxDeveloper/Psy/a37d30f04ddf3ec51d7e23c0f99227132c45bff0/color-switch-svgrepo-com.svg" alt="">
                 </div>
-                <div class="panacea-flip__note">Опиши свой вопрос. Это поможет настроить сеанс именно под тебя</div>
-                <div class="panacea-flip__q">Что тебя беспокоит?</div>
-                <div class="panacea-flip__sel"><span>Выбери тему</span><span>⌄</span></div>
-                <div class="panacea-flip__q">Как ты себя чувствуешь сейчас?</div>
-                <div class="panacea-flip__sel"><span>Выбери состояние</span><span>⌄</span></div>
-                <div class="panacea-flip__q">Как часто обращаешься за советом?</div>
-                <div class="panacea-flip__sel"><span>Выбери вариант</span><span>⌄</span></div>
-                <div class="panacea-flip__q">Чего ожидаешь от сеанса?</div>
-                <div class="panacea-flip__sel"><span>Выбери цель</span><span>⌄</span></div>
-                <div class="panacea-flip__cta"><span>Начать сеанс</span><img src="https://raw.githubusercontent.com/CakeBoxDeveloper/Psy/09eec5a30d5df884937b3b146abfe78e437fa2fc/torch-2-svgrepo-com.svg" alt="" style="width:15px;height:15px;filter:invert(80%) sepia(20%) saturate(300%) hue-rotate(10deg) brightness(95%);" /></div>
+                <div class="s1b-demo-note">Опиши свой вопрос. Это поможет настроить сеанс именно под тебя</div>
+                <div class="s1b-demo-fields" id="s1bDemoFields">
+                  <div>
+                    <div class="s1b-flabel">Что тебя беспокоит?</div>
+                    <div class="s1b-fcustom-wrap">
+                      <button type="button" class="s1b-fcustom-trigger"><span>Выбери тему</span><svg class="s1b-fcustom-arrow" viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" stroke="rgba(210,190,165,0.6)" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg></button>
+                      <div class="s1b-fcustom-dropdown"><div class="s1b-fcustom-option">Отношения и любовь</div><div class="s1b-fcustom-option">Карьера и деньги</div><div class="s1b-fcustom-option">Здоровье и энергия</div><div class="s1b-fcustom-option">Смысл и предназначение</div><div class="s1b-fcustom-option">Тревога и страхи</div><div class="s1b-fcustom-option">Семья и близкие</div><div class="s1b-fcustom-option">Одиночество</div><div class="s1b-fcustom-option">Другое</div></div>
+                    </div>
+                  </div>
+                  <div>
+                    <div class="s1b-flabel">Как ты себя чувствуешь сейчас?</div>
+                    <div class="s1b-fcustom-wrap">
+                      <button type="button" class="s1b-fcustom-trigger"><span>Выбери состояние</span><svg class="s1b-fcustom-arrow" viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" stroke="rgba(210,190,165,0.6)" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg></button>
+                      <div class="s1b-fcustom-dropdown"><div class="s1b-fcustom-option">Потерян и не знаю куда идти</div><div class="s1b-fcustom-option">Тревожно и неспокойно</div><div class="s1b-fcustom-option">Устал и нет сил</div><div class="s1b-fcustom-option">Ищу ответы на вопросы</div><div class="s1b-fcustom-option">Хочу перемен</div><div class="s1b-fcustom-option">В целом хорошо, но есть вопросы</div><div class="s1b-fcustom-option">Чувствую внутренний конфликт</div></div>
+                    </div>
+                  </div>
+                  <div>
+                    <div class="s1b-flabel">Как часто обращаешься за советом?</div>
+                    <div class="s1b-fcustom-wrap">
+                      <button type="button" class="s1b-fcustom-trigger"><span>Выбери вариант</span><svg class="s1b-fcustom-arrow" viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" stroke="rgba(210,190,165,0.6)" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg></button>
+                      <div class="s1b-fcustom-dropdown"><div class="s1b-fcustom-option">Впервые пробую</div><div class="s1b-fcustom-option">Иногда, в трудные моменты</div><div class="s1b-fcustom-option">Регулярно, это часть жизни</div><div class="s1b-fcustom-option">Скептически, но интересно</div></div>
+                    </div>
+                  </div>
+                  <div>
+                    <div class="s1b-flabel">Чего ожидаешь от сеансы?</div>
+                    <div class="s1b-fcustom-wrap">
+                      <button type="button" class="s1b-fcustom-trigger"><span>Выбери цель</span><svg class="s1b-fcustom-arrow" viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" stroke="rgba(210,190,165,0.6)" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg></button>
+                      <div class="s1b-fcustom-dropdown"><div class="s1b-fcustom-option">Получить ясность и направление</div><div class="s1b-fcustom-option">Выговориться и быть услышанным</div><div class="s1b-fcustom-option">Узнать что-то о своей судьбе</div><div class="s1b-fcustom-option">Найти решение конкретной ситуации</div><div class="s1b-fcustom-option">Просто попробовать</div></div>
+                    </div>
+                  </div>
+                  <div>
+                    <div class="s1b-flabel">Есть ли у тебя конкретный вопрос?</div>
+                    <div class="s1b-fcustom-wrap">
+                      <button type="button" class="s1b-fcustom-trigger"><span>Выбери вариант</span><svg class="s1b-fcustom-arrow" viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" stroke="rgba(210,190,165,0.6)" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg></button>
+                      <div class="s1b-fcustom-dropdown"><div class="s1b-fcustom-option">Да, есть чёткий вопрос</div><div class="s1b-fcustom-option">Скорее ощущение, чем вопрос</div><div class="s1b-fcustom-option">Хочу просто поговорить</div></div>
+                    </div>
+                  </div>
+                </div>
+                <button type="button" class="s1b-submit-btn">
+                  <span>Начать сеанс</span>
+                  <img src="https://raw.githubusercontent.com/CakeBoxDeveloper/Psy/09eec5a30d5df884937b3b146abfe78e437fa2fc/torch-2-svgrepo-com.svg" alt="" style="width:16px;height:16px;filter:invert(80%) sepia(20%) saturate(300%) hue-rotate(10deg) brightness(95%);">
+                </button>
               </div>
-              <div class="panacea-flip__face panacea-flip__face--back">
-                <div class="panacea-flip__head">
-                  <span class="panacea-flip__title">Архив</span>
-                  <img class="panacea-flip__corner" src="https://raw.githubusercontent.com/CakeBoxDeveloper/Psy/a37d30f04ddf3ec51d7e23c0f99227132c45bff0/color-switch-svgrepo-com.svg" alt="" style="width:15px;height:15px;opacity:0.75;" />
+
+              <!-- Back: Архив (1:1 из app.html #screen1b) -->
+              <div class="s1b-demo-face s1b-demo-back">
+                <div class="s1b-demo-header">
+                  <div class="s1b-demo-title" style="color:rgb(40,28,20);">Архив</div>
+                  <img id="s1bFlipBackBtn" src="https://raw.githubusercontent.com/CakeBoxDeveloper/Psy/a37d30f04ddf3ec51d7e23c0f99227132c45bff0/color-switch-svgrepo-com.svg" style="width:18px;height:18px;filter:invert(15%) sepia(15%) saturate(200%) brightness(20%);opacity:0.6;cursor:pointer;transform:scale(-1,-1);" alt="">
                 </div>
-                <div class="panacea-flip__support">
-                  <div>Поддержка<small>Оракул</small></div>
-                  <img src="https://raw.githubusercontent.com/CakeBoxDeveloper/Psy/a1bdd4590d87398e75ae73f50af1119c5faf306c/PanaceaKey45.svg" alt="" style="width:16px;height:16px;opacity:0.75;" />
+                <div style="background:rgba(40,28,20,0.08);border-radius:8px;padding:12px 14px;display:flex;align-items:center;gap:10px;flex-shrink:0;margin-bottom:4px;">
+                  <div style="flex:1;min-width:0;">
+                    <div style="font-size:13px;font-weight:600;color:rgb(40,28,20);margin-bottom:2px;line-height:1.3;">Поддержка</div>
+                    <div style="font-size:11px;color:rgba(40,28,20,0.45);line-height:1.3;">Оракул</div>
+                  </div>
+                  <img src="https://raw.githubusercontent.com/CakeBoxDeveloper/Psy/9ada1e087395447e7255335bcc515b652e524b03/temple-structure-svgrepo-com.svg" style="width:16px;height:16px;flex-shrink:0;filter:brightness(0) saturate(100%) invert(10%) sepia(15%) saturate(500%) hue-rotate(340deg) brightness(40%);opacity:0.5;" alt="">
                 </div>
-                <div class="panacea-flip__empty">
-                  История сеансов недоступна в гостевом режиме.<br>Войдите через Google или Apple, чтобы сохранять сеансы.
+                <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px;">
+                  <img src="https://raw.githubusercontent.com/CakeBoxDeveloper/Psy/cae7db661ff32a9a6226dd3ed9403708b4dcfac7/Ruins2.svg" style="width:42px;height:42px;filter:invert(15%) sepia(15%) saturate(200%) brightness(20%);opacity:0.45;" alt="">
+                  <div style="color:rgba(40,28,20,0.45);font-size:12px;line-height:1.7;">История сеансов недоступна<br>в гостевом режиме.<br><span style="font-size:11px;color:rgba(40,28,20,0.3);">Войдите через Google или Apple,<br>чтобы сохранять сеансы.</span></div>
                 </div>
-                <div class="panacea-flip__login">Войти в аккаунт</div>
+                <div style="width:calc(100% + 48px);height:1px;background:rgba(40,28,20,0.12);flex-shrink:0;margin:2px -24px 0;"></div>
+                <button type="button" style="background:none;border:none;color:rgba(40,28,20,0.45);font-size:11px;font-family:'Inter',sans-serif;cursor:pointer;padding:10px 0 0;text-align:center;width:100%;flex-shrink:0;">Войти в аккаунт</button>
               </div>
+
             </div>
           </div>
         </div>
@@ -1030,10 +2617,61 @@
 
       <div class="article__callout article__callout--info">
         <img loading="lazy" decoding="async" class="article__callout-icon" src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/5be0ebe96952423e33590c003c2c07aefb0927bf/info-svgrepo-com.svg" alt="">
-        <p>Никакого меню, никаких вкладок. Одна карточка → флип → архив. Это намеренное решение: меньше интерфейса — больше фокуса на самом разговоре.</p>
+        <p>Я специально отказался от бокового меню и лишних вкладок. Пользователь видит одну карточку, переворачивает её и попадает в архив. Чем меньше визуального шума вокруг, тем проще сосредоточиться на самом диалоге.</p>
       </div>
 
-      <p>Из архива доступен чат поддержки, скачивание PDF-протоколов сеансов и выход из аккаунта. Всё — в рамках того же единого экрана. Переход в чат происходит после анкеты: выбор запроса, состояния и нескольких параметров — и загрузочный экран с каруселью цитат запускает сеанс.</p>
+      <p>Прямо из архива можно открыть чат с поддержкой, выгрузить PDF-протокол завершённого сеанса или выйти из аккаунта. После заполнения анкеты приложение показывает короткий экран загрузки с каруселью цитат и переводит в сам чат.</p>
+
+      <div class="interactive-frame">
+        <div class="interactive-frame__bar">
+          <span class="interactive-frame__badge"><span class="interactive-frame__lottie js-interactive-lottie" aria-hidden="true"></span>Интерактивный элемент</span>
+          <span class="interactive-frame__hint">Демонстрация диалога с моделью</span>
+        </div>
+        <div class="interactive-frame__body">
+          <div class="pchat-stage">
+          <div class="pchat-flip-card" id="pchatDialogFlip">
+          <div class="pchat-shell" id="pchatDialog">
+            <div class="pchat-header">
+              <div class="pchat-header-left">
+                <button type="button" class="pchat-model-btn js-pchat-model-btn">Психея</button>
+                <div class="pchat-dropdown">
+                  <button type="button" class="pchat-ditem" data-name="Тара"><div class="pchat-ditem-text"><span class="pchat-ditem-name">Тара</span><span class="pchat-ditem-desc">Мастер традиционной школы тарологии</span></div><span class="pchat-ditem-check"></span></button>
+                  <button type="button" class="pchat-ditem" data-name="Карма"><div class="pchat-ditem-text"><span class="pchat-ditem-name">Карма</span><span class="pchat-ditem-desc">Читает кармические узлы и незакрытые циклы</span></div><span class="pchat-ditem-check"></span></button>
+                  <button type="button" class="pchat-ditem" data-name="Астра"><div class="pchat-ditem-text"><span class="pchat-ditem-name">Астра</span><span class="pchat-ditem-desc">Эксперт в области астрологии и натальных карт</span></div><span class="pchat-ditem-check"></span></button>
+                  <button type="button" class="pchat-ditem" data-name="Ева"><div class="pchat-ditem-text"><span class="pchat-ditem-name">Ева</span><span class="pchat-ditem-desc">Проводник в глубинную память прошлых жизней</span></div><span class="pchat-ditem-check"></span></button>
+                  <button type="button" class="pchat-ditem active" data-name="Психея"><div class="pchat-ditem-text"><span class="pchat-ditem-name">Психея</span><span class="pchat-ditem-desc">Юнгианский психолог и нарративный терапевт</span></div><span class="pchat-ditem-check"></span></button>
+                  <button type="button" class="pchat-ditem" data-name="Гера"><div class="pchat-ditem-text"><span class="pchat-ditem-name">Гера</span><span class="pchat-ditem-desc">Нумеролог, видящий скрытый порядок в числах</span></div><span class="pchat-ditem-check"></span></button>
+                  <button type="button" class="pchat-ditem" data-name="Оракул"><div class="pchat-ditem-text"><span class="pchat-ditem-name">Оракул</span><span class="pchat-ditem-desc">Анализирует запрос и выбирает лучшего проводника</span></div><span class="pchat-ditem-check"></span><img class="pchat-ditem-star" src="https://raw.githubusercontent.com/CakeBoxDeveloper/Psy/c40e6d53859b253ad26cb337da3f974b72231f58/PanaceaKey45Fill.svg" alt=""></button>
+                  <button type="button" class="pchat-ditem" data-name="Консилиум"><div class="pchat-ditem-text"><span class="pchat-ditem-name">Консилиум</span><span class="pchat-ditem-desc">Мнения всех проводников сразу</span></div><span class="pchat-ditem-check"></span><img class="pchat-ditem-star" src="https://raw.githubusercontent.com/CakeBoxDeveloper/Psy/c40e6d53859b253ad26cb337da3f974b72231f58/PanaceaKey45Fill.svg" alt=""></button>
+                </div>
+              </div>
+              <div class="pchat-header-right">
+                <button type="button" class="pchat-bulb-btn js-pchat-theme" title="Сменить тему">
+                  <img src="https://raw.githubusercontent.com/CakeBoxDeveloper/Psy/11c4ba1a8f6ad668227bb0e60fdc43ba73de1c16/sun_1.svg" class="pchat-icon-dove" alt="">
+                </button>
+                <button type="button" class="pchat-bulb-btn" title="Завершить сеанс">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="pchat-area at-top at-bottom" id="pchatDialogArea"></div>
+            <div class="pchat-input-area">
+              <div class="pchat-input" id="pchatDialogInput" data-placeholder="Задай свой вопрос..."></div>
+              <button type="button" class="pchat-voice-btn" title="Голосовой ввод">
+                <img src="https://raw.githubusercontent.com/CakeBoxDeveloper/Psy/97130ce75b7a93ea2aee5ce8d5235262329b8ffa/harp-svgrepo-com.svg" alt="">
+              </button>
+              <button type="button" class="pchat-send-btn" id="pchatDialogSend" title="Отправить">
+                <img src="https://raw.githubusercontent.com/CakeBoxDeveloper/Psy/3da70af56c4c3a8e162fda9748666df480ad4dfb/dove.svg" alt="">
+              </button>
+            </div>
+          </div>
+          <div class="pchat-flip-back" aria-hidden="true">
+            <img src="https://raw.githubusercontent.com/CakeBoxDeveloper/Psy/a1bdd4590d87398e75ae73f50af1119c5faf306c/PanaceaKey45.svg" alt="">
+          </div>
+          </div>
+          </div>
+        </div>
+      </div>
 
       <div class="checkpoint">
         <div class="checkpoint__line"></div>
@@ -1044,8 +2682,8 @@
         <div class="checkpoint__line"></div>
       </div>
 
-      <p class="article__h1">Шесть AI-моделей с личностями</p>
-      <p>Каждая модель — не просто набор промптов. У каждой есть имя, стиль речи, область знаний и характер. Они обучены на реальной литературе: юнгианская психология, нарративная терапия, классическая астрология, Таро Уэйта, нумерология Пифагора, тексты по регрессионной терапии. Датасет формировался вручную — из первоисточников, не из Википедии.</p>
+      <p class="article__h1">Шесть AI-моделей со своим характером</p>
+      <p>Я разделил систему на шесть отдельных персонажей, у каждого из которых свой стиль речи, область знаний и набор ограничений. Чтобы ответы не звучали шаблонно, я собирал для них базу вручную из профильных книг и первоисточников по юнгианской психологии, нарративной терапии, классической астрологии, Таро Уэйта, нумерологии Пифагора и регрессионной практике.</p>
 
       <div class="avatar-stack" aria-label="Аватары шести AI-моделей">
         <img class="avatar-stack__item" loading="lazy" decoding="async" src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/main/panacea/1.webp" alt="Тара" />
@@ -1070,8 +2708,8 @@
             <tr><td>Стиль речи</td><td>Образный, спокойный, без директивных советов</td></tr>
             <tr><td>Фокус</td><td>Скрытые мотивы, текущие развилки и внутренние конфликты</td></tr>
           </table>
-          <p class="model-detail__text">Тара не «предсказывает судьбу» в бытовом смысле — она использует карты как зеркало для бессознательного. Каждый расклад переводится в понятную психологическую метафору, помогая увидеть, что именно человек избегает замечать.</p>
-          <p class="model-detail__text">В диалоге она задаёт уточняющие вопросы к образам арканов и при необходимости прикрепляет визуальную карточку расклада прямо в чат.</p>
+          <p class="model-detail__text">Тара не занимается бытовыми гаданиями и фатализмом. Я настраивал её так, чтобы карты работали как система образов для саморефлексии: каждый расклад она переводит в понятную психологическую метафору и помогает заметить то, что обычно ускользает от внимания.</p>
+          <p class="model-detail__text">По ходу беседы она задаёт уточняющие вопросы по выпавшим арканам, чтобы пользователь сам пришёл к выводам.</p>
           <pre class="model-detail__tree">tara/
 ├─ persona.md        # Тон, запрет на фатализм
 ├─ rag/waite_78.idx  # Индекс значений и сочетаний
@@ -1091,8 +2729,8 @@
             <tr><td>Стиль речи</td><td>Структурный, ясный, без эзотерического тумана</td></tr>
             <tr><td>Фокус</td><td>Повторяющиеся циклы, незакрытые решения</td></tr>
           </table>
-          <p class="model-detail__text">Карма разбирает ситуации, которые повторяются у человека из года в год: одни и те же конфликты, выгорание или тупики в проектах. Она ищет точку, где автоматическая реакция запускает привычный цикл.</p>
-          <p class="model-detail__text">Вместо абстрактных «уроков вселенной» модель раскладывает цепочку «триггер → выбор → последствие» и предлагает конкретный шаг для выхода из петли.</p>
+          <p class="model-detail__text">Карму я делал под запросы о повторяющихся сценариях: когда из года в год всплывают похожие конфликты, выгорание или тупики в делах. Она ищет конкретную точку, в которой привычная реакция запускает очередной круг.</p>
+          <p class="model-detail__text">Вместо общих фраз про «уроки вселенной» модель раскладывает связку из триггера, выбора и последствия, а затем предлагает понятный шаг для выхода из цикла.</p>
           <pre class="model-detail__tree">karma/
 ├─ persona.md        # Логика причин и следствий
 ├─ rag/cycles.idx    # Паттерны и философские тексты
@@ -1112,8 +2750,8 @@
             <tr><td>Стиль речи</td><td>Аналитический, точный, с разбором механики</td></tr>
             <tr><td>Фокус</td><td>Тайминг, периоды нагрузки и точки роста</td></tr>
           </table>
-          <p class="model-detail__text">Астра строит разбор на основе положения планет, домов и текущих транзитов. Она объясняет, почему в конкретный период легче запускать новое, а когда лучше закрывать старые хвосты.</p>
-          <p class="model-detail__text">Подача максимально приземлённая: без запугиваний «ретроградным Меркурием», только понятная карта сильных сторон и зон внимания.</p>
+          <p class="model-detail__text">Астра опирается на положение планет, дома и текущие транзиты. Она объясняет, почему в один период проще запускать новые задачи, а в другой разумнее закрыть накопившиеся хвосты.</p>
+          <p class="model-detail__text">Я убрал из её тона любые запугивания вроде «ретроградного Меркурия», оставив спокойный разбор сильных сторон и зон, которым стоит уделить внимание.</p>
           <pre class="model-detail__tree">astra/
 ├─ persona.md        # Разбор механики без фатализма
 ├─ rag/ephemeris.idx # Аспекты, дома и транзиты
@@ -1133,8 +2771,8 @@
             <tr><td>Стиль речи</td><td>Мягкий, бережный, поддерживающий</td></tr>
             <tr><td>Фокус</td><td>Глубинные триггеры, эмоциональные блоки</td></tr>
           </table>
-          <p class="model-detail__text">Ева ведёт диалог в темпе пользователя — не давит и не навязывает готовых трактовок. Она помогает аккуратно распутать, откуда взялась острая реакция на вроде бы нейтральное событие.</p>
-          <p class="model-detail__text">В ответах используются короткие направляющие вопросы и техники заземления, чтобы человек сам пришёл к инсайту в безопасной обстановке.</p>
+          <p class="model-detail__text">Ева ведёт диалог в спокойном темпе, не давит и не навязывает готовых трактовок. Она помогает аккуратно распутать, откуда взялась острая реакция на вроде бы обычное событие.</p>
+          <p class="model-detail__text">В её сценарии я заложил короткие направляющие вопросы и простые техники заземления, чтобы разговор оставался бережным и безопасным.</p>
           <pre class="model-detail__tree">eva/
 ├─ persona.md        # Бережный темп, без давления
 ├─ rag/regression.idx# Протоколы мягкого погружения
@@ -1154,8 +2792,8 @@
             <tr><td>Стиль речи</td><td>Глубокий, эмпатичный, рефлексивный</td></tr>
             <tr><td>Фокус</td><td>Самооценка, личные границы, внутренний диалог</td></tr>
           </table>
-          <p class="model-detail__text">Психея замечает не только то, что сказано напрямую, но и интонацию, противоречия и скрытые установки за словами. Она помогает пересобрать личную историю так, чтобы в ней появилась опора.</p>
-          <p class="model-detail__text">При необходимости модель предлагает короткие психологические тесты или письменные практики для закрепления результата после сессии.</p>
+          <p class="model-detail__text">Психея обращает внимание не только на прямой текст вопроса, но и на противоречия и скрытые установки за формулировками. Она помогает спокойно разобрать ситуацию и найти в ней опору.</p>
+          <p class="model-detail__text">Если по ходу сессии это уместно, модель предлагает короткий психологический тест или письменную практику, чтобы закрепить разговор.</p>
           <pre class="model-detail__tree">psyche/
 ├─ persona.md        # Юнгианская + нарративная рамка
 ├─ rag/therapy.idx   # Первоисточники по психотерапии
@@ -1175,8 +2813,8 @@
             <tr><td>Стиль речи</td><td>Чёткий, системный, фактологичный</td></tr>
             <tr><td>Фокус</td><td>Профиль личности, совместимость, ключевые даты</td></tr>
           </table>
-          <p class="model-detail__text">Гера работает с числами, датами рождения и именами как со структурированной матрицей. Она переводит сухие расчёты в понятный профиль сильных сторон и зон риска.</p>
-          <p class="model-detail__text">Никакой воды — в ответе всегда есть конкретная схема расчёта, ключевые показатели и практический вывод под запрос пользователя.</p>
+          <p class="model-detail__text">Гера работает с числами, датами рождения и именами как со структурированной матрицей, переводя сухие расчёты в понятный профиль сильных сторон и зон риска.</p>
+          <p class="model-detail__text">Её манера общения самая структурная из всех шести: схема расчёта, ключевые показатели и конкретный практический вывод под запрос.</p>
           <pre class="model-detail__tree">hera/
 ├─ persona.md        # Системная логика без мистики
 ├─ rag/pythagoras.idx# Матрицы и числовые коды
@@ -1194,35 +2832,104 @@
       </div>
 
       <p class="article__h1">RAG, индексация и реальная литература</p>
-      <p>Модели работают не просто на системных промптах — они подключены к индексированной базе знаний через RAG (Retrieval-Augmented Generation). При каждом запросе система ищет релевантные фрагменты из датасета и передаёт их в контекст модели вместе с вопросом пользователя.</p>
+      <p>Системных промптов для живых ответов недостаточно, поэтому я подключил модели к индексированной базе знаний через RAG. При каждом сообщении бэкенд ищет подходящие фрагменты в датасете и подмешивает их в контекст вместе с вопросом пользователя.</p>
 
       <div class="think-tree">
         <div class="think-tree__node think-tree__node--done">
           <div class="think-tree__dot"></div>
           <div class="think-tree__content">
             <div class="think-tree__label">Датасет из первоисточников</div>
-            <div class="think-tree__desc">Юнг, Уэйт, Пифагорейская нумерология, Бхагавад-гита, Ньютон-Хоуэлл — реальная литература, не агрегаторы</div>
+            <div class="think-tree__desc">Юнг, Уэйт, Пифагорейская нумерология, Бхагавад-гита, Ньютон-Хоуэлл. Я брал реальные книги, а не пересказы из агрегаторов</div>
           </div>
         </div>
         <div class="think-tree__node think-tree__node--done">
           <div class="think-tree__dot"></div>
           <div class="think-tree__content">
             <div class="think-tree__label">Векторная индексация</div>
-            <div class="think-tree__desc">Тексты разбиты на чанки, векторизованы и хранятся в индексе для семантического поиска</div>
+            <div class="think-tree__desc">Тексты разбиты на чанки, переведены в эмбеддинги и сложены в индекс для быстрого семантического поиска</div>
           </div>
         </div>
         <div class="think-tree__node think-tree__node--done">
           <div class="think-tree__dot"></div>
           <div class="think-tree__content">
             <div class="think-tree__label">Контекст = личность + знание + запрос</div>
-            <div class="think-tree__desc">Каждый запрос обогащается релевантными фрагментами базы и передаётся в модель с характером конкретного персонажа</div>
+            <div class="think-tree__desc">Каждый запрос дополняется подходящими отрывками из базы и уходит в модель с характером выбранного персонажа</div>
           </div>
         </div>
         <div class="think-tree__node think-tree__node--done">
           <div class="think-tree__dot"></div>
           <div class="think-tree__content">
             <div class="think-tree__label">Контент внутри сеанса</div>
-            <div class="think-tree__desc">Модель может прислать тест, притчу или карточку-вложение — не случайно, а по контексту разговора</div>
+            <div class="think-tree__desc">По контексту разговора модель может сама прислать интерактивный тест или притчу отдельной карточкой прямо в чат</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="interactive-frame">
+        <div class="interactive-frame__bar">
+          <span class="interactive-frame__badge"><span class="interactive-frame__lottie js-interactive-lottie" aria-hidden="true"></span>Интерактивный элемент</span>
+          <span class="interactive-frame__hint">Вложения в диалоге: тесты и притчи</span>
+        </div>
+        <div class="interactive-frame__body">
+          <div class="pchat-stage">
+          <div class="pchat-flip-card" id="pchatAttachFlip">
+          <div class="pchat-shell" id="pchatAttach">
+            <div class="pchat-header">
+              <div class="pchat-header-left">
+                <button type="button" class="pchat-model-btn js-pchat-model-btn">Тара</button>
+                <div class="pchat-dropdown">
+                  <button type="button" class="pchat-ditem active" data-name="Тара"><div class="pchat-ditem-text"><span class="pchat-ditem-name">Тара</span><span class="pchat-ditem-desc">Мастер традиционной школы тарологии</span></div><span class="pchat-ditem-check"></span></button>
+                  <button type="button" class="pchat-ditem" data-name="Карма"><div class="pchat-ditem-text"><span class="pchat-ditem-name">Карма</span><span class="pchat-ditem-desc">Читает кармические узлы и незакрытые циклы</span></div><span class="pchat-ditem-check"></span></button>
+                  <button type="button" class="pchat-ditem" data-name="Астра"><div class="pchat-ditem-text"><span class="pchat-ditem-name">Астра</span><span class="pchat-ditem-desc">Эксперт в области астрологии и натальных карт</span></div><span class="pchat-ditem-check"></span></button>
+                  <button type="button" class="pchat-ditem" data-name="Ева"><div class="pchat-ditem-text"><span class="pchat-ditem-name">Ева</span><span class="pchat-ditem-desc">Проводник в глубинную память прошлых жизней</span></div><span class="pchat-ditem-check"></span></button>
+                  <button type="button" class="pchat-ditem" data-name="Психея"><div class="pchat-ditem-text"><span class="pchat-ditem-name">Психея</span><span class="pchat-ditem-desc">Юнгианский психолог и нарративный терапевт</span></div><span class="pchat-ditem-check"></span></button>
+                  <button type="button" class="pchat-ditem" data-name="Гера"><div class="pchat-ditem-text"><span class="pchat-ditem-name">Гера</span><span class="pchat-ditem-desc">Нумеролог, видящий скрытый порядок в числах</span></div><span class="pchat-ditem-check"></span></button>
+                  <button type="button" class="pchat-ditem" data-name="Оракул"><div class="pchat-ditem-text"><span class="pchat-ditem-name">Оракул</span><span class="pchat-ditem-desc">Анализирует запрос и выбирает лучшего проводника</span></div><span class="pchat-ditem-check"></span><img class="pchat-ditem-star" src="https://raw.githubusercontent.com/CakeBoxDeveloper/Psy/c40e6d53859b253ad26cb337da3f974b72231f58/PanaceaKey45Fill.svg" alt=""></button>
+                  <button type="button" class="pchat-ditem" data-name="Консилиум"><div class="pchat-ditem-text"><span class="pchat-ditem-name">Консилиум</span><span class="pchat-ditem-desc">Мнения всех проводников сразу</span></div><span class="pchat-ditem-check"></span><img class="pchat-ditem-star" src="https://raw.githubusercontent.com/CakeBoxDeveloper/Psy/c40e6d53859b253ad26cb337da3f974b72231f58/PanaceaKey45Fill.svg" alt=""></button>
+                </div>
+              </div>
+              <div class="pchat-header-right">
+                <button type="button" class="pchat-bulb-btn js-pchat-theme" title="Сменить тему">
+                  <img src="https://raw.githubusercontent.com/CakeBoxDeveloper/Psy/11c4ba1a8f6ad668227bb0e60fdc43ba73de1c16/sun_1.svg" class="pchat-icon-dove" alt="">
+                </button>
+                <button type="button" class="pchat-bulb-btn" title="Завершить сеанс">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="pchat-area at-top at-bottom" id="pchatAttachArea"></div>
+            <div class="pchat-input-area">
+              <div class="pchat-input" id="pchatAttachInput" data-placeholder="Задай свой вопрос..."></div>
+              <button type="button" class="pchat-voice-btn" title="Голосовой ввод">
+                <img src="https://raw.githubusercontent.com/CakeBoxDeveloper/Psy/97130ce75b7a93ea2aee5ce8d5235262329b8ffa/harp-svgrepo-com.svg" alt="">
+              </button>
+              <button type="button" class="pchat-send-btn" id="pchatAttachSend" title="Отправить">
+                <img src="https://raw.githubusercontent.com/CakeBoxDeveloper/Psy/3da70af56c4c3a8e162fda9748666df480ad4dfb/dove.svg" alt="">
+              </button>
+            </div>
+            <!-- Slide-up Test / Parable Modal (1:1 из app.html) -->
+            <div class="pchat-test-overlay" id="pchatTestOverlay">
+              <div class="pchat-test-modal" id="pchatTestModal">
+                <div class="pchat-test-header">
+                  <div class="pchat-test-title-row">
+                    <div class="pchat-test-title" id="pchatTestTitle"></div>
+                    <img class="pchat-test-icon" src="https://raw.githubusercontent.com/CakeBoxDeveloper/Psy/56ff037b532d6b8dca5e28ef7a83aff38c7c43d8/Attach5.svg" alt="">
+                  </div>
+                  <div class="pchat-test-subtitle" id="pchatTestSubtitle"></div>
+                  <div class="pchat-test-divider"></div>
+                </div>
+                <div class="pchat-test-body" id="pchatTestBody"></div>
+                <div class="pchat-test-footer" id="pchatTestFooter">
+                  <button type="button" class="pchat-test-btn" id="pchatTestResetBtn">Начать заново</button>
+                  <button type="button" class="pchat-test-btn" id="pchatTestCloseBtn" disabled>Сохранить</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="pchat-flip-back" aria-hidden="true">
+            <img src="https://raw.githubusercontent.com/CakeBoxDeveloper/Psy/a1bdd4590d87398e75ae73f50af1119c5faf306c/PanaceaKey45.svg" alt="">
+          </div>
+          </div>
           </div>
         </div>
       </div>
@@ -1241,7 +2948,7 @@ const context = await vectorDB.search(queryVector, topK: 5);
 // 3. Строим промпт: личность модели + знание + вопрос
 const prompt = buildPrompt(modelPersonality, context, userMessage);
 
-// 4. Отправляем в LLM — модель отвечает с опорой на источник
+// 4. Отправляем в LLM, чтобы модель ответила с опорой на источник
 const response = await llm.complete(prompt);</code></pre>
       </div>
 
@@ -1255,29 +2962,29 @@ const response = await llm.complete(prompt);</code></pre>
       </div>
 
       <p class="article__h1">Премиум-функции</p>
-      <p>Подписка Panacea Plus доступна за Telegram Stars или криптовалюту — без карты, без банка. Открывает расширенные режимы и снимает ограничения. Функции постоянно развиваются: к эндпоинтам подключаются API лучших сервисов — лучшая озвучка, точнее распознавание речи, новые модели.</p>
+      <p>Подписку Panacea Plus я сделал с оплатой через Telegram Stars и криптовалюту, чтобы не зависеть от банковских карт и ограничений платёжных систем. Она открывает расширенные режимы работы и снимает базовые лимиты, а параллельно я постоянно подключаю к эндпоинтам более сильные модели, озвучку и распознавание речи.</p>
 
       <div class="panacea-plus-modal" aria-label="Возможности Panacea Plus">
         <div class="panacea-plus-modal__title">Panacea Plus</div>
         <div class="panacea-plus-modal__note">Откройте полный доступ к возможностям всех моделей и эксклюзивным режимам.</div>
         <div class="panacea-plus-modal__list">
-          <div class="panacea-plus-modal__item"><img src="https://raw.githubusercontent.com/CakeBoxDeveloper/Psy/10976f34a645c35ee64f77d7f410fff17a10cb1d/infinity-svgrepo-com.svg" alt="" style="width:15px;height:15px;flex-shrink:0;opacity:0.75;" /><span>Нет ограничений на количество сеансов</span></div>
-          <div class="panacea-plus-modal__item"><img src="https://raw.githubusercontent.com/CakeBoxDeveloper/Psy/10976f34a645c35ee64f77d7f410fff17a10cb1d/history-3-svgrepo-com.svg" alt="" style="width:15px;height:15px;flex-shrink:0;opacity:0.75;" /><span>Можно отключить очистку истории через 24 часа</span></div>
-          <div class="panacea-plus-modal__item"><img src="https://raw.githubusercontent.com/CakeBoxDeveloper/Psy/14cb39a066a6acb2086a4696d504567fbbb8188e/scroll.svg" alt="" style="width:15px;height:15px;flex-shrink:0;opacity:0.75;" /><span>Скачать протокол каждого сеанса</span></div>
-          <div class="panacea-plus-modal__item"><img src="https://raw.githubusercontent.com/CakeBoxDeveloper/Psy/10976f34a645c35ee64f77d7f410fff17a10cb1d/eye-scan-svgrepo-com.svg" alt="" style="width:15px;height:15px;flex-shrink:0;opacity:0.75;" /><span>Оракул — система сама выбирает наиболее подходящую модель</span></div>
-          <div class="panacea-plus-modal__item"><img src="https://raw.githubusercontent.com/CakeBoxDeveloper/Psy/10976f34a645c35ee64f77d7f410fff17a10cb1d/discussion-square-svgrepo-com.svg" alt="" style="width:15px;height:15px;flex-shrink:0;opacity:0.75;" /><span>Консилиум — ответ содержит мнения всех шести моделей одновременно</span></div>
-          <div class="panacea-plus-modal__item"><img src="https://raw.githubusercontent.com/CakeBoxDeveloper/Psy/10976f34a645c35ee64f77d7f410fff17a10cb1d/quiz-submissions-svgrepo-com.svg" alt="" style="width:15px;height:15px;flex-shrink:0;opacity:0.75;" /><span>Тесты — в ходе общения используются интерактивные тесты</span></div>
-          <div class="panacea-plus-modal__item"><img src="https://raw.githubusercontent.com/CakeBoxDeveloper/Psy/10976f34a645c35ee64f77d7f410fff17a10cb1d/voice-recognition-frame-svgrepo-com.svg" alt="" style="width:15px;height:15px;flex-shrink:0;opacity:0.75;" /><span>Голосовой режим — можно общаться с моделями голосом и слышать их голосовые ответы</span></div>
+          <div class="panacea-plus-modal__item"><img class="panacea-plus-modal__marker" src="https://raw.githubusercontent.com/CakeBoxDeveloper/Psy/10976f34a645c35ee64f77d7f410fff17a10cb1d/infinity-svgrepo-com.svg" alt="" /><span>Нет ограничений на количество сеансов</span></div>
+          <div class="panacea-plus-modal__item"><img class="panacea-plus-modal__marker" src="https://raw.githubusercontent.com/CakeBoxDeveloper/Psy/10976f34a645c35ee64f77d7f410fff17a10cb1d/history-3-svgrepo-com.svg" alt="" /><span>Можно отключить очистку истории через 24 часа</span></div>
+          <div class="panacea-plus-modal__item"><img class="panacea-plus-modal__marker" src="https://raw.githubusercontent.com/CakeBoxDeveloper/Psy/14cb39a066a6acb2086a4696d504567fbbb8188e/scroll.svg" alt="" /><span>Скачать протокол каждого сеанса</span></div>
+          <div class="panacea-plus-modal__item"><img class="panacea-plus-modal__marker" src="https://raw.githubusercontent.com/CakeBoxDeveloper/Psy/10976f34a645c35ee64f77d7f410fff17a10cb1d/eye-scan-svgrepo-com.svg" alt="" /><span>Оракул — система сама выбирает наиболее подходящую модель</span></div>
+          <div class="panacea-plus-modal__item"><img class="panacea-plus-modal__marker" src="https://raw.githubusercontent.com/CakeBoxDeveloper/Psy/10976f34a645c35ee64f77d7f410fff17a10cb1d/discussion-square-svgrepo-com.svg" alt="" /><span>Консилиум — ответ содержит мнения всех шести моделей одновременно</span></div>
+          <div class="panacea-plus-modal__item"><img class="panacea-plus-modal__marker" src="https://raw.githubusercontent.com/CakeBoxDeveloper/Psy/10976f34a645c35ee64f77d7f410fff17a10cb1d/quiz-submissions-svgrepo-com.svg" alt="" /><span>Тесты — в ходе общения используются интерактивные тесты</span></div>
+          <div class="panacea-plus-modal__item"><img class="panacea-plus-modal__marker" src="https://raw.githubusercontent.com/CakeBoxDeveloper/Psy/10976f34a645c35ee64f77d7f410fff17a10cb1d/voice-recognition-frame-svgrepo-com.svg" alt="" /><span>Голосовой режим — можно общаться с моделями голосом и слышать их голосовые ответы</span></div>
         </div>
-        <div class="panacea-plus-modal__btn" style="position:relative;overflow:hidden;">
-          <div style="position:absolute;top:0;left:-120%;width:120%;height:100%;background:linear-gradient(105deg,transparent 20%,rgba(255,255,255,0.28) 50%,transparent 80%);animation:shimmer 4.5s ease-in-out infinite;pointer-events:none;"></div>
+        <div class="panacea-plus-modal__btn">
+          <div style="position:absolute;top:0;left:-120%;width:120%;height:100%;background:linear-gradient(105deg,transparent 20%,rgba(60,45,35,0.12) 50%,transparent 80%);animation:shimmer 4.5s ease-in-out infinite;pointer-events:none;"></div>
           Подключить Panacea Plus
         </div>
         <div class="panacea-plus-modal__skip">Не сейчас</div>
       </div>
 
-      <p>Базовая версия Panacea остаётся бесплатной. Каждая подписка и донат напрямую финансируют развитие платформы: оплату токенов, аренду серверов для векторного поиска и интеграцию новых инструментов.</p>
-      <p>Основные направления, куда идут ресурсы: улучшение качества голосовой озвучки (TTS) и распознавания речи, расширение книжной RAG-базы новыми первоисточниками, а также обучение узкоспециализированных моделей.</p>
+      <p>Базовой версией Panacea можно пользоваться бесплатно. Подписки и донаты я закладывал как прямой источник на оплату токенов, серверов для векторного поиска и новых интеграций.</p>
+      <p>Все поступления идут в первую очередь на улучшение голосовой озвучки и распознавания речи, расширение книжной базы для RAG и доработку самих моделей.</p>
 
       <div class="interactive-frame">
         <div class="interactive-frame__bar">
@@ -1285,50 +2992,170 @@ const response = await llm.complete(prompt);</code></pre>
           <span class="interactive-frame__hint">Автоматическая демонстрация оплаты</span>
         </div>
         <div class="interactive-frame__body">
-          <div class="panacea-flip pay-demo" id="payDemoCard" style="margin:0 auto;">
-            <div class="panacea-flip__inner">
-              <div class="panacea-flip__face panacea-flip__face--front">
-                <div class="panacea-flip__head">
-                  <span class="panacea-flip__title">Panacea Plus</span>
-                  <img src="https://raw.githubusercontent.com/CakeBoxDeveloper/Psy/a37d30f04ddf3ec51d7e23c0f99227132c45bff0/color-switch-svgrepo-com.svg" alt="" style="width:14px;height:14px;filter:invert(80%) sepia(20%) saturate(300%) hue-rotate(10deg) brightness(95%);" />
+          <div class="sub-scene" id="subScene">
+            <div class="sub-flipper" id="subFlipper">
+
+              <!-- ══ FRONT (1:1 subscription.html) ══ -->
+              <div class="sub-face sub-face-front">
+
+                <div class="sub-card-header">
+                  <div class="sub-card-title">Panacea Plus</div>
+                  <img class="sub-card-icon" id="subFrontFlipIcon" src="https://raw.githubusercontent.com/CakeBoxDeveloper/Psy/a37d30f04ddf3ec51d7e23c0f99227132c45bff0/color-switch-svgrepo-com.svg" alt="">
                 </div>
-                <div style="display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:8px;background:rgba(255,255,255,0.05);margin-bottom:8px;">
-                  <img src="https://raw.githubusercontent.com/CakeBoxDeveloper/Psy/a1bdd4590d87398e75ae73f50af1119c5faf306c/PanaceaKey45.svg" alt="" style="width:36px;height:36px;flex-shrink:0;filter:invert(80%) sepia(20%) saturate(300%) hue-rotate(10deg) brightness(95%);" />
-                  <div style="font-size:0.65rem;line-height:1.35;opacity:0.78;">Panacea работает и без подписки. Но именно твоя помощь позволяет им развиваться, обучаться и становиться лучше для всех.</div>
+
+                <div class="sub-hero">
+                  <div class="sub-hero-content">
+                    <img class="sub-hero-icon" src="https://raw.githubusercontent.com/CakeBoxDeveloper/Psy/057a07e94fee32b838298ec4f629383671ce3787/PanaceaKeyGift.svg" alt="">
+                    <div class="sub-hero-text">
+                      <div class="sub-hero-desc">Panacea работает и без подписки. Но именно твоя помощь позволяет им развиваться, обучаться и становиться лучше для всех.</div>
+                    </div>
+                  </div>
+                  <div class="sub-hero-divider"></div>
                 </div>
-                <div style="text-align:center;font-size:0.62rem;opacity:0.55;margin-bottom:8px;">Чтобы купить подписку для себя — войдите в аккаунт</div>
-                <div class="pay-demo__input" id="payDemoEmail" style="margin-bottom:8px;"></div>
-                <div style="display:flex;flex-direction:column;gap:6px;overflow:hidden;flex:1;">
-                  <div style="padding:8px 10px;border-radius:8px;background:rgba(255,255,255,0.04);font-size:0.66rem;line-height:1.3;"><b>Без ограничений</b><br><span style="opacity:0.65;">Неограниченное количество сеансов, безлимитный доступ.</span></div>
-                  <div style="padding:8px 10px;border-radius:8px;background:rgba(255,255,255,0.04);font-size:0.66rem;line-height:1.3;"><b>История навсегда</b><br><span style="opacity:0.65;">Можно отключить очистку истории через 24 часа.</span></div>
-                  <div style="padding:8px 10px;border-radius:8px;background:rgba(255,255,255,0.04);font-size:0.66rem;line-height:1.3;"><b>Протоколы сеансов</b><br><span style="opacity:0.65;">Скачай краткую выжимку сеанса в PDF.</span></div>
+
+                <div class="sub-hero-status">Чтобы купить подписку для себя — войдите в аккаунт</div>
+
+                <div class="sub-gift-wrap" id="subGiftWrap">
+                  <button type="button" class="sub-gift-btn" id="subGiftBtn">Купить подписку в подарок</button>
+                  <div class="sub-gift-input-row" id="subGiftRow">
+                    <input class="sub-gift-input" id="subGiftEmail" type="email" placeholder="Введите email">
+                    <button type="button" class="sub-gift-submit" id="subGiftSubmit">Продолжить</button>
+                  </div>
                 </div>
-                <div class="pay-demo__btn" id="payDemoGo" style="margin-top:8px;">Купить подписку в подарок</div>
-              </div>
-              <div class="panacea-flip__face panacea-flip__face--back">
-                <div class="panacea-flip__head">
-                  <span class="panacea-flip__title">Panacea Plus</span>
-                  <img src="https://raw.githubusercontent.com/CakeBoxDeveloper/Psy/a37d30f04ddf3ec51d7e23c0f99227132c45bff0/color-switch-svgrepo-com.svg" alt="" style="width:14px;height:14px;opacity:0.7;" />
+
+                <div class="sub-feats-outer">
+                  <div class="sub-fade-top hidden" id="subFadeTop"></div>
+                  <div class="sub-fade-bottom" id="subFadeBottom"></div>
+                  <div class="sub-feats-scroll" id="subFeatsScroll">
+                    <div class="sub-feats-inner">
+                      <div class="sub-feat">
+                        <img class="sub-feat-icon" src="https://raw.githubusercontent.com/CakeBoxDeveloper/Psy/10976f34a645c35ee64f77d7f410fff17a10cb1d/infinity-svgrepo-com.svg" alt="">
+                        <div class="sub-feat-text"><strong>Без ограничений</strong>Неограниченное количество сеансов, безлимитный доступ. Заходи с любого устройства в удобном месте.</div>
+                      </div>
+                      <div class="sub-feat">
+                        <img class="sub-feat-icon" src="https://raw.githubusercontent.com/CakeBoxDeveloper/Psy/10976f34a645c35ee64f77d7f410fff17a10cb1d/history-3-svgrepo-com.svg" alt="">
+                        <div class="sub-feat-text"><strong>История навсегда</strong>Можно отключить очистку истории через 24 часа. Тогда модели запомнят тебя настолько, насколько позволяет их архитектура.</div>
+                      </div>
+                      <div class="sub-feat">
+                        <img class="sub-feat-icon" src="https://raw.githubusercontent.com/CakeBoxDeveloper/Psy/14cb39a066a6acb2086a4696d504567fbbb8188e/scroll.svg" alt="">
+                        <div class="sub-feat-text"><strong>Протоколы сеансов</strong>Скачай краткую выжимку сеанса в PDF, чтобы отслеживать прогресс в решении своих вопросов.</div>
+                      </div>
+                      <div class="sub-feat">
+                        <img class="sub-feat-icon" src="https://raw.githubusercontent.com/CakeBoxDeveloper/Psy/10976f34a645c35ee64f77d7f410fff17a10cb1d/eye-scan-svgrepo-com.svg" alt="">
+                        <div class="sub-feat-text"><strong>Оракул</strong>Новейший алгоритм, который анализирует 16 разных параметров, чтобы подобрать лучшую модель под твой запрос.</div>
+                      </div>
+                      <div class="sub-feat">
+                        <img class="sub-feat-icon" src="https://raw.githubusercontent.com/CakeBoxDeveloper/Psy/10976f34a645c35ee64f77d7f410fff17a10cb1d/discussion-square-svgrepo-com.svg" alt="">
+                        <div class="sub-feat-text"><strong>Консилиум</strong>Ответ содержит мнения всех шести моделей одновременно — это позволяет рассмотреть вопрос с разных точек зрения.</div>
+                      </div>
+                      <div class="sub-feat">
+                        <img class="sub-feat-icon" src="https://raw.githubusercontent.com/CakeBoxDeveloper/Psy/10976f34a645c35ee64f77d7f410fff17a10cb1d/voice-recognition-frame-svgrepo-com.svg" alt="">
+                        <div class="sub-feat-text"><strong>Голосовой режим</strong>Общайся голосом и слушай голосовые ответы. У всех моделей разные голоса и интонации.</div>
+                      </div>
+                      <div class="sub-feat">
+                        <img class="sub-feat-icon" src="https://raw.githubusercontent.com/CakeBoxDeveloper/Psy/main/test-exam-svgrepo-com.svg" alt="">
+                        <div class="sub-feat-text"><strong>Проективные тесты</strong>Тесты из области психологии и ментальной терапии. Эта практика доказала эффективность временем и позволяет лучше понять себя.</div>
+                      </div>
+                      <div class="sub-feat">
+                        <img class="sub-feat-icon" src="https://raw.githubusercontent.com/CakeBoxDeveloper/Psy/main/library-svgrepo-com.svg" alt="">
+                        <div class="sub-feat-text"><strong>Электронная библиотека</strong>Доступ к эксклюзивным материалам, которые больше нигде не найти.</div>
+                      </div>
+                      <div class="sub-feat">
+                        <img class="sub-feat-icon" src="https://raw.githubusercontent.com/CakeBoxDeveloper/Psy/main/event-svgrepo-com.svg" alt="">
+                        <div class="sub-feat-text"><strong>Ранний доступ</strong>Бесплатный доступ к новым функциям раньше всех. Оформив подписку один раз, ты фиксируешь цену навсегда.</div>
+                      </div>
+                    </div>
+                  </div>
                 </div>
-                <div style="display:flex;justify-content:space-between;padding:7px 10px;border-radius:7px;background:rgba(0,0,0,0.06);font-size:0.68rem;margin-bottom:8px;"><span>Panacea Plus в подарок</span><b>1 месяц</b></div>
-                <div style="padding:7px 10px;border-radius:7px;background:rgba(0,0,0,0.06);font-size:0.7rem;display:flex;justify-content:space-between;margin-bottom:10px;"><span>USDT — TRC-20 (Tron)</span><span>⌄</span></div>
-                <div style="width:92px;height:92px;margin:0 auto 10px;padding:6px;background:#efe7dc;border-radius:6px;display:flex;align-items:center;justify-content:center;border:1px solid rgba(0,0,0,0.12);">
-                  <svg viewBox="0 0 25 25" width="80" height="80" fill="#2b241d"><path d="M0 0h7v7H0zm2 2v3h3V2zm9-2h2v2h-2zm4 0h2v2h-2zm3 0h7v7h-7zm2 2v3h3V2zM0 9h2v2H0zm4 0h3v2H4zm5 0h2v4H9zm4 2h2v2h-2zm4-2h2v2h-2zm4 0h4v2h-4zM0 13h2v2H0zm4 0h2v2H4zm9 2h2v2h-2zm4-2h2v4h-2zm4 2h4v2h-4zM0 18h7v7H0zm2 2v3h3v-3zm9-2h2v2h-2zm4 2h2v5h-2zm4-2h2v2h-2zm4 2h2v5h-2z"/></svg>
+
+                <button type="button" class="sub-back-btn">Вернуться назад</button>
+
+              </div><!-- /sub-face-front -->
+
+              <!-- ══ BACK (1:1 subscription.html) ══ -->
+              <div class="sub-face sub-face-back">
+
+                <div class="sub-pay-header">
+                  <div class="sub-pay-title">Panacea Plus</div>
+                  <img class="sub-pay-icon" id="subBackFlipIcon" src="https://raw.githubusercontent.com/CakeBoxDeveloper/Psy/a37d30f04ddf3ec51d7e23c0f99227132c45bff0/color-switch-svgrepo-com.svg" alt="">
                 </div>
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px;font-size:0.62rem;">
-                  <div style="padding:6px 8px;border-radius:6px;background:rgba(0,0,0,0.06);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><div style="opacity:0.55;">АДРЕС</div>TMfDJhbJXc89oZgX...</div>
-                  <div style="padding:6px 8px;border-radius:6px;background:rgba(0,0,0,0.06);"><div style="opacity:0.55;">СУММА</div>5.04 USDT</div>
+
+                <div class="sub-pay-order">
+                  <div class="sub-pay-order-name" id="subPayOrderName">Panacea Plus в подарок</div>
+                  <div class="sub-pay-order-period">1 месяц</div>
                 </div>
-                <div style="padding:8px 10px;border-radius:8px;background:rgba(0,0,0,0.06);font-size:0.64rem;line-height:1.35;margin-bottom:6px;">
-                  <div><b>I.</b> Выбери удобную сеть и скопируй адрес кошелька.</div>
-                  <div><b>II.</b> Нажми на поле «Сумма» — она скопируется.</div>
-                  <div><b>III.</b> Отправь транзакцию и нажми кнопку ниже.</div>
+
+                <div class="sub-pay-label" id="subPayLabel">Выбери удобный способ оплаты подписки <span id="subDonatToggle" style="cursor:pointer;opacity:0.5;white-space:nowrap;">или пожертвования</span></div>
+                <div class="sub-pay-select-wrap" id="subPaySelectWrap">
+                  <div class="sub-pay-select-trigger" id="subPayTrigger">
+                    <span id="subPayTriggerText">USDT — TRC-20 (Tron)</span>
+                    <svg class="sub-pay-select-arrow" viewBox="0 0 16 16" fill="none">
+                      <path d="M4 6l4 4 4-4" stroke="rgba(55,38,22,0.5)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </div>
+                  <div class="sub-pay-dropdown" id="subPayDropdown">
+                    <div class="sub-pay-optgroup-label">USDT</div>
+                    <div class="sub-pay-option selected" data-value="USDT_TRC20" data-amt="5.04 USDT">USDT — TRC-20 (Tron)</div>
+                    <div class="sub-pay-option" data-value="USDT_ERC20" data-amt="5.04 USDT">USDT — ERC-20 (Ethereum)</div>
+                    <div class="sub-pay-option" data-value="USDT_BEP20" data-amt="5.04 USDT">USDT — BEP-20 (BSC)</div>
+                    <div class="sub-pay-option" data-value="USDT_SOL" data-amt="5.04 USDT">USDT — Solana (SPL)</div>
+                    <div class="sub-pay-option" data-value="USDT_ARB" data-amt="5.04 USDT">USDT — Arbitrum</div>
+                    <div class="sub-pay-option" data-value="USDT_POLY" data-amt="5.04 USDT">USDT — Polygon</div>
+                    <div class="sub-pay-optgroup-label">Другие монеты</div>
+                    <div class="sub-pay-option" data-value="BTC" data-amt="0.000054 BTC">BTC — Bitcoin</div>
+                    <div class="sub-pay-option" data-value="ETH" data-amt="0.00192 ETH">ETH — Ethereum</div>
+                    <div class="sub-pay-option" data-value="SOL" data-amt="0.036 SOL">SOL — Solana</div>
+                    <div class="sub-pay-option" data-value="BNB" data-amt="0.0081 BNB">BNB — BNB Chain</div>
+                    <div class="sub-pay-option" data-value="TRX" data-amt="21.4 TRX">TRX — Tron</div>
+                    <div class="sub-pay-option" data-value="LTC" data-amt="0.0562 LTC">LTC — Litecoin</div>
+                    <div class="sub-pay-option" data-value="XRP" data-amt="2.18 XRP">XRP — Ripple</div>
+                    <div class="sub-pay-option" data-value="DOGE" data-amt="19.6 DOGE">DOGE — Dogecoin</div>
+                  </div>
                 </div>
-                <div class="pay-demo__status" id="payDemoStatus" style="margin:2px 0;font-size:0.72rem;">Ожидание оплаты…</div>
-                <div class="pay-demo__btn" id="payDemoCheck" style="margin-top:auto;border-color:rgba(0,0,0,0.18);background:rgba(0,0,0,0.08);color:#2b241d;">Проверить оплату</div>
-              </div>
-            </div>
-          </div>
+
+                <div class="sub-pay-qr-wrap" id="subPayQrWrap">
+                  <div class="sub-pay-qr-box">
+                    <canvas id="subQrCanvas" width="164" height="164"></canvas>
+                  </div>
+                  <div class="sub-pay-fields">
+                    <div class="sub-pay-field" id="subFieldAddr">
+                      <div class="sub-pay-field-label">
+                        <span>Адрес</span>
+                        <span class="sub-pay-field-copied-badge">Скопировано</span>
+                      </div>
+                      <div class="sub-pay-field-value" id="subFieldAddrVal">TMfDJhbJXc89oZgXnEm6qC9MAnDc97f2GJ</div>
+                    </div>
+                    <div class="sub-pay-field" id="subFieldAmt">
+                      <div class="sub-pay-field-label">
+                        <span>Сумма</span>
+                        <span class="sub-pay-field-copied-badge">Скопировано</span>
+                      </div>
+                      <div class="sub-pay-field-value" id="subFieldAmtVal">5.04 USDT</div>
+                    </div>
+                  </div>
+                  <div class="sub-pay-instruction" id="subPayInstruction">
+                    <div class="sub-pay-instruction-step"><b>I.</b>Выбери удобную сеть и скопируй адрес кошелька.</div>
+                    <div class="sub-pay-instruction-step"><b>II.</b>Нажми на поле «Сумма» — она скопируется. Переводи именно её: сумма уникальна и нужна для идентификации платежа.</div>
+                    <div class="sub-pay-instruction-step"><b>III.</b>Отправь транзакцию и нажми кнопку ниже.</div>
+                    <div class="sub-check-pay-wrap" id="subCheckPayWrap">
+                      <button type="button" class="sub-check-pay-btn" id="subCheckPayBtn">Проверить оплату</button>
+                    </div>
+                  </div>
+                  <div class="sub-pay-instruction" id="subDonatInstruction" style="display:none;">
+                    <div class="sub-pay-instruction-step"><b>I.</b>Скопируй адрес кошелька.</div>
+                    <div class="sub-pay-instruction-step"><b>II.</b>Отправь любую сумму — каждый донат помогает проекту развиваться.</div>
+                    <div class="sub-pay-instruction-step"><b>III.</b>Спасибо, что поддерживаешь Panacea.</div>
+                  </div>
+
+                  <div class="sub-check-pay-status" id="subCheckPayStatus"></div>
+                </div>
+
+                <button type="button" class="sub-pay-back" id="subPayBackBtn">Назад на страницу подписок</button>
+
+              </div><!-- /sub-face-back -->
+
+            </div><!-- /sub-flipper -->
+          </div><!-- /sub-scene -->
         </div>
       </div>
 
@@ -1337,35 +3164,35 @@ const response = await llm.complete(prompt);</code></pre>
           <div class="think-tree__dot"></div>
           <div class="think-tree__content">
             <div class="think-tree__label">Оракул</div>
-            <div class="think-tree__desc">Анализирует запрос мета-моделью и автоматически выбирает нужную из шести</div>
+            <div class="think-tree__desc">Анализирует запрос и автоматически подбирает наиболее подходящую модель из шести</div>
           </div>
         </div>
         <div class="think-tree__node think-tree__node--done">
           <div class="think-tree__dot"></div>
           <div class="think-tree__content">
             <div class="think-tree__label">Консилиум</div>
-            <div class="think-tree__desc">Все шесть отвечают одновременно — параллельные запросы, шесть точек зрения на один вопрос</div>
+            <div class="think-tree__desc">Отправляет вопрос сразу всем шести моделям, чтобы пользователь увидел шесть разных взглядов на одну ситуацию</div>
           </div>
         </div>
         <div class="think-tree__node think-tree__node--done">
           <div class="think-tree__dot"></div>
           <div class="think-tree__content">
             <div class="think-tree__label">Голосовой ввод и озвучивание</div>
-            <div class="think-tree__desc">Speech-to-Text распознаёт речь, TTS озвучивает ответы моделей</div>
+            <div class="think-tree__desc">Распознавание речи для диктовки вопроса и синтез голоса для прослушивания ответов</div>
           </div>
         </div>
         <div class="think-tree__node think-tree__node--done">
           <div class="think-tree__dot"></div>
           <div class="think-tree__content">
             <div class="think-tree__label">PDF-протокол сеанса</div>
-            <div class="think-tree__desc">AI генерирует саммари на стороне клиента: вопрос, обсуждение, вывод</div>
+            <div class="think-tree__desc">На стороне клиента собирается краткое саммари диалога с разбивкой на вопрос, обсуждение и вывод</div>
           </div>
         </div>
       </div>
 
       <div class="article__callout article__callout--tip">
         <img loading="lazy" decoding="async" class="article__callout-icon" src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/5be0ebe96952423e33590c003c2c07aefb0927bf/bulb-on-svgrepo-com.svg" alt="">
-        <p>Telegram Stars не требуют карты — достаточно внутреннего баланса. Крипто-опция для тех, кто за пределами Telegram.</p>
+        <p>Для оплаты через Telegram Stars не нужна банковская карта, достаточно внутреннего баланса Telegram. А для тех, кто заходит через браузер, я прикрутил прямую крипто-оплату с проверкой транзакции по уникальной сумме.</p>
       </div>
 
       <div class="checkpoint">
@@ -1377,8 +3204,8 @@ const response = await llm.complete(prompt);</code></pre>
         <div class="checkpoint__line"></div>
       </div>
 
-      <p class="article__h1">Как устроено внутри</p>
-      <p>Одна кодовая база — три канала. Telegram Mini App открывается кнопкой из бота, сайт работает в браузере, PWA устанавливается на рабочий стол. История сеансов хранится в облаке для авторизованных пользователей, гостевой режим очищается через 24 часа.</p>
+      <p class="article__h1">Как всё устроено внутри</p>
+      <p>Я строил приложение так, чтобы одна кодовая база закрывала сразу три канала: Telegram Mini App из бота, веб-версию в браузере и PWA на экране телефона. Для авторизованных пользователей история сеансов синхронизируется с облаком, а в гостевом режиме хранится локально и чистится через 24 часа.</p>
 
       <div class="article__code">
         <div class="article__code-header">
@@ -1386,20 +3213,23 @@ const response = await llm.complete(prompt);</code></pre>
           <button class="article__code-copy" style="display:none"></button>
         </div>
         <pre><code>// Мета-модель анализирует запрос и выбирает одну из шести
-// Temperature: 0.3 — точный выбор, а не творческий
-// Max tokens: 50 — только название модели в ответе
+// Temperature: 0.3 для точного выбора без лишней вариативности
+// Max tokens: 50, в ответе приходит только идентификатор модели
 const chosen = await selectModel(query, { temp: 0.3, max: 50 });
-// Выбранная модель отвечает, подписывает ответ: «— Тара»</code></pre>
+// Выбранная модель формирует ответ и подписывается своим именем</code></pre>
       </div>
 
       <div class="checkpoint">
         <div class="checkpoint__line"></div>
         <div class="checkpoint__badge">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-          Этапы
+          Этапы и планы
         </div>
         <div class="checkpoint__line"></div>
       </div>
+
+      <p class="article__h1">Куда проект растёт дальше</p>
+      <p>Сейчас Panacea находится на стадии рабочего прототипа и крепкого фундамента, который я собрал сам. При этом проект далёк от финала: я уже упёрся в потолок того, что можно качественно развивать в одиночку. На следующем этапе сюда нужна команда, где каждый закроет своё направление: контент, звук, бэкенд-инфраструктуру, биллинг и продуктовую аналитику.</p>
 
       <div class="file-tree">
         <div class="file-tree__group">
@@ -1409,38 +3239,48 @@ const chosen = await selectModel(query, { temp: 0.3, max: 50 });
             <span class="file-tree__badge">Сделано</span>
           </div>
           <div class="file-tree__children">
-            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Бренд: бежевые тона, векторный ключ Panacea</div>
-            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Флип-карточка (анкета ↔ архив)</div>
-            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Интерфейс чата с переключением моделей</div>
+            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Визуальный стиль: тёплая бежевая палитра, типографика и векторный ключ Panacea</div>
+            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Двусторонняя флип-карточка для переключения между анкетой и архивом</div>
+            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Интерфейс чата с переключением моделей и светлой темой</div>
           </div>
         </div>
         <div class="file-tree__group">
           <div class="file-tree__item--folder">
             <span class="file-tree__roman">II</span>
-            Разработка
+            Базовая разработка
             <span class="file-tree__badge">Сделано</span>
           </div>
           <div class="file-tree__children">
-            <div class="file-tree__item--child"><span class="file-tree__connector"></span>6 AI-моделей с личностями и датасетом</div>
-            <div class="file-tree__item--child"><span class="file-tree__connector"></span>RAG — векторная индексация базы знаний</div>
-            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Оракул и Консилиум (Plus-режимы)</div>
-            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Голосовой ввод — Speech-to-Text + TTS</div>
-            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Telegram Stars + крипто-оплата</div>
-            <div class="file-tree__item--child"><span class="file-tree__connector"></span>PDF-протокол + тесты + притчи</div>
+            <div class="file-tree__item--child"><span class="file-tree__connector"></span>6 AI-моделей со своими характерами и базовым датасетом</div>
+            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Векторная индексация базы знаний на базе RAG</div>
+            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Режимы Оракул и Консилиум для подписки Plus</div>
+            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Базовый голосовой ввод (Speech-to-Text) и озвучка (TTS)</div>
+            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Оплата через Telegram Stars и прямые крипто-переводы</div>
+            <div class="file-tree__item--child"><span class="file-tree__connector"></span>PDF-протоколы сеансов, интерактивные тесты и притчи</div>
           </div>
         </div>
         <div class="file-tree__group">
           <div class="file-tree__item--folder">
             <span class="file-tree__roman">III</span>
-            В работе
-            <span class="file-tree__badge">В работе</span>
+            Приоритетные направления развития
+            <span class="file-tree__badge">В планах</span>
           </div>
           <div class="file-tree__children">
-            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Лучшие API озвучки и распознавания</div>
-            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Расширение датасета и новые модели</div>
-            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Персонализация под анкету пользователя</div>
+            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Эксклюзивные обучающие материалы, авторская библиотека и глубокая разметка базы знаний</div>
+            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Выразительный TTS с индивидуальными красивыми голосами и интонациями для каждой модели</div>
+            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Полноценный режим голосового звонка в реальном времени с минимальной задержкой</div>
+            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Инфраструктура для масштабирования: очереди, кэширование, балансировка LLM и мониторинг</div>
+            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Полноценный биллинг: рекуррентные подписки, расширение способов оплаты и автоматизация проверок</div>
+            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Долговременная память между сеансами и персонализация ответов под анкету и пройденные тесты</div>
+            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Визуальные инструменты в чате: интерактивные расклады Таро, натальные карты и матрицы</div>
+            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Система безопасности, модерация кризисных запросов и оценка качества RAG с профильными экспертами</div>
           </div>
         </div>
+      </div>
+
+      <div class="article__callout article__callout--info">
+        <img loading="lazy" decoding="async" class="article__callout-icon" src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/5be0ebe96952423e33590c003c2c07aefb0927bf/info-svgrepo-com.svg" alt="">
+        <p>Panacea для меня остаётся живым и открытым к росту проектом. Я довёл его до работающего продукта, чтобы проверить гипотезу и архитектуру на практике, а дальше планирую собирать вокруг него команду специалистов под каждое направление.</p>
       </div>
 
     </div>
@@ -2084,49 +3924,188 @@ const chosen = await selectModel(query, { temp: 0.3, max: 50 });
       });
     }
 
-    var card = document.getElementById('payDemoCard');
-    var emailEl = document.getElementById('payDemoEmail');
-    var goBtn = document.getElementById('payDemoGo');
-    var checkBtn = document.getElementById('payDemoCheck');
-    var statusEl = document.getElementById('payDemoStatus');
-    if (!card || !emailEl || !goBtn || !checkBtn || !statusEl) return;
+    var scene = document.getElementById('subScene');
+    var flipper = document.getElementById('subFlipper');
+    var featsScroll = document.getElementById('subFeatsScroll');
+    var fadeTop = document.getElementById('subFadeTop');
+    var fadeBottom = document.getElementById('subFadeBottom');
+    var giftBtn = document.getElementById('subGiftBtn');
+    var giftRow = document.getElementById('subGiftRow');
+    var giftEmail = document.getElementById('subGiftEmail');
+    var giftSubmit = document.getElementById('subGiftSubmit');
+    var orderName = document.getElementById('subPayOrderName');
+    var paySelectWrap = document.getElementById('subPaySelectWrap');
+    var payTrigger = document.getElementById('subPayTrigger');
+    var payTriggerText = document.getElementById('subPayTriggerText');
+    var payDropdown = document.getElementById('subPayDropdown');
+    var qrCanvas = document.getElementById('subQrCanvas');
+    var fieldAddr = document.getElementById('subFieldAddr');
+    var fieldAddrVal = document.getElementById('subFieldAddrVal');
+    var fieldAmt = document.getElementById('subFieldAmt');
+    var fieldAmtVal = document.getElementById('subFieldAmtVal');
+    var payLabel = document.getElementById('subPayLabel');
+    var qrWrap = document.getElementById('subPayQrWrap');
+    var payInstruction = document.getElementById('subPayInstruction');
+    var donatInstruction = document.getElementById('subDonatInstruction');
+    var checkWrap = document.getElementById('subCheckPayWrap');
+    var checkBtn = document.getElementById('subCheckPayBtn');
+    var checkStatus = document.getElementById('subCheckPayStatus');
+    var payBackBtn = document.getElementById('subPayBackBtn');
+    var frontFlipIcon = document.getElementById('subFrontFlipIcon');
+    var backFlipIcon = document.getElementById('subBackFlipIcon');
+    if (!scene || !flipper) return;
 
+    var WALLETS = {
+      USDT_TRC20: 'TMfDJhbJXc89oZgXnEm6qC9MAnDc97f2GJ',
+      USDT_ERC20: '0xe2a8d72b870e59E5eC18F4942419274CB032c1fc',
+      USDT_BEP20: '0xe2a8d72b870e59E5eC18F4942419274CB032c1fc',
+      USDT_SOL:   'GUYHm1YAfW51YaN4DmMtA4ooCrifSAzNwAYXEmvQayXM',
+      USDT_ARB:   '0xe2a8d72b870e59E5eC18F4942419274CB032c1fc',
+      USDT_POLY:  '0xe2a8d72b870e59E5eC18F4942419274CB032c1fc',
+      BTC:        'bc1qkty786fgzgu2q4976x9uk75y53k76a8j6vgpjk',
+      ETH:        '0xe2a8d72b870e59E5eC18F4942419274CB032c1fc',
+      SOL:        'GUYHm1YAfW51YaN4DmMtA4ooCrifSAzNwAYXEmvQayXM',
+      BNB:        '0xe2a8d72b870e59E5eC18F4942419274CB032c1fc',
+      TRX:        'TMfDJhbJXc89oZgXnEm6qC9MAnDc97f2GJ',
+      LTC:        'ltc1qaj6l4hdk2zpf4d96k3gftv4a6lmu9nn9xe3ymw',
+      XRP:        'rLHZei6UASAyekNZSwuGKDq1LYcykxxPRX',
+      DOGE:       'DGHrdqJfeWAk2VkTDWhx8y6o1WHtJMqn19'
+    };
+
+    var currentCoin = 'USDT_TRC20';
+    var isDonatMode = false;
+
+    function updateFade() {
+      if (!featsScroll || !fadeTop || !fadeBottom) return;
+      var atTop = featsScroll.scrollTop < 4;
+      var atBottom = featsScroll.scrollHeight - featsScroll.scrollTop - featsScroll.clientHeight < 4;
+      fadeTop.classList.toggle('hidden', atTop);
+      fadeBottom.classList.toggle('hidden', atBottom);
+    }
+    if (featsScroll) {
+      featsScroll.addEventListener('scroll', updateFade, { passive: true });
+      requestAnimationFrame(function () { requestAnimationFrame(updateFade); });
+    }
+
+    function drawQR(text) {
+      if (!qrCanvas || typeof qrcode === 'undefined') {
+        setTimeout(function () { drawQR(text); }, 200);
+        return;
+      }
+      var qr = qrcode(0, 'M');
+      qr.addData(text);
+      qr.make();
+      var ctx = qrCanvas.getContext('2d');
+      var size = qrCanvas.width;
+      var modules = qr.getModuleCount();
+      var cell = size / modules;
+      ctx.clearRect(0, 0, size, size);
+      ctx.fillStyle = 'rgb(55,38,22)';
+      for (var r = 0; r < modules; r++) {
+        for (var c = 0; c < modules; c++) {
+          if (qr.isDark(r, c)) {
+            ctx.fillRect(Math.floor(c * cell), Math.floor(r * cell), Math.ceil(cell), Math.ceil(cell));
+          }
+        }
+      }
+    }
+    drawQR(WALLETS.USDT_TRC20);
+
+    function openGift(focusInput) {
+      giftBtn.classList.add('hiding');
+      giftRow.classList.add('show');
+      if (focusInput) {
+        setTimeout(function () { giftEmail.focus(); }, 350);
+      }
+    }
+    function closeGift() {
+      giftRow.classList.remove('show');
+      giftBtn.classList.remove('hiding');
+      giftEmail.value = '';
+      giftSubmit.classList.remove('show');
+    }
+    function onGiftInput(val) {
+      var valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val.trim());
+      giftSubmit.classList.toggle('show', valid);
+    }
+    function flipToPayment(forGift) {
+      orderName.textContent = forGift ? 'Panacea Plus в подарок' : 'Panacea Plus';
+      flipper.classList.add('flipped');
+    }
+    function flipBack() {
+      flipper.classList.remove('flipped');
+    }
+
+    function setCheckStatus(msg, show) {
+      if (!msg || !show) {
+        checkStatus.style.display = 'none';
+        checkStatus.textContent = '';
+        return;
+      }
+      checkStatus.textContent = msg;
+      checkStatus.style.display = 'block';
+    }
+    function setCheckBtnState(loading) {
+      checkBtn.disabled = loading;
+      checkBtn.textContent = loading ? 'Идёт проверка' : 'Проверить оплату';
+      checkBtn.style.opacity = loading ? '0.5' : '1';
+    }
+
+    // Автоматическая демонстрация оплаты (без реакции на клики)
     var emails = ['alex.dev@gmail.com', 'kira.ui@icloud.com', 'max.pm@proton.me'];
     var idx = 0;
-    var running = false;
 
-    function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+    function wait(ms) {
+      return new Promise(function (resolve) { setTimeout(resolve, ms); });
+    }
 
-    async function runCycle() {
-      if (running) return;
-      running = true;
+    var subStarted = false;
+    async function startAutoLoop() {
+      if (subStarted) return;
+      subStarted = true;
       while (true) {
-        card.classList.remove('is-flipped');
-        statusEl.classList.remove('is-ok');
-        statusEl.textContent = 'Ожидание оплаты…';
-        emailEl.textContent = '';
+        flipBack();
+        closeGift();
+        setCheckBtnState(false);
+        setCheckStatus('', false);
+
+        await wait(1400);
+
+        openGift(false);
+        await wait(420);
 
         var mail = emails[idx % emails.length];
         idx++;
         for (var i = 1; i <= mail.length; i++) {
-          emailEl.textContent = mail.slice(0, i);
-          await wait(55);
+          giftEmail.value = mail.slice(0, i);
+          giftEmail.scrollLeft = giftEmail.scrollWidth;
+          onGiftInput(giftEmail.value);
+          await wait(32);
         }
-        await wait(400);
-        goBtn.classList.add('is-pressed');
-        await wait(180);
-        goBtn.classList.remove('is-pressed');
 
-        card.classList.add('is-flipped');
-        await wait(950);
+        await wait(420);
+
+        giftSubmit.classList.add('is-pressed');
+        await wait(160);
+        giftSubmit.classList.remove('is-pressed');
+
+        closeGift();
+        flipToPayment(mail);
+
+        await wait(1500);
 
         checkBtn.classList.add('is-pressed');
-        await wait(180);
+        await wait(160);
         checkBtn.classList.remove('is-pressed');
 
-        statusEl.textContent = 'Оплата подтверждена ✓';
-        statusEl.classList.add('is-ok');
-        await wait(1400);
+        setCheckBtnState(true);
+        await wait(1050);
+
+        setCheckBtnState(false);
+        var amtDisplay = fieldAmtVal.textContent || '5.04 USDT';
+        setCheckStatus('Оплата на сумму ' + amtDisplay + ' прошла успешно', true);
+
+        await wait(1800);
       }
     }
 
@@ -2134,13 +4113,258 @@ const chosen = await selectModel(query, { temp: 0.3, max: 50 });
       var io = new IntersectionObserver(function (entries) {
         if (entries[0] && entries[0].isIntersecting) {
           io.disconnect();
-          runCycle();
+          startAutoLoop();
         }
-      }, { threshold: 0.25 });
-      io.observe(card);
+      }, { threshold: 0.2 });
+      io.observe(scene);
     } else {
-      runCycle();
+      startAutoLoop();
     }
+
+    /* ── Карточка Новый сеанс / Архив: только флип по тапу ── */
+    (function () {
+      var s1bScene = document.getElementById('s1bDemoScene');
+      var s1bInner = document.getElementById('s1bDemoInner');
+      if (!s1bScene || !s1bInner) return;
+      s1bScene.addEventListener('click', function () {
+        s1bInner.classList.toggle('flipped');
+      });
+    })();
+
+    /* ── Интерактивные чаты Panacea: чистая автономная анимация ── */
+    var FEATHER_ICON = 'https://raw.githubusercontent.com/CakeBoxDeveloper/Psy/cae7db661ff32a9a6226dd3ed9403708b4dcfac7/feather.svg';
+    var SOUND_ICON = 'https://raw.githubusercontent.com/CakeBoxDeveloper/Psy/d28f785814378915efa2baf8d268ba2475ef634e/sound-svgrepo-com.svg';
+    var ATTACH_ICON = 'https://raw.githubusercontent.com/CakeBoxDeveloper/Psy/56ff037b532d6b8dca5e28ef7a83aff38c7c43d8/Attach5.svg';
+
+    function runChatDemo(cfg) {
+      var area = document.getElementById(cfg.areaId);
+      var input = document.getElementById(cfg.inputId);
+      var sendBtn = document.getElementById(cfg.sendId);
+      var shell = document.getElementById(cfg.shellId);
+      var modelBtn = shell ? shell.querySelector('.js-pchat-model-btn') : null;
+      var flipCard = cfg.flipId ? document.getElementById(cfg.flipId) : null;
+      if (!area || !input || !sendBtn || !shell) return;
+
+      function updateChatMask() {
+        var atTop = area.scrollTop < 8;
+        var atBottom = area.scrollHeight - area.scrollTop - area.clientHeight < 8;
+        area.classList.toggle('at-top', atTop);
+        area.classList.toggle('at-bottom', atBottom);
+      }
+
+      function showEmptyState() {
+        area.innerHTML =
+          '<div class="pchat-empty-state">' +
+            '<img src="' + FEATHER_ICON + '" style="width:47px;height:47px;margin-bottom:14px;" alt="">' +
+            '<div style="max-width:220px;">Ave! Задавай любые вопросы и переключайся между моделями, чтобы узнать разные точки зрения.<br><span style="font-size:11px;opacity:0.6;">Все сообщения удаляются через 24 часа.</span></div>' +
+          '</div>';
+        updateChatMask();
+      }
+
+      function addMsg(text, isUser, modelName) {
+        var empty = area.querySelector('.pchat-empty-state');
+        if (empty) empty.remove();
+
+        var row = document.createElement('div');
+        row.className = 'pchat-msg' + (isUser ? ' user' : '');
+        var b = document.createElement('div');
+        b.className = 'pchat-bubble';
+        if (isUser) {
+          b.textContent = text;
+        } else {
+          var bodySpan = document.createElement('span');
+          bodySpan.className = 'pchat-bubble-body';
+          bodySpan.textContent = text;
+          b.appendChild(bodySpan);
+
+          var sigRow = document.createElement('div');
+          sigRow.className = 'pchat-bubble-sig-row';
+          var sigSpan = document.createElement('span');
+          sigSpan.className = 'pchat-bubble-sig';
+          sigSpan.textContent = 'Для ответа была использована модель ' + modelName;
+          var tts = document.createElement('button');
+          tts.type = 'button';
+          tts.className = 'pchat-tts-btn';
+          tts.title = 'Озвучить';
+          tts.innerHTML = '<img src="' + SOUND_ICON + '" alt="">';
+          sigRow.appendChild(sigSpan);
+          sigRow.appendChild(tts);
+          b.appendChild(sigRow);
+        }
+        row.appendChild(b);
+        area.appendChild(row);
+        area.scrollTop = area.scrollHeight;
+        updateChatMask();
+      }
+
+      function addTyping() {
+        var row = document.createElement('div');
+        row.className = 'pchat-msg';
+        row.innerHTML = '<div class="pchat-typing"><span></span><span></span><span></span></div>';
+        area.appendChild(row);
+        area.scrollTop = area.scrollHeight;
+        updateChatMask();
+        return row;
+      }
+
+      function addAttach(att, modelName) {
+        var row = document.createElement('div');
+        row.className = 'pchat-msg centered';
+        var card = document.createElement('div');
+        card.className = 'pchat-attach-card';
+        card.innerHTML =
+          '<div class="pchat-attach-body">' +
+            '<img src="' + ATTACH_ICON + '" alt="">' +
+            '<div class="pchat-attach-title">' + att.title + '</div>' +
+            '<div class="pchat-attach-desc">' + att.desc + '</div>' +
+          '</div>' +
+          '<div class="pchat-attach-sig">Модель ' + modelName + ' отправила вложение</div>';
+        row.appendChild(card);
+        area.appendChild(row);
+        area.scrollTop = area.scrollHeight;
+        updateChatMask();
+      }
+
+      function waitChat(ms) {
+        return new Promise(function (resolve) { setTimeout(resolve, ms); });
+      }
+
+      var hasContent = false;
+      var sIdx = 0;
+
+      async function spinResetTo(sc) {
+        if (!flipCard || !hasContent) {
+          if (modelBtn && sc.modelName) modelBtn.textContent = sc.modelName;
+          showEmptyState();
+          input.textContent = '';
+          input.scrollLeft = 0;
+          return;
+        }
+        flipCard.classList.add('is-spinning');
+        await waitChat(425);
+        if (modelBtn && sc.modelName) modelBtn.textContent = sc.modelName;
+        showEmptyState();
+        input.textContent = '';
+        input.scrollLeft = 0;
+        await waitChat(460);
+        flipCard.classList.remove('is-spinning');
+        hasContent = false;
+      }
+
+      var chatStarted = false;
+      async function startChatLoop() {
+        if (chatStarted) return;
+        chatStarted = true;
+        while (true) {
+          var sc = cfg.scenarios[sIdx % cfg.scenarios.length];
+          sIdx++;
+          await spinResetTo(sc);
+          await waitChat(900);
+
+          for (var i = 1; i <= sc.question.length; i++) {
+            input.textContent = sc.question.slice(0, i);
+            input.scrollLeft = input.scrollWidth;
+            await waitChat(20);
+          }
+          await waitChat(260);
+
+          sendBtn.classList.add('is-pressed');
+          await waitChat(140);
+          sendBtn.classList.remove('is-pressed');
+          input.textContent = '';
+          input.scrollLeft = 0;
+          addMsg(sc.question, true);
+          hasContent = true;
+
+          await waitChat(380);
+          var t = addTyping();
+          await waitChat(1150);
+          t.remove();
+          addMsg(sc.answer, false, sc.modelName);
+
+          if (sc.attach) {
+            await waitChat(550);
+            addAttach(sc.attach, sc.modelName);
+          }
+
+          await waitChat(3200);
+        }
+      }
+
+      showEmptyState();
+
+      if ('IntersectionObserver' in window) {
+        var obs = new IntersectionObserver(function (entries) {
+          if (entries[0] && entries[0].isIntersecting) {
+            obs.disconnect();
+            startChatLoop();
+          }
+        }, { threshold: 0.2 });
+        obs.observe(shell);
+      } else {
+        startChatLoop();
+      }
+    }
+
+    runChatDemo({
+      shellId: 'pchatDialog',
+      flipId: 'pchatDialogFlip',
+      areaId: 'pchatDialogArea',
+      inputId: 'pchatDialogInput',
+      sendId: 'pchatDialogSend',
+      scenarios: [
+        {
+          modelName: 'Психея',
+          question: 'Почему я откладываю важные решения, даже когда всё уже продумал?',
+          answer: 'Часто за промедлением стоит не нехватка данных, а скрытый страх закрыть альтернативы. Пока выбор не сделан, в голове сохраняется иллюзия контроля. Какой из вариантов пугает тебя не провалом, а именно необратимостью?'
+        }
+      ]
+    });
+
+    runChatDemo({
+      shellId: 'pchatAttach',
+      flipId: 'pchatAttachFlip',
+      areaId: 'pchatAttachArea',
+      inputId: 'pchatAttachInput',
+      sendId: 'pchatAttachSend',
+      scenarios: [
+        {
+          modelName: 'Тара',
+          question: 'Чувствую фоновую тревогу уже неделю, но не могу понять её причину.',
+          answer: 'Когда тревога размыта, слова часто ходят по кругу. Давай посмотрим на твои автоматические реакции со стороны: пройди этот короткий тест, и мы разберём ответы.',
+          attach: {
+            type: 'test',
+            title: 'Тест на самопознание',
+            desc: 'Пройди тест',
+            questions: [
+              {
+                text: 'Когда ты сталкиваешься с трудной ситуацией, твоя первая реакция — это...',
+                options: ['Анализирую причины и ищу решение', 'Чувствую тревогу и откладываю на потом', 'Обращаюсь за советом к близким', 'Действую интуитивно, не раздумывая']
+              },
+              {
+                text: 'Что тебя больше всего истощает?',
+                options: ['Конфликты и напряжение', 'Монотонность и рутина', 'Неопределённость и неизвестность', 'Ощущение, что меня не понимают']
+              },
+              {
+                text: 'Что лучше всего описывает твой внутренний диалог?',
+                options: ['Конструктивный и поддерживающий', 'Критичный и требовательный', 'Хаотичный и непоследовательный', 'Спокойный и наблюдательный']
+              }
+            ]
+          }
+        },
+        {
+          modelName: 'Карма',
+          question: 'Кажется, я снова повторяю один и тот же конфликт внутри себя.',
+          answer: 'Внутренний конфликт не исчезает от борьбы, он растёт там, куда направлено твоё внимание. Прочти эту притчу.',
+          attach: {
+            type: 'parable',
+            title: 'Два волка',
+            desc: 'Притча',
+            parableText: 'Однажды старый индеец рассказал своему внуку о борьбе, которая происходит внутри каждого человека.\n\n— Внутри меня борются два волка. Один — злой. Он полон зависти, жадности, гордыни, лжи и эгоизма. Другой — добрый. Он несёт в себе мир, любовь, надежду, доброту и верность.\n\nВнук задумался, а потом спросил:\n\n— Дедушка, а какой волк побеждает?\n\nСтарик ответил тихо:\n\n— Тот, которого ты кормишь.'
+          }
+        }
+      ]
+    });
   })();
 </script>
 </body>
