@@ -566,7 +566,7 @@
 
                 <!-- Левая часть: + День Ночь -->
                 <div class="hero__chat-toolbar-left">
-                  <button class="hero__chat-plus" aria-label="Добавить">
+                  <button type="button" class="hero__chat-plus" id="barrelToggleBtn" aria-label="Включить или выключить бочку" aria-pressed="true">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                   </button>
                   <div class="hero__chat-mode">
@@ -652,6 +652,7 @@
   <section class="cases" id="cases">
     <!-- Canvas для летающих SD-карт -->
     <canvas id="sdCardsCanvas" class="sd-cards-canvas" content="drawable" aria-hidden="true"></canvas>
+    <canvas id="sdCardsFgCanvas" class="sd-cards-fg-canvas" aria-hidden="true"></canvas>
     
     <!-- Анимированная сетка с 0 и 1 -->
     <div class="binary-grid" id="binaryGrid" aria-hidden="true"></div>
@@ -722,18 +723,10 @@
             </div>
           </div>
 
-          <div class="intro-retro-bar intro-desktop-only" aria-hidden="true">
-            <span class="intro-retro-bar__title">Edelweiss Explorer — Projects</span>
-            <span class="intro-retro-bar__btns">
-              <span>_</span><span>□</span><span>×</span>
-            </span>
-          </div>
-
           <div class="intro-addr intro-desktop-only" aria-label="https://edelwei.cc/gate/core/projects">
             <span class="intro-retro-nav" aria-hidden="true">
-              <span>◀</span><span>▶</span><span>↻</span>
+              <span>↻</span>
             </span>
-            <span class="intro-addr__label" aria-hidden="true">Address</span>
             <span class="intro-addr__path">https://edelwei.cc/gate/core/projects</span>
           </div>
 
@@ -808,13 +801,6 @@
             <li class="case-item"><div class="case-item__meta"><h3 class="case-item__title">Panacea</h3><span class="case-item__cat">Веб-приложение</span></div><button class="btn btn--view case-item__btn" onclick="window.location.href='panacea.html'">СМОТРЕТЬ</button></li>
             <li class="case-item"><div class="case-item__meta"><h3 class="case-item__title">Кремуа</h3><span class="case-item__cat">Telegram Mini App</span></div><button class="btn btn--view case-item__btn" onclick="window.location.href='bentobox.html'">СМОТРЕТЬ</button></li>
             <li class="case-item"><div class="case-item__meta"><h3 class="case-item__title">Nodata.info</h3><span class="case-item__cat">Личный блог</span></div><button class="btn btn--view case-item__btn" onclick="window.location.href='glitch.html'">СМОТРЕТЬ</button></li>
-            <li class="case-item"><div class="case-item__meta"><h3 class="case-item__title">Prism 2</h3><span class="case-item__cat">Управление 3D фермой</span></div><button class="btn btn--nda case-item__btn">СМОТРЕТЬ</button></li>
-            <li class="case-item"><div class="case-item__meta"><h3 class="case-item__title">MSE Core 2</h3><span class="case-item__cat">Мессенджер</span></div><button class="btn btn--nda case-item__btn">СМОТРЕТЬ</button></li>
-            <li class="case-item"><div class="case-item__meta"><h3 class="case-item__title">Panacea 2</h3><span class="case-item__cat">Веб-приложение</span></div><button class="btn btn--view case-item__btn">СМОТРЕТЬ</button></li>
-            <li class="case-item"><div class="case-item__meta"><h3 class="case-item__title">Кремуа 2</h3><span class="case-item__cat">Telegram Mini App</span></div><button class="btn btn--view case-item__btn">СМОТРЕТЬ</button></li>
-            <li class="case-item"><div class="case-item__meta"><h3 class="case-item__title">Nodata 2</h3><span class="case-item__cat">Личный блог</span></div><button class="btn btn--view case-item__btn">СМОТРЕТЬ</button></li>
-            <li class="case-item"><div class="case-item__meta"><h3 class="case-item__title">Prism 3</h3><span class="case-item__cat">Управление 3D фермой</span></div><button class="btn btn--nda case-item__btn">СМОТРЕТЬ</button></li>
-            <li class="case-item"><div class="case-item__meta"><h3 class="case-item__title">MSE Core 3</h3><span class="case-item__cat">Мессенджер</span></div><button class="btn btn--nda case-item__btn">СМОТРЕТЬ</button></li>
           </ul>
         </div>
 
@@ -827,12 +813,6 @@
             <li class="case-item"><div class="case-item__meta"><h3 class="case-item__title">Blender</h3><span class="case-item__cat">3D Моделирование</span></div><button class="btn btn--view case-item__btn" onclick="window.location.href='blender.html'">СМОТРЕТЬ</button></li>
             <li class="case-item"><div class="case-item__meta"><h3 class="case-item__title">Cinema 4D</h3><span class="case-item__cat">Motion Design</span></div><button class="btn btn--view case-item__btn" onclick="window.location.href='cinema4d.html'">СМОТРЕТЬ</button></li>
             <li class="case-item"><div class="case-item__meta"><h3 class="case-item__title">Bambu Lab</h3><span class="case-item__cat">3D Печать</span></div><button class="btn btn--view case-item__btn" onclick="window.location.href='bambulab.html'">СМОТРЕТЬ</button></li>
-            <li class="case-item"><div class="case-item__meta"><h3 class="case-item__title">Maya 2</h3><span class="case-item__cat">3D Анимация и VFX</span></div><button class="btn btn--view case-item__btn">СМОТРЕТЬ</button></li>
-            <li class="case-item"><div class="case-item__meta"><h3 class="case-item__title">Blender 2</h3><span class="case-item__cat">3D Моделирование</span></div><button class="btn btn--view case-item__btn">СМОТРЕТЬ</button></li>
-            <li class="case-item"><div class="case-item__meta"><h3 class="case-item__title">Cinema 4D 2</h3><span class="case-item__cat">Motion Design</span></div><button class="btn btn--view case-item__btn">СМОТРЕТЬ</button></li>
-            <li class="case-item"><div class="case-item__meta"><h3 class="case-item__title">Bambu Lab 2</h3><span class="case-item__cat">3D Печать</span></div><button class="btn btn--view case-item__btn">СМОТРЕТЬ</button></li>
-            <li class="case-item"><div class="case-item__meta"><h3 class="case-item__title">Maya 3</h3><span class="case-item__cat">3D Анимация и VFX</span></div><button class="btn btn--view case-item__btn">СМОТРЕТЬ</button></li>
-            <li class="case-item"><div class="case-item__meta"><h3 class="case-item__title">Blender 3</h3><span class="case-item__cat">3D Моделирование</span></div><button class="btn btn--view case-item__btn">СМОТРЕТЬ</button></li>
           </ul>
         </div>
 
@@ -844,13 +824,6 @@
             <li class="case-item"><div class="case-item__meta"><h3 class="case-item__title">Photoshop</h3><span class="case-item__cat">Растровая графика</span></div><button class="btn btn--view case-item__btn" onclick="window.location.href='photoshop.html'">СМОТРЕТЬ</button></li>
             <li class="case-item"><div class="case-item__meta"><h3 class="case-item__title">After Effects</h3><span class="case-item__cat">Моушн-дизайн</span></div><button class="btn btn--view case-item__btn" onclick="window.location.href='aftereffects.html'">СМОТРЕТЬ</button></li>
             <li class="case-item"><div class="case-item__meta"><h3 class="case-item__title">Illustrator</h3><span class="case-item__cat">Векторная графика</span></div><button class="btn btn--view case-item__btn" onclick="window.location.href='illustrator.html'">СМОТРЕТЬ</button></li>
-            <li class="case-item"><div class="case-item__meta"><h3 class="case-item__title">Photoshop 2</h3><span class="case-item__cat">Растровая графика</span></div><button class="btn btn--view case-item__btn">СМОТРЕТЬ</button></li>
-            <li class="case-item"><div class="case-item__meta"><h3 class="case-item__title">After Effects 2</h3><span class="case-item__cat">Моушн-дизайн</span></div><button class="btn btn--view case-item__btn">СМОТРЕТЬ</button></li>
-            <li class="case-item"><div class="case-item__meta"><h3 class="case-item__title">Illustrator 2</h3><span class="case-item__cat">Векторная графика</span></div><button class="btn btn--view case-item__btn">СМОТРЕТЬ</button></li>
-            <li class="case-item"><div class="case-item__meta"><h3 class="case-item__title">Photoshop 3</h3><span class="case-item__cat">Растровая графика</span></div><button class="btn btn--view case-item__btn">СМОТРЕТЬ</button></li>
-            <li class="case-item"><div class="case-item__meta"><h3 class="case-item__title">After Effects 3</h3><span class="case-item__cat">Моушн-дизайн</span></div><button class="btn btn--view case-item__btn">СМОТРЕТЬ</button></li>
-            <li class="case-item"><div class="case-item__meta"><h3 class="case-item__title">Illustrator 3</h3><span class="case-item__cat">Векторная графика</span></div><button class="btn btn--view case-item__btn">СМОТРЕТЬ</button></li>
-            <li class="case-item"><div class="case-item__meta"><h3 class="case-item__title">Photoshop 4</h3><span class="case-item__cat">Растровая графика</span></div><button class="btn btn--view case-item__btn">СМОТРЕТЬ</button></li>
           </ul>
         </div>
 
@@ -882,6 +855,7 @@
   ═══════════════════════════════════════ -->
   <section class="contact" id="contact">
     <canvas id="orbitCanvas" class="orbit-canvas" content="drawable" aria-hidden="true"></canvas>
+    <canvas id="orbitFgCanvas" class="sd-cards-fg-canvas" aria-hidden="true"></canvas>
 
     <!-- Размытый передний план -->
     <div class="contact__fg" aria-hidden="true">
@@ -1121,7 +1095,7 @@
                 src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/776dcaacaee6e54fb0bbc8934bb78b888a4097b0/order-svgrepo-com.svg"
                 alt="" aria-hidden="true" />
             </div>
-            <div class="cform__intro-box">Расскажите о проекте — так мы быстрее составим план разработки.</div>
+            <div class="cform__intro-box">Расскажите о проекте<span class="cform__intro-tail"> — так мы быстрее составим план разработки.</span></div>
             <form class="cform" id="contactForm" data-form="order" novalidate onsubmit="return false">
 
               <fieldset class="cform__group">

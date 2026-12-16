@@ -2061,6 +2061,184 @@ window.addEventListener('DOMContentLoaded', () => {
    SUBMIT BUTTONS — единая обработка для ПК (.cstack) и мобильной версии (.contact-folder)
 ═══════════════════════════════════════ */
 (function () {
+  function telegramDisintegrate(form) {
+    if (!form) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    var particles = [];
+    var off = document.createElement('canvas');
+    var octx = off.getContext('2d', { willReadFrequently: true });
+    if (!octx) return;
+
+    function sampleRectText(el, text, isChip) {
+      var rect = el.getBoundingClientRect();
+      var w = Math.round(rect.width), h = Math.round(rect.height);
+      if (w < 4 || h < 4 || !text) return;
+
+      var cs = getComputedStyle(el);
+      off.width = w;
+      off.height = h;
+      octx.clearRect(0, 0, w, h);
+
+      if (isChip) {
+        octx.fillStyle = cs.borderColor || 'rgba(180, 210, 190, 0.5)';
+        octx.fillRect(1, 1, w - 2, h - 2);
+        octx.clearRect(2, 2, w - 4, h - 4);
+      }
+
+      var fontSize = parseFloat(cs.fontSize) || 14;
+      var lineH = parseFloat(cs.lineHeight) || fontSize * 1.35;
+      if (isNaN(lineH)) lineH = fontSize * 1.35;
+      octx.font = (cs.fontWeight || '400') + ' ' + fontSize + 'px ' + (cs.fontFamily || 'sans-serif');
+      octx.fillStyle = cs.color || '#ffffff';
+      octx.textBaseline = 'top';
+
+      var padL = parseFloat(cs.paddingLeft) || 0;
+      var padR = parseFloat(cs.paddingRight) || 0;
+      var padT = parseFloat(cs.paddingTop) || 0;
+      var maxW = Math.max(20, w - padL - padR);
+
+      if (el.tagName === 'TEXTAREA') {
+        var paras = String(text).split(/\r?\n/);
+        var y = padT;
+        for (var p = 0; p < paras.length; p++) {
+          var words = paras[p].split(' ');
+          var line = '';
+          for (var wi = 0; wi < words.length; wi++) {
+            var test = line ? line + ' ' + words[wi] : words[wi];
+            if (octx.measureText(test).width > maxW && line) {
+              octx.fillText(line, padL, y);
+              y += lineH;
+              line = words[wi];
+            } else {
+              line = test;
+            }
+          }
+          if (line) { octx.fillText(line, padL, y); y += lineH; }
+          if (y > h) break;
+        }
+      } else if (isChip) {
+        octx.textAlign = 'center';
+        octx.textBaseline = 'middle';
+        octx.fillText(text, w / 2, h / 2, maxW);
+      } else {
+        octx.textBaseline = 'middle';
+        octx.fillText(text, padL, h / 2, maxW);
+      }
+
+      var img = octx.getImageData(0, 0, w, h).data;
+      var step = 2;
+      var localPts = [];
+      var maxPx = 1;
+      for (var py = 0; py < h; py += step) {
+        for (var px = 0; px < w; px += step) {
+          var idx = (py * w + px) * 4;
+          var a = img[idx + 3];
+          if (a < 45) continue;
+          if (px > maxPx) maxPx = px;
+          localPts.push({ px: px, py: py, r: img[idx], g: img[idx + 1], b: img[idx + 2], a: a });
+        }
+      }
+      for (var k = 0; k < localPts.length; k++) {
+        var pt = localPts[k];
+        var waveDelay = (pt.px / maxPx) * 220 + Math.random() * 90;
+        var baseAngle = -0.55 + (Math.random() - 0.5) * 2.2;
+        var speed = 0.45 + Math.random() * 1.55;
+        particles.push({
+          x: rect.left + pt.px,
+          y: rect.top + pt.py,
+          vx: Math.cos(baseAngle) * speed,
+          vy: Math.sin(baseAngle) * speed - 0.25,
+          turbAmp: 0.45 + Math.random() * 1.35,
+          turbFreq: 0.008 + Math.random() * 0.014,
+          turbSeed: Math.random() * Math.PI * 2,
+          size: 1.4 + Math.random() * 1.5,
+          r: pt.r,
+          g: pt.g,
+          b: pt.b,
+          alpha: pt.a / 255,
+          life: 0,
+          maxLife: 1020 + Math.random() * 600,
+          delay: waveDelay
+        });
+      }
+    }
+
+    form.querySelectorAll('.cform__input, .cform__textarea, .cform__contact-input').forEach(function (el) {
+      var v = (el.value || '').trim();
+      if (v) sampleRectText(el, el.value, false);
+    });
+    form.querySelectorAll('.cform__attach-chip').forEach(function (chip) {
+      var t = (chip.textContent || '').trim();
+      if (t) sampleRectText(chip, t, true);
+    });
+
+    // Ограничим общее количество частиц на очень длинных текстах, чтобы держалось стабильно 60 FPS
+    if (particles.length > 2200) {
+      var stride = Math.ceil(particles.length / 2200);
+      particles = particles.filter(function (_, i) { return i % stride === 0; });
+    }
+    if (!particles.length) return;
+
+    var overlay = document.createElement('canvas');
+    var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    overlay.width = Math.round(window.innerWidth * dpr);
+    overlay.height = Math.round(window.innerHeight * dpr);
+    overlay.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:9999;';
+    document.body.appendChild(overlay);
+    var ctx = overlay.getContext('2d');
+    ctx.scale(dpr, dpr);
+
+    var startTs = null;
+    var prevTs = null;
+    function frame(ts) {
+      if (!startTs) { startTs = ts; prevTs = ts; }
+      var elapsed = ts - startTs;
+      var dt = Math.min(ts - prevTs, 34);
+      prevTs = ts;
+      var dtScale = dt / 16.67;
+
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      var alive = 0;
+
+      for (var i = 0; i < particles.length; i++) {
+        var p = particles[i];
+        if (elapsed < p.delay) {
+          ctx.fillStyle = 'rgba(' + p.r + ',' + p.g + ',' + p.b + ',' + p.alpha.toFixed(3) + ')';
+          ctx.fillRect(p.x, p.y, p.size, p.size);
+          alive++;
+          continue;
+        }
+        p.life += dt;
+        if (p.life >= p.maxLife) continue;
+        var prog = p.life / p.maxLife;
+        // Турбулентное завихрение, зависящее от текущей позиции и времени
+        var angle = Math.sin(p.x * 0.025 + p.life * p.turbFreq + p.turbSeed) * 2.4
+                  + Math.cos(p.y * 0.03 - p.life * p.turbFreq * 1.3) * 1.8;
+        p.vx += Math.cos(angle) * p.turbAmp * 0.065 * dtScale;
+        p.vy += (Math.sin(angle) * p.turbAmp * 0.065 - 0.018) * dtScale;
+        p.vx *= 0.992;
+        p.vy *= 0.992;
+        p.x += p.vx * dtScale;
+        p.y += p.vy * dtScale;
+        var curAlpha = p.alpha * (1 - Math.pow(prog, 1.7));
+        if (curAlpha <= 0.015) continue;
+
+        ctx.fillStyle = 'rgba(' + p.r + ',' + p.g + ',' + p.b + ',' + curAlpha.toFixed(3) + ')';
+        var curSize = p.size * (1 - prog * 0.5);
+        ctx.fillRect(p.x, p.y, curSize, curSize);
+        alive++;
+      }
+
+      if (alive > 0 && elapsed < 2200) {
+        requestAnimationFrame(frame);
+      } else {
+        overlay.remove();
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+
   document.querySelectorAll('.cform__wrap .send-btn').forEach(function (btn) {
     var wrap = btn.closest('.cform__wrap');
     var form = wrap ? wrap.querySelector('form.cform, form') : null;
@@ -2070,43 +2248,69 @@ window.addEventListener('DOMContentLoaded', () => {
       if (btn.disabled) return;
 
       btn.disabled = true;
-      btn.style.opacity = '0.7';
 
+      var payload = null;
+      var rawFiles = [];
       if (form && location.protocol !== 'file:') {
+        var kind = form.dataset.form === 'feedback' ? 'feedback' : 'order';
+        var contacts = [];
+        form.querySelectorAll('.cform__contact-slot').forEach(function (slot) {
+          var inp = slot.querySelector('.cform__contact-input');
+          var v = inp ? (inp.value || '').trim() : '';
+          if (v) contacts.push({ channel: slot.dataset.channel || 'contact', value: v });
+        });
+        payload = { kind: kind, contacts: contacts };
+        if (kind === 'order') {
+          payload.types = Array.from(form.querySelectorAll('input[name="type"]:checked')).map(function (c) { return c.value; });
+          var taskEl = form.querySelector('[name="name"]');
+          var commEl = form.querySelector('[name="comment"]');
+          payload.task = taskEl ? taskEl.value.trim() : '';
+          payload.comment = commEl ? commEl.value.trim() : '';
+        } else {
+          var msgEl = form.querySelector('[name="fb_message"]');
+          payload.message = msgEl ? msgEl.value.trim() : '';
+          var fi = form.querySelector('input[type="file"]');
+          if (fi && fi.files && fi.files.length) rawFiles = Array.from(fi.files);
+        }
+      }
+
+      if (form) {
+        requestAnimationFrame(function () {
+          telegramDisintegrate(form);
+          form.classList.add('is-telegram-vanish');
+          // Стираем только текст и файлы, оставляя слоты контактов открытыми на время распада частиц
+          form.querySelectorAll('.cform__input, .cform__textarea, .cform__contact-input').forEach(function (inp) {
+            inp.value = '';
+          });
+          form.querySelectorAll('.cform__check.is-checked').forEach(function (c) {
+            c.classList.remove('is-checked');
+          });
+          form.querySelectorAll('input[type="file"]').forEach(function (fi) {
+            fi.value = '';
+          });
+          form.querySelectorAll('.cform__attach-list').forEach(function (list) {
+            list.innerHTML = '';
+          });
+          form.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+      }
+
+      if (payload) {
         (async function () {
           try {
-            var kind = form.dataset.form === 'feedback' ? 'feedback' : 'order';
-            var contacts = [];
-            form.querySelectorAll('.cform__contact-slot').forEach(function (slot) {
-              var inp = slot.querySelector('.cform__contact-input');
-              var v = inp ? (inp.value || '').trim() : '';
-              if (v) contacts.push({ channel: slot.dataset.channel || 'contact', value: v });
-            });
-            var payload = { kind: kind, contacts: contacts };
-            if (kind === 'order') {
-              payload.types = Array.from(form.querySelectorAll('input[name="type"]:checked')).map(function (c) { return c.value; });
-              var taskEl = form.querySelector('[name="name"]');
-              var commEl = form.querySelector('[name="comment"]');
-              payload.task = taskEl ? taskEl.value.trim() : '';
-              payload.comment = commEl ? commEl.value.trim() : '';
-            } else {
-              var msgEl = form.querySelector('[name="fb_message"]');
-              payload.message = msgEl ? msgEl.value.trim() : '';
-              var fi = form.querySelector('input[type="file"]');
-              if (fi && fi.files && fi.files.length) {
-                payload.files = await Promise.all(Array.from(fi.files).map(function (file) {
-                  return new Promise(function (resolve) {
-                    var r = new FileReader();
-                    r.onload = function () {
-                      var b64 = String(r.result || '').split(',')[1] || '';
-                      resolve({ name: file.name, type: file.type || 'application/octet-stream', data: b64 });
-                    };
-                    r.onerror = function () { resolve(null); };
-                    r.readAsDataURL(file);
-                  });
-                }));
-                payload.files = payload.files.filter(Boolean);
-              }
+            if (rawFiles.length) {
+              payload.files = await Promise.all(rawFiles.map(function (file) {
+                return new Promise(function (resolve) {
+                  var r = new FileReader();
+                  r.onload = function () {
+                    var b64 = String(r.result || '').split(',')[1] || '';
+                    resolve({ name: file.name, type: file.type || 'application/octet-stream', data: b64 });
+                  };
+                  r.onerror = function () { resolve(null); };
+                  r.readAsDataURL(file);
+                });
+              }));
+              payload.files = payload.files.filter(Boolean);
             }
             await fetch('/api/lead', {
               method: 'POST',
@@ -2119,20 +2323,19 @@ window.addEventListener('DOMContentLoaded', () => {
         })();
       }
 
+      // После того как частицы улетели (~650мс), проявляем плейсхолдеры и закрываем слоты контактов заглушками
       setTimeout(function () {
-        btn.style.opacity = '1';
+        if (form) {
+          form.classList.remove('is-telegram-vanish');
+          form.querySelectorAll('.cform__contact-slot').forEach(function (slot) {
+            slot.classList.remove('is-filled', 'is-editing');
+          });
+        }
+      }, 650);
 
-        /* сброс через 3с */
-        setTimeout(function () {
-          btn.disabled = false;
-          if (form) {
-            form.reset();
-            form.querySelectorAll('.cform__check.is-checked').forEach(function (c) {
-              c.classList.remove('is-checked');
-            });
-          }
-        }, 3000);
-      }, 1200);
+      setTimeout(function () {
+        btn.disabled = false;
+      }, 2100);
     });
   });
 })();
@@ -2736,29 +2939,29 @@ window.addEventListener('DOMContentLoaded', () => {
     {
       sel: 'input[name="name"]',
       list: [
-        'Лендинг для крипто/AI-проекта под ключ',
-        'Telegram-бот + Mini App с оплатой',
-        '3D-визуализация и прототип под печать',
-        'Редизайн сайта и фирменный стиль',
-        'Моушн-ролик 15 сек для рекламы'
+        'Лендинг под ключ',
+        'Telegram-бот и Mini App',
+        '3D-модель под печать',
+        'Редизайн и айдентика',
+        'Моушн-ролик для рекламы'
       ]
     },
     {
       sel: 'textarea[name="comment"]',
       list: [
-        'Бюджет ~80к, запуск через 3 недели, референс: linear.app',
-        'Нужен современный тёмный стиль, адаптив под мобилку, дедлайн — 10 дней',
-        'Есть макет в Figma, нужна вёрстка + анимации на WebGL / Three.js',
-        'Нужна консультация по срокам и стеку, готов созвониться завтра'
+        'Срок ~3 недели, референс: linear.app',
+        'Тёмный стиль, адаптив, дедлайн 10 дней',
+        'Есть макет в Figma, нужна вёрстка и WebGL',
+        'Нужна консультация по срокам и стеку'
       ]
     },
     {
       sel: 'textarea[name="fb_message"]',
       list: [
-        'Факт: лепестки эдельвейса покрыты микроволосками, которые работают как природный УФ-фильтр на высоте до 3000 м...',
-        'Факт: название «эдельвейс» происходит от немецкого Edelweiß — «благородный белый»...',
-        'Факт: эдельвейс способен выдерживать сильные горные морозы и ветры благодаря плотному войлочному опушению...',
-        'Факт: в Альпах эдельвейс считается символом мужества, верности и редкой природной чистоты...'
+        'Звезда эдельвейса — это прицветники, которые работают как живое зеркало от горного солнца...',
+        'На высоте за 2500 м эдельвейс не замерзает благодаря пушистой броне из микроволокон...',
+        'Снег и ультрафиолет не трогают цветок: его поверхность отражает свет, оставаясь матово-белой...',
+        'Семена эдельвейса прорастают прямо в трещинах скал, где почти нет почвы, но есть ветер...'
       ]
     }
   ];
@@ -2770,7 +2973,49 @@ window.addEventListener('DOMContentLoaded', () => {
   });
 })();
 
-/* ── Центрирование горизонтального слайдера направлений по умолчанию ── */
+/* ── Переключатель бочки на кнопке + возле День/Ночь ── */
+(function () {
+  var visualOn = null;
+  function isBarrelSupported() {
+    if (window.innerWidth < 860) return false;
+    if (!window.EdelBarrel || !window.EdelBarrel.info) return false;
+    return window.EdelBarrel.info().indexOf('mode: off') === -1;
+  }
+  function isBarrelOn() {
+    if (visualOn !== null) return visualOn;
+    if (!window.EdelBarrel || !window.EdelBarrel.info) return false;
+    return window.EdelBarrel.info().indexOf('enabled: true') !== -1;
+  }
+  function syncBtn(btn) {
+    if (!isBarrelSupported()) {
+      btn.style.opacity = '';
+      return;
+    }
+    var on = isBarrelOn();
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    btn.style.opacity = on ? '' : '0.45';
+  }
+  window.addEventListener('load', function () {
+    var btn = document.getElementById('barrelToggleBtn');
+    if (btn) syncBtn(btn);
+  });
+  document.addEventListener('click', function (e) {
+    var btn = e.target && e.target.closest ? e.target.closest('#barrelToggleBtn') : null;
+    if (!btn) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (!isBarrelSupported()) return;
+    var next = !isBarrelOn();
+    visualOn = next;
+    if (next) {
+      window.EdelBarrel.on();
+    } else {
+      window.EdelBarrel.off();
+    }
+    syncBtn(btn);
+  });
+})();
+
 function centerEl(el) {
   if (el && el.scrollWidth > el.clientWidth) {
     el.scrollLeft = Math.round((el.scrollWidth - el.clientWidth) / 2);

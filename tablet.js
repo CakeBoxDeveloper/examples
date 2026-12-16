@@ -68,7 +68,7 @@
 
   /* ── Параметры планшета ── */
   var BEZEL_SIDE = 44, BEZEL_TOP = 48, BEZEL_BOTTOM = 92;
-  var BODY_R = 72, DEPTH = 28, BEVEL = 10;
+  var BODY_R = 32, DEPTH = 28, BEVEL = 10;
   var BODY_W = SCREEN_W + BEZEL_SIDE * 2;
   var BODY_H = SCREEN_H + BEZEL_TOP + BEZEL_BOTTOM;
   var BODY_OFFY = (BEZEL_TOP - BEZEL_BOTTOM) / 2;

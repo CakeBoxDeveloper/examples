@@ -2459,7 +2459,10 @@
     transform: translateY(0);
   }
 }
-</style>
+
+    *, *::before, *::after { -webkit-tap-highlight-color: transparent; }
+    a, button, summary, [role="button"], .topbar__pill, .checkpoint { -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+  </style>
 <style id="mob-opt">
 @media (max-width: 860px) {
   section, article, .case-section, .bento-grid, .timeline { content-visibility: auto; contain-intrinsic-size: 1px 500px; }

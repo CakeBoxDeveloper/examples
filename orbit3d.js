@@ -325,15 +325,48 @@
   rim.position.set(-200, -100, 100);
   scene.add(rim);
 
+  /* ── Передний размытый слой (мизансцена + параллакс как в panacea.html, только ПК) ── */
+  var FG_PAD_TOP = 180, FG_PAD_EXTRA = 380;
+  var fgCanvas = !IS_MOBILE ? document.getElementById('orbitFgCanvas') : null;
+  var fgRenderer = null, fgScene = null, fgCam = null, fgRim = null, fgH = secH + FG_PAD_EXTRA;
+  if (fgCanvas) {
+    fgRenderer = new THREE.WebGLRenderer({
+      canvas: fgCanvas,
+      alpha: true,
+      preserveDrawingBuffer: false,
+      antialias: true,
+      powerPreference: 'high-performance'
+    });
+    fgRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
+    fgRenderer.shadowMap.enabled = false;
+    fgRenderer.setSize(secW, fgH, false);
+
+    fgCam = new THREE.OrthographicCamera(-secW / 2, secW / 2, fgH / 2, -fgH / 2, 1, 1200);
+    fgCam.position.z = 600;
+
+    fgScene = new THREE.Scene();
+    fgScene.add(new THREE.AmbientLight(0xffffff, 0.75));
+    var fgDir = new THREE.DirectionalLight(0xffffff, 1.6);
+    fgDir.position.set(220, 320, 450);
+    fgScene.add(fgDir);
+    fgRim = new THREE.DirectionalLight(0x88ff99, 0.38);
+    fgRim.position.set(-220, -120, 140);
+    fgScene.add(fgRim);
+  }
+
   // В светлой теме убираем зелёный rim и обновляем фон на мобиле
   function updateLights() {
     rim.intensity = isLight() ? 0 : 0.35;
+    if (fgRim) fgRim.intensity = isLight() ? 0 : 0.38;
     syncClearColor();
   }
   updateLights();
 
   // Первый пустой кадр сразу, чтобы мобильное стекло стартовало мгновенно
-  window.__orbitRenderNow = function () { renderer.render(scene, cam); };
+  window.__orbitRenderNow = function () {
+    renderer.render(scene, cam);
+    if (fgRenderer && fgScene && fgCam) fgRenderer.render(fgScene, fgCam);
+  };
   window.__orbitRenderNow();
   window.dispatchEvent(new CustomEvent('orbit:rendered'));
 
@@ -345,7 +378,7 @@
     updateLights();
     if (typeof recolorAll === 'function') recolorAll();
     if (IS_MOBILE || (window.__vis && window.__vis.contact)) {
-      renderer.render(scene, cam);
+      window.__orbitRenderNow();
       window.dispatchEvent(new CustomEvent('orbit:rendered'));
     }
   }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
@@ -449,10 +482,50 @@
     });
   }
 
+  var fgTiles = [];
+  if (fgScene) {
+    var fgSpecs = [
+      { file: 'Panacea.glb', side: -1, edgeOffset: 10, yFrac: 0.14, scale: 2.08, parallax: 0.44, rotZ:  0.34, tiltBiasX:  0.35, tiltBiasY:  0.42 },
+      { file: 'MSE.glb',     side: -1, edgeOffset: 20, yFrac: 0.80, scale: 3.33, parallax: 0.58, rotZ: -0.46, tiltBiasX: -0.28, tiltBiasY:  0.38 },
+      { file: 'Prism.glb',   side:  1, edgeOffset: 18, yFrac: 0.22, scale: 3.16, parallax: 0.50, rotZ: -0.32, tiltBiasX:  0.30, tiltBiasY: -0.44 },
+      { file: 'Kremua.glb',  side:  1, edgeOffset:  8, yFrac: 0.74, scale: 2.02, parallax: 0.42, rotZ:  0.50, tiltBiasX: -0.34, tiltBiasY: -0.36 }
+    ];
+    for (var fi = 0; fi < fgSpecs.length; fi++) {
+      var fSpec = fgSpecs[fi];
+      var fMeshes = loadedMap[fSpec.file];
+      if (!fMeshes) {
+        for (var ufi = 0; ufi < uniqueFiles.length; ufi++) {
+          if (loadedMap[uniqueFiles[ufi]]) { fMeshes = loadedMap[uniqueFiles[ufi]]; break; }
+        }
+      }
+      if (!fMeshes) continue;
+      var fGroup = instantiatePlate(fMeshes);
+      if (!fGroup) continue;
+      var fSize = 72 * fSpec.scale;
+      fGroup.scale.set(fSize, fSize, fSize);
+      fgScene.add(fGroup);
+      fgTiles.push({
+        mesh: fGroup,
+        side: fSpec.side,
+        edgeOffset: fSpec.edgeOffset,
+        yFrac: fSpec.yFrac,
+        parallax: fSpec.parallax,
+        rotZ: fSpec.rotZ,
+        tiltBiasX: fSpec.tiltBiasX,
+        tiltBiasY: fSpec.tiltBiasY,
+        phase: Math.random() * Math.PI * 2,
+        swayPhase: Math.random() * Math.PI * 2,
+        tiltXPhase: Math.random() * Math.PI * 2,
+        tiltYPhase: Math.random() * Math.PI * 2,
+        orbitDir: Math.random() < 0.5 ? 1 : -1
+      });
+    }
+  }
+
   /* ── Desaturate при смене темы ── */
   function recolorAll() {
     var light = isLight();
-    tiles.concat(binTiles).forEach(function(t) {
+    tiles.concat(binTiles).concat(fgTiles).forEach(function(t) {
       var meshIdx = 0;
       t.mesh.traverse(function(child) {
         if (!child.isMesh) return;
@@ -481,6 +554,13 @@
     cam.left = -secW/2; cam.right  =  secW/2;
     cam.top  =  secH/2; cam.bottom = -secH/2;
     cam.updateProjectionMatrix();
+    if (fgRenderer && fgCam) {
+      fgH = secH + FG_PAD_EXTRA;
+      fgRenderer.setSize(secW, fgH, false);
+      fgCam.left = -secW / 2; fgCam.right = secW / 2;
+      fgCam.top  = fgH / 2;   fgCam.bottom = -fgH / 2;
+      fgCam.updateProjectionMatrix();
+    }
   }
   window.addEventListener('resize', handleResize);
   if (window.ResizeObserver) {
@@ -492,6 +572,7 @@
   var rafOrbit = 0;
   var liveOrbit = false;
   
+  var smoothFgScrollY = (window.scrollY || window.pageYOffset || 0) - (sec.offsetTop || 0);
   function updatePositions(dt) {
     var W2 = secW, H2 = secH;
     var activeCols = IS_MOBILE ? ACTUAL_COLS : COLS;
@@ -553,6 +634,38 @@
       b.mesh.rotation.y = Math.sin(b.tiltYPhase) * TILT_AMP;
     });
 
+    /* ── Передний размытый слой с двусторонним параллаксом ── */
+    if (fgTiles.length) {
+      var targetFgScroll = (window.scrollY || window.pageYOffset || 0) - (sec.offsetTop || 0);
+      if (dt > 0) {
+        smoothFgScrollY += (targetFgScroll - smoothFgScrollY) * Math.min(1, dt * 0.014);
+      } else {
+        smoothFgScrollY = targetFgScroll;
+      }
+      var visH = Math.min(H2, window.innerHeight || H2);
+      var secTopInFg = fgH / 2 - FG_PAD_TOP;
+      fgTiles.forEach(function(ft) {
+        if (dt > 0) {
+          ft.phase      += ORBIT_SPD * 0.75 * dt * ft.orbitDir;
+          ft.swayPhase  += SWAY_SPD * 0.65 * dt;
+          ft.tiltXPhase += TILT_X_SPD * 0.65 * dt;
+          ft.tiltYPhase += TILT_Y_SPD * 0.6 * dt;
+        }
+        var baseX = ft.side === -1 ? (-W2 / 2 + ft.edgeOffset) : (W2 / 2 - ft.edgeOffset);
+        var baseY = secTopInFg - visH * ft.yFrac;
+        var parallaxY = smoothFgScrollY * ft.parallax;
+
+        ft.mesh.position.set(
+          baseX + Math.cos(ft.phase) * 16,
+          baseY + parallaxY + Math.sin(ft.phase) * 18,
+          40
+        );
+        ft.mesh.rotation.z = ft.rotZ + Math.sin(ft.swayPhase) * (SWAY_AMP * 0.55);
+        ft.mesh.rotation.x = Math.PI + ft.tiltBiasX + Math.sin(ft.tiltXPhase) * (TILT_AMP * 0.55);
+        ft.mesh.rotation.y = ft.tiltBiasY + Math.sin(ft.tiltYPhase) * (TILT_AMP * 0.55);
+      });
+    }
+
     /* ── Коллижн: попарное отталкивание ── */
     var MIN_DIST = IS_MOBILE ? 38 : 52;
     for (var i = 0; i < tiles.length; i++) {
@@ -603,6 +716,9 @@
 
     updatePositions(dt);
     renderer.render(scene, cam);
+    if (fgRenderer && fgScene && fgCam) {
+      fgRenderer.render(fgScene, fgCam);
+    }
     window.dispatchEvent(new CustomEvent('orbit:rendered'));
   }
   
@@ -615,6 +731,9 @@
     lastTs = null;
     lastFrameTime = 0;
     renderer.render(scene, cam);
+    if (fgRenderer && fgScene && fgCam) {
+      fgRenderer.render(fgScene, fgCam);
+    }
     rafOrbit = requestAnimationFrame(animate);
   }
   
@@ -637,6 +756,9 @@
   // Первый кадр сразу
   updatePositions(0);
   renderer.render(scene, cam);
+  if (fgRenderer && fgScene && fgCam) {
+    fgRenderer.render(fgScene, fgCam);
+  }
   window.dispatchEvent(new CustomEvent('orbit:rendered'));
   
   startOrbit();

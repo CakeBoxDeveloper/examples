@@ -114,19 +114,18 @@
   }
   // barrelParam === 'gl' или null → продолжаем GL-режим
 
+  var startOffByHardware = false;
   if (barrelParam !== 'gl' && ((navigator.hardwareConcurrency || 8) < 12 || (navigator.deviceMemory || 8) <= 4)) {
-    disableBarrel('low-tier hardware');
-    return;
+    startOffByHardware = true;
   }
-  if (barrelParam !== 'gl') {
+  if (!startOffByHardware && barrelParam !== 'gl') {
     try {
       var probeC = document.createElement('canvas');
       var probeGl = probeC.getContext('webgl2') || probeC.getContext('webgl');
       var dbg = probeGl && probeGl.getExtension('WEBGL_debug_renderer_info');
       var ren = dbg ? String(probeGl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || '') : '';
       if (/Intel|Iris|UHD|HD Graphics|Vega|Radeon\(TM\) Graphics|SwiftShader|Basic Render/i.test(ren)) {
-        disableBarrel('integrated/software gpu: ' + ren);
-        return;
+        startOffByHardware = true;
       }
     } catch (e) {}
   }
@@ -172,7 +171,8 @@
 
   var k = kFromUrl !== null ? kFromUrl : DEFAULT_K;
 
-  var enabled = true;
+  var enabled = !startOffByHardware;
+  var initialized = false;
   // Начальный progress = 0 если на странице есть активный loader
   var loaderEl = document.getElementById('loader');
   var hasActiveLoader = loaderEl && !loaderEl.classList.contains('is-hidden');
@@ -788,7 +788,7 @@
           screenY: e.screenY
         });
         target.dispatchEvent(synth);
-        if (target.closest('#chatModeDay, #chatModeNight, #themeToggle')) {
+        if (target.closest('#chatModeDay, #chatModeNight, #themeToggle, #barrelToggleBtn')) {
           markDirty(false);
         } else {
           pulsePaint(420);
@@ -999,6 +999,30 @@
   // ПУБЛИЧНЫЙ API
   // ═══════════════════════════════════════════════════════════
 
+  var animToggleRaf = 0;
+  function animateBarrelProgress(targetVal, durationMs, onDone) {
+    if (animToggleRaf) cancelAnimationFrame(animToggleRaf);
+    var startVal = animationProgress;
+    var startTs = performance.now();
+    var dur = durationMs || 480;
+    function step(now) {
+      var t = Math.min(1, (now - startTs) / dur);
+      // Cubic ease-in-out
+      var ease = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      animationProgress = startVal + (targetVal - startVal) * ease;
+      markDirty(false);
+      if (t < 1) {
+        animToggleRaf = requestAnimationFrame(step);
+      } else {
+        animToggleRaf = 0;
+        animationProgress = targetVal;
+        markDirty(false);
+        if (onDone) onDone();
+      }
+    }
+    animToggleRaf = requestAnimationFrame(step);
+  }
+
   window.EdelBarrel = {
     set: function (newK) {
       k = newK;
@@ -1019,16 +1043,30 @@
     },
 
     on: function () {
+      if (!isDesktop() || window.innerWidth < 860) return;
       enabled = true;
-      markDirty(false);
+      if (!initialized) {
+        animationProgress = 0;
+        init();
+      }
+      animateBarrelProgress(1, 480);
     },
 
     off: function () {
-      enabled = false;
-      markDirty(false);
+      if (!initialized || !stage) {
+        enabled = false;
+        return;
+      }
+      animateBarrelProgress(0, 480, function () {
+        enabled = false;
+        markDirty(false);
+      });
     },
 
     info: function () {
+      if (!initialized || !stage) {
+        return 'mode: standby (hardware threshold)\nenabled: ' + enabled;
+      }
       var elapsed = (performance.now() - paintStartTime) / 1000;
       var fps = elapsed > 0 ? (paintCount / elapsed).toFixed(1) : 0;
 
@@ -1065,6 +1103,8 @@
   // ═══════════════════════════════════════════════════════════
 
   function init() {
+    if (initialized) return;
+    initialized = true;
     try {
       rebuildDOM();
       inlineExternalImages();
@@ -1155,7 +1195,11 @@
     }
   }
 
-  // Запуск после разбора DOM (defer-скрипт выполняется сразу)
-  init();
+  // Запуск после разбора DOM (на слабом железе — только по кнопке +)
+  if (!startOffByHardware) {
+    init();
+  } else {
+    console.log('[barrel-gl] Standby (hardware threshold). Use + button or EdelBarrel.on() to enable.');
+  }
 
 })();

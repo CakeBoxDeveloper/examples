@@ -171,6 +171,8 @@ a      { color: inherit; text-decoration: none; }
 ul     { list-style: none; }
 button { font: inherit; color: inherit; cursor: pointer; border: none; background: none; }
 ::selection { background: var(--accent); color: #fff; }
+body.theme-light ::selection,
+body.theme-light::selection { background: rgba(74, 80, 96, 0.24); color: var(--text); }
 
 .noise {
   position: fixed; inset: 0; z-index: 999; pointer-events: none; opacity: 0.03;
@@ -710,7 +712,9 @@ body:not(.theme-light) .hero__chat-placeholder { color: #88aa8e; }
 .hero__chat-plus {
   width: 24px; height: 24px; border-radius: 6px; color: var(--chat-muted);
   display: flex; align-items: center; justify-content: center; transition: color 0.18s;
+  position: relative; z-index: 12; cursor: pointer; pointer-events: auto;
 }
+.hero__chat-plus svg { pointer-events: none; }
 .hero__chat-plus:hover { color: var(--chat-text); }
 /* Тёмная тема: зелёный цвет */
 body:not(.theme-light) .hero__chat-plus { color: #88aa8e; }
@@ -1011,6 +1015,13 @@ body.theme-light .case-item__title { color: var(--text); }
 .sd-cards-canvas {
   position: absolute; inset: 0; width: 100% !important; height: 100% !important;
   pointer-events: none; z-index: 0;
+}
+.sd-cards-fg-canvas {
+  position: absolute; left: 0; top: -180px; width: 100% !important; height: calc(100% + 380px) !important;
+  pointer-events: none; z-index: 4; filter: blur(3.5px); opacity: 1;
+}
+@media (max-width: 860px) {
+  .sd-cards-fg-canvas { display: none !important; }
 }
 
 /* Contact card stack */
@@ -1953,6 +1964,7 @@ body.theme-light .case-item {
 ═══════════════════════ */
 @media (max-width: 860px) {
   * { -webkit-tap-highlight-color: transparent; }
+  .cform__intro-tail { display: none; }
 
   :root {
     --block-w: calc(100vw - 32px);
@@ -3951,8 +3963,8 @@ html.theme-fade *:not(canvas):not(#heroLottie):not(#heroLottie *):not(.lottie-ar
 
 /* Жёлтый: зелёный (≈140°) → жёлтый (≈55°); sepia добавляет жёлтизну серым/светлой теме */
 .fx-offline {
-  -webkit-backdrop-filter: hue-rotate(-85deg) sepia(0.35) saturate(1.5);
-          backdrop-filter: hue-rotate(-85deg) sepia(0.35) saturate(1.5);
+  -webkit-backdrop-filter: sepia(1) hue-rotate(8deg) saturate(2.6) brightness(1.02);
+          backdrop-filter: sepia(1) hue-rotate(8deg) saturate(2.6) brightness(1.02);
   background: rgba(255, 196, 0, 0.07);
   transition: opacity 400ms ease-in-out;
 }
@@ -3970,12 +3982,11 @@ body.theme-light .fx-offline {
   z-index: 99991;
   transition: opacity 420ms ease-out;
 }
-/* Тёмная тема: hue-rotate зелёный→красный */
+/* Тёмная тема: строго чистый красный без розовых и фиолетовых оттенков (sepia убирает исходные оттенки, hue-rotate(-38deg) даёт 0° красный) */
 body:not(.theme-light) .fx-hit {
-  /* -126deg: тёмные фоны и приглушённый зелёный попадают на ≈0° (чистый красный);
-     при -130deg они уезжали на ≈356° — малиновый. saturate чуть выше, чтобы не было «розового» */
-  -webkit-backdrop-filter: hue-rotate(-126deg) saturate(2.3) contrast(1.1);
-          backdrop-filter: hue-rotate(-126deg) saturate(2.3) contrast(1.1);
+  -webkit-backdrop-filter: sepia(1) hue-rotate(-48deg) saturate(5.4) contrast(1.08) brightness(0.90);
+          backdrop-filter: sepia(1) hue-rotate(-48deg) saturate(5.4) contrast(1.08) brightness(0.90);
+  background: rgba(210, 0, 0, 0.08);
 }
 /* Светлая тема: sepia + hue-rotate для окраски серого */
 /* Светлая тема: backdrop-filter даёт бежевый/жёлтый (sepia), поэтому красим режимом color:
@@ -4011,11 +4022,11 @@ body.theme-light .fx-pulse { background: rgba(255, 255, 255, 0.35); }
   z-index: 99989; /* Ниже offline */
   transition: opacity 300ms ease-in-out;
 }
-/* Тёмная тема */
+/* Тёмная тема: строго чистый красный без розовых и фиолетовых оттенков */
 body:not(.theme-light) .fx-red {
-  -webkit-backdrop-filter: hue-rotate(-126deg) saturate(2.2) brightness(0.94); /* чистый красный, без малинового */
-          backdrop-filter: hue-rotate(-126deg) saturate(2.2) brightness(0.94);
-  background: rgba(255, 0, 0, 0.04);
+  -webkit-backdrop-filter: sepia(1) hue-rotate(-48deg) saturate(5.2) contrast(1.07) brightness(0.88);
+          backdrop-filter: sepia(1) hue-rotate(-48deg) saturate(5.2) contrast(1.07) brightness(0.88);
+  background: rgba(200, 0, 0, 0.07);
 }
 /* Светлая тема */
 body.theme-light .fx-red {
@@ -4418,6 +4429,20 @@ body.theme-light .cform__notch legend {
 .cform__contact-slot.is-editing .cform__notch {
   border-color: var(--accent);
 }
+body.theme-light .cform__field:focus-within .cform__notch,
+body.theme-light .cform__contact-slot.is-editing .cform__notch {
+  border-color: rgba(44, 49, 61, 0.55);
+}
+
+.cform__input {
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.cform__input::placeholder {
+  text-overflow: ellipsis;
+}
+
+
 
 @keyframes placeholderShimmer {
   0%, 100% { opacity: 0.42; }
@@ -4625,7 +4650,11 @@ body.theme-light .cform__contact-pill:hover {
   pointer-events: auto;
 }
 
-/* ── Горизонтальный слайдер прикреплённых файлов (Обратная связь) ── */
+.cform.is-telegram-vanish .cform__input::placeholder,
+.cform.is-telegram-vanish .cform__textarea::placeholder {
+  animation: none !important;
+  opacity: 0 !important;
+}
 .cform__attach-list {
   display: flex;
   flex-wrap: nowrap;
@@ -4734,13 +4763,13 @@ body.theme-light .cform__attach-chip {
     align-items: center;
     justify-content: space-between;
     width: 100%;
-    padding: 5px 8px;
-    margin-bottom: 6px;
+    padding: 8px 12px;
+    margin-bottom: 10px;
     border: 1px solid rgba(184, 224, 196, 0.28);
     border-radius: 3px;
     background: rgba(77, 175, 106, 0.16);
     box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.12), inset -1px -1px 0 rgba(0, 0, 0, 0.35);
-    font-size: 0.68rem;
+    font-size: 0.86rem;
     font-weight: 600;
     letter-spacing: 0.03em;
     color: #d8f3e0;
@@ -4759,9 +4788,9 @@ body.theme-light .cform__attach-chip {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 15px;
-    height: 15px;
-    font-size: 0.62rem;
+    width: 20px;
+    height: 20px;
+    font-size: 0.78rem;
     line-height: 1;
     border: 1px solid rgba(184, 224, 196, 0.32);
     border-radius: 2px;
@@ -4776,9 +4805,9 @@ body.theme-light .cform__attach-chip {
   #casesFolderIntro .intro-addr {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
     border-radius: 3px !important;
-    padding: 5px 8px !important;
+    padding: 7px 10px !important;
     box-shadow: inset 1px 1px 3px rgba(0, 0, 0, 0.35);
   }
   .intro-retro-nav {
@@ -4790,9 +4819,9 @@ body.theme-light .cform__attach-chip {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 18px;
-    height: 18px;
-    font-size: 0.6rem;
+    width: 24px;
+    height: 24px;
+    font-size: 0.75rem;
     border: 1px solid rgba(184, 224, 196, 0.28);
     border-radius: 2px;
     background: rgba(77, 175, 106, 0.1);
@@ -4814,19 +4843,19 @@ body.theme-light .cform__attach-chip {
 
 @media (min-width: 861px) {
   .intro-addr__label {
-    font-size: 0.62rem;
-    opacity: 0.65;
+    font-size: 0.76rem;
+    opacity: 0.7;
     flex-shrink: 0;
   }
   #casesFolderIntro .intro-addr__path {
     flex: 1 1 0;
     min-width: 0;
-    padding: 3px 7px;
+    padding: 5px 10px;
     border: 1px solid rgba(184, 224, 196, 0.24);
     border-radius: 2px;
     background: rgba(8, 16, 10, 0.55);
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.68rem;
+    font-size: 0.84rem;
     text-transform: lowercase;
     letter-spacing: 0.01em;
     white-space: nowrap;
