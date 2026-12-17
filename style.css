@@ -2709,9 +2709,18 @@ body.theme-light .case-item {
 /* Когда intro перемещается в планшет — полноэкранный оверлей */
 #tabletScreen { position: relative; display: flex; flex-direction: column; }
 
-#tabletScreen .cases-folder__tabs { flex-shrink: 0; }
+#tabletScreen .cases-folder__tabs {
+  flex-shrink: 0;
+  margin-top: calc(var(--ntl-h, 0px) - 2px);
+  margin-inline: 8px;
+}
 
-#tabletScreen .cases-folder__panel { flex: 0 1 auto; min-height: 0; }
+#tabletScreen .cases-folder__panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin-bottom: calc(var(--nbr-h, 0px) - 2px);
+  margin-inline: 8px;
+}
 
 #tabletScreen .cases-folder__page.is-active { flex: 1 1 auto; min-height: 0; }
 
@@ -2723,7 +2732,7 @@ body.theme-light .case-item {
   z-index: 50;
   border: none !important;
   border-radius: 18px !important;
-  padding: 14px 16px 24px;
+  padding: 20px 24px 28px;
   background: var(--bg-card);
   display: flex;
   align-items: stretch;
@@ -4802,13 +4811,15 @@ body.theme-light .cform__attach-chip {
     background: #eef0f5;
   }
 
-  #casesFolderIntro .intro-addr {
+  #tabletScreen .intro-addr {
     display: flex;
     align-items: center;
-    gap: 10px;
-    border-radius: 3px !important;
-    padding: 7px 10px !important;
+    gap: 8px;
+    border-radius: 8px !important;
+    padding: 5px 8px !important;
     box-shadow: inset 1px 1px 3px rgba(0, 0, 0, 0.35);
+    width: calc(100% - var(--ntl-w, 0px) - 8px);
+    align-self: flex-end;
   }
   .intro-retro-nav {
     display: inline-flex;
@@ -4832,12 +4843,14 @@ body.theme-light .cform__attach-chip {
   }
 
   #casesFolderIntro .intro-agent {
-    border-radius: 4px !important;
+    border-radius: 8px !important;
     box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.06), inset -1px -1px 0 rgba(0, 0, 0, 0.28);
   }
   #casesFolderIntro #casesFolderIntroDismiss {
-    border-radius: 4px !important;
+    border-radius: 8px !important;
     box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.25), inset -1px -1px 0 rgba(0, 0, 0, 0.35);
+    width: calc(100% - var(--nbr-w, 0px) - 8px);
+    align-self: flex-start;
   }
 }
 
@@ -4850,12 +4863,12 @@ body.theme-light .cform__attach-chip {
   #casesFolderIntro .intro-addr__path {
     flex: 1 1 0;
     min-width: 0;
-    padding: 5px 10px;
+    padding: 4px 8px;
     border: 1px solid rgba(184, 224, 196, 0.24);
     border-radius: 2px;
     background: rgba(8, 16, 10, 0.55);
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.84rem;
+    font-size: 0.72rem;
     text-transform: lowercase;
     letter-spacing: 0.01em;
     white-space: nowrap;
