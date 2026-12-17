@@ -414,6 +414,243 @@
     html, body, * { -webkit-tap-highlight-color: rgba(0, 0, 0, 0) !important; }
     *:focus { outline: none; }
     img, svg, a, button, summary, [role="button"], .topbar__pill, .checkpoint { -webkit-touch-callout: none !important; user-select: none !important; -webkit-user-select: none !important; }
+  
+    .interactive-frame {
+      margin: 28px 0;
+      border: 1px solid hsla(0, 65%, 52%, 0.30);
+      border-radius: 14px;
+      background: rgba(18, 8, 9, 0.78);
+      box-shadow: 0 8px 32px rgba(200, 20, 20, 0.08);
+      overflow: hidden;
+    }
+    .interactive-frame__bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-bottom: 1px solid hsla(0, 65%, 52%, 0.22);
+      background: rgba(255, 45, 45, 0.08);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: hsl(0, 82%, 68%);
+    }
+    .interactive-frame__lottie {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      filter: brightness(0) saturate(100%) invert(34%) sepia(92%) saturate(2600%) hue-rotate(346deg) brightness(98%) contrast(104%);
+    }
+    .interactive-frame__body { padding: 18px; }
+
+    /* Оригинальная карточка превью принтера из BambuFarm в красной палитре */
+    .prism-demo {
+      --pd-bg: #100809;
+      --pd-s1: #160c0d;
+      --pd-s2: #1f1113;
+      --pd-s3: #2a1619;
+      --pd-b1: hsla(0, 60%, 55%, 0.16);
+      --pd-b2: hsla(0, 65%, 58%, 0.32);
+      --pd-t1: #f5eaea;
+      --pd-t2: #b8989a;
+      --pd-t3: #8a6668;
+      --pd-acc: hsl(0, 78%, 62%);
+      --pd-r: 8px;
+      background: var(--pd-s1);
+      border: 1px solid var(--pd-b2);
+      border-radius: var(--pd-r);
+      padding: 1.25rem 1.4rem;
+      color: var(--pd-t1);
+      font-family: 'Inter', sans-serif;
+    }
+    .prism-demo__head {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; margin-bottom: 0.85rem; flex-wrap: wrap;
+    }
+    .prism-demo__title { font-size: 0.92rem; font-weight: 700; color: #fff; }
+    .prism-demo__state {
+      display: inline-flex; align-items: center; gap: 0.28rem;
+      font-size: 0.67rem; font-weight: 700; padding: 0.14rem 0.55rem;
+      border-radius: var(--pd-r); letter-spacing: 0.06em; text-transform: uppercase;
+      border: 1px solid var(--pd-b2); background: rgba(255, 50, 50, 0.12); color: var(--pd-acc);
+    }
+    .prism-demo__preview {
+      height: 110px;
+      border-radius: var(--pd-r);
+      border: 1px solid var(--pd-b1);
+      background: radial-gradient(circle at 50% 45%, rgba(255, 45, 45, 0.16), rgba(16, 8, 9, 0.95) 72%);
+      display: flex; align-items: center; justify-content: center; margin-bottom: 0.8rem;
+    }
+    .prism-demo__progress-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.45rem; }
+    .prism-demo__pct { font-size: 2.4rem; font-weight: 800; line-height: 1; color: #fff; letter-spacing: -0.02em; }
+    .prism-demo__time { font-size: 0.78rem; color: var(--pd-t2); }
+    .prism-demo__bar-wrap { height: 3px; background: var(--pd-b1); border-radius: 2px; overflow: hidden; }
+    .prism-demo__bar-fill { height: 100%; background: var(--pd-acc); }
+    .prism-demo__task { font-size: 0.76rem; color: var(--pd-t2); margin-top: 0.4rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .prism-demo__stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.35rem; margin: 0.75rem 0; }
+    @media (max-width: 600px) { .prism-demo__stats { grid-template-columns: repeat(2, 1fr); } }
+    .prism-demo__stat { background: var(--pd-s2); border: 1px solid var(--pd-b1); border-radius: var(--pd-r); padding: 0.38rem 0.55rem; }
+    .prism-demo__stat-l { font-size: 0.57rem; color: var(--pd-t3); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.08rem; }
+    .prism-demo__stat-v { font-size: 0.8rem; font-weight: 700; color: #fff; white-space: nowrap; }
+    .prism-demo__ams-lbl { font-size: 0.62rem; color: var(--pd-t3); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 0.32rem; }
+    .prism-demo__ams-row { display: flex; gap: 0.35rem; flex-wrap: wrap; }
+    .prism-demo__ams-slot {
+      display: flex; flex-direction: column; align-items: center; gap: 0.16rem;
+      padding: 0.28rem 0.45rem; border-radius: var(--pd-r);
+      border: 1px solid var(--pd-b1); background: var(--pd-s2); font-size: 0.66rem; min-width: 48px;
+    }
+    .prism-demo__swatch { width: 15px; height: 15px; border-radius: 2px; border: 1px solid rgba(255,255,255,0.12); }
+    .prism-demo__mat { color: var(--pd-t2); font-weight: 600; }
+    .prism-demo__rem { color: var(--pd-t3); }
+    .prism-demo__log-btn {
+      font-size: 0.72rem; color: var(--pd-t2); cursor: pointer; margin-top: 0.7rem;
+      display: flex; align-items: center; justify-content: center; gap: 0.4rem;
+      background: var(--pd-s2); border: 1px solid var(--pd-b1); border-radius: var(--pd-r);
+      padding: 0.44rem 0.7rem; width: 100%;
+    }
+    .prism-demo__log-btn:hover { background: var(--pd-s3); border-color: var(--pd-b2); color: #fff; }
+    .prism-demo__log {
+      display: none; background: var(--pd-bg); border: 1px solid var(--pd-b1); border-radius: var(--pd-r);
+      padding: 0.55rem 0.7rem; margin-top: 0.4rem; font-family: ui-monospace, Consolas, monospace;
+      font-size: 0.68rem; line-height: 1.55; color: var(--pd-t3); max-height: 145px; overflow-y: auto;
+    }
+    .prism-demo__log.is-open { display: block; }
+    .prism-demo__log .lc-ok { color: var(--pd-t1); }
+    .prism-demo__log .lc-bold { color: var(--pd-acc); font-weight: 600; }
+
+    /* Интерактивный поиск принтеров + лоадер файлов */
+    .prism-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.42rem;
+      padding: 0.5rem 0.95rem; border-radius: var(--pd-r);
+      border: 1px solid var(--pd-b2); background: var(--pd-s2);
+      color: var(--pd-t1); font-size: 0.76rem; font-weight: 600; cursor: pointer;
+    }
+    .prism-btn:hover:not(:disabled) { background: var(--pd-s3); border-color: var(--pd-acc); color: #fff; }
+    .prism-btn--accent { background: rgba(255, 50, 50, 0.16); border-color: var(--pd-acc); color: #fff; }
+    .prism-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .prism-scan-list { display: flex; flex-direction: column; gap: 0.4rem; margin-top: 0.7rem; }
+    .prism-scan-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 0.48rem 0.7rem; border-radius: var(--pd-r);
+      background: var(--pd-s2); border: 1px solid var(--pd-b1); font-size: 0.74rem;
+    }
+    .prism-scan-meta { color: var(--pd-t3); font-family: ui-monospace, Consolas, monospace; font-size: 0.68rem; }
+    .prism-dropzone {
+      margin-top: 0.85rem; border: 1px dashed var(--pd-b2); border-radius: var(--pd-r);
+      padding: 1.15rem 1rem; text-align: center; background: var(--pd-bg); cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .prism-dropzone:hover { background: var(--pd-s2); border-color: var(--pd-acc); }
+    .prism-dropzone__title { font-size: 0.78rem; font-weight: 600; color: var(--pd-t1); }
+    .prism-dropzone__sub { font-size: 0.68rem; color: var(--pd-t3); margin-top: 0.25rem; }
+
+    /* Экран уведомлений HMS (стили из оригинала) */
+    .prism-hms-list { display: flex; flex-direction: column; gap: 0.5rem; }
+    .prism-hms-row {
+      border-radius: var(--pd-r); border: 1.5px solid #e53935;
+      background: rgba(229, 57, 53, 0.08); padding: 0.55rem 0.8rem;
+      display: flex; flex-direction: column; align-items: center; gap: 0.2rem; text-align: center;
+    }
+    .prism-hms-row.warn { border-color: #f59e0b; background: rgba(245, 158, 11, 0.08); }
+    .prism-hms-row.ok   { border-color: hsla(0, 65%, 58%, 0.45); background: rgba(255, 60, 60, 0.06); }
+    .prism-hms-desc { font-size: 0.8rem; font-weight: 700; color: #ff6b6b; }
+    .prism-hms-row.warn .prism-hms-desc { color: #fbbf24; }
+    .prism-hms-row.ok   .prism-hms-desc { color: #f5eaea; }
+    .prism-hms-code { font-size: 0.66rem; color: var(--pd-t3); font-family: ui-monospace, Consolas, monospace; }
+
+    /* Таблица уведомлений */
+    .prism-notif-table {
+      width: 100%; border-collapse: collapse; margin: 18px 0 24px;
+      border: 1px solid hsla(0, 65%, 52%, 0.24); border-radius: 10px; overflow: hidden;
+      font-size: 0.82rem;
+    }
+    .prism-notif-table th, .prism-notif-table td {
+      padding: 10px 12px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.07);
+    }
+    .prism-notif-table th {
+      background: rgba(255, 45, 45, 0.10); color: hsl(0, 82%, 70%);
+      font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em;
+    }
+    .prism-notif-table tr:last-child td { border-bottom: none; }
+
+    /* Оригинальные экраны Prism (Статус/Поиск, Загрузка, Журнал событий) */
+    .prism-toolbar {
+      display: flex; flex-wrap: wrap; gap: 6px; padding: 10px;
+      background: var(--pd-s2); border: 1px solid var(--pd-b1); border-radius: var(--pd-r);
+      margin-bottom: 10px;
+    }
+    .prism-list-panel {
+      background: var(--pd-s2); border: 1px solid var(--pd-b1); border-radius: var(--pd-r); overflow: hidden;
+    }
+    .prism-list-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 12px; border-bottom: 1px solid var(--pd-b1);
+      font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--pd-t3);
+    }
+    .prism-printer-row {
+      padding: 10px 12px; border-bottom: 1px solid var(--pd-b1);
+      display: flex; flex-direction: column; gap: 5px;
+    }
+    .prism-printer-row:last-child { border-bottom: none; }
+    .prism-printer-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.78rem; }
+    .prism-printer-name { font-weight: 700; color: #fff; display: flex; align-items: center; gap: 6px; }
+    .prism-printer-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--pd-acc); }
+    .prism-printer-eta { font-size: 0.72rem; color: var(--pd-t2); font-variant-numeric: tabular-nums; }
+    .prism-printer-bar { height: 2px; background: var(--pd-b1); border-radius: 2px; overflow: hidden; }
+    .prism-printer-fill { height: 100%; background: #fff; }
+    .prism-printer-file { font-size: 0.68rem; color: var(--pd-t3); }
+
+    /* Экран загрузки файлов */
+    .prism-upload-toast {
+      background: var(--pd-s2); border: 1px solid var(--pd-b2); border-radius: var(--pd-r);
+      padding: 9px 12px; margin-bottom: 10px;
+    }
+    .prism-upload-toast__top { display: flex; justify-content: space-between; font-size: 0.74rem; font-weight: 600; color: #fff; margin-bottom: 5px; }
+    .prism-upload-toast__sub { display: flex; justify-content: space-between; font-size: 0.66rem; color: var(--pd-t3); margin-top: 4px; }
+    .prism-files-split { display: grid; grid-template-columns: 150px 1fr; gap: 8px; }
+    @media (max-width: 600px) { .prism-files-split { grid-template-columns: 1fr; } }
+    .prism-file-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 6px 10px; border-bottom: 1px solid var(--pd-b1); font-size: 0.72rem; color: var(--pd-t1);
+    }
+    .prism-file-row:last-child { border-bottom: none; }
+    .prism-file-date { font-size: 0.66rem; color: var(--pd-t3); white-space: nowrap; }
+
+    /* Журнал событий */
+    .prism-journal-head {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+      padding: 8px 10px; border-bottom: 1px solid var(--pd-b1); background: var(--pd-s2);
+    }
+    .prism-journal-filters { display: flex; flex-wrap: wrap; gap: 6px; }
+    .prism-filter-pill {
+      display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 6px;
+      font-size: 0.68rem; font-weight: 600; cursor: pointer; border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.04); color: var(--pd-t2); opacity: 0.55; transition: opacity 0.15s;
+    }
+    .prism-filter-pill.is-on { opacity: 1; color: #fff; }
+    .prism-filter-pill[data-kind="ok"].is-on   { background: rgba(34,197,94,0.16); border-color: rgba(34,197,94,0.55); }
+    .prism-filter-pill[data-kind="err"].is-on  { background: rgba(239,68,68,0.18); border-color: rgba(239,68,68,0.6); }
+    .prism-filter-pill[data-kind="warn"].is-on { background: rgba(245,158,11,0.16); border-color: rgba(245,158,11,0.55); }
+    .prism-filter-pill[data-kind="info"].is-on { background: rgba(59,130,246,0.16); border-color: rgba(59,130,246,0.55); }
+    .prism-j-row {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+      padding: 8px 12px; border-bottom: 1px solid rgba(255,255,255,0.06);
+      border-left: 2px solid transparent; font-size: 0.74rem;
+    }
+    .prism-j-row:last-child { border-bottom: none; }
+    .prism-j-row[data-kind="ok"]   { border-left-color: #22c55e; }
+    .prism-j-row[data-kind="err"]  { border-left-color: #ef4444; background: rgba(239,68,68,0.04); }
+    .prism-j-row[data-kind="warn"] { border-left-color: #f59e0b; background: rgba(245,158,11,0.04); }
+    .prism-j-row[data-kind="info"] { border-left-color: #3b82f6; }
+    .prism-j-title { font-weight: 700; color: #fff; }
+    .prism-j-sub { font-size: 0.68rem; color: var(--pd-t2); margin-top: 2px; }
+    .prism-j-time { font-size: 0.66rem; color: var(--pd-t3); font-family: ui-monospace, Consolas, monospace; white-space: nowrap; }
+    #pdHmsList { min-height: 224px; }
+    .prism-demo__preview { height: auto; padding: 10px 14px; overflow: hidden; }
+    .prism-demo__preview img { max-height: 165px; width: auto; max-width: 100%; object-fit: contain; display: block; margin: 0 auto; }
+
+
   </style>
 <style id="mob-opt">
 @media (max-width: 860px) {
@@ -495,9 +732,83 @@
   <article class="article">
     <div class="article__inner">
 
-      <p class="article__h1">Ферма 3D принтеров под одной крышей</p>
-      <p>Prism — это веб-приложение для управления фермой 3D принтеров Bambu Lab. Загружай файлы одной кнопкой на все принтеры одновременно, отслеживай статусы через MQTT, контролируй процесс печати. Всё работает в локальной сети без зависимости от интернета.</p>
-      <p>Приложение написано на Python Flask с поддержкой параллельных загрузок через FTPS (implicit TLS, порт 990), асинхронной обработки и real-time мониторинга. ThreadPoolExecutor обеспечивает одновременную работу с несколькими принтерами. Интерфейс адаптивен для мобильных устройств.</p>
+      <p class="article__h1">Ферма 3D-принтеров без облака</p>
+      <p>Prism я делал для управления фермой принтеров Bambu Lab в локальной сети, без облачных серверов и зависимости от интернета. Загружаешь один .3mf файл, выбираешь нужные принтеры, и ферма сама раскладывает задание по устройствам, а дальше в одном окне видно статусы, температуры и прогресс печати.</p>
+      <p>Бэкенд написан на Python (Flask). Для работы с несколькими принтерами одновременно используется ThreadPoolExecutor, а обмен данными с железом идёт напрямую по локальным протоколам: SSDP, Implicit FTPS и MQTT.</p>
+
+      <div class="checkpoint">
+        <div class="checkpoint__line"></div>
+        <div class="checkpoint__badge">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          Статусы и уведомления
+        </div>
+        <div class="checkpoint__line"></div>
+      </div>
+
+      <p class="article__h1">События и реакции фермы</p>
+      <p>На ферме важно не просто видеть, что принтер крутится, а сразу понимать, где всё идёт по плану, а где нужно подойти и вмешаться. Я разделил события на чёткие статусы со своей визуальной и звуковой индикацией (start.wav, Ready.wav), чтобы оператор реагировал мгновенно:</p>
+      <table class="prism-notif-table">
+        <thead>
+          <tr><th>Статус</th><th>Условие</th><th>Реакция</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Готово (Finish)</strong></td><td>Печать завершена на 100%</td><td>Ready.wav + уведомление в Telegram</td></tr>
+          <tr><td><strong>Ошибка печати</strong></td><td>Сбой привода или перегрев</td><td>Красный статус в дашборде + код HMS</td></tr>
+          <tr><td><strong>Брак / AMS</strong></td><td>Обрыв нити или застревание</td><td>Пауза задания + предупреждение катушки</td></tr>
+          <tr><td><strong>Пауза (Pause)</strong></td><td>Остановка оператором или смена</td><td>Ожидание возобновления печати</td></tr>
+          <tr><td><strong>Ошибка FTPS</strong></td><td>Таймаут загрузки .3mf</td><td>Пометка принтера в очереди задания</td></tr>
+        </tbody>
+      </table>
+
+      <div class="interactive-frame" id="prismNotifFrame">
+        <div class="interactive-frame__bar">
+          <span class="interactive-frame__lottie" data-prism-lottie></span>
+          Интерактивный элемент
+        </div>
+        <div class="interactive-frame__body">
+          <div class="prism-demo" style="padding:0;overflow:hidden;">
+            <div class="prism-journal-head">
+              <span style="font-size:0.66rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--pd-t3);font-weight:700;">Журнал событий</span>
+              <div class="prism-journal-filters" id="pdJournalFilters">
+                <button type="button" class="prism-filter-pill is-on" data-kind="ok">Готово</button>
+                <button type="button" class="prism-filter-pill is-on" data-kind="err">Ошибки</button>
+                <button type="button" class="prism-filter-pill is-on" data-kind="warn">Пауза</button>
+                <button type="button" class="prism-filter-pill is-on" data-kind="info">Инфо</button>
+              </div>
+            </div>
+            <div id="pdHmsList">
+              <div class="prism-j-row" data-kind="ok">
+                <div>
+                  <div class="prism-j-title">✓ PR-04 — Готово</div>
+                  <div class="prism-j-sub">Напечатана деталь: HorseNebulaCaptain.gcode.3mf</div>
+                </div>
+                <span class="prism-j-time">00:36:04</span>
+              </div>
+              <div class="prism-j-row" data-kind="err">
+                <div>
+                  <div class="prism-j-title">× ZX-12 — Закончился филамент!</div>
+                  <div class="prism-j-sub">Деталь: MintRocketOwl.gcode.3mf · Закончился филамент</div>
+                </div>
+                <span class="prism-j-time">00:33:12</span>
+              </div>
+              <div class="prism-j-row" data-kind="warn">
+                <div>
+                  <div class="prism-j-title">⚠ NX-07 — Пауза</div>
+                  <div class="prism-j-sub">Приостановлено: VelvetTigerBox.gcode.3mf · слой 812/1195</div>
+                </div>
+                <span class="prism-j-time">00:31:48</span>
+              </div>
+              <div class="prism-j-row" data-kind="info">
+                <div>
+                  <div class="prism-j-title">ⓘ TR-19 — Подготовка</div>
+                  <div class="prism-j-sub">Подготовка: QuietMapleDuck.gcode.3mf</div>
+                </div>
+                <span class="prism-j-time">00:29:15</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
 
       <div class="checkpoint">
         <div class="checkpoint__line"></div>
@@ -508,14 +819,54 @@
         <div class="checkpoint__line"></div>
       </div>
 
-      <p class="article__h1">Простота и скорость</p>
-      <p>Дашборд показывает список всех принтеров и их текущее состояние. Каждый принтер отображает данные в реальном времени: статус печати, процент завершения, температура, объём используемой памяти. Загрузка файлов происходит по FTPS с проверкой формата и кешированием списков файлов на принтерах.</p>
+      <p class="article__h1">Поиск принтеров и панель фермы</p>
+      <p>Чтобы не вбивать IP-адреса вручную, я добавил сканер локальной сети через SSDP M-SEARCH. Принтеры Bambu Lab сами отвечают на мультикаст-запрос, и приложение сразу подтягивает их адрес, серийник и модель. Конфигурация сохраняется в printers.json.</p>
 
-      <div class="image-placeholder" role="img" aria-label="Загрузка изображения">
-        <svg class="image-placeholder__icon" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="23.5" cy="18.5" r="4.5" fill="currentColor"/>
-          <path d="M10.5 48 C7.5 48 5.8 44.6 7.6 42.2 L16.2 30.8 C18.1 28.3 21.8 28.3 23.7 30.8 L28.4 37 L35.2 24.4 C37.2 20.8 42.3 20.8 44.3 24.4 L55.4 42.2 C57 44.8 55.2 48 52.1 48 Z" fill="currentColor"/>
-        </svg>
+                  <div class="interactive-frame" id="prismScanFrame">
+        <div class="interactive-frame__bar">
+          <span class="interactive-frame__lottie" data-prism-lottie></span>
+          Интерактивный элемент
+        </div>
+        <div class="interactive-frame__body">
+          <div class="prism-demo">
+            <div class="prism-toolbar">
+              <button type="button" class="prism-btn prism-btn--accent" id="pdScanBtn">Найти принтеры в сети</button>
+              <button type="button" class="prism-btn" id="pdRefreshBtn">Обновить IP</button>
+            </div>
+            <div class="prism-list-panel">
+              <div class="prism-list-head">
+                <span>Список принтеров</span>
+                <span>По прогрессу</span>
+              </div>
+              <div id="pdScanList">
+                <div class="prism-printer-row">
+                  <div class="prism-printer-top">
+                    <span class="prism-printer-name"><span class="prism-printer-dot"></span>PR-04</span>
+                    <span class="prism-printer-eta">95% · 0ч 10м</span>
+                  </div>
+                  <div class="prism-printer-bar"><div class="prism-printer-fill" style="width:95%"></div></div>
+                  <div class="prism-printer-file">HorseNebulaCaptain.gcode.3mf</div>
+                </div>
+                <div class="prism-printer-row">
+                  <div class="prism-printer-top">
+                    <span class="prism-printer-name"><span class="prism-printer-dot"></span>ZX-12</span>
+                    <span class="prism-printer-eta">89% · 0ч 21м</span>
+                  </div>
+                  <div class="prism-printer-bar"><div class="prism-printer-fill" style="width:89%"></div></div>
+                  <div class="prism-printer-file">MintRocketOwl.gcode.3mf</div>
+                </div>
+                <div class="prism-printer-row">
+                  <div class="prism-printer-top">
+                    <span class="prism-printer-name"><span class="prism-printer-dot"></span>NX-07</span>
+                    <span class="prism-printer-eta">74% · 0ч 42м</span>
+                  </div>
+                  <div class="prism-printer-bar"><div class="prism-printer-fill" style="width:74%"></div></div>
+                  <div class="prism-printer-file">VelvetTigerBox.gcode.3mf</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
       <div class="article__callout article__callout--info">
@@ -523,8 +874,8 @@
         <p>Масштабируемость: приложение способно управлять фермой из десятков принтеров без потери производительности. ThreadPoolExecutor позволяет загружать файлы на всех принтерах параллельно, экономя время.</p>
       </div>
 
-      <p class="article__h1">Как это работает</p>
-      <p>Приложение использует Implicit FTPS для безопасной загрузки файлов (порт 990), который используют принтеры Bambu Lab. MQTT позволяет получать обновления статусов в реальном времени без постоянных опросов. SSDP мультикаст используется для автоматического обнаружения принтеров в локальной сети.</p>
+      <p class="article__h1">Как устроена загрузка и телеметрия</p>
+      <p>Стандартный ftplib.FTP_TLS в Python не дружит с принтерами Bambu Lab, потому что они требуют Implicit FTPS на 990 порту и обязательное переиспользование TLS-сессии на data-сокете. Пришлось написать свой класс _ImplicitFTPS поверх FTP_TLS, который корректно прокидывает TLS-сессию при передаче .3mf и .gcode.3mf на SD-карту.</p>
 
       <div class="think-tree">
         <div class="think-tree__node think-tree__node--done">
@@ -593,19 +944,64 @@ with ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:
         <div class="checkpoint__line"></div>
       </div>
 
-      <p class="article__h1">Отслеживание в реальном времени</p>
-      <p>Каждое задание загрузки получает уникальный ID и отслеживается через in-memory хранилище с блокировкой потоков. Пользователь видит статусы в реальном времени через WebSocket или REST API. Поддерживаются статусы: ожидание, загрузка, успешно, ошибка.</p>
+      <p class="article__h1">Контроль печати и катушек AMS</p>
+      <p>По локальному MQTT приложение получает живую телеметрию с каждого принтера: температуру хотэнда и стола, процент выполнения, оставшееся время и ошибки. Отдельно парсится блок AMS (_build_ams), чтобы прямо в браузере видеть установленные катушки, их цвета и тип пластика, а также управлять подсветкой, паузой и остановкой печати.</p>
 
-      <div class="article__callout article__callout--tip">
-        <img loading="lazy" decoding="async" class="article__callout-icon" src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/5be0ebe96952423e33590c003c2c07aefb0927bf/bulb-on-svgrepo-com.svg" alt="">
-        <p>Конфигурация принтеров хранится в printers.json и загружается при старте приложения. Пользователь может добавлять/удалять принтеры через веб-интерфейс, и данные сохраняются между сеансами.</p>
-      </div>
-
-      <div class="image-placeholder" role="img" aria-label="Загрузка изображения">
+      <!-- ЗАГЛУШКА ПОД МЕДИА: Скриншот дашборда / загрузки файла -->
+      <div class="image-placeholder" role="img" aria-label="Заглушка медиа: скриншот дашборда и очереди загрузки">
         <svg class="image-placeholder__icon" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
           <circle cx="23.5" cy="18.5" r="4.5" fill="currentColor"/>
           <path d="M10.5 48 C7.5 48 5.8 44.6 7.6 42.2 L16.2 30.8 C18.1 28.3 21.8 28.3 23.7 30.8 L28.4 37 L35.2 24.4 C37.2 20.8 42.3 20.8 44.3 24.4 L55.4 42.2 C57 44.8 55.2 48 52.1 48 Z" fill="currentColor"/>
         </svg>
+      </div>
+
+            <div class="interactive-frame" id="prismDemoFrame">
+        <div class="interactive-frame__bar">
+          <span class="interactive-frame__lottie" data-prism-lottie></span>
+          Интерактивный элемент
+        </div>
+        <div class="interactive-frame__body">
+          <div class="prism-demo">
+            <div class="prism-demo__head">
+              <span class="prism-demo__title">Bambu Lab P1S · PR-04</span>
+              <span class="prism-demo__state">ПЕЧАТЬ</span>
+            </div>
+            <div class="prism-demo__preview">
+              <img src="prism_preview.jpg" alt="Превью 3D-детали на столе" loading="lazy" decoding="async" />
+            </div>
+            <div>
+              <div class="prism-demo__progress-top">
+                <span class="prism-demo__pct" id="pdPct">68%</span>
+                <span class="prism-demo__time" id="pdTime">1ч 14м осталось</span>
+              </div>
+              <div class="prism-demo__bar-wrap">
+                <div class="prism-demo__bar-fill" id="pdBar" style="width:68%"></div>
+              </div>
+              <div class="prism-demo__task">HorseNebulaCaptain.gcode.3mf</div>
+            </div>
+            <div class="prism-demo__stats">
+              <div class="prism-demo__stat"><div class="prism-demo__stat-l">Слой</div><div class="prism-demo__stat-v" id="pdLayer">142/210</div></div>
+              <div class="prism-demo__stat"><div class="prism-demo__stat-l">Скорость</div><div class="prism-demo__stat-v">Standard</div></div>
+              <div class="prism-demo__stat"><div class="prism-demo__stat-l">Сопло</div><div class="prism-demo__stat-v" id="pdNozzle">220/220°</div></div>
+              <div class="prism-demo__stat"><div class="prism-demo__stat-l">Стол</div><div class="prism-demo__stat-v">60/60°</div></div>
+              <div class="prism-demo__stat"><div class="prism-demo__stat-l">Wi-Fi</div><div class="prism-demo__stat-v">-48 dBm</div></div>
+            </div>
+            <div class="prism-demo__ams-lbl">AMS</div>
+            <div class="prism-demo__ams-row">
+              <div class="prism-demo__ams-slot"><div class="prism-demo__swatch" style="background:#e11d48"></div><div class="prism-demo__mat">PETG</div><div class="prism-demo__rem">78%</div></div>
+              <div class="prism-demo__ams-slot"><div class="prism-demo__swatch" style="background:#f5f5f5"></div><div class="prism-demo__mat">PLA</div><div class="prism-demo__rem">45%</div></div>
+              <div class="prism-demo__ams-slot"><div class="prism-demo__swatch" style="background:#27272a"></div><div class="prism-demo__mat">ABS</div><div class="prism-demo__rem">92%</div></div>
+              <div class="prism-demo__ams-slot"><div class="prism-demo__swatch" style="background:rgba(255,255,255,0.08)"></div><div class="prism-demo__mat">—</div></div>
+            </div>
+            <button type="button" class="prism-demo__log-btn" id="pdLogBtn">Логи <span id="pdLogArr">▲</span></button>
+            <div class="prism-demo__log is-open" id="pdLog">
+<span class="lc-ok">[MQTT]</span> connected 10.0.x.11:8883 (TLS)
+<span class="lc-bold">[FTPS]</span> STOR /HorseNebulaCaptain.gcode.3mf -> 226 OK
+<span class="lc-ok">[JOB]</span> print_speed=100% nozzle=220C bed=60C
+<span class="lc-ok">[AMS]</span> slot0=PETG(78%) slot1=PLA(45%) slot2=ABS(92%)
+            </div>
+          </div>
+        </div>
       </div>
 
       <div class="checkpoint">
@@ -632,47 +1028,47 @@ with ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:
           <div class="think-tree__dot"></div>
           <div class="think-tree__content">
             <div class="think-tree__label">Полностью бесплатно</div>
-            <div class="think-tree__desc">Open source, без подписок. Один раз установил — используй столько лет, сколько нужно.</div>
+            <div class="think-tree__desc">Исходники открыты, без подписок и привязки к аккаунту. Развернул у себя в сети и пользуешься.</div>
           </div>
         </div>
         <div class="think-tree__node think-tree__node--done">
           <div class="think-tree__dot"></div>
           <div class="think-tree__content">
-            <div class="think-tree__label">Не нарушает TOS</div>
-            <div class="think-tree__desc">Работает через те же API, что и официальные приложения. Никаких запретов от Bambu Lab.</div>
+            <div class="think-tree__label">Работает по локальным протоколам</div>
+            <div class="think-tree__desc">Общается с принтерами напрямую по локальной сети через штатные FTPS и MQTT, без костылей.</div>
           </div>
         </div>
         <div class="think-tree__node think-tree__node--done">
           <div class="think-tree__dot"></div>
           <div class="think-tree__content">
-            <div class="think-tree__label">Приветствуется разработчиками</div>
-            <div class="think-tree__desc">Bambu Lab активно поддерживает community проекты. API открыт, документация доступна.</div>
+            <div class="think-tree__label">Полный контроль над данными</div>
+            <div class="think-tree__desc">Модели и история печати не уходят на внешние серверы, всё остаётся внутри вашей студии.</div>
           </div>
         </div>
         <div class="think-tree__node think-tree__node--done">
           <div class="think-tree__dot"></div>
           <div class="think-tree__content">
             <div class="think-tree__label">Масштабируется по мере роста</div>
-            <div class="think-tree__desc">Управляй 1 принтером или 100 — производительность не падает. ThreadPoolExecutor заботится об этом.</div>
+            <div class="think-tree__desc">Можно подключить хоть 2 принтера, хоть 30, загрузка файлов и опрос статусов идут параллельно.</div>
           </div>
         </div>
         <div class="think-tree__node think-tree__node--done">
           <div class="think-tree__dot"></div>
           <div class="think-tree__content">
             <div class="think-tree__label">Можно модифицировать</div>
-            <div class="think-tree__desc">Исходный код открыт. Добавь свои функции, интегрируй с собственной инфраструктурой.</div>
+            <div class="think-tree__desc">Проект легко доработать под свои задачи, добавить нужные триггеры, вебхуки или интеграцию с учётом.</div>
           </div>
         </div>
       </div>
 
       <div class="article__callout article__callout--info">
         <img loading="lazy" decoding="async" class="article__callout-icon" src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/5be0ebe96952423e33590c003c2c07aefb0927bf/info-svgrepo-com.svg" alt="">
-        <p><strong>Для фермовода:</strong> Это идеальный инструмент. Централизованное управление, параллельные загрузки, real-time мониторинг. Вся ферма под контролем одного приложения.</p>
+        <p>Для небольшой мастерской или фермы это удобный способ собрать все принтеры в одном окне: быстрая отправка файлов, живые статусы и никаких лишних переключений между вкладками.</p>
       </div>
 
-      <p class="article__h1">Кто это использует</p>
-      <p>Prism активно используют крупные фермы 3D печати по всему миру. От малых студий (5–10 принтеров) до промышленных ферм (50+ машин). Каждый решает одну проблему: быстро загрузить файлы на все принтеры без облака и привязки к подписке.</p>
-      <p>Разработчики Bambu Lab видят value в таких проектах и поддерживают их. API открыт, документация обновляется, и никто не будет блокировать приложение за использование официального API.</p>
+      <p class="article__h1">Для кого этот проект</p>
+      <p>Prism делался под реальную работу с парком принтеров Bambu Lab: от небольших студий на несколько машин до ферм, где нужно быстро раскидывать тиражи без облака и лишней рутины.</p>
+      <p>Поскольку весь обмен идёт через открытые локальные протоколы принтеров в режиме LAN Only, софт не зависит от внешних сервисов и обновлений облака.</p>
 
       <div class="checkpoint">
         <div class="checkpoint__line"></div>
@@ -707,7 +1103,7 @@ with ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:
             <div class="file-tree__item--child"><span class="file-tree__connector"></span>Автоматическое обнаружение принтеров по SSDP</div>
             <div class="file-tree__item--child"><span class="file-tree__connector"></span>Планировщик загрузок (запусти в определённое время)</div>
             <div class="file-tree__item--child"><span class="file-tree__connector"></span>История загрузок и статистика</div>
-            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Уведомления (Email, Telegram, Webhook)</div>
+            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Уведомления (Telegram, Webhook, звук в браузере)</div>
           </div>
         </div>
         <div class="file-tree__group">
@@ -1022,7 +1418,7 @@ with ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:
       function animate(){
         requestAnimationFrame(animate);
         if (!holoVisible || document.hidden) return; shimmerOffset+=0.012; if(shimmerOffset>2.0)shimmerOffset=-1.0;
-        drawBase(); baseMat.color.set(getHarmonicColor(hueShiftDeg,0.0,0.08)); idle+=0.015;
+        drawBase(); baseMat.color.set(getHarmonicColor(hueShiftDeg,0.55,0.15)); idle+=0.015;
         const atX=isDrag?tRX:Math.sin(idle*0.8)*0.12, atY=isDrag?tRY:Math.cos(idle*0.6)*0.18, lf=isDrag?0.15:0.05;
         cRX+=(atX-cRX)*lf; cRY+=(atY-cRY)*lf;
         cRX=Math.max(-MAX_ROT,Math.min(MAX_ROT,cRX)); cRY=Math.max(-MAX_ROT,Math.min(MAX_ROT,cRY));
@@ -1426,6 +1822,66 @@ with ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:
       else topbar.classList.remove('is-hidden');
       lastY = y;
     }, { passive: true });
+  })();
+  </script>
+
+
+  <script>
+  (function () {
+    if (typeof lottie !== 'undefined') {
+      document.querySelectorAll('[data-prism-lottie]').forEach(function (el) {
+        lottie.loadAnimation({
+          container: el, renderer: 'svg', loop: true, autoplay: true,
+          path: 'https://raw.githubusercontent.com/CakeBoxDeveloper/examples/main/Edelweiss.json'
+        });
+      });
+    }
+
+    var logBtn = document.getElementById('pdLogBtn');
+    var logBox = document.getElementById('pdLog');
+    var logArr = document.getElementById('pdLogArr');
+    if (logBtn && logBox) {
+      logBtn.addEventListener('click', function () {
+        var open = logBox.classList.toggle('is-open');
+        if (logArr) logArr.textContent = open ? '▲' : '▼';
+      });
+    }
+
+    var scanBtn = document.getElementById('pdScanBtn');
+    var scanList = document.getElementById('pdScanList');
+    if (scanBtn && scanList) {
+      scanBtn.addEventListener('click', function () {
+        scanBtn.disabled = true;
+        scanBtn.textContent = 'Поиск SSDP...';
+        setTimeout(function () {
+          var row = document.createElement('div');
+          row.className = 'prism-printer-row';
+          row.innerHTML = '<div class="prism-printer-top"><span class="prism-printer-name"><span class="prism-printer-dot"></span>TR-19</span><span class="prism-printer-eta">100% · Готов</span></div><div class="prism-printer-bar"><div class="prism-printer-fill" style="width:100%"></div></div><div class="prism-printer-file">Ожидание задания</div>';
+          if (scanList.children.length < 4) scanList.appendChild(row);
+          scanBtn.disabled = false;
+          scanBtn.textContent = 'Найти принтеры в сети';
+        }, 550);
+      });
+    }
+
+    
+
+    var filters = document.getElementById('pdJournalFilters');
+    var hmsList = document.getElementById('pdHmsList');
+    if (filters && hmsList) {
+      filters.addEventListener('click', function (e) {
+        var pill = e.target.closest('.prism-filter-pill');
+        if (!pill) return;
+        pill.classList.toggle('is-on');
+        var active = {};
+        filters.querySelectorAll('.prism-filter-pill.is-on').forEach(function (el) {
+          active[el.dataset.kind] = true;
+        });
+        hmsList.querySelectorAll('.prism-j-row').forEach(function (row) {
+          row.style.display = active[row.dataset.kind] ? 'flex' : 'none';
+        });
+      });
+    }
   })();
   </script>
 

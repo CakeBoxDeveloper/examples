@@ -1018,7 +1018,7 @@ body.theme-light .case-item__title { color: var(--text); }
 }
 .sd-cards-fg-canvas {
   position: absolute; left: 0; top: -180px; width: 100% !important; height: calc(100% + 380px) !important;
-  pointer-events: none; z-index: 4; filter: blur(3.5px); opacity: 1;
+  pointer-events: none; z-index: 4; filter: blur(2px); opacity: 1;
 }
 @media (max-width: 860px) {
   .sd-cards-fg-canvas { display: none !important; }

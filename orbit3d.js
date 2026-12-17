@@ -485,10 +485,10 @@
   var fgTiles = [];
   if (fgScene) {
     var fgSpecs = [
-      { file: 'Panacea.glb', side: -1, edgeOffset: 10, yFrac: 0.14, scale: 2.08, parallax: 0.44, rotZ:  0.34, tiltBiasX:  0.35, tiltBiasY:  0.42 },
-      { file: 'MSE.glb',     side: -1, edgeOffset: 20, yFrac: 0.80, scale: 3.33, parallax: 0.58, rotZ: -0.46, tiltBiasX: -0.28, tiltBiasY:  0.38 },
-      { file: 'Prism.glb',   side:  1, edgeOffset: 18, yFrac: 0.22, scale: 3.16, parallax: 0.50, rotZ: -0.32, tiltBiasX:  0.30, tiltBiasY: -0.44 },
-      { file: 'Kremua.glb',  side:  1, edgeOffset:  8, yFrac: 0.74, scale: 2.02, parallax: 0.42, rotZ:  0.50, tiltBiasX: -0.34, tiltBiasY: -0.36 }
+      { file: 'Panacea.glb', side: -1, edgeOffset: 10, yFrac: 0.14, scale: 2.08, parallax: 0.48, rotZ:  0.34, tiltBiasX:  0.35, tiltBiasY:  0.42 },
+      { file: 'MSE.glb',     side: -1, edgeOffset: 20, yFrac: 0.80, scale: 3.33, parallax: 0.66, rotZ: -0.46, tiltBiasX: -0.28, tiltBiasY:  0.38 },
+      { file: 'Prism.glb',   side:  1, edgeOffset: 18, yFrac: 0.22, scale: 3.16, parallax: 0.56, rotZ: -0.32, tiltBiasX:  0.30, tiltBiasY: -0.44 },
+      { file: 'Kremua.glb',  side:  1, edgeOffset:  8, yFrac: 0.74, scale: 2.02, parallax: 0.46, rotZ:  0.50, tiltBiasX: -0.34, tiltBiasY: -0.36 }
     ];
     for (var fi = 0; fi < fgSpecs.length; fi++) {
       var fSpec = fgSpecs[fi];
@@ -611,7 +611,7 @@
       }
       var bx = (b.u - 0.5) * W2;
       var by = (0.5 - b.v) * H2;
-      var parallaxY = scrollDelta * (0.16 + b.depth * 0.24);
+      var parallaxY = scrollDelta * (0.06 + b.depth * 0.10);
       var px = bx + Math.cos(b.phase) * 10;
       var py = by + Math.sin(b.phase) * 10 + parallaxY;
 
