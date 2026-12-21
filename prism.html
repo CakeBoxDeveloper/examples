@@ -476,11 +476,19 @@
       border: 1px solid var(--pd-b2); background: rgba(255, 50, 50, 0.12); color: var(--pd-acc);
     }
     .prism-demo__preview {
-      height: 110px;
-      border-radius: var(--pd-r);
-      border: 1px solid var(--pd-b1);
-      background: radial-gradient(circle at 50% 45%, rgba(255, 45, 45, 0.16), rgba(16, 8, 9, 0.95) 72%);
-      display: flex; align-items: center; justify-content: center; margin-bottom: 0.8rem;
+      height: 156px;
+      background: transparent;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 0.4rem;
+      padding: 0;
+    }
+    .prism-demo__preview canvas {
+      width: 280px;
+      height: 156px;
+      display: block;
     }
     .prism-demo__progress-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.45rem; }
     .prism-demo__pct { font-size: 2.4rem; font-weight: 800; line-height: 1; color: #fff; letter-spacing: -0.02em; }
@@ -518,8 +526,6 @@
     .prism-demo__log.is-open { display: block; }
     .prism-demo__log .lc-ok { color: var(--pd-t1); }
     .prism-demo__log .lc-bold { color: var(--pd-acc); font-weight: 600; }
-
-    /* Интерактивный поиск принтеров + лоадер файлов */
     .prism-btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 0.42rem;
       padding: 0.5rem 0.95rem; border-radius: var(--pd-r);
@@ -529,52 +535,6 @@
     .prism-btn:hover:not(:disabled) { background: var(--pd-s3); border-color: var(--pd-acc); color: #fff; }
     .prism-btn--accent { background: rgba(255, 50, 50, 0.16); border-color: var(--pd-acc); color: #fff; }
     .prism-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .prism-scan-list { display: flex; flex-direction: column; gap: 0.4rem; margin-top: 0.7rem; }
-    .prism-scan-item {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 0.48rem 0.7rem; border-radius: var(--pd-r);
-      background: var(--pd-s2); border: 1px solid var(--pd-b1); font-size: 0.74rem;
-    }
-    .prism-scan-meta { color: var(--pd-t3); font-family: ui-monospace, Consolas, monospace; font-size: 0.68rem; }
-    .prism-dropzone {
-      margin-top: 0.85rem; border: 1px dashed var(--pd-b2); border-radius: var(--pd-r);
-      padding: 1.15rem 1rem; text-align: center; background: var(--pd-bg); cursor: pointer;
-      transition: background 0.15s, border-color 0.15s;
-    }
-    .prism-dropzone:hover { background: var(--pd-s2); border-color: var(--pd-acc); }
-    .prism-dropzone__title { font-size: 0.78rem; font-weight: 600; color: var(--pd-t1); }
-    .prism-dropzone__sub { font-size: 0.68rem; color: var(--pd-t3); margin-top: 0.25rem; }
-
-    /* Экран уведомлений HMS (стили из оригинала) */
-    .prism-hms-list { display: flex; flex-direction: column; gap: 0.5rem; }
-    .prism-hms-row {
-      border-radius: var(--pd-r); border: 1.5px solid #e53935;
-      background: rgba(229, 57, 53, 0.08); padding: 0.55rem 0.8rem;
-      display: flex; flex-direction: column; align-items: center; gap: 0.2rem; text-align: center;
-    }
-    .prism-hms-row.warn { border-color: #f59e0b; background: rgba(245, 158, 11, 0.08); }
-    .prism-hms-row.ok   { border-color: hsla(0, 65%, 58%, 0.45); background: rgba(255, 60, 60, 0.06); }
-    .prism-hms-desc { font-size: 0.8rem; font-weight: 700; color: #ff6b6b; }
-    .prism-hms-row.warn .prism-hms-desc { color: #fbbf24; }
-    .prism-hms-row.ok   .prism-hms-desc { color: #f5eaea; }
-    .prism-hms-code { font-size: 0.66rem; color: var(--pd-t3); font-family: ui-monospace, Consolas, monospace; }
-
-    /* Таблица уведомлений */
-    .prism-notif-table {
-      width: 100%; border-collapse: collapse; margin: 18px 0 24px;
-      border: 1px solid hsla(0, 65%, 52%, 0.24); border-radius: 10px; overflow: hidden;
-      font-size: 0.82rem;
-    }
-    .prism-notif-table th, .prism-notif-table td {
-      padding: 10px 12px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.07);
-    }
-    .prism-notif-table th {
-      background: rgba(255, 45, 45, 0.10); color: hsl(0, 82%, 70%);
-      font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em;
-    }
-    .prism-notif-table tr:last-child td { border-bottom: none; }
-
-    /* Оригинальные экраны Prism (Статус/Поиск, Загрузка, Журнал событий) */
     .prism-toolbar {
       display: flex; flex-wrap: wrap; gap: 6px; padding: 10px;
       background: var(--pd-s2); border: 1px solid var(--pd-b1); border-radius: var(--pd-r);
@@ -600,24 +560,6 @@
     .prism-printer-bar { height: 2px; background: var(--pd-b1); border-radius: 2px; overflow: hidden; }
     .prism-printer-fill { height: 100%; background: #fff; }
     .prism-printer-file { font-size: 0.68rem; color: var(--pd-t3); }
-
-    /* Экран загрузки файлов */
-    .prism-upload-toast {
-      background: var(--pd-s2); border: 1px solid var(--pd-b2); border-radius: var(--pd-r);
-      padding: 9px 12px; margin-bottom: 10px;
-    }
-    .prism-upload-toast__top { display: flex; justify-content: space-between; font-size: 0.74rem; font-weight: 600; color: #fff; margin-bottom: 5px; }
-    .prism-upload-toast__sub { display: flex; justify-content: space-between; font-size: 0.66rem; color: var(--pd-t3); margin-top: 4px; }
-    .prism-files-split { display: grid; grid-template-columns: 150px 1fr; gap: 8px; }
-    @media (max-width: 600px) { .prism-files-split { grid-template-columns: 1fr; } }
-    .prism-file-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 6px 10px; border-bottom: 1px solid var(--pd-b1); font-size: 0.72rem; color: var(--pd-t1);
-    }
-    .prism-file-row:last-child { border-bottom: none; }
-    .prism-file-date { font-size: 0.66rem; color: var(--pd-t3); white-space: nowrap; }
-
-    /* Журнал событий */
     .prism-journal-head {
       display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
       padding: 8px 10px; border-bottom: 1px solid var(--pd-b1); background: var(--pd-s2);
@@ -647,8 +589,19 @@
     .prism-j-sub { font-size: 0.68rem; color: var(--pd-t2); margin-top: 2px; }
     .prism-j-time { font-size: 0.66rem; color: var(--pd-t3); font-family: ui-monospace, Consolas, monospace; white-space: nowrap; }
     #pdHmsList { min-height: 224px; }
-    .prism-demo__preview { height: auto; padding: 10px 14px; overflow: hidden; }
-    .prism-demo__preview img { max-height: 165px; width: auto; max-width: 100%; object-fit: contain; display: block; margin: 0 auto; }
+    .prism-notif-table {
+      width: 100%; border-collapse: collapse; margin: 18px 0 24px;
+      border: 1px solid hsla(0, 65%, 52%, 0.24); border-radius: 10px; overflow: hidden;
+      font-size: 0.82rem;
+    }
+    .prism-notif-table th, .prism-notif-table td {
+      padding: 10px 12px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.07);
+    }
+    .prism-notif-table th {
+      background: rgba(255, 45, 45, 0.10); color: hsl(0, 82%, 70%);
+      font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em;
+    }
+    .prism-notif-table tr:last-child td { border-bottom: none; }
 
 
   </style>
@@ -947,14 +900,6 @@ with ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:
       <p class="article__h1">Контроль печати и катушек AMS</p>
       <p>По локальному MQTT приложение получает живую телеметрию с каждого принтера: температуру хотэнда и стола, процент выполнения, оставшееся время и ошибки. Отдельно парсится блок AMS (_build_ams), чтобы прямо в браузере видеть установленные катушки, их цвета и тип пластика, а также управлять подсветкой, паузой и остановкой печати.</p>
 
-      <!-- ЗАГЛУШКА ПОД МЕДИА: Скриншот дашборда / загрузки файла -->
-      <div class="image-placeholder" role="img" aria-label="Заглушка медиа: скриншот дашборда и очереди загрузки">
-        <svg class="image-placeholder__icon" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="23.5" cy="18.5" r="4.5" fill="currentColor"/>
-          <path d="M10.5 48 C7.5 48 5.8 44.6 7.6 42.2 L16.2 30.8 C18.1 28.3 21.8 28.3 23.7 30.8 L28.4 37 L35.2 24.4 C37.2 20.8 42.3 20.8 44.3 24.4 L55.4 42.2 C57 44.8 55.2 48 52.1 48 Z" fill="currentColor"/>
-        </svg>
-      </div>
-
             <div class="interactive-frame" id="prismDemoFrame">
         <div class="interactive-frame__bar">
           <span class="interactive-frame__lottie" data-prism-lottie></span>
@@ -967,7 +912,7 @@ with ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:
               <span class="prism-demo__state">ПЕЧАТЬ</span>
             </div>
             <div class="prism-demo__preview">
-              <img src="prism_preview.jpg" alt="Превью 3D-детали на столе" loading="lazy" decoding="async" />
+              <canvas id="pdPreviewCanvas"></canvas>
             </div>
             <div>
               <div class="prism-demo__progress-top">
@@ -985,13 +930,6 @@ with ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:
               <div class="prism-demo__stat"><div class="prism-demo__stat-l">Сопло</div><div class="prism-demo__stat-v" id="pdNozzle">220/220°</div></div>
               <div class="prism-demo__stat"><div class="prism-demo__stat-l">Стол</div><div class="prism-demo__stat-v">60/60°</div></div>
               <div class="prism-demo__stat"><div class="prism-demo__stat-l">Wi-Fi</div><div class="prism-demo__stat-v">-48 dBm</div></div>
-            </div>
-            <div class="prism-demo__ams-lbl">AMS</div>
-            <div class="prism-demo__ams-row">
-              <div class="prism-demo__ams-slot"><div class="prism-demo__swatch" style="background:#e11d48"></div><div class="prism-demo__mat">PETG</div><div class="prism-demo__rem">78%</div></div>
-              <div class="prism-demo__ams-slot"><div class="prism-demo__swatch" style="background:#f5f5f5"></div><div class="prism-demo__mat">PLA</div><div class="prism-demo__rem">45%</div></div>
-              <div class="prism-demo__ams-slot"><div class="prism-demo__swatch" style="background:#27272a"></div><div class="prism-demo__mat">ABS</div><div class="prism-demo__rem">92%</div></div>
-              <div class="prism-demo__ams-slot"><div class="prism-demo__swatch" style="background:rgba(255,255,255,0.08)"></div><div class="prism-demo__mat">—</div></div>
             </div>
             <button type="button" class="prism-demo__log-btn" id="pdLogBtn">Логи <span id="pdLogArr">▲</span></button>
             <div class="prism-demo__log is-open" id="pdLog">
@@ -1828,6 +1766,64 @@ with ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:
 
   <script>
   (function () {
+    
+    var prevCanvas = document.getElementById('pdPreviewCanvas');
+    if (prevCanvas && typeof THREE !== 'undefined' && typeof THREE.SVGLoader !== 'undefined') {
+      var pw = 280, ph = 156;
+      var pRenderer = new THREE.WebGLRenderer({ canvas: prevCanvas, alpha: true, antialias: true });
+      pRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      pRenderer.setSize(pw, ph, false);
+      pRenderer.setClearColor(0x000000, 0);
+
+      var pScene = new THREE.Scene();
+      var pCam = new THREE.PerspectiveCamera(30, pw / ph, 0.1, 1000);
+      pCam.position.set(0, 0, 210);
+
+      pScene.add(new THREE.AmbientLight(0xffffff, 0.65));
+      var pKey = new THREE.DirectionalLight(0xffffff, 1.35);
+      pKey.position.set(120, 180, 200);
+      pScene.add(pKey);
+      var pRim = new THREE.DirectionalLight(0xff5555, 0.45);
+      pRim.position.set(-140, -80, 90);
+      pScene.add(pRim);
+
+      var pMat = new THREE.MeshStandardMaterial({
+        color: 0xb52424,
+        roughness: 0.48,
+        metalness: 0.12,
+        side: THREE.DoubleSide
+      });
+
+      var SVG_URL = 'https://raw.githubusercontent.com/CakeBoxDeveloper/examples/31a84ffdfe125dd9756dadd19d72da85ce18bd6a/EdelFav.svg';
+      new THREE.SVGLoader().load(SVG_URL, function (data) {
+        var grp = new THREE.Group();
+        data.paths.forEach(function (path) {
+          THREE.SVGLoader.createShapes(path).forEach(function (sh) {
+            var geo = new THREE.ExtrudeGeometry(sh, {
+              depth: 26,
+              bevelEnabled: true,
+              bevelThickness: 3,
+              bevelSize: 2.5,
+              bevelSegments: 2,
+              curveSegments: 14
+            });
+            geo.computeVertexNormals();
+            grp.add(new THREE.Mesh(geo, pMat));
+          });
+        });
+        var box = new THREE.Box3().setFromObject(grp);
+        var ctr = new THREE.Vector3(), sz = new THREE.Vector3();
+        box.getCenter(ctr); box.getSize(sz);
+        grp.children.forEach(function (m) { m.geometry.translate(-ctr.x, -ctr.y, -ctr.z); });
+        var sc = 96 / Math.max(sz.x, sz.y);
+        grp.scale.set(sc, -sc, sc);
+        // Изометрический 3/4 ракурс сверху-сбоку, как на превью в слайсере
+        grp.rotation.set(-0.78, 0.32, 0.18);
+        pScene.add(grp);
+        pRenderer.render(pScene, pCam);
+      });
+    }
+
     if (typeof lottie !== 'undefined') {
       document.querySelectorAll('[data-prism-lottie]').forEach(function (el) {
         lottie.loadAnimation({

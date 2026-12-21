@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Nodata.info — Личный блог</title>
+    <title>Nodata.info</title>
   <link rel="icon" type="image/svg+xml" href="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/31a84ffdfe125dd9756dadd19d72da85ce18bd6a/EdelFav.svg" />
+  <link rel="stylesheet" href="pixel-bat.css" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/SVGLoader.js"></script>
@@ -463,6 +464,330 @@
     html, body, * { -webkit-tap-highlight-color: rgba(0, 0, 0, 0) !important; }
     *:focus { outline: none; }
     img, svg, a, button, summary, [role="button"], .topbar__pill, .checkpoint { -webkit-touch-callout: none !important; user-select: none !important; -webkit-user-select: none !important; }
+  
+    .interactive-frame {
+      margin: 28px 0;
+      border: 1px solid hsla(220, 75%, 60%, 0.30);
+      border-radius: 14px;
+      background: rgba(8, 12, 22, 0.78);
+      box-shadow: 0 8px 32px rgba(40, 100, 255, 0.08);
+      overflow: hidden;
+    }
+    .interactive-frame__bar {
+      display: flex; align-items: center; gap: 8px;
+      padding: 10px 14px;
+      border-bottom: 1px solid hsla(220, 75%, 60%, 0.22);
+      background: rgba(60, 130, 255, 0.08);
+      font-size: 0.72rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;
+      color: hsl(220, 85%, 72%);
+    }
+    .interactive-frame__lottie {
+      width: 16px; height: 16px; flex-shrink: 0;
+      filter: brightness(0) saturate(100%) invert(52%) sepia(90%) saturate(1800%) hue-rotate(196deg) brightness(102%) contrast(102%);
+    }
+    .interactive-frame__body { padding: 18px; }
+    .interactive-frame__body--flush { padding: 0; }
+
+    @font-face {
+      font-family: 'VCRFont';
+      src: url('https://raw.githubusercontent.com/CakeBoxDeveloper/core/main/VCR%20OSD%20Mono%20Cyr.ttf') format('truetype');
+      font-display: swap;
+    }
+
+    /* 1-to-1 nodata.info top section */
+    .nd-stage {
+      position: relative;
+      background: #000;
+      padding: 22px 24px 26px;
+      overflow: hidden;
+      font-family: 'VCRFont', monospace, sans-serif;
+      color: #fff;
+      transition: min-height 0.2s ease;
+    }
+    .nd-stage.has-modal {
+      min-height: 370px;
+    }
+    .nd-bg-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .nd-tv-noise {
+      display: none;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 30;
+      pointer-events: none;
+    }
+    .nd-stage-content {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 500px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+    }
+    .nd-header-wrap {
+      width: 100%;
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .nd-header-img {
+      width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+    .nd-settings-bar {
+      width: 100%;
+      margin: 14px auto 0;
+      background: #fff;
+      border: 3px solid #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 3px 8px;
+      box-sizing: border-box;
+      flex-shrink: 0;
+    }
+    .nd-settings-bar span {
+      font-family: 'VCRFont', monospace, sans-serif;
+      font-size: 15px;
+      line-height: 1.2;
+      color: #000;
+    }
+    .nd-settings-actions {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    .nd-settings-btn {
+      cursor: pointer;
+    }
+    .nd-settings-btn:hover {
+      opacity: 0.72;
+    }
+
+    .nd-outer-block {
+      width: 100%;
+      margin: 14px auto 0;
+      border: 3px solid #fff;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow: hidden;
+      box-sizing: border-box;
+    }
+    .nd-player-body {
+      padding: 10px;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .nd-top-row {
+      display: flex;
+      justify-content: space-between;
+      width: 100%;
+    }
+    .nd-inner-block-1 {
+      width: 102px;
+      height: 112px;
+      border: 3px solid #fff;
+      margin: 5px;
+      flex-shrink: 0;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      background: #000;
+    }
+    .nd-inner-block-1 video {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+    }
+    .nd-inner-block-2 {
+      flex: 1;
+      min-width: 0;
+      height: 112px;
+      border: 3px solid #fff;
+      overflow-y: scroll;
+      margin: 5px;
+      scroll-snap-type: y mandatory;
+    }
+    .nd-inner-block-2::-webkit-scrollbar { width: 15px; height: 15px; }
+    .nd-inner-block-2::-webkit-scrollbar-track { background: transparent; }
+    .nd-inner-block-2::-webkit-scrollbar-thumb { background: #fff; border-radius: 0; }
+    .nd-inner-block-2::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+    @supports not selector(::-webkit-scrollbar) {
+      .nd-inner-block-2 { scrollbar-color: #fff transparent; scrollbar-width: auto; }
+    }
+
+    .article__inner ul.nd-track-list {
+      padding: 0;
+      margin: 0;
+      width: 100%;
+      list-style: none;
+      display: block;
+      gap: 0;
+    }
+    .article__inner ul.nd-track-list li {
+      cursor: pointer;
+      padding: 3px 6px;
+      color: #fff;
+      font-family: 'VCRFont', monospace, sans-serif;
+      font-size: 15px;
+      line-height: 1.25;
+      display: flex;
+      scroll-snap-align: start;
+      overflow: hidden;
+      align-items: baseline;
+      position: static;
+    }
+    .article__inner ul.nd-track-list li::before {
+      content: none !important;
+      display: none !important;
+    }
+    .article__inner ul.nd-track-list li:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+    .article__inner ul.nd-track-list li.is-playing {
+      background: rgba(255, 255, 255, 0.16);
+    }
+    .nd-track-name { flex-shrink: 0; white-space: nowrap; }
+    .nd-track-dots { flex: 1; overflow: hidden; text-align: left; letter-spacing: 1px; min-width: 0; white-space: nowrap; }
+    .nd-track-time { flex-shrink: 0; margin-left: 4px; white-space: nowrap; }
+
+    .nd-inner-block-3 {
+      width: calc(100% - 10px);
+      border: 3px solid #fff;
+      display: flex;
+      flex-direction: column;
+      margin: -2px 5px 5px;
+      box-sizing: border-box;
+    }
+    .nd-progress-bar {
+      width: 100%;
+      height: 8px;
+      background: #fff;
+      position: relative;
+      cursor: pointer;
+      margin: -2px 0 1px;
+    }
+    .nd-progress {
+      height: 60%;
+      margin: auto;
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      background: #000;
+      width: 0%;
+    }
+    .nd-time-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      color: #fff;
+      font-family: 'VCRFont', monospace, sans-serif;
+      font-size: 13.5px;
+      line-height: 1.25;
+      padding: 2px 0;
+    }
+
+    /* Donate modal scoped inside .nd-stage */
+    .nd-donate-overlay {
+      display: none;
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.8);
+      z-index: 25;
+      justify-content: center;
+      align-items: center;
+      padding: 12px;
+    }
+    .nd-donate-overlay.open { display: flex; }
+    .nd-donate-modal {
+      width: 296px;
+      max-width: 100%;
+      border: 3px solid #fff;
+      background: #000;
+      font-family: 'VCRFont', monospace, sans-serif;
+      display: flex;
+      flex-direction: column;
+    }
+    .nd-donate-header {
+      background: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 3px 8px;
+    }
+    .nd-donate-header span {
+      font-family: 'VCRFont', monospace, sans-serif;
+      font-size: 13px;
+      color: #000;
+      text-transform: uppercase;
+    }
+    .nd-donate-close { cursor: pointer; }
+    .nd-donate-body { padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .nd-dd { position: relative; width: 100%; user-select: none; }
+    .nd-dd-selected {
+      border: 3px solid #fff; color: #fff; background: #000;
+      font-family: 'VCRFont', monospace, sans-serif; font-size: 13px; padding: 4px 8px;
+      cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+      text-transform: uppercase;
+    }
+    .nd-dd-selected::after { content: '▼'; font-size: 10px; margin-left: 8px; }
+    .nd-dd.open .nd-dd-selected::after { content: '▲'; }
+    .nd-dd-list {
+      display: none; position: absolute; top: 100%; left: 0; right: 0;
+      border: 3px solid #fff; border-top: none; background: #000; z-index: 10;
+    }
+    .nd-dd.open .nd-dd-list { display: block; }
+    .nd-dd-opt {
+      font-family: 'VCRFont', monospace, sans-serif; font-size: 13px; color: #fff;
+      padding: 5px 8px; cursor: pointer; text-transform: uppercase;
+    }
+    .nd-dd-opt:hover { background: rgba(255, 255, 255, 0.15); }
+    .nd-dd-opt.active { background: #fff; color: #000; }
+    .nd-qr-wrap { display: flex; justify-content: center; align-items: center; min-height: 146px; }
+    .nd-qr-wrap canvas, .nd-qr-wrap img { border: 3px solid #fff; display: block; }
+    .nd-addr-row { display: flex; border: 3px solid #fff; cursor: pointer; }
+    .nd-addr-row:hover { opacity: 0.8; }
+    .nd-addr-input {
+      flex: 1; background: transparent; border: none; outline: none;
+      color: #fff; font-family: 'VCRFont', monospace, sans-serif; font-size: 11px;
+      padding: 4px 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      cursor: pointer; pointer-events: none;
+    }
+    .nd-copied-msg {
+      text-align: center; font-size: 11px; color: #fff; opacity: 0;
+      transition: opacity 0.3s; height: 14px;
+    }
+    .nd-copied-msg.show { opacity: 1; }
+
+    @media (max-width: 520px) {
+      .nd-stage { padding: 14px 12px 18px; }
+      .nd-settings-bar { flex-wrap: wrap; gap: 4px; }
+      .nd-settings-bar span { font-size: 12px; white-space: nowrap; }
+      .nd-settings-actions { gap: 8px; }
+      .nd-inner-block-1 { width: 76px; height: 96px; }
+      .nd-inner-block-2 { height: 96px; }
+      .article__inner ul.nd-track-list li { font-size: 12px; }
+    }
+
   </style>
 <style id="mob-opt">
 @media (max-width: 860px) {
@@ -495,7 +820,7 @@
           </svg>
           Личный блог
         </span>
-        <p class="hero__desc">Сайт nodata.info — это личный блог о веб-разработке, технологиях и экспериментах с кодом. Публикации о React, Node.js, анимациях, UI/UX и других интересных темах из мира фронтенда и бэкенда.</p>
+        <p class="hero__desc">Личный архив и аудиоплеер в эстетике VHS и старых ЭЛТ-мониторов. Чистый HTML, CSS и JavaScript без фреймворков, процедурный телевизионный шум на Canvas, парсер публикаций через Telegraph API, пиксельный дизеринг и векторно-пиксельные анимации.</p>
       </div>
     </div>
   </section>
@@ -505,27 +830,27 @@
       <div class="tech__grid">
         <div class="tech__cell">
           <span class="tech__cell-key">Платформа</span>
-          <span class="tech__cell-val">Static Site</span>
+          <span class="tech__cell-val">Static Web</span>
         </div>
         <div class="tech__cell">
-          <span class="tech__cell-key">Фреймворк</span>
-          <span class="tech__cell-val">Hugo / Jekyll</span>
+          <span class="tech__cell-key">Стек</span>
+          <span class="tech__cell-val">Vanilla JS + Canvas</span>
         </div>
         <div class="tech__cell">
-          <span class="tech__cell-key">Стиль</span>
-          <span class="tech__cell-val">Glitch / Distortion</span>
+          <span class="tech__cell-key">Графика</span>
+          <span class="tech__cell-val">Dithering + Pixel</span>
         </div>
         <div class="tech__cell">
           <span class="tech__cell-key">Анимации</span>
-          <span class="tech__cell-val">CSS + GLSL</span>
+          <span class="tech__cell-val">Lottie + CSS Steps</span>
         </div>
         <div class="tech__cell">
-          <span class="tech__cell-key">Хостинг</span>
-          <span class="tech__cell-val">Vercel / Netlify</span>
+          <span class="tech__cell-key">Контент</span>
+          <span class="tech__cell-val">Telegraph API</span>
         </div>
         <div class="tech__cell">
-          <span class="tech__cell-key">Темы</span>
-          <span class="tech__cell-val">Код, дизайн, мысли</span>
+          <span class="tech__cell-key">Типографика</span>
+          <span class="tech__cell-val">VCR OSD Mono</span>
         </div>
       </div>
     </div>
@@ -548,117 +873,100 @@
   <article class="article">
     <div class="article__inner">
 
-      <p class="article__h1">Личный блог с эффектом искажения</p>
-      <p>Nodata.info — это личный блог о веб-разработке, дизайне, технологиях и случайных мыслях. Оформлен в стиле analog/digital distortion: глитч-эффекты, цветовые искажения, шум, зернистость — всё, что делает цифровое похожим на сломанное аналоговое. Никакого минимализма, никакой чистоты — только визуальный хаос и контент.</p>
-      <p>Статический сайт на Hugo или Jekyll, хостинг на Vercel. Быстрая загрузка, никаких баз данных, никакого JavaScript там, где он не нужен. Только контент, CSS-анимации и GLSL-шейдеры для глитч-эффектов. Читается с телефона, планшета, десктопа — адаптивная вёрстка без компромиссов.</p>
+      <p class="article__h1">Интерфейс без фреймворков и кастомная аудиодека</p>
+      <p>Nodata.info я собрал в один самодостаточный фронтенд на чистом HTML, CSS и JavaScript без сборщиков и серверной базы. Статьи в архив подтягиваются напрямую через публичный JSON-метод Telegraph API (api.telegra.ph/getPage): скрипт рекурсивно обходит дерево узлов, вычищает чужие стили и собирает чистую монохромную вёрстку со шрифтом VCR OSD Mono Cyr. Переходы между экранами перекрываются процедурным телевизионным белым шумом, который генерируется попиксельно в буфере ImageData на HTML5 Canvas.</p>
+      <p>Ниже перенесена верхняя часть оригинального сайта: шапка, панель настроек, сворачивание деки и интерфейс аудиоплеера с квадратным скроллбаром и контурной визуализацией в окне обложки.</p>
+
+      <div class="interactive-frame" id="ndPlayerFrame">
+        <div class="interactive-frame__bar">
+          <span class="interactive-frame__lottie" data-nd-lottie></span>
+          Интерактивный элемент
+        </div>
+        <div class="interactive-frame__body interactive-frame__body--flush">
+          <div class="nd-stage" id="ndStage">
+            <canvas class="nd-tv-noise" id="ndTvNoise"></canvas>
+
+            <div class="nd-stage-content">
+              <div class="nd-header-wrap">
+                <img class="nd-header-img" src="https://raw.githubusercontent.com/CakeBoxDeveloper/core/9f5d3273509498fdb22b1c3e888dca08e4ac2558/HeaderSVG.svg" alt="СВЕРХЪЕСТЕСТВЕННЫЙ ОТБОР">
+              </div>
+
+              <div class="nd-settings-bar" id="ndSettingsBar">
+                <span id="ndSettingsLabel">НАСТРОЙКИ</span>
+                <span class="nd-settings-actions">
+                  <span class="nd-settings-btn" id="ndDonateBtn">[ ДОНАТ ]</span>
+                  <span class="nd-settings-btn" id="ndThemeToggle">[ НОЧЬ ]</span>
+                  <span class="nd-settings-btn" id="ndCompactToggle">[ СВЕРНУТЬ ]</span>
+                </span>
+              </div>
+
+              <div class="nd-outer-block" id="ndOuterBlock">
+                <div class="nd-player-body" id="ndPlayerBody">
+                  <div class="nd-top-row" id="ndPlayerTopRow">
+                    <div class="nd-inner-block-1" id="ndCover" title="Воспроизвести / Пауза">
+                      <video id="ndFrameVideo" src="https://raw.githubusercontent.com/CakeBoxDeveloper/core/main/Heart.webm" autoplay muted loop playsinline></video>
+                      <video id="ndVisualizerVideo" src="https://raw.githubusercontent.com/CakeBoxDeveloper/core/main/Outline2Player.webm" muted loop playsinline style="display:none;"></video>
+                    </div>
+                    <div class="nd-inner-block-2" id="ndTrackContainer">
+                      <ul class="nd-track-list" id="ndTrackList">
+                        <li class="nd-player-item" data-src="https://raw.githubusercontent.com/CakeBoxDeveloper/core/main/%D0%9D%D0%B0%D0%B3%D0%B0.mp3"><span class="nd-track-name">Нага</span><span class="nd-track-dots">............................................</span><span class="nd-track-time">03:59</span></li>
+                        <li class="nd-player-item" data-src="https://raw.githubusercontent.com/CakeBoxDeveloper/core/main/%D0%9E%D0%B2%D0%BE%D0%B4.mp3"><span class="nd-track-name">Овод</span><span class="nd-track-dots">............................................</span><span class="nd-track-time">03:40</span></li>
+                        <li class="nd-player-item" data-src="https://raw.githubusercontent.com/CakeBoxDeveloper/core/main/%D0%9B%D0%B8%D0%B7%D0%B0.mp3"><span class="nd-track-name">Лиза</span><span class="nd-track-dots">............................................</span><span class="nd-track-time">03:55</span></li>
+                        <li class="nd-player-item" data-src="https://raw.githubusercontent.com/CakeBoxDeveloper/core/main/%D0%96%D0%B5%D0%BB%D0%B5%D0%B7%D0%BD%D1%8B%D0%B9%D0%9A%D1%83%D0%BB%D0%B0%D0%BA.mp3"><span class="nd-track-name">Железный кулак</span><span class="nd-track-dots">............................................</span><span class="nd-track-time">03:28</span></li>
+                        <li class="nd-player-item" data-src="https://raw.githubusercontent.com/CakeBoxDeveloper/core/main/%D0%97%D0%BE%D0%BC%D0%B1%D0%B8.mp3"><span class="nd-track-name">Зомби</span><span class="nd-track-dots">............................................</span><span class="nd-track-time">03:35</span></li>
+                      </ul>
+                    </div>
+                  </div>
+                  <div class="nd-inner-block-3" id="ndPlayerTimeline">
+                    <div class="nd-progress-bar" id="ndProgressBar"><div class="nd-progress" id="ndProgress"></div></div>
+                    <div class="nd-time-info">
+                      <span id="ndCurrentTime" style="padding:0 6px;">0:00</span>
+                      <span id="ndCompactTrackName" style="display:none;flex:1;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
+                      <span id="ndDuration" style="padding:0 6px;">0:00</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
 
       <div class="checkpoint">
         <div class="checkpoint__line"></div>
         <div class="checkpoint__badge">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
-          Визуал
+          Графика и анимация
         </div>
         <div class="checkpoint__line"></div>
       </div>
 
-      <p class="article__h1">Glitch как эстетика</p>
-      <p>Главный экран — сетка статей с искажёнными превью. Наведение мыши запускает RGB-сдвиг, текст дёргается, шум пульсирует. Каждая статья открывается на отдельной странице с тем же стилем: заголовки с цветовыми сдвигами, блоки кода с VHS-искажениями, изображения с хроматической аберрацией. Всё сделано через CSS и GLSL, никаких тяжёлых библиотек.</p>
+      <p class="article__h1">Пиксельный фильтр, дизеринг и векторно-пиксельная анимация</p>
+      <p>Все растровые иллюстрации для проекта прогнаны через связку пиксельного фильтра и дизеринга. Сначала изображение принудительно понижается в разрешении до жёсткой пиксельной сетки без билинейного сглаживания, а затем квантуется в узкую палитру через алгоритм дизеринга.</p>
+      <p>Дизеринг это способ передать полутона, объём и плавные световые переходы минимальным набором цветов за счёт упорядоченного паттерна точек (например, матрицы Байера) или диффузии ошибки по соседним пикселям. Там, где в обычной графике нужен градиент из сотен оттенков серого, дизеринг меняет плотность и шахматный шаг чёрных и белых пикселей: глаз сам смешивает эту структуру в мягкую светотень, сохраняя характерное зерно старых мониторов.</p>
+      <p>Чтобы динамика интерфейса не мылилась на современных Retina-экранах, иконки и мелкие сцены решены через векторную графику и Lottie-анимации, выстроенные строго по ступенчатой пиксельной сетке. Векторные контуры с прямыми углами весят считанные килобайты и держат идеальную резкость на любом масштабе. По похожему принципу дискретных кадров работает и чистая CSS-анимация ниже: вся 64x64 сцена летучей мыши отрисована без единой картинки и Canvas на одном HTML-элементе размером 1x1 пиксель через массив координат box-shadow и покадровый тайминг steps(1).</p>
 
-      <div class="image-placeholder" role="img" aria-label="Загрузка изображения">
-        <svg class="image-placeholder__icon" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="23.5" cy="18.5" r="4.5" fill="currentColor"/>
-          <path d="M10.5 48 C7.5 48 5.8 44.6 7.6 42.2 L16.2 30.8 C18.1 28.3 21.8 28.3 23.7 30.8 L28.4 37 L35.2 24.4 C37.2 20.8 42.3 20.8 44.3 24.4 L55.4 42.2 C57 44.8 55.2 48 52.1 48 Z" fill="currentColor"/>
-        </svg>
-      </div>
-
-      <div class="article__callout article__callout--info">
-        <img loading="lazy" decoding="async" class="article__callout-icon" src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/5be0ebe96952423e33590c003c2c07aefb0927bf/info-svgrepo-com.svg" alt="">
-        <p>Синяя цветовая схема с акцентами на глитч-эффекты. Тёмный фон, неоновые вставки, шум и зернистость как в старых VHS-записях. Типографика простая, но искажённая — читаемость на первом месте, эстетика на втором.</p>
-      </div>
-
-      <p>Анимации запускаются плавно, без резких переходов. Скролл страницы сопровождается лёгким дрожанием элементов, как будто экран глючит. При клике на статью — короткая вспышка, RGB-сдвиг, переход. Всё работает на чистом CSS, без JS-библиотек для анимаций.</p>
-
-      <div class="checkpoint">
-        <div class="checkpoint__line"></div>
-        <div class="checkpoint__badge">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
-          Контент
+      <div class="interactive-frame" id="ndBatFrame">
+        <div class="interactive-frame__bar">
+          <span class="interactive-frame__lottie" data-nd-lottie></span>
+          CSS Pixel Bat Animation (box-shadow + steps)
         </div>
-        <div class="checkpoint__line"></div>
-      </div>
-
-      <p class="article__h1">О чём пишу</p>
-      <p>Веб-разработка: React, Node.js, TypeScript, тулинг, воркфлоу. Дизайн: UI/UX, анимации, 3D, глитч-эффекты. Технологии: новые фреймворки, эксперименты с кодом, интересные библиотеки. Иногда — просто мысли о процессе, о том, как всё работает и почему не работает. Никаких туториалов для новичков, только то, что интересно мне самому.</p>
-
-      <div class="think-tree">
-        <div class="think-tree__node think-tree__node--done">
-          <div class="think-tree__dot"></div>
-          <div class="think-tree__content">
-            <div class="think-tree__label">Статьи о коде</div>
-            <div class="think-tree__desc">React, TypeScript, Node.js, тулинг, воркфлоу, эксперименты</div>
+        <div class="interactive-frame__body">
+          <div class="pixel-bat-stage" id="ndBatStage">
+            <div class="pixel-bat-box">
+              <div class="pixel-bat"></div>
+            </div>
           </div>
-        </div>
-        <div class="think-tree__node think-tree__node--done">
-          <div class="think-tree__dot"></div>
-          <div class="think-tree__content">
-            <div class="think-tree__label">Дизайн и анимации</div>
-            <div class="think-tree__desc">UI/UX, глитч-эффекты, GLSL-шейдеры, CSS-анимации</div>
-          </div>
-        </div>
-        <div class="think-tree__node think-tree__node--done">
-          <div class="think-tree__dot"></div>
-          <div class="think-tree__content">
-            <div class="think-tree__label">Мысли и процесс</div>
-            <div class="think-tree__desc">Заметки о разработке, дизайне, технологиях и всём остальном</div>
-          </div>
-        </div>
-        <div class="think-tree__node think-tree__node--done">
-          <div class="think-tree__dot"></div>
-          <div class="think-tree__content">
-            <div class="think-tree__label">Эксперименты с 3D</div>
-            <div class="think-tree__desc">Three.js, WebGL, GLSL-шейдеры, эксперименты с визуалом</div>
-          </div>
-        </div>
-      </div>
 
-      <div class="article__callout article__callout--tip">
-        <img loading="lazy" decoding="async" class="article__callout-icon" src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/5be0ebe96952423e33590c003c2c07aefb0927bf/bulb-on-svgrepo-com.svg" alt="">
-        <p>Статический генератор позволяет писать статьи в Markdown, а всё остальное — CSS и шейдеры — делает сайт похожим на сломанный телевизор. Без JavaScript там, где он не нужен.</p>
-      </div>
-
-      <div class="checkpoint">
-        <div class="checkpoint__line"></div>
-        <div class="checkpoint__badge">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
-          Техническая часть
+      <p>Такой подход позволяет держать весь графический слой максимально лёгким: растровые превью с дизерингом задают нужную фактуру, векторные Lottie-элементы отвечают за плавные иконки, а дискретные CSS-спрайты дают живую пиксельную анимацию без лишних запросов и нагрузки на память.</p>
         </div>
-        <div class="checkpoint__line"></div>
-      </div>
-
-      <p class="article__h1">Как это работает</p>
-      <p>Hugo генерирует HTML из Markdown-файлов. CSS-анимации создают глитч-эффекты: RGB-сдвиг через transform, шум через SVG-фильтры, зернистость через псевдоэлементы. GLSL-шейдеры через WebGL для сложных искажений на главной странице. Деплой через Vercel — пуш в Git, автоматическая сборка, моментальная публикация. Никаких баз данных, никакого бэкенда.</p>
-
-      <div class="article__code">
-        <div class="article__code-header">
-          <span class="article__code-lang">CSS</span>
-          <button class="article__code-copy" style="display:none"></button>
-        </div>
-        <pre><code>/* RGB-сдвиг при наведении */
-.card:hover {
-  animation: glitch 0.3s infinite;
-}
-@keyframes glitch {
-  0%, 100% { transform: translate(0); }
-  33% { transform: translate(-2px, 2px); filter: hue-rotate(90deg); }
-  66% { transform: translate(2px, -2px); filter: hue-rotate(-90deg); }
-}</code></pre>
       </div>
 
       <div class="checkpoint">
         <div class="checkpoint__line"></div>
         <div class="checkpoint__badge">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-          Этапы
+          Технические детали
         </div>
         <div class="checkpoint__line"></div>
       </div>
@@ -667,37 +975,25 @@
         <div class="file-tree__group">
           <div class="file-tree__item--folder">
             <span class="file-tree__roman">I</span>
-            Дизайн и концепция
+            Движок архива и аудиодека
             <span class="file-tree__badge">Сделано</span>
           </div>
           <div class="file-tree__children">
-            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Синяя цветовая схема с глитч-эффектами</div>
-            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Сетка статей с искажёнными превью</div>
-            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Адаптивная вёрстка для всех устройств</div>
+            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Парсер статей через api.telegra.ph с очисткой DOM-узлов</div>
+            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Процедурный белый шум через ImageData на HTML5 Canvas</div>
+            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Кастомный аудиоплеер с контурной визуализацией и компактным режимом</div>
           </div>
         </div>
         <div class="file-tree__group">
           <div class="file-tree__item--folder">
             <span class="file-tree__roman">II</span>
-            Разработка
-            <span class="file-tree__badge">В работе</span>
+            Графический пайплайн
+            <span class="file-tree__badge">Сделано</span>
           </div>
           <div class="file-tree__children">
-            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Настройка Hugo/Jekyll с Markdown-файлами</div>
-            <div class="file-tree__item--child"><span class="file-tree__connector"></span>CSS-анимации: RGB-сдвиг, шум, зернистость</div>
-            <div class="file-tree__item--child"><span class="file-tree__connector"></span>GLSL-шейдеры для искажений через WebGL</div>
-          </div>
-        </div>
-        <div class="file-tree__group">
-          <div class="file-tree__item--folder">
-            <span class="file-tree__roman">III</span>
-            Планы
-            <span class="file-tree__badge">Планируется</span>
-          </div>
-          <div class="file-tree__children">
-            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Больше статей о коде, дизайне и технологиях</div>
-            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Интерактивные примеры с Three.js и шейдерами</div>
-            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Тёмная/светлая тема с сохранением глитч-эффектов</div>
+            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Пикселизация и дизеринг всех растровых изображений</div>
+            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Векторные и Lottie-анимации, привязанные к пиксельной сетке</div>
+            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Покадровая CSS-анимация на box-shadow и тайминге steps(1)</div>
           </div>
         </div>
       </div>
@@ -1329,6 +1625,199 @@
       else topbar.classList.remove('is-hidden');
       lastY = y;
     }, { passive: true });
+  })();
+  </script>
+
+
+  <script>
+  (function () {
+    if (typeof lottie !== 'undefined') {
+      document.querySelectorAll('[data-nd-lottie]').forEach(function (el) {
+        lottie.loadAnimation({
+          container: el, renderer: 'svg', loop: true, autoplay: true,
+          path: 'https://raw.githubusercontent.com/CakeBoxDeveloper/examples/main/Edelweiss.json'
+        });
+      });
+    }
+
+    var isDark = true;
+    var isCompact = false;
+    var isPlaying = false;
+    var stageVisible = true;
+
+    var stage = document.getElementById('ndStage');
+    var settingsBar = document.getElementById('ndSettingsBar');
+    var themeBtn = document.getElementById('ndThemeToggle');
+    var compactBtn = document.getElementById('ndCompactToggle');
+
+    var cover = document.getElementById('ndCover');
+    var frameVideo = document.getElementById('ndFrameVideo');
+    var visualizerVideo = document.getElementById('ndVisualizerVideo');
+    var trackContainer = document.getElementById('ndTrackContainer');
+    var trackList = document.getElementById('ndTrackList');
+    var topRow = document.getElementById('ndPlayerTopRow');
+    var playerBody = document.getElementById('ndPlayerBody');
+    var timeline = document.getElementById('ndPlayerTimeline');
+    var progress = document.getElementById('ndProgress');
+    var durationEl = document.getElementById('ndDuration');
+    var compactTrackName = document.getElementById('ndCompactTrackName');
+
+    var noiseCanvas = document.getElementById('ndTvNoise');
+    var noiseCtx = noiseCanvas ? noiseCanvas.getContext('2d') : null;
+    var noiseAnim = null;
+
+    function drawNoise() {
+      if (!noiseCanvas || !noiseCtx || !stage) return;
+      var w = Math.max(160, Math.round(stage.clientWidth / 2));
+      var h = Math.max(100, Math.round(stage.clientHeight / 2));
+      if (noiseCanvas.width !== w || noiseCanvas.height !== h) {
+        noiseCanvas.width = w;
+        noiseCanvas.height = h;
+      }
+      var img = noiseCtx.createImageData(w, h);
+      var d = img.data;
+      for (var i = 0; i < d.length; i += 4) {
+        var v = (Math.random() * 255) | 0;
+        d[i] = d[i + 1] = d[i + 2] = v;
+        d[i + 3] = 255;
+      }
+      noiseCtx.putImageData(img, 0, 0);
+      noiseAnim = requestAnimationFrame(drawNoise);
+    }
+
+    function flashNoise(ms) {
+      if (!noiseCanvas) return;
+      if (noiseAnim) cancelAnimationFrame(noiseAnim);
+      noiseCanvas.style.display = 'block';
+      drawNoise();
+      setTimeout(function () {
+        if (noiseAnim) cancelAnimationFrame(noiseAnim);
+        noiseAnim = null;
+        noiseCanvas.style.display = 'none';
+      }, ms || 600);
+    }
+
+    function applyTheme(dark) {
+      isDark = dark;
+      if (stage) stage.style.background = dark ? '#000000' : '#0000cc';
+      var titleColor = dark ? '#000000' : '#0000cc';
+      if (settingsBar) {
+        settingsBar.querySelectorAll('span').forEach(function (el) {
+          el.style.color = titleColor;
+        });
+      }
+      if (progress) progress.style.background = titleColor;
+      if (themeBtn) themeBtn.textContent = dark ? '[ НОЧЬ ]' : '[ ДЕНЬ ]';
+    }
+
+    if (themeBtn) {
+      themeBtn.addEventListener('click', function () {
+        flashNoise(600);
+        applyTheme(!isDark);
+      });
+    }
+
+    if (compactBtn) {
+      compactBtn.addEventListener('click', function () {
+        isCompact = !isCompact;
+        topRow.style.display = isCompact ? 'none' : '';
+        compactTrackName.style.display = isCompact ? '' : 'none';
+        compactBtn.textContent = isCompact ? '[ РАЗВЕРНУТЬ ]' : '[ СВЕРНУТЬ ]';
+        if (isCompact) {
+          playerBody.style.padding = '0';
+          timeline.style.width = '100%';
+          timeline.style.margin = '0';
+          timeline.style.borderLeft = 'none';
+          timeline.style.borderRight = 'none';
+          timeline.style.borderBottom = 'none';
+        } else {
+          playerBody.style.padding = '10px';
+          timeline.style.width = 'calc(100% - 10px)';
+          timeline.style.margin = '-2px 5px 5px';
+          timeline.style.borderLeft = '';
+          timeline.style.borderRight = '';
+          timeline.style.borderBottom = '';
+        }
+      });
+    }
+
+    if (trackContainer && trackList) {
+      trackContainer.addEventListener('wheel', function (e) {
+        var firstLi = trackList.querySelector('li');
+        if (!firstLi) return;
+        var atTop = trackContainer.scrollTop <= 0 && e.deltaY < 0;
+        var atBottom = trackContainer.scrollTop + trackContainer.clientHeight >= trackContainer.scrollHeight - 1 && e.deltaY > 0;
+        if (atTop || atBottom) return;
+        e.preventDefault();
+        var h = firstLi.offsetHeight || 25;
+        trackContainer.scrollTop += e.deltaY > 0 ? h * 2 : -h * 2;
+      }, { passive: false });
+    }
+
+    function setVisualPlaying(play) {
+      isPlaying = play;
+      if (isPlaying) {
+        if (frameVideo) frameVideo.style.display = 'none';
+        if (visualizerVideo) {
+          visualizerVideo.style.display = 'block';
+          if (stageVisible) visualizerVideo.play().catch(function () {});
+        }
+      } else {
+        if (visualizerVideo) {
+          visualizerVideo.pause();
+          visualizerVideo.style.display = 'none';
+        }
+        if (frameVideo) {
+          frameVideo.style.display = '';
+          if (stageVisible) frameVideo.play().catch(function () {});
+        }
+      }
+    }
+
+    if (trackList) {
+      trackList.querySelectorAll('.nd-player-item').forEach(function (li) {
+        li.addEventListener('click', function () {
+          var wasPlaying = li.classList.contains('is-playing') && isPlaying;
+          trackList.querySelectorAll('.nd-player-item').forEach(function (item) {
+            item.classList.remove('is-playing');
+          });
+          li.classList.add('is-playing');
+          var nameEl = li.querySelector('.nd-track-name');
+          var timeEl = li.querySelector('.nd-track-time');
+          if (nameEl && compactTrackName) compactTrackName.textContent = nameEl.textContent;
+          if (timeEl && durationEl) durationEl.textContent = timeEl.textContent;
+          setVisualPlaying(!wasPlaying);
+        });
+      });
+    }
+
+    if (cover) {
+      cover.addEventListener('click', function () {
+        setVisualPlaying(!isPlaying);
+      });
+    }
+
+    var batStage = document.getElementById('ndBatStage');
+    if ('IntersectionObserver' in window) {
+      if (stage) {
+        new IntersectionObserver(function (entries) {
+          stageVisible = !!(entries[0] && entries[0].isIntersecting);
+          if (stageVisible) {
+            if (frameVideo && !isPlaying) frameVideo.play().catch(function () {});
+            if (visualizerVideo && isPlaying) visualizerVideo.play().catch(function () {});
+          } else {
+            if (frameVideo) frameVideo.pause();
+            if (visualizerVideo) visualizerVideo.pause();
+          }
+        }, { threshold: 0.01 }).observe(stage);
+      }
+      if (batStage) {
+        new IntersectionObserver(function (entries) {
+          var vis = !!(entries[0] && entries[0].isIntersecting);
+          batStage.classList.toggle('is-paused', !vis);
+        }, { threshold: 0.01 }).observe(batStage);
+      }
+    }
   })();
   </script>
 
