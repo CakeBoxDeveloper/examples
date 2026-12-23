@@ -501,6 +501,21 @@ window.__HERO_SPEED = 1; // скорость hero-лотти; лоадер пл�
 
       var loaderHidden = false;
       var t0 = performance.now();
+      function lockScrollEvt(e) {
+        if (!window.__loaderDone) e.preventDefault();
+      }
+      window.addEventListener('wheel', lockScrollEvt, { passive: false });
+      window.addEventListener('touchmove', lockScrollEvt, { passive: false });
+      document.addEventListener('loaderDone', function unlockAll() {
+        window.removeEventListener('wheel', lockScrollEvt);
+        window.removeEventListener('touchmove', lockScrollEvt);
+      }, { once: true });
+      setTimeout(function () {
+        if (!window.__loaderDone) {
+          window.removeEventListener('wheel', lockScrollEvt);
+          window.removeEventListener('touchmove', lockScrollEvt);
+        }
+      }, 4500);
       function frame(now) {
         var t = clamp01((now - t0) / DURATION);
         var ph = phaseAt(t) % total;

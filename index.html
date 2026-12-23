@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" />
-  <link rel="stylesheet" href="style.css?v=216" />
+  <link rel="stylesheet" href="style.css?v=224" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js" defer></script>
@@ -29,10 +29,10 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/renderers/CSS3DRenderer.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
   <script src="barrel-gl.js?v=32" defer></script>
-  <script src="app.js?v=70" defer></script>
+  <script src="app.js?v=72" defer></script>
   <script src="glass.js?v=11" defer></script>
   <script src="orbit3d.js?v=24" defer></script>
-  <script src="sdcards.js?v=19" defer></script>
+  <script src="sdcards.js?v=22" defer></script>
   <script defer>
 /* ════════════════════════════════════════════════════════════════
    Мобильная версия (≤860px): стеклянный дизайн для кейсов/заявок
@@ -311,7 +311,7 @@
   }
 })();
   </script>
-  <script src="tablet.js?v=9" defer></script>
+  <script src="tablet.js?v=16" defer></script>
   <script src="reasoning_fix.js?v=5" defer></script>
   <script src="hero_fit.js?v=5" defer></script>
   <script src="send_button.js" defer></script>
@@ -725,10 +725,12 @@
           </div>
 
           <div class="intro-addr intro-desktop-only" aria-label="https://edelwei.cc/gate/core/projects">
-            <span class="intro-retro-nav" aria-hidden="true">
-              <span>↻</span>
-            </span>
             <span class="intro-addr__path">https://edelwei.cc/gate/core/projects</span>
+          </div>
+
+          <div class="intro-copyright intro-desktop-only">
+            <span class="intro-copyright__lottie" id="introCopyrightLottie" aria-hidden="true"></span>
+            <span class="intro-copyright__text">© 2024–2026 edelwei.cc · Все права защищены. Копирование, распространение и использование материалов без письменного согласия автора запрещено.</span>
           </div>
 
           <div class="intro-agents intro-desktop-only">
@@ -736,7 +738,7 @@
               <div class="intro-agent__body">
                 <div class="intro-agent__head">
                   <span class="intro-agent__title">Веб</span>
-                  <span class="intro-agent__meta">12 кейсов</span>
+                  <span class="intro-agent__meta">9 кейсов</span>
                 </div>
                 <div class="intro-agent__desc">Сайты, сервисы и Telegram Mini Apps</div>
               </div>
@@ -746,7 +748,7 @@
               <div class="intro-agent__body">
                 <div class="intro-agent__head">
                   <span class="intro-agent__title">3D</span>
-                  <span class="intro-agent__meta">10 кейсов</span>
+                  <span class="intro-agent__meta">8 кейсов</span>
                 </div>
                 <div class="intro-agent__desc">Моделинг, анимация и 3D-печать</div>
               </div>
@@ -756,7 +758,7 @@
               <div class="intro-agent__body">
                 <div class="intro-agent__head">
                   <span class="intro-agent__title">Графика</span>
-                  <span class="intro-agent__meta">10 кейсов</span>
+                  <span class="intro-agent__meta">6 кейсов</span>
                 </div>
                 <div class="intro-agent__desc">Растр, вектор и моушн в After Effects</div>
               </div>
@@ -766,9 +768,9 @@
               <div class="intro-agent__body">
                 <div class="intro-agent__head">
                   <span class="intro-agent__title">Разное</span>
-                  <span class="intro-agent__meta">Скоро</span>
+                  <span class="intro-agent__meta">4 кейса</span>
                 </div>
-                <div class="intro-agent__desc">Полиграфия и новые направления</div>
+                <div class="intro-agent__desc">Упаковка, маркировка и промдизайн</div>
               </div>
             </div>
 
@@ -776,16 +778,16 @@
               <div class="intro-agent__body">
                 <div class="intro-agent__head">
                   <span class="intro-agent__title">NDA</span>
-                  <span class="intro-agent__meta">По запросу</span>
+                  <span class="intro-agent__meta">5–20 лет</span>
                 </div>
-                <div class="intro-agent__desc">Проекты под NDA не публикуются — свяжитесь, отправлю обезличенные данные</div>
+                <div class="intro-agent__desc">Закрытые коммерческие проекты станут публичными после истечения срока договора</div>
               </div>
             </div>
           </div>
 
           <button class="intro-btn" id="casesFolderIntroDismiss" type="button">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 7a2 2 0 0 1 2-2h3.172a2 2 0 0 1 1.414.586L10.414 6.4A2 2 0 0 0 11.828 7H19a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg>
-            Открыть проекты
+            Смотреть проекты
           </button>
         </div>
       </div>
@@ -797,11 +799,15 @@
           <div class="cases__fade-top"></div>
           <div class="cases__fade-bot"></div>
           <ul class="cases__list">
-            <li class="case-item"><div class="case-item__meta"><h3 class="case-item__title">Prism</h3><span class="case-item__cat">Управление 3D фермой</span></div><button class="btn btn--nda case-item__btn" onclick="window.location.href='prism.html'">СМОТРЕТЬ</button></li>
-            <li class="case-item"><div class="case-item__meta"><h3 class="case-item__title">MSE Core</h3><span class="case-item__cat">Мессенджер</span></div><button class="btn btn--nda case-item__btn" onclick="window.location.href='mse.html'">СМОТРЕТЬ</button></li>
-            <li class="case-item"><div class="case-item__meta"><h3 class="case-item__title">Panacea</h3><span class="case-item__cat">Веб-приложение</span></div><button class="btn btn--view case-item__btn" onclick="window.location.href='panacea.html'">СМОТРЕТЬ</button></li>
-            <li class="case-item"><div class="case-item__meta"><h3 class="case-item__title">Кремуа</h3><span class="case-item__cat">Telegram Mini App</span></div><button class="btn btn--view case-item__btn" onclick="window.location.href='bentobox.html'">СМОТРЕТЬ</button></li>
-            <li class="case-item"><div class="case-item__meta"><h3 class="case-item__title">Nodata.info</h3><span class="case-item__cat">Личный блог</span></div><button class="btn btn--view case-item__btn" onclick="window.location.href='glitch.html'">СМОТРЕТЬ</button></li>
+            <li class="case-item"><div class="case-item__meta"><h3 class="case-item__title">Prism</h3><span class="case-item__cat">Управление 3D фермой</span></div><button class="btn btn--view case-item__btn" onclick="window.location.href='prism.html'">СМОТРЕТЬ</button></li>
+            <li class="case-item"><div class="case-item__meta"><h3 class="case-item__title">MSE Core</h3><span class="case-item__cat">Мессенджер</span></div><button class="btn btn--wip case-item__btn case-item__btn--wip" onclick="window.location.href='mse.html'"><span class="case-item__wip-dot"></span>В РАБОТЕ</button></li>
+            <li class="case-item"><div class="case-item__meta"><h3 class="case-item__title">Panacea</h3><span class="case-item__cat">Веб-приложение</span></div><button class="btn btn--wip case-item__btn case-item__btn--wip" onclick="window.location.href='panacea.html'"><span class="case-item__wip-dot"></span>В РАБОТЕ</button></li>
+            <li class="case-item"><div class="case-item__meta"><h3 class="case-item__title">Кремуа</h3><span class="case-item__cat">Telegram Mini App</span></div><button class="btn btn--wip case-item__btn case-item__btn--wip" onclick="window.location.href='bentobox.html'"><span class="case-item__wip-dot"></span>В РАБОТЕ</button></li>
+            <li class="case-item"><div class="case-item__meta"><h3 class="case-item__title">Nodata.info</h3><span class="case-item__cat">Личный блог</span></div><button class="btn btn--wip case-item__btn case-item__btn--wip" onclick="window.location.href='glitch.html'"><span class="case-item__wip-dot"></span>В РАБОТЕ</button></li>
+            <li class="case-item case-item--nda"><div class="case-item__meta"><h3 class="case-item__title">CRM учёта материалов</h3><span class="case-item__cat">NDA</span></div><span class="case-item__nda-timer" title="NDA — откроется по истечении срока"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span data-nda-until="2034-05-19T12:00:00Z">07л 147д 04:18:12</span></span></li>
+            <li class="case-item case-item--nda"><div class="case-item__meta"><h3 class="case-item__title">B2B-портал логистики</h3><span class="case-item__cat">NDA</span></div><span class="case-item__nda-timer" title="NDA — откроется по истечении срока"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span data-nda-until="2038-02-27T18:00:00Z">11л 066д 10:18:12</span></span></li>
+            <li class="case-item case-item--nda"><div class="case-item__meta"><h3 class="case-item__title">ERP металлообработки</h3><span class="case-item__cat">NDA</span></div><span class="case-item__nda-timer" title="NDA — откроется по истечении срока"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span data-nda-until="2041-11-08T09:00:00Z">14л 320д 01:18:12</span></span></li>
+            <li class="case-item case-item--nda"><div class="case-item__meta"><h3 class="case-item__title">Внутренний биллинг смен</h3><span class="case-item__cat">NDA</span></div><span class="case-item__nda-timer" title="NDA — откроется по истечении срока"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span data-nda-until="2046-08-14T15:00:00Z">19л 234д 07:18:12</span></span></li>
           </ul>
         </div>
 
@@ -814,6 +820,10 @@
             <li class="case-item"><div class="case-item__meta"><h3 class="case-item__title">Blender</h3><span class="case-item__cat">3D Моделирование</span></div><button class="btn btn--view case-item__btn" onclick="window.location.href='blender.html'">СМОТРЕТЬ</button></li>
             <li class="case-item"><div class="case-item__meta"><h3 class="case-item__title">Cinema 4D</h3><span class="case-item__cat">Motion Design</span></div><button class="btn btn--view case-item__btn" onclick="window.location.href='cinema4d.html'">СМОТРЕТЬ</button></li>
             <li class="case-item"><div class="case-item__meta"><h3 class="case-item__title">Bambu Lab</h3><span class="case-item__cat">3D Печать</span></div><button class="btn btn--view case-item__btn" onclick="window.location.href='bambulab.html'">СМОТРЕТЬ</button></li>
+            <li class="case-item case-item--nda"><div class="case-item__meta"><h3 class="case-item__title">Корпуса под литьё</h3><span class="case-item__cat">NDA</span></div><span class="case-item__nda-timer" title="NDA — откроется по истечении срока"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span data-nda-until="2033-09-12T10:00:00Z">06л 263д 02:18:12</span></span></li>
+            <li class="case-item case-item--nda"><div class="case-item__meta"><h3 class="case-item__title">Рендер промоборудования</h3><span class="case-item__cat">NDA</span></div><span class="case-item__nda-timer" title="NDA — откроется по истечении срока"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span data-nda-until="2036-12-04T11:00:00Z">09л 346д 03:18:12</span></span></li>
+            <li class="case-item case-item--nda"><div class="case-item__meta"><h3 class="case-item__title">Оснастка для конвейера</h3><span class="case-item__cat">NDA</span></div><span class="case-item__nda-timer" title="NDA — откроется по истечении срока"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span data-nda-until="2042-03-25T14:00:00Z">15л 092д 06:18:12</span></span></li>
+            <li class="case-item case-item--nda"><div class="case-item__meta"><h3 class="case-item__title">Макет медприбора (SLA)</h3><span class="case-item__cat">NDA</span></div><span class="case-item__nda-timer" title="NDA — откроется по истечении срока"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span data-nda-until="2045-06-30T16:00:00Z">18л 189д 08:18:12</span></span></li>
           </ul>
         </div>
 
@@ -825,15 +835,21 @@
             <li class="case-item"><div class="case-item__meta"><h3 class="case-item__title">Photoshop</h3><span class="case-item__cat">Растровая графика</span></div><button class="btn btn--view case-item__btn" onclick="window.location.href='photoshop.html'">СМОТРЕТЬ</button></li>
             <li class="case-item"><div class="case-item__meta"><h3 class="case-item__title">After Effects</h3><span class="case-item__cat">Моушн-дизайн</span></div><button class="btn btn--view case-item__btn" onclick="window.location.href='aftereffects.html'">СМОТРЕТЬ</button></li>
             <li class="case-item"><div class="case-item__meta"><h3 class="case-item__title">Illustrator</h3><span class="case-item__cat">Векторная графика</span></div><button class="btn btn--view case-item__btn" onclick="window.location.href='illustrator.html'">СМОТРЕТЬ</button></li>
+            <li class="case-item case-item--nda"><div class="case-item__meta"><h3 class="case-item__title">Айдентика финтех-сервиса</h3><span class="case-item__cat">NDA</span></div><span class="case-item__nda-timer" title="NDA — откроется по истечении срока"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span data-nda-until="2032-10-17T12:00:00Z">05л 298д 04:18:12</span></span></li>
+            <li class="case-item case-item--nda"><div class="case-item__meta"><h3 class="case-item__title">Моушн для экспо-стенда</h3><span class="case-item__cat">NDA</span></div><span class="case-item__nda-timer" title="NDA — откроется по истечении срока"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span data-nda-until="2039-07-09T17:00:00Z">12л 198д 09:18:12</span></span></li>
+            <li class="case-item case-item--nda"><div class="case-item__meta"><h3 class="case-item__title">UI-кит терминала оплаты</h3><span class="case-item__cat">NDA</span></div><span class="case-item__nda-timer" title="NDA — откроется по истечении срока"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span data-nda-until="2043-04-21T08:00:00Z">16л 119д 00:18:12</span></span></li>
           </ul>
         </div>
 
-        <!-- 3. Полиграфия -->
+        <!-- 3. Разное -->
         <div class="cases-folder__page" data-page="3">
           <div class="cases__fade-top"></div>
           <div class="cases__fade-bot"></div>
           <ul class="cases__list">
-            <!-- Список пуст, проекты в разработке -->
+            <li class="case-item case-item--nda"><div class="case-item__meta"><h3 class="case-item__title">Упаковка электроники</h3><span class="case-item__cat">NDA</span></div><span class="case-item__nda-timer" title="NDA — откроется по истечении срока"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span data-nda-until="2035-03-15T13:00:00Z">08л 082д 05:18:12</span></span></li>
+            <li class="case-item case-item--nda"><div class="case-item__meta"><h3 class="case-item__title">Навигация промплощадки</h3><span class="case-item__cat">NDA</span></div><span class="case-item__nda-timer" title="NDA — откроется по истечении срока"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span data-nda-until="2037-06-11T16:00:00Z">10л 170д 08:18:12</span></span></li>
+            <li class="case-item case-item--nda"><div class="case-item__meta"><h3 class="case-item__title">Маркировка склада и ТСД</h3><span class="case-item__cat">NDA</span></div><span class="case-item__nda-timer" title="NDA — откроется по истечении срока"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span data-nda-until="2040-09-28T10:30:00Z">13л 279д 02:48:12</span></span></li>
+            <li class="case-item case-item--nda"><div class="case-item__meta"><h3 class="case-item__title">Техпаспорта для станков</h3><span class="case-item__cat">NDA</span></div><span class="case-item__nda-timer" title="NDA — откроется по истечении срока"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span data-nda-until="2046-11-11T19:00:00Z">19л 323д 11:18:12</span></span></li>
           </ul>
         </div>
 
@@ -1196,6 +1212,54 @@
         chat: chat
       });
     }
+
+    // Фиксированный обратный отсчёт NDA (захардкоженные даты на 5–20 лет вперёд, не сбрасывается при F5)
+    var YEAR_SEC = 365 * 86400;
+    function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+    function pad3(n) { return n < 10 ? '00' + n : (n < 100 ? '0' + n : '' + n); }
+    function tickNdaTimers() {
+      var now = Date.now();
+      var nodes = document.querySelectorAll('[data-nda-until]');
+      for (var i = 0; i < nodes.length; i++) {
+        var el = nodes[i];
+        var target = el.__ndaMs || (el.__ndaMs = Date.parse(el.getAttribute('data-nda-until')));
+        if (!target) continue;
+        var diff = Math.max(0, Math.floor((target - now) / 1000));
+        var yrs = Math.floor(diff / YEAR_SEC);
+        var rem = diff % YEAR_SEC;
+        var days = Math.floor(rem / 86400);
+        rem = rem % 86400;
+        var hrs = Math.floor(rem / 3600);
+        var mins = Math.floor((rem % 3600) / 60);
+        var secs = rem % 60;
+        el.textContent = pad2(yrs) + 'л ' + pad3(days) + 'д ' + pad2(hrs) + ':' + pad2(mins) + ':' + pad2(secs);
+      }
+    }
+    tickNdaTimers();
+    var casesSec = document.getElementById('cases');
+    var casesInView = true;
+    var ndaTimerId = 0;
+    function syncNdaLoop() {
+      var run = casesInView && !document.hidden;
+      if (run && !ndaTimerId) {
+        tickNdaTimers();
+        ndaTimerId = setInterval(tickNdaTimers, 1000);
+      } else if (!run && ndaTimerId) {
+        clearInterval(ndaTimerId);
+        ndaTimerId = 0;
+      }
+    }
+    if ('IntersectionObserver' in window && casesSec) {
+      new IntersectionObserver(function (entries) {
+        casesInView = !!(entries[0] && entries[0].isIntersecting);
+        syncNdaLoop();
+      }, { rootMargin: '200px 0px' }).observe(casesSec);
+    }
+    document.addEventListener('visibilitychange', syncNdaLoop);
+    window.addEventListener('tablet:rendered', function () {
+      if (!ndaTimerId) tickNdaTimers();
+    }, { once: true });
+    syncNdaLoop();
   });
   </script>
 

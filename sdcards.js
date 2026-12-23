@@ -126,6 +126,31 @@
   }
 
   function buildMixedSlots(total) {
+    // На десктопе (total === 10: 5 ячеек слева, 5 справа) балансируем по 3 флешки/кардридера с каждой стороны планшета
+    if (total === 10) {
+      var tilesRand = shuffleArr(TILE_FILES.slice());
+      var leftHalf = shuffleArr([
+        { file: 'MicrSD.glb', isCard: true },
+        { file: 'Cardreader.glb', isCard: true },
+        { file: Math.random() < 0.5 ? 'MicrSD.glb' : 'Cardreader.glb', isCard: true },
+        { file: tilesRand[0], isCard: false },
+        { file: tilesRand[1], isCard: false }
+      ]);
+      var rightHalf = shuffleArr([
+        { file: 'Cardreader.glb', isCard: true },
+        { file: 'MicrSD.glb', isCard: true },
+        { file: Math.random() < 0.5 ? 'Cardreader.glb' : 'MicrSD.glb', isCard: true },
+        { file: tilesRand[2], isCard: false },
+        { file: tilesRand[3], isCard: false }
+      ]);
+      // Порядок обхода ячеек: (0,0),(0,1),(0,2),(0,3), (1,0),(1,3), (2,0),(2,1),(2,2),(2,3)
+      // Левые ячейки (col 0,1): индексы 0, 1, 4, 6, 7; правые ячейки (col 2,3): индексы 2, 3, 5, 8, 9
+      return [
+        leftHalf[0], leftHalf[1], rightHalf[0], rightHalf[1],
+        leftHalf[2], rightHalf[2],
+        leftHalf[3], leftHalf[4], rightHalf[3], rightHalf[4]
+      ];
+    }
     var cardCount = Math.floor(total / 2);
     var tileCount = total - cardCount;
     var cardsShuffled = shuffleArr(CARD_FILES.slice());
@@ -426,8 +451,13 @@
       if (!IS_MOBILE && row === 1 && (col === 1 || col === 2)) continue;
 
       var slot = slots[slotIdx++] || slots[0];
+      var isCardItem = !!slot.isCard;
       var meshes = loadedMap[slot.file];
+      if (!meshes && isCardItem) {
+        meshes = loadedMap['MicrSD.glb'] || loadedMap['Cardreader.glb'];
+      }
       if (!meshes) {
+        isCardItem = false;
         for (var fi = 0; fi < uniqueFiles.length; fi++) {
           if (loadedMap[uniqueFiles[fi]]) { meshes = loadedMap[uniqueFiles[fi]]; break; }
         }
@@ -588,7 +618,7 @@
   var rafSD = 0;
   var liveSD = false;
   var lastSDRender = 0;
-  let sdFps = IS_MOBILE ? (tier === 'fast-fbo' ? 20 : 24) : 24;
+  let sdFps = IS_MOBILE ? (tier === 'fast-fbo' ? 20 : 24) : 60;
   let sdStep = 1000 / sdFps - 1;
 
   window.addEventListener('edel:glasstier', function (e) {
@@ -629,8 +659,13 @@
       t.mesh.rotation.y = Math.sin(t.tiltYPhase) * TILT_AMP;
     });
 
-    /* ── Отдельный слой 0 и 1 в промежутках между плитками с параллаксом и анти-коллизией ── */
-    var scrollDelta = (window.scrollY || window.pageYOffset || 0) - (sec.offsetTop || 0);
+    /* ── Отдельный слой 0 и 1 в промежутках между плитками с плавным параллаксом ── */
+    var targetScroll = (window.scrollY || window.pageYOffset || 0) - (sec.offsetTop || 0);
+    if (dt > 0) {
+      smoothFgScrollY += (targetScroll - smoothFgScrollY) * (1 - Math.exp(-dt * 0.015));
+    } else {
+      smoothFgScrollY = targetScroll;
+    }
     binTiles.forEach(function(b) {
       if (dt > 0) {
         b.phase      += ORBIT_SPD * 0.7 * dt * b.orbitDir;
@@ -640,7 +675,7 @@
       }
       var bx = (b.u - 0.5) * W2;
       var by = (0.5 - b.v) * H2;
-      var parallaxY = scrollDelta * (0.06 + b.depth * 0.10);
+      var parallaxY = smoothFgScrollY * (0.06 + b.depth * 0.10);
       var px = bx + Math.cos(b.phase) * 10;
       var py = by + Math.sin(b.phase) * 10 + parallaxY;
 
@@ -665,12 +700,6 @@
 
     /* ── Передний размытый слой с двусторонним параллаксом ── */
     if (fgTiles.length) {
-      var targetFgScroll = (window.scrollY || window.pageYOffset || 0) - (sec.offsetTop || 0);
-      if (dt > 0) {
-        smoothFgScrollY += (targetFgScroll - smoothFgScrollY) * Math.min(1, dt * 0.014);
-      } else {
-        smoothFgScrollY = targetFgScroll;
-      }
       var visH = Math.min(H2, window.innerHeight || H2);
       var secTopInFg = fgH / 2 - FG_PAD_TOP;
       fgTiles.forEach(function(ft) {

@@ -66,51 +66,11 @@
 
   runAfterHero(function initTablet() {
 
-  /* ── Параметры планшета ── */
-  var BEZEL_SIDE = 32, BEZEL_TOP = 36, BEZEL_BOTTOM = 40;
-  SCREEN_H += 40; // слева экран уходит вниз, в бывший «подбородок»
-  var BODY_R = 32, DEPTH = 28, BEVEL = 6;
+  /* ── Параметры планшета (тонкие рамки, без вырезов и без физических кнопок) ── */
+  var BEZEL_SIDE = 13, BEZEL_TOP = 13, BEZEL_BOTTOM = 13;
+  var SCREEN_R = 14;
+  var BODY_R = 23, DEPTH = 20, BEVEL = 4;
 
-  // Вырезы корпуса ВНУТРЬ экрана (ретрофутуризм):
-  // слева сверху — площадка с логотипом, справа снизу — площадка с кнопкой
-  var NOTCH_TL_W = Math.round(SCREEN_W * 0.34), NOTCH_TL_H = 50;
-  var NOTCH_BR_W = 150, NOTCH_BR_H = 62;
-
-  // Контур экрана с вырезами. r — внешние углы, fc — вогнутые, fv — выпуклые углы ступеньки
-  function notchedPath(pen, w, h, r, fc, fv) {
-    var a = NOTCH_TL_W, b = NOTCH_TL_H, c = NOTCH_BR_W, d = NOTCH_BR_H;
-    var x0 = -w / 2, x1 = w / 2, y0 = -h / 2, y1 = h / 2;
-    pen.m(x0 + a + fv, y1);
-    pen.l(x1 - r, y1);            pen.q(x1, y1, x1, y1 - r);
-    pen.l(x1, y0 + d + r);        pen.q(x1, y0 + d, x1 - r, y0 + d);
-    pen.l(x1 - c + fc, y0 + d);   pen.q(x1 - c, y0 + d, x1 - c, y0 + d - fc);
-    pen.l(x1 - c, y0 + fv);       pen.q(x1 - c, y0, x1 - c - fv, y0);
-    pen.l(x0 + r, y0);            pen.q(x0, y0, x0, y0 + r);
-    pen.l(x0, y1 - b - r);        pen.q(x0, y1 - b, x0 + r, y1 - b);
-    pen.l(x0 + a - fc, y1 - b);   pen.q(x0 + a, y1 - b, x0 + a, y1 - b + fc);
-    pen.l(x0 + a, y1 - fv);       pen.q(x0 + a, y1, x0 + a + fv, y1);
-  }
-  function notchedShape(w, h, r, fc, fv) {
-    var s = new THREE.Shape();
-    notchedPath({
-      m: function (x, y) { s.moveTo(x, y); },
-      l: function (x, y) { s.lineTo(x, y); },
-      q: function (cx, cy, x, y) { s.quadraticCurveTo(cx, cy, x, y); }
-    }, w, h, r, fc, fv);
-    return s;
-  }
-  // Тот же контур строкой SVG (начало координат — левый верхний угол) для clip-path и canvas
-  function notchedSvg(w, h, r, fc, fv) {
-    var out = [];
-    function X(x) { return (x + w / 2).toFixed(1); }
-    function Y(y) { return (h / 2 - y).toFixed(1); }
-    notchedPath({
-      m: function (x, y) { out.push('M' + X(x) + ' ' + Y(y)); },
-      l: function (x, y) { out.push('L' + X(x) + ' ' + Y(y)); },
-      q: function (cx, cy, x, y) { out.push('Q' + X(cx) + ' ' + Y(cy) + ' ' + X(x) + ' ' + Y(y)); }
-    }, w, h, r, fc, fv);
-    return out.join(' ') + ' Z';
-  }
   var BODY_W = SCREEN_W + BEZEL_SIDE * 2;
   var BODY_H = SCREEN_H + BEZEL_TOP + BEZEL_BOTTOM;
   var BODY_OFFY = (BEZEL_TOP - BEZEL_BOTTOM) / 2;
@@ -147,16 +107,10 @@
   screenEl.style.cssText = 
     'width:' + SCREEN_W + 'px;height:' + SCREEN_H + 'px;' +
     'overflow:hidden;' +
+    'border-radius:' + SCREEN_R + 'px;' +
     'background:var(--bg-card);' +
-    'padding:20px;box-sizing:border-box;' +
+    'padding:16px;box-sizing:border-box;' +
     'backface-visibility:hidden;pointer-events:auto;';
-  var SCREEN_CLIP = "path('" + notchedSvg(SCREEN_W, SCREEN_H, 14, 12, 12) + "')";
-  screenEl.style.clipPath = SCREEN_CLIP;
-  screenEl.style.webkitClipPath = SCREEN_CLIP;
-  screenEl.style.setProperty('--ntl-w', NOTCH_TL_W + 'px');
-  screenEl.style.setProperty('--ntl-h', NOTCH_TL_H + 'px');
-  screenEl.style.setProperty('--nbr-w', NOTCH_BR_W + 'px');
-  screenEl.style.setProperty('--nbr-h', NOTCH_BR_H + 'px');
 
   // Переносим ВЕСЬ folder внутрь screenEl (включая табы и панель)
   console.log('[tablet.js] Moving entire folder into screen');
@@ -173,6 +127,18 @@
   
   // Вставляем содержимое в screenEl
   screenEl.innerHTML = folderContent;
+
+  // Инициализируем Lottie-анимацию Edelweiss в блоке копирайта
+  var copyLottieEl = screenEl.querySelector('#introCopyrightLottie');
+  if (copyLottieEl && typeof lottie !== 'undefined') {
+    lottie.loadAnimation({
+      container: copyLottieEl,
+      renderer: 'svg',
+      loop: true,
+      autoplay: true,
+      path: 'https://raw.githubusercontent.com/CakeBoxDeveloper/examples/main/Edelweiss.json'
+    });
+  }
   
   console.log('[tablet.js] Folder content moved to screen');
 
@@ -241,15 +207,16 @@
   fadeBot.forEach(function(el) { el.style.display = 'none'; });
 
   /* ── Рендереры ── */
+  var GL_PAD = 80;
   var gl = new THREE.WebGLRenderer({ alpha: true, antialias: true });
   gl.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
   gl.setClearColor(0x000000, 0);
-  gl.domElement.style.cssText = 'position:absolute;inset:0;z-index:2;pointer-events:none;';
+  gl.domElement.style.cssText = 'position:absolute;left:-' + GL_PAD + 'px;top:-' + GL_PAD + 'px;z-index:2;pointer-events:none;';
   stage.appendChild(gl.domElement);
 
   var css = new THREE.CSS3DRenderer();
   css.domElement.className = 'tabletCss3d';
-  css.domElement.style.cssText = 'position:absolute;inset:0;z-index:1;pointer-events:none;';
+  css.domElement.style.cssText = 'position:absolute;left:-' + GL_PAD + 'px;top:-' + GL_PAD + 'px;z-index:1;pointer-events:none;';
   stage.appendChild(css.domElement);
 
   var scene = new THREE.Scene();
@@ -396,9 +363,9 @@
 
   var FRONT = DEPTH / 2 + BEVEL;
 
-  /* ── Рамка вокруг экрана ── */
-  var frameShape = notchedShape(SCREEN_W + 14, SCREEN_H + 14, 20, 6, 18);
-  frameShape.holes.push(notchedShape(SCREEN_W, SCREEN_H, 14, 12, 12));
+  /* ── Тонкая рамка вокруг экрана ── */
+  var frameShape = rrect(SCREEN_W + 6, SCREEN_H + 6, SCREEN_R + 3);
+  frameShape.holes.push(rrect(SCREEN_W, SCREEN_H, SCREEN_R));
   var frame3d = new THREE.Mesh(new THREE.ShapeGeometry(frameShape, 32), frameMat);
   frame3d.position.z = FRONT + 1.5;
   tablet.add(frame3d);
@@ -420,7 +387,19 @@
     g.save();
     g.translate(GLOW_PAD * k, GLOW_PAD * k);
     g.scale(k, k);
-    g.fill(new Path2D(notchedSvg(SCREEN_W, SCREEN_H, 14, 12, 12)));
+    g.beginPath();
+    var rr = SCREEN_R;
+    g.moveTo(rr, 0);
+    g.lineTo(SCREEN_W - rr, 0);
+    g.quadraticCurveTo(SCREEN_W, 0, SCREEN_W, rr);
+    g.lineTo(SCREEN_W, SCREEN_H - rr);
+    g.quadraticCurveTo(SCREEN_W, SCREEN_H, SCREEN_W - rr, SCREEN_H);
+    g.lineTo(rr, SCREEN_H);
+    g.quadraticCurveTo(0, SCREEN_H, 0, SCREEN_H - rr);
+    g.lineTo(0, rr);
+    g.quadraticCurveTo(0, 0, rr, 0);
+    g.closePath();
+    g.fill();
     g.restore();
     
     var glowMat = new THREE.MeshBasicMaterial({
@@ -429,7 +408,7 @@
       blending: THREE.AdditiveBlending,
       depthTest: false,
       depthWrite: false,
-      opacity: isLight() ? 0 : 1 // В светлой теме отключаем
+      opacity: 0
     });
     glowMesh = new THREE.Mesh(
       new THREE.PlaneGeometry(SCREEN_W + GLOW_PAD * 2, SCREEN_H + GLOW_PAD * 2),
@@ -439,12 +418,12 @@
     glowMesh.renderOrder = 5;
     tablet.add(glowMesh);
 
-    var edgeShape = notchedShape(SCREEN_W + 6, SCREEN_H + 6, 17, 10, 15);
-    edgeShape.holes.push(notchedShape(SCREEN_W, SCREEN_H, 14, 12, 12));
+    var edgeShape = rrect(SCREEN_W + 4, SCREEN_H + 4, SCREEN_R + 2);
+    edgeShape.holes.push(rrect(SCREEN_W, SCREEN_H, SCREEN_R));
     var edgeMat = new THREE.MeshBasicMaterial({
       color: glowColor,
       transparent: true,
-      opacity: isLight() ? 0 : 0.28, // В светлой теме отключаем
+      opacity: 0,
       depthTest: false,
       depthWrite: false
     });
@@ -465,137 +444,37 @@
     depthWrite: false
   });
   var hole = new THREE.Mesh(
-    new THREE.ShapeGeometry(notchedShape(SCREEN_W, SCREEN_H, 14, 12, 12), 24),
+    new THREE.ShapeGeometry(rrect(SCREEN_W, SCREEN_H, SCREEN_R), 24),
     holeMat
   );
   hole.position.z = FRONT + 2;
   hole.renderOrder = 10;
   tablet.add(hole);
 
-  /* ── Верхний вырез: логотип Edelweiss + камера + LED ── */
-  var SX0 = -SCREEN_W / 2, SX1 = SCREEN_W / 2, SY0 = -SCREEN_H / 2, SY1 = SCREEN_H / 2;
-  var tlCY = SY1 - NOTCH_TL_H / 2 + 8;
-  var camX = SX0 + NOTCH_TL_W / 2 - 14;
-
-  var embossMat = new THREE.MeshPhysicalMaterial({
-    color: isLight() ? 0xaab0b6 : 0x0a1c10,
-    roughness: 0.35,
-    metalness: 0.15,
-    clearcoat: 0.6,
-    clearcoatRoughness: 0.18,
-    envMapIntensity: 0.65
-  });
-
-  var camFrame = new THREE.Mesh(new THREE.ShapeGeometry(rrect(122, 38, 7), 16), plastic);
-  camFrame.position.set(camX, tlCY, FRONT + 1.2);
-  var camGlassMat = new THREE.MeshPhysicalMaterial({
-    color: isLight() ? 0x6f767a : 0x051008,
-    roughness: 0.03,
-    metalness: 0.12,
-    clearcoat: 1.0,
-    clearcoatRoughness: 0.03,
-    reflectivity: 1.0,
-    envMapIntensity: 2.0
-  });
-  var lens = new THREE.Mesh(new THREE.ShapeGeometry(rrect(116, 32, 5), 12), camGlassMat);
-  lens.position.set(camX, tlCY, FRONT + 1.5);
-  var lensInner = new THREE.Mesh(new THREE.ShapeGeometry(rrect(64, 18, 3), 8), new THREE.MeshBasicMaterial({ color: 0x020603 }));
-  lensInner.position.set(camX, tlCY, FRONT + 1.7);
-
-  var glintCanvas = document.createElement('canvas');
-  glintCanvas.width = 128; glintCanvas.height = 64;
-  var gctx = glintCanvas.getContext('2d');
-  var gGrad = gctx.createLinearGradient(0, 0, 128, 64);
-  gGrad.addColorStop(0.0, 'rgba(255,255,255,0)');
-  gGrad.addColorStop(0.42, 'rgba(255,255,255,0)');
-  gGrad.addColorStop(0.50, 'rgba(255,255,255,0.16)');
-  gGrad.addColorStop(0.58, 'rgba(255,255,255,0)');
-  gGrad.addColorStop(1.0, 'rgba(255,255,255,0)');
-  gctx.fillStyle = gGrad;
-  gctx.fillRect(0, 0, 128, 64);
-  var camGlintTex = new THREE.CanvasTexture(glintCanvas);
-  camGlintTex.wrapS = THREE.RepeatWrapping;
-  camGlintTex.wrapT = THREE.ClampToEdgeWrapping;
-  var camGlint = new THREE.Mesh(
-    new THREE.PlaneGeometry(110, 28),
-    new THREE.MeshBasicMaterial({ map: camGlintTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })
-  );
-  camGlint.position.set(camX, tlCY, FRONT + 2.0);
-
-  tablet.add(camFrame, lens, lensInner, camGlint);
-
-  /* ── Нижний вырез: квадратная кнопка действия + квадратный датчик отпечатка пальца ── */
-  var brCX = SX1 + (BEZEL_SIDE - NOTCH_BR_W + 12) / 2;
-  var brCY = SY0 + NOTCH_BR_H / 2 - 10;
-
-  // Квадратная кнопка действия (слегка скруглённая)
-  var btnBase = new THREE.Mesh(
-    new THREE.ExtrudeGeometry(rrect(46, 46, 8), { depth: 2, bevelEnabled: true, bevelThickness: 1, bevelSize: 1, bevelSegments: 2 }),
-    darkGloss
-  );
-  btnBase.position.set(brCX + 26, brCY, FRONT + 0.5);
-  var btnCap = new THREE.Mesh(
-    new THREE.ExtrudeGeometry(rrect(38, 38, 6), { depth: 2.5, bevelEnabled: true, bevelThickness: 1.2, bevelSize: 1.2, bevelSegments: 2 }),
-    plastic
-  );
-  btnCap.position.set(brCX + 26, brCY, FRONT + 1.5);
-  tablet.add(btnBase, btnCap);
-
-  // Квадратный датчик отпечатка пальца такого же размера (46×46) с нарисованным отпечатком поверх корпуса
-  var fpBase = new THREE.Mesh(
-    new THREE.ExtrudeGeometry(rrect(46, 46, 8), { depth: 1.5, bevelEnabled: true, bevelThickness: 1, bevelSize: 1, bevelSegments: 2 }),
-    darkGloss
-  );
-  fpBase.position.set(brCX - 30, brCY, FRONT + 0.5);
-  tablet.add(fpBase);
-
-  var fpCanvas = document.createElement('canvas');
-  fpCanvas.width = 128; fpCanvas.height = 128;
-  var fctx = fpCanvas.getContext('2d');
-  var fpTex = new THREE.CanvasTexture(fpCanvas);
-  function drawFingerprint(light) {
-    fctx.clearRect(0, 0, 128, 128);
-    fctx.strokeStyle = light ? 'rgba(42, 48, 58, 0.78)' : 'rgba(150, 235, 175, 0.75)';
-    fctx.lineWidth = 4.2;
-    fctx.lineCap = 'round';
-    // Центральная капля
-    fctx.beginPath();
-    fctx.ellipse(64, 64, 5, 9, 0, 0.2, Math.PI * 1.85);
-    fctx.stroke();
-    // Концентрические овальные дуги отпечатка с характерными разрывами
-    var rings = [
-      { rx: 13, ry: 18, a1: -2.4, a2: 0.7, b1: 1.2, b2: 2.8 },
-      { rx: 21, ry: 27, a1: -2.8, a2: 0.2, b1: 0.8, b2: 2.5 },
-      { rx: 29, ry: 36, a1: -2.2, a2: 0.9, b1: 1.5, b2: 3.1 },
-      { rx: 37, ry: 44, a1: -2.7, a2: -0.1, b1: 0.5, b2: 2.4 },
-      { rx: 45, ry: 52, a1: -2.1, a2: 0.6, b1: 1.3, b2: 2.7 }
-    ];
-    rings.forEach(function (rg) {
-      fctx.beginPath();
-      fctx.ellipse(64, 64, rg.rx, rg.ry, 0, rg.a1, rg.a2);
-      fctx.stroke();
-      fctx.beginPath();
-      fctx.ellipse(64, 64, rg.rx, rg.ry, 0, rg.b1, rg.b2);
-      fctx.stroke();
-    });
-    fpTex.needsUpdate = true;
+  /* ── Боковые физические кнопки: блокировка экрана (слева) и громкость +/- (справа) ── */
+  function addSideButton(side, yPos, btnH) {
+    var btnGeo = new THREE.ExtrudeGeometry(
+      rrect(8, btnH, 3.2),
+      {
+        depth: 7,
+        bevelEnabled: true,
+        bevelThickness: 1.1,
+        bevelSize: 1.1,
+        bevelSegments: 4,
+        curveSegments: 16
+      }
+    );
+    btnGeo.translate(0, 0, -3.5);
+    btnGeo.computeVertexNormals();
+    var m = new THREE.Mesh(btnGeo, plastic);
+    m.position.set(side * (BODY_W / 2 + 1.4), yPos, 0);
+    shell.add(m);
   }
-  drawFingerprint(isLight());
-  var fpOverlay = new THREE.Mesh(
-    new THREE.PlaneGeometry(36, 36),
-    new THREE.MeshBasicMaterial({ map: fpTex, transparent: true, depthWrite: false })
-  );
-  fpOverlay.position.set(brCX - 30, brCY, FRONT + 3.4);
-  tablet.add(fpOverlay);
-
-  /* ── Боковые кнопки ── */
-  function sideButton(y, h) {
-    var b = new THREE.Mesh(new THREE.CylinderGeometry(4.5, 4.5, h, 20), plastic);
-    b.position.set(BODY_W / 2 + 1, y, 0);
-    shell.add(b);
-  }
-  sideButton(BODY_H / 2 - 170, 80);
-  sideButton(BODY_H / 2 - 270, 80);
+  // Блокировка экрана — на левой грани в верхней трети
+  addSideButton(-1, BODY_H / 2 - 96, 46);
+  // Качелька громкости (+ и −) — на правой грани
+  addSideButton(1, BODY_H / 2 - 92, 50);
+  addSideButton(1, BODY_H / 2 - 156, 50);
 
   /* ── HTML-экран ── */
   var screenObj = new THREE.CSS3DObject(screenEl);
@@ -644,16 +523,13 @@
     frameMat.color.setHex(light ? desaturateAndLighten(0x010201) : 0x010201);
     lensMat.color.setHex(light ? desaturateAndLighten(0x030805) : 0x030805);
     ledMat.color.setHex(light ? desaturateAndLighten(0x41b355) : 0x41b355);
-    camGlassMat.color.setHex(light ? 0x6f767a : 0x051008);
-    if (window.__tabletLogoMat) window.__tabletLogoMat.color.setHex(light ? 0xb2b8be : 0x143821);
-    drawFingerprint(light);
     
-    // Глоу: в светлой теме полностью отключаем
+    // Глоу отключён в обеих темах
     if (glowMesh) {
-      glowMesh.material.opacity = light ? 0 : 1;
+      glowMesh.material.opacity = 0;
     }
     if (glowEdgeMesh) {
-      glowEdgeMesh.material.opacity = light ? 0 : 0.28;
+      glowEdgeMesh.material.opacity = 0;
     }
     
     // Оффскрин-планшет не рендерим при переключении темы (отрендерится при входе в экран)
@@ -671,10 +547,12 @@
   function resize() {
     var W = stage.clientWidth;
     var H = stage.clientHeight;
-    gl.setSize(W, H);
-    css.setSize(W, H);
-    camera.aspect = W / H;
-    var dist = (H / 2) / Math.tan(THREE.MathUtils.degToRad(FOV / 2));
+    var GW = W + GL_PAD * 2;
+    var GH = H + GL_PAD * 2;
+    gl.setSize(GW, GH);
+    css.setSize(GW, GH);
+    camera.aspect = GW / GH;
+    var dist = (GH / 2) / Math.tan(THREE.MathUtils.degToRad(FOV / 2));
     camera.position.z = dist + FRONT;
     camera.near = dist * 0.5;
     camera.far = dist * 2;
@@ -698,9 +576,6 @@
   var TABLET_STEP = 1000 / TABLET_FPS - 1;
 
   function renderOnce() {
-    if (camGlintTex) {
-      camGlintTex.offset.x = (((performance.now() - t0) / 1000) * 0.28) % 1;
-    }
     gl.render(scene, camera);
     css.render(cssScene, camera);
     lastRender = performance.now();
