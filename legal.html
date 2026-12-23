@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Правовая информация · edelwei.cc</title>
+  <link rel="icon" type="image/svg+xml" href="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/31a84ffdfe125dd9756dadd19d72da85ce18bd6a/EdelFav.svg" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --hue: 140;
+      --bg:            hsl(var(--hue), 40%, 4%);
+      --bg-alt:        hsl(var(--hue), 38%, 6%);
+      --bg-card:       hsl(var(--hue), 35%, 8%);
+      --accent:        hsl(var(--hue), 65%, 55%);
+      --text:          hsl(var(--hue), 20%, 76%);
+      --text-muted:    hsl(var(--hue), 18%, 60%);
+      --text-dim:      hsl(var(--hue), 15%, 36%);
+      --border:        hsla(var(--hue), 20%, 100%, 0.08);
+      --border-accent: hsla(var(--hue), 65%, 55%, 0.35);
+      --font: 'Inter', system-ui, sans-serif;
+      --r: 8px;
+    }
+
+    html { scroll-behavior: smooth; overflow-x: hidden; }
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* TOPBAR */
+    .topbar {
+      position: fixed; top: 20px; left: 50vw; transform: translateX(-50%); z-index: 100;
+      display: inline-flex; align-items: center; gap: 12px; padding: 10px 26px 10px 12px;
+      background-color: hsla(var(--hue), 25%, 50%, 0.12);
+      backdrop-filter: blur(12px) saturate(160%); -webkit-backdrop-filter: blur(12px) saturate(160%);
+      border: none; border-radius: 100px;
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, #fff 14%, transparent), inset 1.8px 3px 0px -2px color-mix(in srgb, #fff 70%, transparent), inset -2px -2px 0px -2px color-mix(in srgb, #fff 55%, transparent), 0px 6px 16px 0px color-mix(in srgb, #000 18%, transparent);
+      white-space: nowrap; cursor: pointer; text-decoration: none;
+      transition: background-color 0.25s, transform 0.3s ease, opacity 0.3s ease;
+    }
+    .topbar:hover { background-color: hsla(var(--hue), 25%, 50%, 0.22); text-decoration: none; }
+    .topbar.is-hidden {
+      transform: translateX(-50%) translateY(-80px);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .topbar__lottie {
+      width: 36px; height: 36px; flex-shrink: 0;
+      filter: brightness(0) invert(62%) sepia(98%) saturate(1600%) hue-rotate(96deg) brightness(95%) contrast(106%);
+    }
+    .topbar__label { font-size: 1.06rem; font-weight: 800; letter-spacing: 0.01em; color: var(--text-muted); text-transform: lowercase; }
+
+    /* HERO */
+    .hero {
+      min-height: 100svh;
+      display: flex; align-items: center; justify-content: center;
+      padding: 110px 24px 48px;
+      position: relative; z-index: 1;
+      background: radial-gradient(ellipse 60% 50% at 50% 40%, hsla(var(--hue), 55%, 48%, 0.08) 0%, transparent 70%);
+    }
+    .hero__tiles-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+    .hero__fg-tiles-canvas { position: absolute; top: -120px; left: 0; width: 100%; height: calc(100% + 260px); pointer-events: none; z-index: 3; filter: blur(3.5px); opacity: 1; }
+    .hero__inner {
+      display: flex; flex-direction: column; align-items: center; gap: 16px;
+      width: 100%; max-width: 640px; position: relative; z-index: 2; text-align: center;
+    }
+    .hero__emblem {
+      width: 220px; height: 220px;
+      filter: brightness(0) invert(62%) sepia(98%) saturate(1600%) hue-rotate(96deg) brightness(95%) contrast(106%);
+      margin-bottom: 6px;
+    }
+    .hero__tag {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 12px; border-radius: 20px;
+      border: 1px solid var(--border-accent);
+      font-size: 0.7rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+      color: var(--accent); background: hsla(var(--hue), 55%, 48%, 0.08);
+    }
+    .hero__title { font-size: clamp(1.7rem, 4vw, 2.5rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; color: var(--text); }
+    .hero__desc { font-size: 0.95rem; color: var(--text-muted); line-height: 1.7; max-width: 580px; }
+
+    /* ARTICLE */
+    .article { padding: 12px 24px 96px; display: flex; justify-content: center; position: relative; z-index: 2; }
+    .article__inner { width: 100%; max-width: 640px; }
+    .article__h1 { font-size: clamp(1.35rem, 3vw, 1.75rem); font-weight: 800; letter-spacing: -0.025em; line-height: 1.25; color: var(--text); margin: 28px 0 12px; }
+    .article__inner p { font-size: 0.94rem; color: var(--text-muted); line-height: 1.78; margin-bottom: 16px; }
+    .article__inner ul { list-style: none; display: flex; flex-direction: column; gap: 9px; margin-bottom: 20px; }
+    .article__inner ul li { font-size: 0.92rem; color: var(--text-muted); line-height: 1.68; padding-left: 20px; position: relative; }
+    .article__inner ul li::before {
+      content: ''; position: absolute; left: 0; top: 0.62em;
+      width: 6px; height: 6px; border-radius: 50%; background: var(--accent);
+    }
+    .article__inner ul li.no::before { background: #e05d5d; }
+
+    .checkpoint { display: flex; align-items: center; gap: 12px; margin: 36px 0 16px; color: var(--text-dim); user-select: none; }
+    .checkpoint__line { flex: 1; height: 1px; background: linear-gradient(to right, transparent, var(--border-accent), transparent); }
+    .checkpoint__badge {
+      display: inline-flex; align-items: center; gap: 7px; padding: 5px 14px;
+      border-radius: 20px; border: 1px solid var(--border-accent); background: var(--bg-card);
+      font-size: 0.7rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); white-space: nowrap;
+    }
+
+    .article__callout {
+      margin: 22px 0; padding: 14px 18px; border-radius: var(--r);
+      background: hsla(var(--hue), 55%, 48%, 0.07);
+      border: 1px solid hsla(var(--hue), 55%, 48%, 0.24);
+    }
+    .article__callout p { margin: 0; font-size: 0.88rem; color: var(--text-muted); line-height: 1.68; }
+
+    .legal-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0 24px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-accent);
+      border-radius: var(--r);
+      overflow: hidden;
+    }
+    .legal-table th, .legal-table td {
+      padding: 12px 16px;
+      text-align: left;
+      vertical-align: top;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      border-bottom: 1px solid var(--border);
+    }
+    .legal-table th {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: hsla(var(--hue), 40%, 14%, 0.7);
+      border-bottom: 1px solid var(--border-accent);
+    }
+    .legal-table th.ok { color: var(--accent); width: 42%; border-right: 1px solid var(--border); }
+    .legal-table th.no { color: #e06c6c; }
+    .legal-table td.ok { color: var(--text); border-right: 1px solid var(--border); }
+    .legal-table td.no { color: var(--text-muted); }
+    .legal-table tr:last-child td { border-bottom: none; }
+
+    .legal-footer {
+      margin-top: 44px; padding-top: 20px; border-top: 1px solid var(--border);
+      text-align: center; font-size: 0.78rem; color: var(--text-dim);
+    }
+
+    @media (max-width: 860px) {
+      .hero__fg-tiles-canvas { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <a href="index.html" class="topbar">
+    <div class="topbar__lottie" id="topbarLottie"></div>
+    <span class="topbar__label">на главную</span>
+  </a>
+
+  <section class="hero" id="legalHero">
+    <canvas class="hero__tiles-canvas" id="tilesCanvas" aria-hidden="true"></canvas>
+    <canvas class="hero__fg-tiles-canvas" id="fgTilesCanvas" aria-hidden="true"></canvas>
+    <div class="hero__inner">
+      <div class="hero__emblem" id="heroEdelweiss" aria-hidden="true"></div>
+      <span class="hero__tag">Правовой документ</span>
+      <h1 class="hero__title">Пользовательское соглашение и лицензия</h1>
+      <p class="hero__desc">Официальные условия использования материалов сайта <strong>edelwei.cc</strong>, объём прав интеллектуальной собственности и порядок обработки обращений.</p>
+    </div>
+  </section>
+
+  <article class="article">
+    <div class="article__inner">
+      <div class="checkpoint">
+        <div class="checkpoint__line"></div>
+        <div class="checkpoint__badge">Раздел I · Термины</div>
+        <div class="checkpoint__line"></div>
+      </div>
+
+      <p class="article__h1">1. Общие положения и определения сторон</p>
+      <p>1.1. Настоящее Пользовательское соглашение (далее — «Соглашение») регулирует отношения между владельцем интернет-ресурса <strong>edelwei.cc</strong> и любым лицом, использующим указанный ресурс. Начало использования Сайта, включая загрузку страниц в браузере, означает полное и безоговорочное принятие условий настоящего Соглашения.</p>
+      <p>1.2. В целях настоящего Соглашения применяются следующие термины:</p>
+      <ul>
+        <li><strong>Правообладатель (Автор)</strong> — владелец доменного имени <code>edelwei.cc</code> и обладатель исключительных имущественных и личных неимущественных прав на Материалы Сайта.</li>
+        <li><strong>Сайт</strong> — совокупность программ для ЭВМ, баз данных, веб-страниц, пользовательских интерфейсов, графических, аудиовизуальных и 3D-элементов, объединённых под единым доменным именем <code>https://edelwei.cc</code>.</li>
+        <li><strong>Посетитель (Пользователь)</strong> — любое дееспособное физическое лицо или представитель юридического лица, осуществляющий доступ к Сайту посредством сети Интернет.</li>
+        <li><strong>Заявитель (Клиент)</strong> — Посетитель, инициировавший передачу сведений Правообладателю через форму заявки или обратной связи с целью обсуждения коммерческого либо иного сотрудничества.</li>
+        <li><strong>Материалы</strong> — все результаты интеллектуальной деятельности, размещённые на Сайте, включая исходный код (HTML, CSS, JavaScript, GLSL-шейдеры), 3D-модели, анимации, иллюстрации, текстовые описания кейсов, логотипы и элементы визуального оформления.</li>
+      </ul>
+
+      <div class="checkpoint">
+        <div class="checkpoint__line"></div>
+        <div class="checkpoint__badge">Раздел II · Интеллектуальная собственность</div>
+        <div class="checkpoint__line"></div>
+      </div>
+
+      <p class="article__h1">2. Режим охраны авторских прав</p>
+      <p>2.1. Все Материалы Сайта являются объектами интеллектуальной собственности Правообладателя и подлежат правовой охране в соответствии с нормами национального и международного законодательства об авторском праве и смежных правах (включая Бернскую конвенцию об охране литературных и художественных произведений).</p>
+      <p>2.2. Правообладателю принадлежит исключительное право использовать Материалы в любой форме и любым не противоречащим закону способом, а также разрешать или запрещать такое использование третьим лицам. Отсутствие прямого запрета в интерфейсе Сайта не считается согласием Правообладателя на свободное использование Материалов.</p>
+      <p>2.3. Сторонние программные библиотеки с открытым исходным кодом (в том числе Three.js и Lottie), используемые для функционирования отдельных модулей Сайта, применяются на условиях их соответствующих открытых лицензий и не переходят в исключительную собственность Правообладателя.</p>
+
+      <div class="checkpoint">
+        <div class="checkpoint__line"></div>
+        <div class="checkpoint__badge">Раздел III · Лицензия</div>
+        <div class="checkpoint__line"></div>
+      </div>
+
+      <p class="article__h1">3. Объём предоставляемых прав и ограничения</p>
+      <p>3.1. Правообладатель предоставляет Посетителю простую (неисключительную), безвозмездную, отзывную и непередаваемую лицензию на ознакомление с Материалами исключительно в пределах функционала веб-браузера без права извлечения коммерческой выгоды.</p>
+      <table class="legal-table">
+        <thead>
+          <tr>
+            <th class="ok">Разрешённые действия</th>
+            <th class="no">Запрещённые действия</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="ok">Просматривать страницы, интерактивные демонстрации и кейсы на экране устройства</td>
+            <td class="no">Копировать, тиражировать, скачивать, парсить или зеркалировать код, графику, 3D-модели и тексты</td>
+          </tr>
+          <tr>
+            <td class="ok">Делиться прямыми гиперссылками на страницы <code>edelwei.cc</code> в личных и рабочих коммуникациях</td>
+            <td class="no">Модифицировать, перерабатывать, декомпилировать, реверс-инжинирить или адаптировать Материалы</td>
+          </tr>
+          <tr>
+            <td class="ok">Цитировать фрагменты текстовых описаний с обязательной активной ссылкой на источник</td>
+            <td class="no">Продавать, сдавать в аренду, использовать в коммерческих продуктах, выдавать за собственные или применять для обучения моделей ИИ</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>3.2. Посетителю прямо запрещается воспроизводить Материалы в составе собственных сайтов, шаблонов, презентаций, портфолио, маркетплейсов или наборов данных без предварительного письменного разрешения Правообладателя.</p>
+      <p>3.3. Нарушение условий настоящего раздела влечёт прекращение предоставленной лицензии в момент совершения нарушения и может являться основанием для предъявления требований о пресечении незаконного использования и возмещении убытков в установленном законом порядке.</p>
+
+      <div class="checkpoint">
+        <div class="checkpoint__line"></div>
+        <div class="checkpoint__badge">Раздел IV · Конфиденциальность</div>
+        <div class="checkpoint__line"></div>
+      </div>
+
+      <p class="article__h1">4. Порядок обработки данных Заявителя</p>
+      <p>4.1. Сайт функционирует без использования систем рекламного трекинга, поведенческого профилирования, продажи данных третьим лицам и без ведения собственной серверной базы персональных данных Посетителей.</p>
+      <p>4.2. При добровольном заполнении и отправке формы заявки или обратной связи Заявитель самостоятельно определяет состав передаваемых сведений (идентификатор в мессенджере Telegram, WhatsApp, Viber или адрес электронной почты, текстовое описание задачи и прикреплённые файлы).</p>
+      <p>4.3. Передаваемые сведения направляются по защищённому соединению через шлюз Telegram Bot API непосредственно Правообладателю исключительно в целях рассмотрения обращения Заявителя, подготовки оценки проекта и осуществления обратной связи.</p>
+      <p>4.4. Нажатие кнопки отправки формы признаётся конкретным, информированным и сознательным согласием Заявителя на передачу и обработку указанных контактных данных для связи с Правообладателем.</p>
+      <div class="article__callout">
+        <p>4.5. Заявитель вправе в любой момент отозвать согласие и потребовать безвозвратного удаления переписки, контактных сведений и прикреплённых файлов, направив соответствующее уведомление Правообладателю по тому же каналу связи.</p>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint__line"></div>
+        <div class="checkpoint__badge">Раздел V · NDA и ответственность</div>
+        <div class="checkpoint__line"></div>
+      </div>
+
+      <p class="article__h1">5. Коммерческая тайна (NDA) и заключительные положения</p>
+      <p>5.1. Проекты, выполненные Правообладателем в рамках соглашений о неразглашении (NDA), не подлежат публикации. Отображение в списке кейсов обобщённого наименования категории работ и таймера ограничения носит исключительно информационный характер и не раскрывает коммерческую тайну, персональные данные или средства индивидуализации третьих лиц.</p>
+      <p>5.2. Все материалы и сервисы Сайта предоставляются на условиях «как есть» (AS IS). Размещённая на Сайте информация, включая описания проектов и ориентировочные сроки, не является публичной офертой.</p>
+      <p>5.3. Правообладатель вправе в одностороннем порядке изменять и дополнять настоящее Соглашение без предварительного персонального уведомления Посетителей. Актуальная редакция вступает в силу с момента её размещения по адресу <code>https://edelwei.cc/legal.html</code>.</p>
+
+      <div class="legal-footer">© 2024–2026 edelwei.cc · Все права защищены · Редакция от 23.12.2026</div>
+    </div>
+  </article>
+
+  <script>
+    (function () {
+      var topbar = document.querySelector('.topbar');
+      var lastY = window.scrollY || 0;
+      window.addEventListener('scroll', function () {
+        var y = window.scrollY || 0;
+        if (topbar) {
+          if (y > 80 && y > lastY) topbar.classList.add('is-hidden');
+          else topbar.classList.remove('is-hidden');
+        }
+        lastY = y;
+      }, { passive: true });
+
+      var lottieUrl = 'https://raw.githubusercontent.com/CakeBoxDeveloper/examples/main/Edelweiss.json';
+      if (typeof lottie !== 'undefined') {
+        lottie.loadAnimation({ container: document.getElementById('topbarLottie'), renderer: 'svg', loop: true, autoplay: true, path: lottieUrl });
+        lottie.loadAnimation({ container: document.getElementById('heroEdelweiss'), renderer: 'svg', loop: true, autoplay: true, path: lottieUrl });
+      }
+
+      if (typeof THREE === 'undefined') return;
+      var hero = document.getElementById('legalHero');
+      var canvas = document.getElementById('tilesCanvas');
+      var fgCanvas = document.getElementById('fgTilesCanvas');
+      if (!hero || !canvas) return;
+
+      var W = hero.offsetWidth || window.innerWidth;
+      var H = hero.offsetHeight || window.innerHeight;
+      var renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
+      renderer.setSize(W, H, false);
+      var cam = new THREE.OrthographicCamera(-W / 2, W / 2, H / 2, -H / 2, 1, 1000);
+      cam.position.z = 500;
+      var scene = new THREE.Scene();
+      scene.add(new THREE.AmbientLight(0xffffff, 0.75));
+      var dir = new THREE.DirectionalLight(0xffffff, 1.4);
+      dir.position.set(200, 300, 400);
+      scene.add(dir);
+
+      var fgRenderer = null, fgScene = null, fgCam = null;
+      if (fgCanvas && window.innerWidth > 860) {
+        var fgH = H + 260;
+        fgRenderer = new THREE.WebGLRenderer({ canvas: fgCanvas, alpha: true, antialias: true });
+        fgRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
+        fgRenderer.setSize(W, fgH, false);
+        fgCam = new THREE.OrthographicCamera(-W / 2, W / 2, fgH / 2, -fgH / 2, 1, 1000);
+        fgCam.position.z = 500;
+        fgScene = new THREE.Scene();
+        fgScene.add(new THREE.AmbientLight(0xffffff, 0.8));
+        var fDir = new THREE.DirectionalLight(0xffffff, 1.4);
+        fDir.position.set(200, 300, 400);
+        fgScene.add(fDir);
+      }
+
+      var FILES = ['MSE.glb', 'LC.glb', 'TTM.glb', 'Panacea.glb', 'Prism.glb', 'Glitch.glb', 'Kremua.glb'];
+      var BASE = 'https://raw.githubusercontent.com/CakeBoxDeveloper/examples/main/';
+      var tiles = [];
+      var fgTiles = [];
+
+      function normalizeAndColor(gltf, size) {
+        var root = gltf.scene.clone(true);
+        var box = new THREE.Box3().setFromObject(root);
+        var center = new THREE.Vector3();
+        var sz = new THREE.Vector3();
+        box.getCenter(center);
+        box.getSize(sz);
+        var maxDim = Math.max(sz.x, sz.y, sz.z) || 1;
+        var s = size / maxDim;
+        root.scale.setScalar(s);
+        root.position.set(-center.x * s, -center.y * s, -center.z * s);
+        var idx = 0;
+        root.traverse(function (ch) {
+          if (!ch.isMesh) return;
+          var col = idx === 0 ? 0x16381e : 0x389650;
+          ch.material = new THREE.MeshStandardMaterial({ color: col, roughness: 0.35, metalness: 0.15 });
+          idx++;
+        });
+        var wrap = new THREE.Group();
+        wrap.add(root);
+        return wrap;
+      }
+
+      if (typeof THREE.GLTFLoader !== 'undefined') {
+        var loader = new THREE.GLTFLoader();
+        Promise.all(FILES.map(function (f) {
+          return new Promise(function (res) {
+            loader.load(BASE + f, res, null, function () {
+              loader.load('./' + f, res, null, function () { res(null); });
+            });
+          });
+        })).then(function (loaded) {
+          var valid = loaded.filter(Boolean);
+          if (!valid.length) return;
+          for (var i = 0; i < 10; i++) {
+            var side = i % 2 === 0 ? -1 : 1;
+            var g = normalizeAndColor(valid[i % valid.length], 42 + (i % 3) * 12);
+            scene.add(g);
+            tiles.push({
+              mesh: g,
+              bx: side * (W * 0.25 + (i % 3) * 95),
+              by: ((i / 9) - 0.5) * H * 0.78,
+              phase: Math.random() * Math.PI * 2,
+              spd: 0.35 + Math.random() * 0.35
+            });
+          }
+          if (fgScene) {
+            [
+              { bx: -W * 0.42, by: 120, size: 120, idx: 0 },
+              { bx: W * 0.42, by: -90, size: 110, idx: 4 }
+            ].forEach(function (sp) {
+              var fg = normalizeAndColor(valid[sp.idx % valid.length], sp.size);
+              fgScene.add(fg);
+              fgTiles.push({ mesh: fg, bx: sp.bx, by: sp.by, phase: Math.random() * 6 });
+            });
+          }
+        });
+      }
+
+      var inView = true;
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(function (e) { inView = !!(e[0] && e[0].isIntersecting); }, { threshold: 0.05 }).observe(hero);
+      }
+
+      var t0 = performance.now();
+      function loop(now) {
+        requestAnimationFrame(loop);
+        if (!inView || document.hidden) return;
+        var t = (now - t0) / 1000;
+        tiles.forEach(function (it) {
+          it.mesh.position.set(it.bx + Math.cos(t * it.spd + it.phase) * 18, it.by + Math.sin(t * it.spd + it.phase) * 16, 0);
+          it.mesh.rotation.x = Math.PI + Math.sin(t * 0.6 + it.phase) * 0.45;
+          it.mesh.rotation.y = Math.cos(t * 0.5 + it.phase) * 0.45;
+        });
+        renderer.render(scene, cam);
+        if (fgRenderer && fgScene && fgCam) {
+          fgTiles.forEach(function (ft) {
+            ft.mesh.position.set(ft.bx + Math.cos(t * 0.4 + ft.phase) * 14, ft.by + Math.sin(t * 0.4 + ft.phase) * 14, 0);
+            ft.mesh.rotation.x = Math.PI + Math.sin(t * 0.3 + ft.phase) * 0.25;
+            ft.mesh.rotation.z = Math.sin(t * 0.35 + ft.phase) * 0.3;
+          });
+          fgRenderer.render(fgScene, fgCam);
+        }
+      }
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
