@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Кремуа — Telegram Mini App для кондитерской</title>
+  <title>Кремуа · Telegram Mini App, сайт и лотерея для кондитерской</title>
   <link rel="icon" type="image/svg+xml" href="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/31a84ffdfe125dd9756dadd19d72da85ce18bd6a/EdelFav.svg" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -543,6 +543,7 @@
   section, article, .case-section, .bento-grid, .timeline { content-visibility: auto; contain-intrinsic-size: 1px 500px; }
 }
 </style>
+  <link rel="stylesheet" href="kremua-demos.css" />
 </head>
 <body>
 
@@ -569,7 +570,7 @@
           </svg>
           Telegram Mini App
         </span>
-        <p class="hero__desc">Кондитерская на заказ из Николаева — веб-приложение с каталогом тортов, конструктором заказа, сгорающим купоном и анимированным аватаром кондитера. Работает как Telegram Mini App, сайт и PWA.</p>
+        <p class="hero__desc">Веб-приложение, каталог и ежедневная лотерея для авторской кондитерской из Николаева. Единая кодовая база работает как Telegram Mini App, сайт и PWA: внутри 3D-рендер аватара кондитера, каскадный каталог, конструктор с генерацией инженерного чертежа торта, калькулятор порций, выезжающий чек с предсказанием и купоны с горящим фитилём.</p>
       </div>
     </div>
   </section>
@@ -579,27 +580,27 @@
       <div class="tech__grid">
         <div class="tech__cell">
           <span class="tech__cell-key">Платформа</span>
-          <span class="tech__cell-val">Telegram Mini App</span>
+          <span class="tech__cell-val">TMA + Веб + PWA</span>
         </div>
         <div class="tech__cell">
           <span class="tech__cell-key">Фронтенд</span>
           <span class="tech__cell-val">Vanilla JS + Canvas</span>
         </div>
         <div class="tech__cell">
-          <span class="tech__cell-key">3D</span>
-          <span class="tech__cell-val">Three.js + WebGL</span>
-        </div>
-        <div class="tech__cell">
           <span class="tech__cell-key">Анимации</span>
-          <span class="tech__cell-val">Lottie + CSS</span>
+          <span class="tech__cell-val">Lottie + VP8 Alpha</span>
         </div>
         <div class="tech__cell">
-          <span class="tech__cell-key">Бэкенд</span>
-          <span class="tech__cell-val">Telegram Bot API</span>
+          <span class="tech__cell-key">Криптография</span>
+          <span class="tech__cell-val">Web Crypto HMAC</span>
         </div>
         <div class="tech__cell">
-          <span class="tech__cell-key">Деплой · 2024</span>
-          <span class="tech__cell-val">GitHub Pages</span>
+          <span class="tech__cell-key">Генерация ТЗ</span>
+          <span class="tech__cell-val">A4 Blueprint + Share</span>
+        </div>
+        <div class="tech__cell">
+          <span class="tech__cell-key">Звук и UI</span>
+          <span class="tech__cell-val">Custom SFX + Confetti</span>
         </div>
       </div>
     </div>
@@ -623,199 +624,624 @@
   <article class="article">
     <div class="article__inner">
 
-      <p class="article__h1">Веб-приложение для кондитерской из Николаева</p>
-      <p>«Кремуа» — кондитерская на заказ из Николаева, которая начиналась как Instagram-аккаунт с переписками в директе. Задача — создать онлайн-присутствие с узнаваемым визуальным стилем, которое одинаково хорошо работает как Telegram Mini App, как сайт с ПК, как PWA на телефоне — одна кодовая база, все платформы.</p>
+      <p class="article__h1">Единое приложение вместо переписок в директе</p>
+      <p>«Кремуа» начиналась как локальная кондитерская на заказ из Николаева, где каждый торт обсуждался вручную в директе: какие есть начинки, сколько килограммов взять на восемь гостей, как посчитать добавки и куда скинуть референс. Я спроектировал и собрал цельную экосистему из пяти связанных модулей (главная витрина, каталог, конструктор с чертежом, ежедневная лотерея и админ-генератор билетов), которая работает из одной кодовой базы сразу как Telegram Mini App, обычный сайт на ПК и устанавливаемая PWA на телефоне.</p>
+      <p>У проекта нет серверной базы данных и платного бэкенда: все расчёты цены, генерация технического задания, физика частиц и криптографическая проверка лотерейных билетов выполняются прямо на клиенте.</p>
 
       <div class="article__callout article__callout--info">
         <img loading="lazy" decoding="async" class="article__callout-icon" src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/5be0ebe96952423e33590c003c2c07aefb0927bf/info-svgrepo-com.svg" alt="">
-        <p>15 категорий, 26 начинок, сотни комбинаций. Работает как Telegram Mini App, как сайт и как PWA — без отдельных сборок и нативных приложений.</p>
+        <p>В каталоге заложено 15 категорий, 26 начинок и 390 вкусовых комбинаций. Одна адаптивная вёрстка обслуживает Telegram WebApp SDK, мобильные браузеры и десктоп без дублирования сборок.</p>
       </div>
-
-      <p class="article__h1">Как это работает</p>
-      <p>Одна верстка — несколько каналов. Открывается кнопкой из Telegram-бота, добавляется на рабочий стол как PWA, работает в браузере с ПК и мобильного. На главной: анимированный аватар кондитера, счётчики категорий и позиций, кнопки в каталог и соцсети.</p>
-
-      <div class="image-placeholder" role="img" aria-label="Загрузка изображения">
-        <svg class="image-placeholder__icon" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="23.5" cy="18.5" r="4.5" fill="currentColor"/>
-          <path d="M10.5 48 C7.5 48 5.8 44.6 7.6 42.2 L16.2 30.8 C18.1 28.3 21.8 28.3 23.7 30.8 L28.4 37 L35.2 24.4 C37.2 20.8 42.3 20.8 44.3 24.4 L55.4 42.2 C57 44.8 55.2 48 52.1 48 Z" fill="currentColor"/>
-        </svg>
-      </div>
-
-      <!-- KremuaRecs1 — главный экран, по центру -->
-      <!-- <figure class="article__img article__img--center">
-        <div class="article__img-wrap">
-          <video src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/main/kremua/KremuaRecs1.mp4"
-                 autoplay muted loop playsinline preload="auto"></video>
-        </div>
-      </figure> -->
-
-      <p>Весь визуальный язык построен на векторной эстетике и web3-эффектах: анимированные иконки, переходы с размытием, голографические обводки. Анимаций много — и большая часть это Lottie, но некоторые слишком сложные для экспорта, поэтому они отрендерены с альфа-каналом и сжаты в webm через VP8.</p>
-
-      <!-- KremuaRecs2 — каталог, слева -->
-      <!-- <figure class="article__img article__img--left">
-        <div class="article__img-wrap">
-          <video src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/main/kremua/KremuaRecs2.mp4"
-                 autoplay muted loop playsinline preload="auto"></video>
-        </div>
-        <p class="article__img-caption-text">Каталог — 15 категорий, 26 начинок, сотни комбинаций. Каждая позиция открывает детальную страницу с фото, видео-превью и описанием вкуса.<br><br>Фильтры по категориям работают мгновенно — без перезагрузки, только анимация смены контента.</p>
-      </figure> -->
 
       <div class="checkpoint">
         <div class="checkpoint__line"></div>
         <div class="checkpoint__badge">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-          Конструктор тортов
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+          Главный экран и аватар
         </div>
         <div class="checkpoint__line"></div>
       </div>
 
-      <p class="article__h1">Собери свой торт</p>
-      <p>Конструктор позволяет собрать торт из нуля: выбрать начинку, добавки и размер. Итоговая комбинация отображается в реальном времени — цена пересчитывается при каждом шаге без обращения к серверу. В конце генерируется технический чертёж торта, который отправляется кондитеру одной кнопкой прямо из бота.</p>
+      <p class="article__h1">3D-аватар кондитера и живая витрина</p>
+      <p>Первое, что встречает пользователя на главной странице, это анимированный 3D-аватар кондитера. Сцена собрана со сложным светом, шейдерами и мягкими бликами, которые невозможно без потерь выгрузить в векторный JSON для Lottie. Поэтому я отрендерил персонажа в видеопоток WebM (VP8) с прозрачностью и мягко вписал его в тёмно-синий фон приложения (#17212b) через пересечение градиентных CSS-масок по краям кадра.</p>
+      <p>Под аватаром плавно набегает счётчик аудитории, расположены карточки с анимированными иконками метрик и умная кнопка перехода в лотерею: пока дневная попытка свободна, она горит золотым акцентом (#f7a632), а сразу после розыгрыша сама перекрашивается в спокойный синий статус «Центр бонусів» с живым обратным отсчётом до следующего вращения.</p>
 
-      <!-- KremuaRecs4 — конструктор, справа -->
-      <!-- <figure class="article__img article__img--right">
-        <div class="article__img-caption-text">
-          <p>Конструктор снижает нагрузку на владелицу и убирает уточняющие переписки — клиент сам собирает заказ, кондитер получает готовое техзадание.</p>
-          <div class="think-tree" style="margin-top: 16px;">
-            <div class="think-tree__node think-tree__node--done">
-              <div class="think-tree__dot"></div>
-              <div class="think-tree__content">
-                <div class="think-tree__label">Расчёт на стороне клиента</div>
-                <div class="think-tree__desc">Мгновенно, без запросов к серверу</div>
+      <div class="interactive-frame" id="krHomeFrame">
+        <div class="interactive-frame__bar">
+          <span class="interactive-frame__badge"><span class="interactive-frame__lottie" data-kr-lottie></span>Интерактивный элемент</span>
+          <span class="interactive-frame__hint">Нажмите на кнопку лотереи, чтобы переключить режим таймера</span>
+        </div>
+        <div class="interactive-frame__body" style="padding:0;">
+          <div class="kr-stage" id="krHomeStage">
+            <div class="kr-app">
+              <div class="kr-avatar-header">
+                <video autoplay loop muted playsinline src="https://cdn.jsdelivr.net/gh/cakeboxdeveloper/kremua@main/ModAvatarModRender.webm"></video>
               </div>
-            </div>
-            <div class="think-tree__node think-tree__node--done">
-              <div class="think-tree__dot"></div>
-              <div class="think-tree__content">
-                <div class="think-tree__label">Технический чертёж в конце</div>
-                <div class="think-tree__desc">Генерируется на основе выбора и уходит кондитеру</div>
+              <div class="kr-service-info">
+                <div class="kr-service-name">
+                  <img class="kr-service-icon" src="https://raw.githubusercontent.com/CakeBoxDeveloper/kremua/73b661456b59a8bc190ef95c25d08af249023969/5258506.svg" alt="">
+                  <span>Кремуа́</span>
+                </div>
+                <div class="kr-service-users">
+                  <span class="kr-users-count" id="krUsersCount">812</span>
+                  <span>користувачів</span>
+                </div>
               </div>
-            </div>
-            <div class="think-tree__node think-tree__node--done">
-              <div class="think-tree__dot"></div>
-              <div class="think-tree__content">
-                <div class="think-tree__label">Без базы данных</div>
-                <div class="think-tree__desc">Вся логика в коде, уведомления через бота</div>
+              <div class="kr-faq-box">
+                Спадковий кондитер. Роблю торти, які ви більше ніде не скоштуєте.
+              </div>
+              <button type="button" class="kr-lottery-btn" id="krHomeLotteryBtn">
+                <img id="krHomeLotteryIcon" src="https://raw.githubusercontent.com/CakeBoxDeveloper/kremua/main/Gold.webp" alt="">
+                <span id="krHomeLotteryText">Крути коло - вигравай торт!</span>
+              </button>
+              <div class="kr-stats-grid">
+                <div class="kr-stat-card">
+                  <img loading="lazy" decoding="async" src="https://github.com/Tarikul-Islam-Anik/Telegram-Animated-Emojis/blob/main/Food%20and%20Drink/Pancakes.webp?raw=true" alt="">
+                  <div class="kr-stat-num">15</div>
+                  <div class="kr-stat-lbl">категорій</div>
+                </div>
+                <div class="kr-stat-card">
+                  <img loading="lazy" decoding="async" src="https://github.com/Tarikul-Islam-Anik/Telegram-Animated-Emojis/blob/main/Food%20and%20Drink/Pie.webp?raw=true" alt="">
+                  <div class="kr-stat-num">26</div>
+                  <div class="kr-stat-lbl">начинок</div>
+                </div>
+                <div class="kr-stat-card">
+                  <img loading="lazy" decoding="async" src="https://github.com/Tarikul-Islam-Anik/Telegram-Animated-Emojis/blob/main/Food%20and%20Drink/Cupcake.webp?raw=true" alt="">
+                  <div class="kr-stat-num">390</div>
+                  <div class="kr-stat-lbl">комбінацій</div>
+                </div>
+              </div>
+              <button type="button" class="kr-green-btn" id="krHomeToCatalog">
+                <img src="https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/grid-2x2.svg" style="width:18px;height:18px;filter:brightness(0) saturate(100%) invert(78%) sepia(48%) saturate(426%) hue-rotate(72deg) brightness(98%) contrast(93%);" alt="">
+                Каталог
+              </button>
+              <div class="kr-bottom-actions">
+                <button type="button" class="kr-action-btn kr-tg-btn">
+                  <img src="https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/send.svg" style="width:17px;height:17px;filter:brightness(0) saturate(100%) invert(64%) sepia(66%) saturate(1044%) hue-rotate(178deg) brightness(101%) contrast(93%);" alt="">
+                  Telegram
+                </button>
+                <button type="button" class="kr-action-btn kr-ig-btn">
+                  <img src="https://raw.githubusercontent.com/CakeBoxDeveloper/kremua/3299c210aa0179120c0f7fdefc4e652c187848c8/instagram-svgrepo-com.svg" style="width:17px;height:17px;filter:brightness(0) saturate(100%) invert(70%) sepia(58%) saturate(1313%) hue-rotate(298deg) brightness(102%) contrast(90%);" alt="">
+                  Instagram
+                </button>
               </div>
             </div>
           </div>
         </div>
-        <div class="article__img-wrap">
-          <video src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/main/kremua/KremuaRecs4.mp4"
-                 autoplay muted loop playsinline preload="auto"></video>
-        </div>
-      </figure> -->
+      </div>
 
       <div class="checkpoint">
         <div class="checkpoint__line"></div>
         <div class="checkpoint__badge">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-          Механика промокодов
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          Каталог и анимации
         </div>
         <div class="checkpoint__line"></div>
       </div>
 
-      <div class="image-placeholder" role="img" aria-label="Загрузка изображения">
-        <svg class="image-placeholder__icon" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="23.5" cy="18.5" r="4.5" fill="currentColor"/>
-          <path d="M10.5 48 C7.5 48 5.8 44.6 7.6 42.2 L16.2 30.8 C18.1 28.3 21.8 28.3 23.7 30.8 L28.4 37 L35.2 24.4 C37.2 20.8 42.3 20.8 44.3 24.4 L55.4 42.2 C57 44.8 55.2 48 52.1 48 Z" fill="currentColor"/>
-        </svg>
-      </div>
+      <p class="article__h1">Каскадная фильтрация в каталоге и связка Lottie с WebP</p>
+      <p>В каталоге у каждой позиции своя кастомная анимация в стилистике Telegram и web3: неоновые контуры, мягкое свечение и плавный цикл движения. Чтобы переключение между разделами («Торти», «Вафлі», «Кекси», «Інше») ощущалось физически живым, я написал каскадную перестройку сетки по трём колонкам: карточки выезжают снизу с пружинной кривой cubic-bezier(0.34, 1.56, 0.64, 1) и задержкой 55 мс на каждый столбец, а горизонтальная лента категорий сама отслеживает положение скролла и размывает только тот край, за которым ещё остались кнопки.</p>
 
-      <p class="article__h1">Купон: раз в день — бонус</p>
-      <p>Раз в день пользователь получает промокод — он буквально сгорает с анимацией частиц, если не использовал до конца дня. Код проверяется без сервера и без базы данных: внутри строки зашифровано несколько слоёв — шифр Виженера, перестановочный шифр и цифровая контрольная сумма. Бот просто декодирует и сравнивает с текущей датой.</p>
-
-      <div class="article__code">
-        <div class="article__code-header">
-          <span class="article__code-lang">JavaScript</span>
-          <button class="article__code-copy" style="display:none"></button>
+      <div class="interactive-frame" id="krCatalogFrame">
+        <div class="interactive-frame__bar">
+          <span class="interactive-frame__badge"><span class="interactive-frame__lottie" data-kr-lottie></span>Интерактивный элемент</span>
+          <span class="interactive-frame__hint">Переключайте категории или нажмите на десерт</span>
         </div>
-        <pre><code>// Три шифра наложены друг на друга:
-// Vigenère (ключ — дата) → перестановка → контрольная сумма
-// Бот декодирует строку и сравнивает результат с сегодняшней датой
-const isValid = decode(code, key) === today();</code></pre>
-      </div>
-
-      <div class="article__callout article__callout--tip">
-        <img loading="lazy" decoding="async" class="article__callout-icon" src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/5be0ebe96952423e33590c003c2c07aefb0927bf/bulb-on-svgrepo-com.svg" alt="">
-        <p>Промокод живёт ровно один день и проверяется без сервера — это экономит и хостинг, и деньги, и время на поддержку.</p>
-      </div>
-
-      <p class="article__h1">Визуальный стиль и анимации</p>
-      <p>Большая часть анимаций — Lottie в стиле web3 и Telegram: глоу-эффекты, неоновые обводки, иконки с «живым» откликом на нажатие.</p>
-
-      <!-- Блок: что такое Lottie -->
-      <div class="checkpoint">
-        <div class="checkpoint__line"></div>
-        <div class="checkpoint__badge">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
-          Что такое Lottie
+        <div class="interactive-frame__body" style="padding:0;">
+          <div class="kr-stage">
+            <div class="kr-app">
+              <div class="kr-faq-box">
+                Натисніть на торт, щоб відкрити картку. Якщо потрібний торт за особливим рецептом, <span style="color:#f7a632;font-weight:600;">переходь в конструктор тортів</span>
+              </div>
+              <button type="button" class="kr-amber-btn" id="krCatToConstructor">
+                <img src="https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/wand-sparkles.svg" style="width:18px;height:18px;filter:brightness(0) saturate(100%) invert(68%) sepia(82%) saturate(433%) hue-rotate(359deg) brightness(101%) contrast(93%);" alt="">
+                Конструктор тортів
+              </button>
+              <div class="kr-horiz-slider" id="krCatSlider">
+                <button type="button" class="kr-cat-pill active" data-cat="all"><img src="https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/circle-dot.svg" alt=""><span>Всі</span></button>
+                <button type="button" class="kr-cat-pill" data-cat="торти"><img src="https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/cake.svg" alt=""><span>Торти</span></button>
+                <button type="button" class="kr-cat-pill" data-cat="вафлі"><img src="https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/square-stack.svg" alt=""><span>Вафлі</span></button>
+                <button type="button" class="kr-cat-pill" data-cat="кекси"><img src="https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/cup-soda.svg" alt=""><span>Кекси</span></button>
+                <button type="button" class="kr-cat-pill" data-cat="інше"><img src="https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/sparkles.svg" alt=""><span>Інше</span></button>
+              </div>
+              <div class="kr-catalog-grid" id="krCatalogGrid"></div>
+            </div>
+          </div>
         </div>
-        <div class="checkpoint__line"></div>
       </div>
 
-      <p>Lottie — это анимация из After Effects, экспортированная в JSON. Браузер воспроизводит её как векторную — бесконечное масштабирование без потери качества, крошечный вес. Некоторые анимации слишком сложные для Lottie — они отрендерены с альфа-каналом и сжаты в webm/webp. Попробуйте угадать где что — стиль намеренно выровнен так, чтобы разница не бросалась в глаза.</p>
+      <p>Часть иллюстраций для витрины экспортирована из After Effects напрямую в векторный JSON (Lottie), а сцены со сложными частицами, преломлениями и густым свечением отрендерены с альфа-каналом в WebP и WebM. Палитра и толщина линий выровнены так, что вектор и растр в одной сетке визуально не отличаются друг от друга.</p>
 
       <div class="anim-compare">
         <div class="anim-compare__item">
           <div class="anim-compare__preview" id="lottiePreview"></div>
-          <div class="anim-compare__label">Lottie</div>
-          <div class="anim-compare__desc">Векторная анимация в JSON. Идеальное качество на любом экране, нет артефактов сжатия.</div>
+          <div class="anim-compare__label">Вектор (Lottie JSON)</div>
+          <div class="anim-compare__desc">Бесконечное масштабирование на Retina-экранах без потери резкости и минимальный вес файла.</div>
         </div>
         <div class="anim-compare__item">
           <div class="anim-compare__preview">
-            <img loading="lazy" decoding="async" src="https://github.com/CakeBoxDeveloper/kremua/blob/main/Cinnabon.webp?raw=true" alt="Рендер Cinnabon">
+            <img loading="lazy" decoding="async" src="https://raw.githubusercontent.com/CakeBoxDeveloper/kremua/main/Cinnabon.webp" alt="Рендер Cinnabon">
           </div>
-          <div class="anim-compare__label">Рендер (webp)</div>
-          <div class="anim-compare__desc">Когда эффекты слишком сложные для Lottie — рендерим с альфа-каналом и сжимаем. Результат неотличим, но это уже растр.</div>
+          <div class="anim-compare__label">Альфа-рендер (WebP)</div>
+          <div class="anim-compare__desc">Сложные шейдеры, объёмный свет и мягкие ореолы, сохранённые в растр с прозрачным фоном.</div>
         </div>
       </div>
-
-      <!-- KremuaRecs3 — анимации, слева -->
-      <!-- <figure class="article__img article__img--left">
-        <div class="article__img-wrap">
-          <video src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/main/kremua/KremuaRecs3.mp4"
-                 autoplay muted loop playsinline preload="auto"></video>
-        </div>
-        <p class="article__img-caption-text">Каждая анимация создавалась под конкретный экран — не из стоков, не адаптированная. Всё нарисовано с нуля в After Effects под визуальный язык бренда.<br><br>Аватар кондитера на главной — один из рендеров. Слишком много эффектов для Lottie, поэтому пошли на рендер — выглядит как 3D, весит минимально.</p>
-      </figure> -->
-
-      <p>Всё это работает в рамках одной верстки — без отдельных версий для мобилки и десктопа, без нативных приложений, без лишних зависимостей.</p>
-
-      <!-- KremuaRecs5 — ещё один экран, справа -->
-      <!-- <figure class="article__img article__img--right">
-        <div class="article__img-caption-text">
-          <p>Верстка универсальная — одинаково хорошо смотрится на экране смартфона, планшета и монитора. Ни один элемент не выглядит «съехавшим» при переходе между платформами.</p>
-          <p>Прирост аудитории шёл стабильно каждый день с момента запуска — без платной рекламы, только через сарафанное радио в чатах и промокодную механику.</p>
-        </div>
-        <div class="article__img-wrap">
-          <video src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/main/kremua/KremuaRecs5.mp4"
-                 autoplay muted loop playsinline preload="auto"></video>
-        </div>
-      </figure> -->
 
       <div class="checkpoint">
         <div class="checkpoint__line"></div>
         <div class="checkpoint__badge">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
-          Итог
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          Конструктор и чертёж
         </div>
         <div class="checkpoint__line"></div>
       </div>
 
-      <p class="article__h1">Результат</p>
-      <p>Работает как Telegram Mini App, как PWA и как обычный сайт — одна кодовая база, все платформы. Аудитория растёт стабильно каждый день — без платной рекламы, через сарафанное радио и промокодную механику.</p>
+      <p class="article__h1">Конструктор тортов с выдачей инженерного чертежа</p>
+      <p>Для нестандартных заказов я вынес отдельный экран конструктора. Пользователь собирает торт по шагам из четырёх цветовых групп: тип коржей (розовые теги), мультивыбор начинок (голубые), мультивыбор добавок (зелёные) и формат веса (янтарные). Ориентировочная стоимость пересчитывается на лету при каждом нажатии. Если лень выбирать вручную, кнопка «випадковий торт» запускает автоматический макрос: интерфейс сам прокручивает ленты, подсвечивает случайные ингредиенты, посимвольно печатает пожелание в поле комментария и формирует документ.</p>
+      <p>По нажатию на «Накреслити торт» приложение собирает полноценный лист спецификации А4 (blueprint.html) с изометрическими разрезами торта (Cake1.png и Cake2.png), пунктирными рамками ЕСКД, номером заказа, текстовой формулой рецепта и расчётом цены. В окне предпросмотра белый лист инвертируется на синюю инженерную синьку (#003366) через комбинацию filter: invert(1) и mix-blend-mode: screen с бегущим диагональным бликом и звуковым сигналом готовности HeavenGate.mp3.</p>
 
-      <div class="article__callout article__callout--info">
-        <img loading="lazy" decoding="async" class="article__callout-icon" src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/5be0ebe96952423e33590c003c2c07aefb0927bf/info-svgrepo-com.svg" alt="">
-        <p>В разработке остаётся только интеграция с платёжной системой. Всё остальное — каталог, конструктор, промокоды, аватар — работает в полном объёме.</p>
+      <div class="interactive-frame" id="krConstructorFrame">
+        <div class="interactive-frame__bar">
+          <span class="interactive-frame__badge"><span class="interactive-frame__lottie" data-kr-lottie></span>Интерактивный элемент</span>
+          <button type="button" class="kr-sound-toggle" data-kr-sound-toggle>Звук: вимк</button>
+        </div>
+        <div class="interactive-frame__body" style="padding:0;">
+          <div class="kr-stage kr-stage--constructor" id="krConstructorStage">
+            <div class="kr-constr-loader" id="krConstrLoader">
+              <img loading="lazy" decoding="async" src="https://github.com/Tarikul-Islam-Anik/Telegram-Animated-Emojis/blob/main/Objects/Hourglass%20Done.webp?raw=true" alt="Завантаження">
+              <div class="kr-constr-loader-txt">Створюємо креслення...</div>
+            </div>
+            <div class="kr-app">
+              <div class="kr-constr-header">
+                <video autoplay loop muted playsinline poster="https://raw.githubusercontent.com/CakeBoxDeveloper/kremua/main/WEBPBuilAv2.webp" src="https://raw.githubusercontent.com/CakeBoxDeveloper/kremua/main/Final4CakeConstr.webm"></video>
+              </div>
+              <div class="kr-faq-box">
+                Щоб побачити, як працює конструктор, спробуйте створити <span class="kr-random-link" id="krRandomCakeBtn">випадковий торт</span>.
+              </div>
+
+              <div class="kr-slider-sec">
+                <div class="kr-slider-lbl">Тип торта</div>
+                <div class="kr-horiz-slider" id="krTypeSlider"></div>
+              </div>
+
+              <div class="kr-slider-sec">
+                <div class="kr-slider-lbl">Начинка</div>
+                <div class="kr-horiz-slider" id="krFillSlider"></div>
+              </div>
+
+              <div class="kr-slider-sec">
+                <div class="kr-slider-lbl">Добавки</div>
+                <div class="kr-horiz-slider" id="krAddSlider"></div>
+              </div>
+
+              <div class="kr-slider-sec">
+                <div class="kr-slider-lbl" id="krConstrFmtLbl" style="cursor:pointer;">
+                  Формат
+                  <img src="https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/info.svg" style="width:16px;height:16px;filter:invert(72%) sepia(18%) saturate(1106%) hue-rotate(178deg) brightness(101%) contrast(93%);" alt="">
+                </div>
+                <div class="kr-formats-row" id="krFmtRow"></div>
+              </div>
+
+              <div class="kr-slider-sec">
+                <div class="kr-slider-lbl">Додатковий коментар</div>
+                <textarea class="kr-textarea" id="krCommentField" placeholder="Можеш написати тут будь-яку інформацію, яка допоможе зробити ідеальний торт або залиши це поле порожнім."></textarea>
+              </div>
+
+              <button type="button" class="kr-green-btn" id="krCreateBpBtn">
+                <img src="https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/drafting-compass.svg" style="width:20px;height:20px;filter:invert(81%) sepia(38%) saturate(464%) hue-rotate(72deg) brightness(98%) contrast(96%);" alt="">
+                Накреслити торт
+              </button>
+
+              <button type="button" class="kr-blue-btn" id="krConstrBackBtn" style="display:flex;align-items:center;justify-content:center;gap:6px;padding:11px;">
+                <img src="https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/arrow-left.svg" style="width:17px;height:17px;filter:invert(72%) sepia(18%) saturate(1106%) hue-rotate(178deg) brightness(101%) contrast(93%);" alt="">
+                назад в каталог
+              </button>
+            </div>
+
+            <div class="kr-bp-overlay" id="krBpOverlay">
+              <div class="kr-bp-modal" id="krBpModal">
+                <p style="font-size:13.5px;color:#6ab2f2;margin:0 0 12px;line-height:1.4;">
+                  Це ваше ТЗ. Орієнтовна вартість: <span id="krBpHintPrice" style="color:#6ab2f2;font-weight:bold;">1570 грн</span>. Це ціна без урахування знижки.
+                </p>
+                <div class="kr-pdf-preview" id="krPdfPreview">
+                  <div class="kr-a4-blueprint" id="krA4Blueprint">
+                    <div class="kr-a4-inner">
+                      <div class="kr-a4-h1">ТЕХНІЧНЕ ЗАВДАННЯ ПО ЗАМОВЛЕННЮ #<span id="krBpOrderId">4812</span></div>
+                      <div class="kr-a4-banner kr-a4-banner--top">
+                        ВАШЕ ТЗ СФОРМОВАНЕ. НАДІШЛІТЬ ЦЕЙ ДОКУМЕНТ КОНДИТЕРУ В ПЕРШОМУ ПОВІДОМЛЕННІ. ЦЕ ДОПОМОЖЕ ШВИДШЕ РОЗПОЧАТИ РОБОТУ І ВИ ДОДАТКОВО ОТРИМАЄТЕ ПЕРСОНАЛЬНУ ЗНИЖКУ В 5%!
+                      </div>
+                      <div class="kr-a4-grid">
+                        <div class="kr-a4-img">
+                          <img loading="lazy" decoding="async" src="https://raw.githubusercontent.com/CakeBoxDeveloper/kremua/main/Cake1.png" alt="Схема 1">
+                        </div>
+                        <div class="kr-a4-boxwrap">
+                          <div class="kr-a4-boxtitle"><span>ПОДРОБИЦІ ЗАМОВЛЕННЯ</span></div>
+                          <div class="kr-a4-box" id="krBpDetails"></div>
+                        </div>
+                      </div>
+                      <div class="kr-a4-grid kr-a4-grid--rev">
+                        <div class="kr-a4-boxwrap">
+                          <div class="kr-a4-boxtitle"><span>КОМЕНТАР ДО ЗАМОВЛЕННЯ</span></div>
+                          <div class="kr-a4-box" id="krBpComment"></div>
+                        </div>
+                        <div class="kr-a4-img">
+                          <img loading="lazy" decoding="async" src="https://raw.githubusercontent.com/CakeBoxDeveloper/kremua/main/Cake2.png" alt="Схема 2">
+                        </div>
+                      </div>
+                      <div class="kr-a4-banner kr-a4-banner--bot">
+                        <span>ВАШЕ ЗАМОВЛЕННЯ ОБІЙДЕТЬСЯ ПРИБЛИЗНО В <strong><span id="krBpTotal">1570</span></strong> ГРН. ДЛЯ УТОЧНЕННЯ ФІНАЛЬНОЇ ВАРТОСТІ НАДІШЛІТЬ ЦЕЙ ФАЙЛ МАЙСТРУ-КОНДИТЕРУ.</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <button type="button" class="kr-green-btn" id="krBpDownloadBtn" style="padding:12px 12px;margin-bottom:8px;font-size:15px;">
+                  <img src="https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/download.svg" style="width:18px;height:18px;filter:invert(81%) sepia(38%) saturate(464%) hue-rotate(72deg) brightness(98%) contrast(96%);" alt="">
+                  Завантажити файл
+                </button>
+                <button type="button" class="kr-blue-btn" id="krBpCloseBtn" style="padding:10px 12px;font-size:15px;">Закрити</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      
+
+      <div class="think-tree">
+        <div class="think-tree__node think-tree__node--done">
+          <div class="think-tree__dot"></div>
+          <div class="think-tree__content">
+            <div class="think-tree__label">Рендер документа через скрытый iframe + html2canvas</div>
+            <div class="think-tree__desc">В оригинальном конструкторе выбранные параметры передаются query-строкой в blueprint.html (794x1123 px, формат А4) и конвертируются в чёткий PNG с удвоенным DPI (scale: 2).</div>
+          </div>
+        </div>
+        <div class="think-tree__node think-tree__node--done">
+          <div class="think-tree__dot"></div>
+          <div class="think-tree__content">
+            <div class="think-tree__label">Адаптация экспорта под платформу</div>
+            <div class="think-tree__desc">Скрипт сам распознаёт окружение: в мобильном браузере вызывает системное меню отправки файла через Web Share API (navigator.share), внутри Telegram Mini App сохраняет PNG с нативным showAlert, а на ПК отдаёт прямое скачивание.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint__line"></div>
+        <div class="checkpoint__badge">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="12" y2="14"/></svg>
+          Калькулятор порций
+        </div>
+        <div class="checkpoint__line"></div>
+      </div>
+
+      <p class="article__h1">Калькулятор порций вместо гадания по килограммам</p>
+      <p>Покупателю сложно с ходу перевести граммовку торта в количество людей за столом. Поэтому в блок выбора формата я встроил интерактивный калькулятор гостей на базе ползунка от 2 до 20 человек: он динамически закрашивает шкалу прогресса, склоняет числительные и сразу подсказывает подходящий формат от компактного набора пирожных #спліт до большого праздничного #XXL (а для компании свыше 16 гостей советует комбинацию из нескольких тортов).</p>
+
+      <div class="interactive-frame" id="krCalcFrame">
+        <div class="interactive-frame__bar">
+          <span class="interactive-frame__badge"><span class="interactive-frame__lottie" data-kr-lottie></span>Интерактивный элемент</span>
+          <span class="interactive-frame__hint">Двигайте ползунок или нажимайте на карточки форматов</span>
+        </div>
+        <div class="interactive-frame__body" style="padding:0;">
+          <div class="kr-stage">
+            <div class="kr-app">
+              <div class="kr-calc-guide">
+                <div class="kr-calc-title">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6af27d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="16" y2="14"/><line x1="8" y1="18" x2="12" y2="18"/>
+                  </svg>
+                  Калькулятор розміру торта
+                </div>
+                <div style="padding:10px 6px 4px;">
+                  <input type="range" class="kr-range" id="krGuestsSlider" min="2" max="20" value="8" aria-label="Кількість гостей">
+                  <div class="kr-calc-guests" id="krGuestsCount">8 гостей</div>
+                  <div class="kr-calc-rec" id="krFormatRec"></div>
+                </div>
+              </div>
+
+              <div class="kr-fmt-cards">
+                <div class="kr-fmt-card" data-kr-fmt-card="#спліт" data-guests="2">
+                  <div class="kr-fmt-card__top"><span class="kr-fmt-card__name">#спліт</span><span class="kr-fmt-card__guests">1-2 гостя</span></div>
+                  <div class="kr-fmt-card__desc">Кілька тістечок за улюбленим рецептом.</div>
+                </div>
+                <div class="kr-fmt-card" data-kr-fmt-card="#бенто" data-guests="4">
+                  <div class="kr-fmt-card__top"><span class="kr-fmt-card__name">#бенто</span><span class="kr-fmt-card__guests">3-4 гостя</span></div>
+                  <div class="kr-fmt-card__desc">Компактний торт у подарунок.</div>
+                </div>
+                <div class="kr-fmt-card is-recommended" data-kr-fmt-card="#максі" data-guests="8">
+                  <div class="kr-fmt-card__top"><span class="kr-fmt-card__name">#максі</span><span class="kr-fmt-card__guests">5-8 гостей</span></div>
+                  <div class="kr-fmt-card__desc">Вистачить на всю родину.</div>
+                </div>
+                <div class="kr-fmt-card" data-kr-fmt-card="#XXL" data-guests="14">
+                  <div class="kr-fmt-card__top"><span class="kr-fmt-card__name">#XXL</span><span class="kr-fmt-card__guests">8-16 гостей</span></div>
+                  <div class="kr-fmt-card__desc">Великий торт для великих святкувань.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint__line"></div>
+        <div class="checkpoint__badge">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          Анимированный чек и звук
+        </div>
+        <div class="checkpoint__line"></div>
+      </div>
+
+      <p class="article__h1">Карточка десерта, бумажный чек с предсказанием и звуковой отклик</p>
+      <p>Внутри карточки каждого десерта фотографии сложены в живую стопку (.photo-stack) с небольшим наклоном слоёв: при нажатии снимки веером расходятся в стороны. Ниже раскрывается полный состав и расчёт КБЖУ, выбираются доступные именно для этого рецепта начинки и формат. Как только пользователь нажимает «Замовити», срабатывает тактильная связка из звука, физики и анимации: раздаётся короткий щелчок кассы (CheckMP3.mp3), снизу с инерцией выезжает зубчатый бумажный чек с WebM-эмблемой и звоном Win.mp3, а поверх экрана разлетаются 300 частиц конфетти на Canvas с гравитацией, сопротивлением воздуха и 3D-вращением через косинус масштаба.</p>
+      <p>В самом чеке помимо выбранной начинки, бесплатной упаковки, открытки и deep-link кнопки в Telegram (куда автоматически прокидывается параметр ?start= с названием торта и начинкой) всегда печатается случайное короткое предсказание или тёплое наблюдение в самом низу ленты.</p>
+
+      <div class="interactive-frame" id="krReceiptFrame">
+        <div class="interactive-frame__bar">
+          <span class="interactive-frame__badge"><span class="interactive-frame__lottie" data-kr-lottie></span>Интерактивный элемент</span>
+          <button type="button" class="kr-sound-toggle" data-kr-sound-toggle>Звук: вимк</button>
+        </div>
+        <div class="interactive-frame__body" style="padding:0;">
+          <div class="kr-stage kr-stage--receipt" id="krReceiptStage">
+            <canvas class="kr-confetti-canvas" id="krConfettiCanvas"></canvas>
+            <div class="kr-app">
+              <div class="kr-cake-switcher">
+                <button type="button" class="kr-cake-tab active" data-kr-cake="napoleon">Наполеон</button>
+                <button type="button" class="kr-cake-tab" data-kr-cake="medovik">Медовик</button>
+                <button type="button" class="kr-cake-tab" data-kr-cake="cheesecake">Чізкейк</button>
+              </div>
+
+              <div class="kr-photo-stack" id="krPhotoStack" title="Натисніть, щоб розкласти фото віялом"></div>
+
+              <div class="kr-desc-wrap" id="krDescWrap">
+                <div class="kr-desc-toggle" id="krDescToggle">
+                  <span id="krDescLabel">Відкрити повний опис</span>
+                  <span class="kr-desc-arrow">▾</span>
+                </div>
+                <div class="kr-desc-body" id="krDescBody"></div>
+              </div>
+
+              <div class="kr-slider-sec">
+                <div class="kr-horiz-slider" id="krCakeFillRow"></div>
+              </div>
+              <div class="kr-slider-sec">
+                <div class="kr-formats-row" id="krCakeFmtRow"></div>
+              </div>
+
+              <button type="button" class="kr-green-btn" id="krOrderBtn" style="margin-bottom:0;">
+                <img src="https://raw.githubusercontent.com/CakeBoxDeveloper/kremua/main/OrderSVG1.svg" style="width:18px;height:18px;filter:brightness(0) saturate(100%) invert(78%) sepia(48%) saturate(426%) hue-rotate(72deg) brightness(98%) contrast(93%);" alt="">
+                <span id="krOrderBtnLabel">Замовити · 850 ₴</span>
+              </button>
+            </div>
+
+            <div class="kr-receipt-overlay" id="krReceiptOverlay">
+              <div class="kr-receipt-modal-content">
+                <img class="kr-receipt-svg-bg" src="https://raw.githubusercontent.com/CakeBoxDeveloper/kremua/main/RecR3F.svg" alt="Receipt">
+                <div class="kr-receipt-inner">
+                  <video class="kr-receipt-video" id="krReceiptVideo" src="https://raw.githubusercontent.com/CakeBoxDeveloper/kremua/main/KFC%20Overlay.webm" loop muted playsinline></video>
+                  <p class="kr-receipt-num" id="krRecNum">Замовлення #48219 успішно сформовано!</p>
+
+                  <div class="kr-receipt-line">
+                    <span id="krRecItem">Наполеон #фісташка #максi</span>
+                    <span class="kr-receipt-dots"></span>
+                    <span><span id="krRecPrice">850</span><img class="kr-receipt-hrn" src="https://raw.githubusercontent.com/CakeBoxDeveloper/kremua/e19c6e7c8fa0f1655c484f3787988781c5c4e52c/HRN.svg" alt="₴"></span>
+                  </div>
+                  <div class="kr-receipt-line">
+                    <span>Упаковка</span><span class="kr-receipt-dots"></span>
+                    <span>0<img class="kr-receipt-hrn" src="https://raw.githubusercontent.com/CakeBoxDeveloper/kremua/e19c6e7c8fa0f1655c484f3787988781c5c4e52c/HRN.svg" alt="₴"></span>
+                  </div>
+                  <div class="kr-receipt-line">
+                    <span>Листівка</span><span class="kr-receipt-dots"></span>
+                    <span>0<img class="kr-receipt-hrn" src="https://raw.githubusercontent.com/CakeBoxDeveloper/kremua/e19c6e7c8fa0f1655c484f3787988781c5c4e52c/HRN.svg" alt="₴"></span>
+                  </div>
+                  <div class="kr-receipt-line">
+                    <span>Бонус</span><span class="kr-receipt-dots"></span>
+                    <span>0<img class="kr-receipt-hrn" src="https://raw.githubusercontent.com/CakeBoxDeveloper/kremua/e19c6e7c8fa0f1655c484f3787988781c5c4e52c/HRN.svg" alt="₴"></span>
+                  </div>
+                  <div class="kr-receipt-line kr-receipt-line--total">
+                    <span>Загалом</span><span class="kr-receipt-dots"></span>
+                    <span><span id="krRecTotal">850</span><img class="kr-receipt-hrn" src="https://raw.githubusercontent.com/CakeBoxDeveloper/kremua/e19c6e7c8fa0f1655c484f3787988781c5c4e52c/HRN.svg" alt="₴"></span>
+                  </div>
+
+                  <p class="kr-receipt-desc">Оформіть ваше замовлення у зручний спосіб.</p>
+                  <div class="kr-receipt-btns">
+                    <button type="button" class="kr-receipt-btn" data-kr-rec-close>Замовити в Telegram</button>
+                    <button type="button" class="kr-receipt-btn" data-kr-rec-close>Замовити в Instagram</button>
+                  </div>
+                  <button type="button" class="kr-receipt-btn kr-receipt-btn--phone" data-kr-rec-close>
+                    <img src="https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/phone.svg" style="width:14px;height:14px;margin-right:5px;" alt="">
+                    Зателефонувати
+                  </button>
+                  <div class="kr-receipt-fortune" id="krRecFortune"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p>Звуковое оформление в проекте разделено по сценариям, чтобы каждое ключевое действие имело собственный короткий аудио-маркер. Ниже собраны оригинальные сэмплы в виде голосовых сообщений:</p>
+
+      <div class="kr-tg-voice-list" id="krTgVoiceList">
+        <div class="kr-tg-voice" data-kr-voice="CheckMP3.mp3">
+          <button type="button" class="kr-tg-play" aria-label="Play">
+            <svg class="ic-play" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z"/></svg>
+            <svg class="ic-pause" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+          </button>
+          <div class="kr-tg-body">
+            <div class="kr-tg-top-row">
+              <div class="kr-tg-wave"></div>
+              <span class="kr-tg-transcribe"><svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 6h8M6 2.5L9.5 6 6 9.5"/></svg>A</span>
+            </div>
+            <div class="kr-tg-meta">
+              <span class="kr-tg-left-meta"><span class="kr-tg-dur">00:01</span><span class="kr-tg-label">· Клик заказа</span></span>
+              <span class="kr-tg-time-checks"><span>13:21</span><svg width="15" height="10" viewBox="0 0 16 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 6L5 9.5L11.5 1.5"/><path d="M6 6.5L9 9.5L15 1.5"/></svg></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="kr-tg-voice" data-kr-voice="Win.mp3">
+          <button type="button" class="kr-tg-play" aria-label="Play">
+            <svg class="ic-play" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z"/></svg>
+            <svg class="ic-pause" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+          </button>
+          <div class="kr-tg-body">
+            <div class="kr-tg-top-row">
+              <div class="kr-tg-wave"></div>
+              <span class="kr-tg-transcribe"><svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 6h8M6 2.5L9.5 6 6 9.5"/></svg>A</span>
+            </div>
+            <div class="kr-tg-meta">
+              <span class="kr-tg-left-meta"><span class="kr-tg-dur">00:02</span><span class="kr-tg-label">· Выезд чека</span></span>
+              <span class="kr-tg-time-checks"><span>13:22</span><svg width="15" height="10" viewBox="0 0 16 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 6L5 9.5L11.5 1.5"/><path d="M6 6.5L9 9.5L15 1.5"/></svg></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="kr-tg-voice" data-kr-voice="HeavenGate.mp3">
+          <button type="button" class="kr-tg-play" aria-label="Play">
+            <svg class="ic-play" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z"/></svg>
+            <svg class="ic-pause" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+          </button>
+          <div class="kr-tg-body">
+            <div class="kr-tg-top-row">
+              <div class="kr-tg-wave"></div>
+              <span class="kr-tg-transcribe"><svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 6h8M6 2.5L9.5 6 6 9.5"/></svg>A</span>
+            </div>
+            <div class="kr-tg-meta">
+              <span class="kr-tg-left-meta"><span class="kr-tg-dur">00:03</span><span class="kr-tg-label">· Готовый чертёж</span></span>
+              <span class="kr-tg-time-checks"><span>13:23</span><svg width="15" height="10" viewBox="0 0 16 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 6L5 9.5L11.5 1.5"/><path d="M6 6.5L9 9.5L15 1.5"/></svg></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="kr-tg-voice" data-kr-voice="TicketKR.mp3">
+          <button type="button" class="kr-tg-play" aria-label="Play">
+            <svg class="ic-play" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z"/></svg>
+            <svg class="ic-pause" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+          </button>
+          <div class="kr-tg-body">
+            <div class="kr-tg-top-row">
+              <div class="kr-tg-wave"></div>
+              <span class="kr-tg-transcribe"><svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 6h8M6 2.5L9.5 6 6 9.5"/></svg>A</span>
+            </div>
+            <div class="kr-tg-meta">
+              <span class="kr-tg-left-meta"><span class="kr-tg-dur">00:02</span><span class="kr-tg-label">· Бонус-билет</span></span>
+              <span class="kr-tg-time-checks"><span>13:24</span><svg width="15" height="10" viewBox="0 0 16 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 6L5 9.5L11.5 1.5"/><path d="M6 6.5L9 9.5L15 1.5"/></svg></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint__line"></div>
+        <div class="checkpoint__badge">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+          Лотерея и криптография
+        </div>
+        <div class="checkpoint__line"></div>
+      </div>
+
+      <p class="article__h1">Бессерверная лотерея, билеты с HMAC-SHA256 и горящий фитиль</p>
+      <p>Чтобы аудитория возвращалась в приложение органически без рекламного бюджета, я собрал отдельный игровой модуль (roll.html) и панель выпуска подарочных билетов для кондитера (admin.html). Раз в 24 часа каждый посетитель может прокрутить рулетку и выбить один из четырёх купонов разной редкости:</p>
+
+      <div class="kr-coupons-table">
+        <table>
+          <thead>
+            <tr>
+              <th colspan="2">Що можна виграти?</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="green-coupon">
+              <td>
+                <div class="kr-coupon-name">
+                  <svg class="kr-coupon-icon" viewBox="0 0 100 50" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="100" height="50" fill="#005330" rx="4"/>
+                    <circle cx="0" cy="25" r="8" fill="#1d2b3a"/>
+                    <circle cx="100" cy="25" r="8" fill="#1d2b3a"/>
+                  </svg>
+                  <span>Зелений купон</span>
+                </div>
+              </td>
+              <td class="kr-coupon-discount">знижка 150 грн</td>
+            </tr>
+            <tr class="yellow-coupon">
+              <td>
+                <div class="kr-coupon-name">
+                  <svg class="kr-coupon-icon" viewBox="0 0 100 50" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="100" height="50" fill="#af8246" rx="4"/>
+                    <circle cx="0" cy="25" r="8" fill="#1d2b3a"/>
+                    <circle cx="100" cy="25" r="8" fill="#1d2b3a"/>
+                  </svg>
+                  <span>Жовтий купон</span>
+                </div>
+              </td>
+              <td class="kr-coupon-discount">знижка 25%</td>
+            </tr>
+            <tr class="blue-coupon">
+              <td>
+                <div class="kr-coupon-name">
+                  <svg class="kr-coupon-icon" viewBox="0 0 100 50" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="100" height="50" fill="#5c94cc" rx="4"/>
+                    <circle cx="0" cy="25" r="8" fill="#1d2b3a"/>
+                    <circle cx="100" cy="25" r="8" fill="#1d2b3a"/>
+                  </svg>
+                  <span>Синій купон</span>
+                </div>
+              </td>
+              <td class="kr-coupon-discount">знижка 50%</td>
+            </tr>
+            <tr class="red-coupon">
+              <td>
+                <div class="kr-coupon-name">
+                  <svg class="kr-coupon-icon" viewBox="0 0 100 50" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="100" height="50" fill="#6d2121" rx="4"/>
+                    <circle cx="0" cy="25" r="8" fill="#1d2b3a"/>
+                    <circle cx="100" cy="25" r="8" fill="#1d2b3a"/>
+                  </svg>
+                  <span>Червоний купон</span>
+                </div>
+              </td>
+              <td class="kr-coupon-discount">бонусний торт</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>Самая интересная инженерная задача здесь заключалась в том, как выдавать клиентам персональные ссылки и QR-билеты на внеочередное вращение (в том числе с заранее зашитым цветом приза для розыгрышей в сторис) без единого сервера. В админ-панели кондитер выбирает нужный цвет купона, а скрипт через браузерный Web Crypto API формирует строку из таймстемпа, случайной соли, кода цвета и криптографической подписи HMAC-SHA256:</p>
+
+      <div class="article__code">
+        <div class="article__code-header">
+          <span class="article__code-lang">JavaScript · Web Crypto API</span>
+          <button class="article__code-copy" style="display:none"></button>
+        </div>
+        <pre><code>// Проверка подписанного билета на стороне клиента без базы данных:
+// формат ссылки: roll.html?ticket=TIMESTAMP-RANDOM-COLOR-HMAC16
+const payload = `${timestamp}-${randomData}-${colorCode}`;
+const key = await crypto.subtle.importKey(
+  'raw', new TextEncoder().encode(SECRET_KEY),
+  { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']
+);
+const sigBuf = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(payload));
+const expected = Array.from(new Uint8Array(sigBuf))
+  .map(b =&gt; b.toString(16).padStart(2, '0')).join('').slice(0, 16);
+
+const isValid = (signature === expected) &amp;&amp; (Date.now() - Number(timestamp) &lt; MAX_TTL);</code></pre>
+      </div>
+
+      <p>Если подпись в ссылке совпадает и срок действия не истёк, открывается модальное окно с золотым билетом (Ticket.webp) и звуком TicketKR.mp3, сбрасывающее суточный кулдаун; при попытке подменить хотя бы один символ в URL всплывает красный экран отказа (NoTicket.webp).</p>
+      <p>Когда рулетка останавливается, карточка купона вырезается по фигурной векторной маске с боковыми выемками (CPNSVG11.svg), а сам 16-значный код расшифровывается посимвольно с эффектом бегущих матричных символов. После копирования карточка буквально сгорает с правого нижнего угла: мягкая диагональная маска стирает купон, превращая его в облако улетающих пиксельных частиц на Canvas, а код падает в блок «Мої купони». Вокруг этого блока по часовой стрелке уменьшается рамка на conic-gradient, а геометрический солвер на каждом кадре ищет точку пересечения луча с прямоугольником и спавнит на кончике догорающего фитиля падающие искры.</p>
+
+      
+
+      <div class="article__callout article__callout--tip">
+        <img loading="lazy" decoding="async" class="article__callout-icon" src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/5be0ebe96952423e33590c003c2c07aefb0927bf/bulb-on-svgrepo-com.svg" alt="">
+        <p>Сочетание ежедневной рулетки, ограниченного таймером горящего купона и готовых технических чертежей дало стабильный органический приток заказов из чатов без затрат на таргетированную рекламу и поддержку серверов.</p>
       </div>
 
       <div class="checkpoint">
         <div class="checkpoint__line"></div>
         <div class="checkpoint__badge">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-          Этапы
+          Архитектура репозитория
         </div>
         <div class="checkpoint__line"></div>
       </div>
@@ -824,36 +1250,37 @@ const isValid = decode(code, key) === today();</code></pre>
         <div class="file-tree__group">
           <div class="file-tree__item--folder">
             <span class="file-tree__roman">I</span>
-            Дизайн и визуальный язык
+            Витрина, каталог и оформление (index.html)
             <span class="file-tree__badge">Сделано</span>
           </div>
           <div class="file-tree__children">
-            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Брендинг: цвета, типографика, web3-эстетика</div>
-            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Анимации в стиле web3 и Telegram — Lottie и VP8-рендеры</div>
-            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Аватар кондитера с альфа-каналом</div>
+            <div class="file-tree__item--child"><span class="file-tree__connector"></span>3D-рендер аватара кондитера в WebM с альфа-маской и счётчик аудитории</div>
+            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Каскадная фильтрация каталога по колонкам + гибрид Lottie JSON и WebP</div>
+            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Веерная стопка фото, выезжающий чек с предсказанием, конфетти и SFX</div>
           </div>
         </div>
         <div class="file-tree__group">
           <div class="file-tree__item--folder">
             <span class="file-tree__roman">II</span>
-            Разработка
+            Конструктор и чертёж (constructor.html, blueprint.html)
             <span class="file-tree__badge">Сделано</span>
           </div>
           <div class="file-tree__children">
-            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Каталог с фильтрами и видео-превью</div>
-            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Конструктор торта с генерацией чертежа</div>
-            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Сгорающий купон с Canvas-анимацией</div>
-            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Telegram Mini App SDK + сайт</div>
+            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Сборка рецепта с макросом автопечати «випадковий торт» и живой ценой</div>
+            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Калькулятор порций на 2-20 гостей с автоподбором формата</div>
+            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Генерация технического задания А4 в стиле инженерной синьки и Web Share</div>
           </div>
         </div>
         <div class="file-tree__group">
           <div class="file-tree__item--folder">
             <span class="file-tree__roman">III</span>
-            В работе
-            <span class="file-tree__badge">В работе</span>
+            Лотерея и крипто-билеты (roll.html, admin.html)
+            <span class="file-tree__badge">Сделано</span>
           </div>
           <div class="file-tree__children">
-            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Интеграция платёжной системы</div>
+            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Ежедневная рулетка на 4 уровня купонов с матричным декодером кода</div>
+            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Генератор и клиентская валидация бонус-билетов через HMAC-SHA256</div>
+            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Распад карточки купона на частицы и горящий фитиль с искрами на Canvas</div>
           </div>
         </div>
       </div>
@@ -1508,5 +1935,6 @@ const isValid = decode(code, key) === today();</code></pre>
   })();
   </script>
 
+  <script src="kremua-demos.js"></script>
 </body>
 </html>
