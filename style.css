@@ -4864,6 +4864,16 @@ body.theme-light .cform__attach-chip {
     grid-template-columns: repeat(2, 1fr);
     row-gap: 14px;
   }
+  .cform__contact-pill {
+    background: #1b2c1e;
+    border: 1px solid #2b4430 !important;
+    color: var(--text-muted);
+  }
+  body.theme-light .cform__contact-pill {
+    background: #d8dae2;
+    border: 1px solid #c5c8d2 !important;
+    color: #3a3f4b;
+  }
 }
 
 /* ── Ретро-браузер для экрана интро планшета (только ПК) ── */
