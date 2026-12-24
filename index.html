@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" />
-  <link rel="stylesheet" href="style.css?v=231" />
+  <link rel="stylesheet" href="style.css?v=234" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js" defer></script>
@@ -29,7 +29,7 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/renderers/CSS3DRenderer.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
   <script src="barrel-gl.js?v=32" defer></script>
-  <script src="app.js?v=72" defer></script>
+  <script src="app.js?v=74" defer></script>
   <script src="glass.js?v=11" defer></script>
   <script src="orbit3d.js?v=24" defer></script>
   <script src="sdcards.js?v=22" defer></script>
@@ -312,7 +312,7 @@
 })();
   </script>
   <script src="tablet.js?v=16" defer></script>
-  <script src="reasoning_fix.js?v=5" defer></script>
+  <script src="reasoning_fix.js?v=7" defer></script>
   <script src="hero_fit.js?v=5" defer></script>
   <script src="send_button.js" defer></script>
 </head>
@@ -725,8 +725,11 @@
           </div>
 
           <div class="intro-copyright intro-desktop-only">
-            <span class="intro-copyright__lottie" id="introCopyrightLottie" aria-hidden="true"></span>
-            <span class="intro-copyright__text">© 2024–2026 edelwei.cc · Все права на код, дизайн, 3D-модели, анимации и графику защищены. Просмотр и передача прямых ссылок разрешены; копирование, модификация, декомпиляция, перепродажа и обучение ИИ без письменного согласия автора запрещены. Персональные данные из форм не хранятся на сервере и передаются напрямую автору для обратной связи. <a class="intro-copyright__link" href="legal.html">Подробнее &raquo;</a></span>
+            <div class="intro-copyright__aside">
+              <span class="intro-copyright__lottie" id="introCopyrightLottie" aria-hidden="true"></span>
+              <a class="intro-copyright__eula" href="legal.html"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><span>EULA</span></a>
+            </div>
+            <span class="intro-copyright__text">© 2024–2026 edelwei.cc · Все права на код, дизайн, 3D-модели, анимации и графику защищены. Просмотр и передача прямых ссылок разрешены; копирование, модификация, декомпиляция, перепродажа и обучение ИИ без письменного согласия автора запрещены. Персональные данные из форм не хранятся на сервере и передаются напрямую автору для обратной связи.</span>
           </div>
 
           <div class="intro-agents intro-desktop-only">
@@ -952,9 +955,11 @@
                     <input type="file" name="fb_files" multiple hidden />
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
                     <span>Прикрепить файл</span>
+                    <span class="cform__attach-hint">(png, jpg, pdf, zip, 3mf, stl)</span>
                   </label>
                   <div class="cform__attach-list"></div>
                 </div>
+                <div class="cform__attach-error" aria-live="polite"></div>
               </div>
             </form>
             <button type="button" id="feedbackSubmitBtn" class="btn btn--primary cform__submit cform__submit--green send-btn">

@@ -989,6 +989,20 @@ window.addEventListener('DOMContentLoaded', () => {
 
   const POS = ['left', 'center', 'right'];
 
+  // Прогрев GPU-слоёв боковых карточек до первого клика, чтобы первый переход не лагал
+  if ('IntersectionObserver' in window) {
+    var warmObs = new IntersectionObserver(function (entries) {
+      if (entries[0] && entries[0].isIntersecting) {
+        cards.forEach(function (c) {
+          c.getBoundingClientRect();
+          void getComputedStyle(c).filter;
+        });
+        warmObs.disconnect();
+      }
+    }, { rootMargin: '450px 0px' });
+    warmObs.observe(stack);
+  }
+
   function applyLayout() {
     order.forEach((cardIdx, posIdx) => {
       const card = cards[cardIdx];
@@ -2302,9 +2316,17 @@ window.addEventListener('DOMContentLoaded', () => {
           });
           form.querySelectorAll('input[type="file"]').forEach(function (fi) {
             fi.value = '';
+            fi.dispatchEvent(new CustomEvent('cform:resetfiles'));
+          });
+          form.querySelectorAll('.cform__attach').forEach(function (att) {
+            att.classList.remove('has-files');
           });
           form.querySelectorAll('.cform__attach-list').forEach(function (list) {
             list.innerHTML = '';
+          });
+          form.querySelectorAll('.cform__attach-error').forEach(function (er) {
+            er.textContent = '';
+            er.classList.remove('is-visible');
           });
           form.dispatchEvent(new Event('change', { bubbles: true }));
         });
@@ -3074,29 +3096,102 @@ window.addEventListener('load', function () { window.__centerChecks(); });
   document.querySelectorAll('.cform__attach').forEach(function (attach) {
     var fi = attach.querySelector('input[type="file"]');
     var list = attach.querySelector('.cform__attach-list');
+    var errEl = attach.nextElementSibling && attach.nextElementSibling.classList.contains('cform__attach-error')
+      ? attach.nextElementSibling : null;
     if (!fi || !list) return;
-    fi.addEventListener('change', function () {
+    var dt = typeof DataTransfer !== 'undefined' ? new DataTransfer() : null;
+    var errTimer = 0;
+    function showAttachError(msg) {
+      if (!errEl) return;
+      if (errTimer) clearTimeout(errTimer);
+      errEl.textContent = msg;
+      errEl.classList.add('is-visible');
+      errTimer = setTimeout(function () {
+        errEl.classList.remove('is-visible');
+        errEl.textContent = '';
+      }, 4500);
+    }
+    function clearAttachError() {
+      if (!errEl) return;
+      if (errTimer) { clearTimeout(errTimer); errTimer = 0; }
+      errEl.classList.remove('is-visible');
+      errEl.textContent = '';
+    }
+    function renderChips() {
       list.innerHTML = '';
-      if (!fi.files || !fi.files.length) return;
-      var totalSize = 0;
-      for (var s = 0; s < fi.files.length; s++) totalSize += fi.files[s].size;
-      if (fi.files.length > 5 || totalSize > 3.5 * 1024 * 1024) {
-        fi.value = '';
-        var err = document.createElement('span');
-        err.className = 'cform__attach-chip';
-        err.style.width = 'auto';
-        err.textContent = 'Макс. 5 файлов до 3.5 МБ';
-        list.appendChild(err);
+      var files = fi.files;
+      if (!files || !files.length) {
+        attach.classList.remove('has-files');
+        return;
+      }
+      attach.classList.add('has-files');
+      for (var i = 0; i < files.length; i++) {
+        var chip = document.createElement('span');
+        chip.className = 'cform__attach-chip';
+        chip.title = files[i].name;
+        chip.textContent = midTruncate(files[i].name, 13);
+        list.appendChild(chip);
+      }
+    }
+    fi.addEventListener('cform:resetfiles', function () {
+      if (dt) dt = new DataTransfer();
+      clearAttachError();
+      renderChips();
+    });
+    fi.addEventListener('change', function () {
+      var picked = fi.files ? Array.prototype.slice.call(fi.files) : [];
+      if (!picked.length) {
+        if (dt && dt.files.length) fi.files = dt.files;
+        renderChips();
+        return;
+      }
+      if (!dt) {
+        var totalSize = picked.reduce(function (s, f) { return s + f.size; }, 0);
+        if (picked.length > 5 || totalSize > 3.5 * 1024 * 1024) {
+          fi.value = '';
+          showAttachError(picked.length > 5
+            ? 'Ошибка: можно прикрепить не более 5 файлов'
+            : 'Ошибка: общий размер файлов превышает 3.5 МБ');
+          if (window.siteFX && window.siteFX.hit) window.siteFX.hit();
+        } else {
+          clearAttachError();
+        }
+        renderChips();
+        return;
+      }
+      var next = new DataTransfer();
+      var total = 0;
+      for (var k = 0; k < dt.files.length; k++) {
+        next.items.add(dt.files[k]);
+        total += dt.files[k].size;
+      }
+      for (var p = 0; p < picked.length; p++) {
+        var f = picked[p];
+        var dup = false;
+        for (var q = 0; q < next.files.length; q++) {
+          if (next.files[q].name === f.name && next.files[q].size === f.size && next.files[q].lastModified === f.lastModified) {
+            dup = true;
+            break;
+          }
+        }
+        if (!dup) {
+          next.items.add(f);
+          total += f.size;
+        }
+      }
+      if (next.files.length > 5 || total > 3.5 * 1024 * 1024) {
+        fi.files = dt.files;
+        renderChips();
+        showAttachError(next.files.length > 5
+          ? 'Ошибка: можно прикрепить не более 5 файлов'
+          : 'Ошибка: общий размер файлов превышает 3.5 МБ');
         if (window.siteFX && window.siteFX.hit) window.siteFX.hit();
         return;
       }
-      for (var i = 0; i < fi.files.length; i++) {
-        var chip = document.createElement('span');
-        chip.className = 'cform__attach-chip';
-        chip.title = fi.files[i].name;
-        chip.textContent = midTruncate(fi.files[i].name, 13);
-        list.appendChild(chip);
-      }
+      dt = next;
+      fi.files = dt.files;
+      clearAttachError();
+      renderChips();
     });
   });
 })();

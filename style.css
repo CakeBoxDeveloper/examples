@@ -1104,7 +1104,9 @@ body.theme-light .case-item__nda-timer {
 .cstack__card {
   position: absolute; top: 0; left: 0; width: 100%; height: var(--cstack-h);
   border-radius: 14px; 
+  contain: layout style paint;
   will-change: transform, opacity, filter;
+  transform: translateZ(0);
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease, filter 0.24s cubic-bezier(0.22, 1, 0.36, 1);
@@ -4614,21 +4616,53 @@ body.theme-light .hero {
   align-items: center;
   gap: 8px;
   margin-top: 8px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
 }
 .cform__attach-btn {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 5px 10px;
+  justify-content: center;
+  gap: 6px;
+  flex: 1 1 100%;
+  padding: 6px 12px;
   border-radius: 7px;
   border: 1px solid rgba(184, 224, 196, 0.25);
   background: rgba(77, 175, 106, 0.08);
   color: var(--text);
   font-size: 0.72rem;
-  opacity: 0.8;
+  opacity: 0.82;
   cursor: pointer;
+  white-space: nowrap;
   transition: opacity 0.15s ease, background 0.15s ease;
+}
+.cform__attach-hint {
+  font-size: 0.65rem;
+  opacity: 0.68;
+}
+.cform__attach.has-files .cform__attach-btn {
+  flex: 0 0 auto;
+  justify-content: flex-start;
+  padding: 5px 10px;
+}
+.cform__attach.has-files .cform__attach-hint {
+  display: none;
+}
+.cform__attach:not(.has-files) .cform__attach-list {
+  display: none;
+}
+.cform__attach-error {
+  margin-top: 5px;
+  font-size: 0.68rem;
+  line-height: 1.3;
+  color: #ff6b6b;
+  min-height: 0;
+  display: none;
+}
+.cform__attach-error.is-visible {
+  display: block;
+}
+body.theme-light .cform__attach-error {
+  color: #d93025;
 }
 .cform__attach-btn:hover {
   opacity: 1;
@@ -4714,7 +4748,9 @@ body.theme-light .cform__contact-pill:hover {
 }
 
 .cstack__card .cform__submit {
-  margin-bottom: 14px;
+  margin-bottom: 2px;
+  padding-top: 13px;
+  padding-bottom: 13px;
 }
 .cform__contact-slot.is-editing .cform__contact-pill,
 .cform__contact-slot.is-filled .cform__contact-pill {
@@ -4988,17 +5024,42 @@ body.theme-light .cform__attach-chip {
     flex: 1 1 0;
     min-width: 0;
   }
-  .intro-copyright__link {
-    color: inherit;
-    font-weight: 600;
+  .intro-copyright__aside {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .intro-copyright__eula {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(184, 224, 196, 0.28);
+    background: rgba(77, 175, 106, 0.1);
+    color: rgba(184, 224, 196, 0.85);
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
     text-decoration: none;
-    white-space: nowrap;
+    transition: background 0.18s ease, border-color 0.18s ease;
   }
-  .intro-copyright__link:hover {
-    text-decoration: underline;
+  .intro-copyright__eula:hover {
+    background: rgba(77, 175, 106, 0.22);
+    border-color: rgba(184, 224, 196, 0.45);
+    text-decoration: none;
   }
-  body.theme-light .intro-copyright__link {
-    color: inherit;
+  body.theme-light .intro-copyright__eula {
+    border-color: rgba(74, 80, 96, 0.3);
+    background: rgba(74, 80, 96, 0.08);
+    color: #2c313d;
+  }
+  body.theme-light .intro-copyright__eula:hover {
+    background: rgba(74, 80, 96, 0.16);
+    border-color: rgba(74, 80, 96, 0.48);
   }
   body.theme-light .intro-copyright {
     border-color: rgba(74, 80, 96, 0.24);
