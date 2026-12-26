@@ -84,6 +84,479 @@
 }
 
 /* ── EXACT MSE ROOT TOKENS (:root from index.html & mobile.html) ── */
+@font-face {
+  font-family: 'GrphcsBold';
+  src: url('https://raw.githubusercontent.com/CakeBoxDeveloper/examples/main/GrphcsBold-lx0Kd.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ── DEVICE MOCKUPS: MACBOOK PRO (WITH PERSPECTIVE KEYBOARD) ── */
+.mse-macbook-frame {
+  width: 100%;
+  margin: 26px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.mse-macbook-lid {
+  width: 90%;
+  background: linear-gradient(180deg, #151518 0%, #0b0b0d 100%);
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  border-bottom: none;
+  border-radius: 16px 16px 0 0;
+  padding: 9px 11px 0;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.85),
+    0 12px 30px rgba(0, 0, 0, 0.55);
+  position: relative;
+}
+.mse-macbook-cam {
+  width: 13px;
+  height: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 6px;
+}
+.mse-macbook-cam img {
+  width: 11px;
+  height: 11px;
+  filter: brightness(0) invert(0.72);
+  display: block;
+}
+.mse-macbook-screen {
+  width: 100%;
+  height: 440px;
+  background: #000000;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+.mse-macbook-screen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(125deg, rgba(255, 255, 255, 0.045) 0%, transparent 28%, transparent 100%);
+  pointer-events: none;
+  z-index: 4;
+}
+.mse-macbook-screen--browser    { height: 395px; }
+.mse-macbook-screen--browser .mse-inner-tabs { gap: 5px; }
+.mse-macbook-screen--browser .mse-tablist { gap: 5px; flex: 1; min-width: 0; }
+.mse-macbook-screen--browser .mse-inner-tab { height: 28px; padding: 0 8px; font-size: 10px; gap: 4px; }
+.mse-macbook-screen--browser .mse-inner-tab img { width: 11px; height: 11px; }
+.mse-macbook-screen--browser .mse-bar-btn { height: 26px; padding: 0 8px; font-size: 9.5px; white-space: nowrap; flex-shrink: 0; }
+.mse-macbook-screen--browser .mse-hdr-btn { width: 28px; height: 28px; flex-shrink: 0; }
+.mse-macbook-screen--chat       { height: 410px; }
+.mse-macbook-screen--avatar     { height: 425px; }
+.mse-macbook-screen--gen-editor { height: 455px; }
+.mse-macbook-screen--gen-editor .mse-gen-stage { padding: 8px; overflow: hidden; }
+.mse-macbook-screen--gen-editor .mse-gen-editor { padding: 10px; gap: 6px; }
+.mse-macbook-screen--gen-editor .mse-gen-rows { gap: 4px; }
+.mse-macbook-screen--gen-editor .mse-gen-row { padding: 5px 7px; gap: 5px; }
+.mse-macbook-screen--gen-editor .mse-gen-link { width: 20px; height: 20px; margin: -2px auto; }
+
+.mse-macbook-screen > .mse-stage {
+  flex: 1;
+  height: 100%;
+  min-height: 0;
+  padding: 10px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.mse-macbook-chin {
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.mse-macbook-chin span {
+  font-family: 'GrphcsBold', 'Inter', sans-serif;
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.72);
+  line-height: 1;
+}
+
+/* Hinge + Wide Perspective Keyboard Deck */
+.mse-macbook-hinge {
+  width: 82%;
+  height: 5px;
+  background: linear-gradient(180deg, #0a0a0c 0%, #24252a 55%, #0f1013 100%);
+  border-left: 1px solid rgba(255, 255, 255, 0.08);
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  position: relative;
+  z-index: 2;
+}
+.mse-macbook-deck {
+  width: 100%;
+  height: 58px;
+  background: linear-gradient(180deg, #27282e 0%, #373941 52%, #2b2d34 100%);
+  clip-path: polygon(5% 0%, 95% 0%, 100% 100%, 0% 100%);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 4.5% 4px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+.mse-macbook-keys {
+  width: 94%;
+  height: 29px;
+  background: rgba(10, 10, 13, 0.7);
+  border-radius: 3px;
+  padding: 2.5px 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  transform: perspective(260px) rotateX(24deg);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+.mse-macbook-keyrow {
+  flex: 1;
+  display: flex;
+  gap: 2px;
+}
+.mse-macbook-keyrow i {
+  flex: 1;
+  background: linear-gradient(180deg, #1d1e23 0%, #141518 100%);
+  border-radius: 1.5px;
+  border-top: 0.5px solid rgba(255, 255, 255, 0.1);
+}
+.mse-macbook-keyrow i.space {
+  flex: 4.5;
+}
+.mse-macbook-trackpad {
+  width: 24%;
+  height: 14px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transform: perspective(220px) rotateX(30deg);
+}
+
+.mse-macbook-base {
+  width: 100%;
+  height: 11px;
+  background: linear-gradient(to bottom, #3e4047 0%, #232429 58%, #151619 100%);
+  border-radius: 0 0 10px 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.24);
+  position: relative;
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.6);
+}
+.mse-macbook-notch {
+  width: 72px;
+  height: 4px;
+  background: #141518;
+  border-radius: 0 0 4px 4px;
+  margin: 0 auto;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+/* ── IPAD MOCKUP (tablet proportions) ── */
+.mse-ipad-frame {
+  width: 620px;
+  max-width: 100%;
+  margin: 22px auto;
+  position: relative;
+  background: linear-gradient(145deg, #242428 0%, #121214 55%, #1a1a1d 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.16);
+  border-radius: 22px;
+  padding: 12px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.78), 0 12px 28px rgba(0, 0, 0, 0.52);
+  display: flex;
+  flex-direction: column;
+}
+.mse-ipad-btn-t1,
+.mse-ipad-btn-t2,
+.mse-ipad-btn-r {
+  position: absolute;
+  width: 2.5px;
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 2px;
+  pointer-events: none;
+}
+/* Side buttons only (volume on left edge, power on right edge) */
+.mse-ipad-btn-t1 { left: -3px; top: 82px; height: 28px; }
+.mse-ipad-btn-t2 { left: -3px; top: 120px; height: 28px; }
+.mse-ipad-btn-r  { right: -3px; top: 92px; height: 36px; }
+
+.mse-ipad-cam {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #25262b;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  margin: 0 auto 7px;
+}
+.mse-ipad-screen {
+  width: 100%;
+  height: 576px;
+  background: #000000;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.mse-ipad-screen--feed     { height: 634px; }
+.mse-ipad-screen--overview { height: 630px; }
+.mse-ipad-screen--mon      { height: 576px; }
+.mse-ipad-screen--auth     { height: 504px; }
+.mse-ipad-screen--cascade  { height: 594px; }
+.mse-ipad-screen--gen      { height: 630px; }
+.mse-ipad-screen--pdf      { height: 636px; padding: 10px; gap: 8px; }
+
+/* Stretch inner grids cleanly to fill +20% iPad height */
+.mse-ipad-screen .mse-content-grid,
+.mse-ipad-screen .mse-cascade-grid,
+.mse-ipad-screen .mse-monitor-grid {
+  flex: 1;
+  height: 100% !important;
+  min-height: 0;
+}
+.mse-ipad-screen .mse-feed-shell {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.mse-ipad-screen .mse-feed-scroll {
+  flex: 1;
+  align-items: stretch;
+}
+
+.mse-ipad-screen > .mse-stage {
+  flex: 1;
+  height: 100%;
+  min-height: 0;
+  padding: 10px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+  display: flex;
+  flex-direction: column;
+}
+.mse-ipad-screen > .mse-stage::-webkit-scrollbar { display: none; }
+.mse-ipad-chin {
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  margin-top: 6px;
+}
+.mse-ipad-chin img {
+  width: 11px;
+  height: 11px;
+  filter: brightness(0) invert(0.75);
+  display: block;
+}
+.mse-ipad-chin span {
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  color: rgba(255, 255, 255, 0.62);
+  line-height: 1;
+}
+
+.mse-macbook-chin {
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+.mse-macbook-chin img {
+  width: 11px;
+  height: 11px;
+  filter: brightness(0) invert(0.75);
+  display: block;
+}
+.mse-macbook-chin span {
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  color: rgba(255, 255, 255, 0.65);
+  line-height: 1;
+}
+.mse-macbook-base {
+  width: 100%;
+  height: 12px;
+  background: linear-gradient(to bottom, #3b3c42 0%, #24252a 60%, #17181b 100%);
+  border-radius: 2px 2px 8px 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.22);
+  position: relative;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
+}
+.mse-macbook-notch {
+  width: 72px;
+  height: 4px;
+  background: #141518;
+  border-radius: 0 0 4px 4px;
+  margin: 0 auto;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.mse-iphone14-frame--solo,
+.mse-iphone14-frame--pdf {
+  width: 314px;
+  max-width: 100%;
+  height: 530px;
+  margin: 22px auto;
+}
+
+.mse-mobile-frame-bar {
+  display: none;
+}
+
+/* Mobile fallback (<700px): old interactive-frame look with static EdelFav SVG */
+@media (max-width: 700px) {
+  .mse-macbook-frame,
+  .mse-ipad-frame,
+  .mse-iphone14-frame--solo,
+  .mse-iphone14-frame--pdf {
+    width: 100%;
+    height: auto;
+    margin: 18px 0;
+    padding: 0;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 12px;
+    box-shadow: none;
+    overflow: hidden;
+  }
+  .mse-macbook-lid {
+    width: 100%;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  .mse-macbook-cam,
+  .mse-macbook-chin,
+  .mse-macbook-hinge,
+  .mse-macbook-deck,
+  .mse-macbook-base,
+  .mse-ipad-cam,
+  .mse-ipad-chin,
+  .mse-ipad-btn-t1,
+  .mse-ipad-btn-t2,
+  .mse-ipad-btn-r,
+  .mse-iphone14-island,
+  .mse-iphone14-btn-l1,
+  .mse-iphone14-btn-l2,
+  .mse-iphone14-btn-l3,
+  .mse-iphone14-btn-r {
+    display: none !important;
+  }
+  .mse-macbook-screen,
+  .mse-ipad-screen,
+  .mse-iphone14-screen {
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    border: none;
+    border-radius: 0;
+    padding: 0;
+    overflow: visible;
+  }
+  .mse-macbook-screen > .mse-stage,
+  .mse-ipad-screen > .mse-stage {
+    height: auto !important;
+    overflow: visible;
+  }
+  .mse-pwa-pair-wrap {
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 12px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.02);
+  }
+  .mse-pwa-pair-wrap .mse-iphone14-frame {
+    height: auto;
+    border-radius: 10px;
+    padding: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  .mse-content-grid,
+  .mse-cascade-grid,
+  .mse-monitor-grid,
+  .mse-feed-scroll,
+  .mse-pwa-pair {
+    grid-template-columns: 1fr !important;
+    height: auto !important;
+  }
+  .mse-mobile-frame-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 12px;
+    background: rgba(255, 255, 255, 0.03);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.85);
+    width: 100%;
+  }
+  .mse-mobile-frame-bar img {
+    width: 13px;
+    height: 13px;
+    filter: brightness(0) invert(0.85);
+    flex-shrink: 0;
+  }
+}
+
+.mse-pdf-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  flex-shrink: 0;
+}
+.mse-pdf-toolbar-title {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-primary);
+  letter-spacing: 0.02em;
+}
+.mse-pdf-toolbar-actions {
+  display: flex;
+  gap: 5px;
+}
+
+.mse-pwa-pair-wrap {
+  margin: 22px 0;
+}
+
+@media (max-width: 560px) {
+  .mse-macbook-lid { width: 98%; padding: 7px 7px 0; border-radius: 12px 12px 0 0; }
+  .mse-macbook-screen { height: auto; min-height: 360px; max-height: 480px; }
+}
+
+/* Fixed heights inside Feed & Browser so switching never resizes device */
+.mse-feed-module-desc {
+  min-height: 38px;
+  display: flex;
+  align-items: center;
+}
+
+/* Legacy interactive-frame fallback (kept for reference) */
 .mse-stage {
   --bg-primary: #000000;
   --glass-bg: rgba(255, 255, 255, 0.05);
@@ -1081,16 +1554,108 @@
   user-select: none;
 }
 
-/* ── 5. TWO VERTICAL PWA MOBILE SCREENS SIDE-BY-SIDE ── */
+/* ── 5. TWO VERTICAL PWA MOBILE SCREENS SIDE-BY-SIDE (ANGLED INWARD TOWARD CENTER, NO HOVER) ── */
 .mse-pwa-pair {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  gap: 16px;
   width: 100%;
+  perspective: 1100px;
+  padding: 6px 4px;
 }
-@media (max-width: 560px) {
-  .mse-pwa-pair { grid-template-columns: 1fr; }
+.mse-pwa-pair > .mse-iphone14-frame:first-child {
+  transform: rotateY(9deg);
+  transform-origin: right center;
 }
+.mse-pwa-pair > .mse-iphone14-frame:last-child {
+  transform: rotateY(-9deg);
+  transform-origin: left center;
+}
+@media (max-width: 700px) {
+  .mse-pwa-pair {
+    grid-template-columns: 1fr;
+    perspective: none;
+    padding: 8px;
+  }
+  .mse-pwa-pair > .mse-iphone14-frame:first-child,
+  .mse-pwa-pair > .mse-iphone14-frame:last-child {
+    transform: none;
+  }
+}
+
+/* iPhone 14 Pro Frame (test wrapper for vertical interactives) */
+.mse-iphone14-frame {
+  position: relative;
+  background: linear-gradient(145deg, #27272b 0%, #141416 55%, #1d1d20 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.16);
+  border-radius: 36px;
+  padding: 8px;
+  height: 530px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.75), 0 12px 28px rgba(0, 0, 0, 0.55);
+  display: flex;
+  flex-direction: column;
+}
+.mse-iphone14-btn-l1,
+.mse-iphone14-btn-l2,
+.mse-iphone14-btn-l3,
+.mse-iphone14-btn-r {
+  position: absolute;
+  width: 2.5px;
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 2px;
+  pointer-events: none;
+}
+.mse-iphone14-btn-l1 { left: -3.5px; top: 72px; height: 18px; }
+.mse-iphone14-btn-l2 { left: -3.5px; top: 106px; height: 34px; }
+.mse-iphone14-btn-l3 { left: -3.5px; top: 148px; height: 34px; }
+.mse-iphone14-btn-r  { right: -3.5px; top: 118px; height: 48px; }
+
+.mse-iphone14-screen {
+  flex: 1;
+  min-height: 0;
+  background: #060606;
+  border-radius: 28px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  padding: 6px 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  overflow: hidden;
+  position: relative;
+}
+.mse-iphone14-island {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 22px;
+  padding: 0 11px;
+  background: #000;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 999px;
+  flex-shrink: 0;
+  margin-bottom: 1px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
+}
+.mse-iphone14-island-fav {
+  width: 12px;
+  height: 12px;
+  display: block;
+  filter: brightness(0) invert(0.85);
+  flex-shrink: 0;
+}
+.mse-iphone14-island-url {
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: rgba(255, 255, 255, 0.72);
+  line-height: 1;
+}
+.mse-iphone14-screen .mse-header-inner { height: 34px; padding: 4px 8px; }
+.mse-iphone14-screen .mse-logo-wrap img { height: 15px; }
+.mse-iphone14-screen .mse-hdr-btn { width: 22px; height: 22px; }
+.mse-iphone14-screen .mse-hdr-btn img { width: 10px; height: 10px; }
 
 .mse-pwa-screen {
   background: #000000;
@@ -1745,20 +2310,102 @@
   background: rgba(0, 0, 0, 0.2);
 }
 
+/* ── DOCUMENT IN TRANSPARENT PUNCHED SLEEVE (МУЛЬТИФОРА С ПЕРФОРАЦИЕЙ) ── */
+.mse-sleeve-frame {
+  width: 100%;
+  margin: 22px 0;
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.06),
+    0 16px 36px rgba(0, 0, 0, 0.55);
+}
+.mse-sleeve-strip {
+  width: 30px;
+  flex-shrink: 0;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.07) 78%, rgba(255, 255, 255, 0.16) 100%);
+  border-right: 1px dashed rgba(255, 255, 255, 0.24);
+  position: relative;
+  background-image:
+    radial-gradient(circle 4.5px at 15px 24px, #070709 0%, #070709 85%, rgba(255, 255, 255, 0.34) 95%, transparent 100%),
+    radial-gradient(circle 4.5px at 15px 62px, #070709 0%, #070709 85%, rgba(255, 255, 255, 0.34) 95%, transparent 100%);
+  background-size: 30px 76px;
+  background-repeat: repeat-y;
+}
+.mse-sleeve-pocket {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 10px 10px 8px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.mse-sleeve-pocket::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    122deg,
+    rgba(255, 255, 255, 0.085) 0%,
+    rgba(255, 255, 255, 0.025) 16%,
+    transparent 29%,
+    rgba(255, 255, 255, 0.05) 52%,
+    transparent 62%,
+    rgba(255, 255, 255, 0.03) 84%,
+    transparent 100%
+  );
+  pointer-events: none;
+  z-index: 5;
+}
+.mse-sleeve-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 2px 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  position: relative;
+  z-index: 6;
+}
+.mse-sleeve-label {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.65);
+}
+.mse-sleeve-pocket .mse-a4-full {
+  border-radius: 0;
+}
+.mse-sleeve-canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 0;
+  position: relative;
+  z-index: 1;
+}
+
 /* PDF Workout Showcase */
 .mse-pdf-stage {
-  padding: 12px;
+  padding: 0;
+  width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
-  background: #050505;
+  background: transparent;
 }
 .mse-pdf-canvas {
   width: 100%;
   height: auto;
   display: block;
-  border-radius: 6px;
-  clip-path: inset(0 2px 0 0 round 6px);
+  border-radius: 0;
 }
 .mse-pdf-status {
   padding: 36px 16px;
@@ -1776,19 +2423,23 @@
 /* ── 6. AUTH MODAL — 1:1 EXACT COPY OF #authModal FROM mobile.html ── */
 .mse-auth-backdrop {
   background: radial-gradient(circle at 50% 50%, rgba(28, 28, 28, 0.45) 0%, #050505 100%);
-  padding: 26px 16px;
+  padding: 20px 16px;
   display: flex;
   align-items: center;
   justify-content: center;
+  flex: 1;
+  min-height: 0;
 }
 
 .mse-auth-modal {
   background: rgb(28, 28, 28);
   border: 1px solid var(--glass-border);
-  border-radius: 5px;
-  padding: 16px 24px 14px;
+  border-radius: 8px;
+  padding: 18px 24px 16px;
   width: 380px;
-  min-height: 280px;
+  max-width: 100%;
+  min-height: 290px;
+  flex: 0 0 auto;
   max-width: 100%;
   display: flex;
   flex-direction: column;

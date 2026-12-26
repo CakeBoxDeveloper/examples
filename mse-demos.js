@@ -174,7 +174,7 @@
   function attachECG(canvas, getHR) {
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
-    const host = canvas.closest('.interactive-frame') || canvas;
+    const host = canvas.closest('.mse-macbook-frame, .mse-ipad-frame, .mse-iphone14-frame, .interactive-frame') || canvas;
     registerObserved(host);
     let time = 0;
 
@@ -894,7 +894,7 @@
       </div>
     </div>`;
 
-    registerObserved(rootEl.closest('.interactive-frame') || rootEl);
+    registerObserved(rootEl.closest('.mse-macbook-frame, .mse-ipad-frame, .mse-iphone14-frame, .interactive-frame') || rootEl);
     const vidM = rootEl.querySelector('[data-av-vid-m]');
     const vidF = rootEl.querySelector('[data-av-vid-f]');
 
@@ -1063,7 +1063,7 @@
         guestBtn.addEventListener('click', () => {
           guest = !guest;
           guestBtn.classList.toggle('is-active', guest);
-          guestBtn.textContent = guest ? 'Режим: Гость' : 'Режим: Авторизован';
+          guestBtn.textContent = guest ? 'Гость' : 'Авторизован';
           ctrl.setGuestMode(guest);
         });
       }
@@ -1076,12 +1076,12 @@
     // 4A. Health Monitor Screen 1 (ECG + Radial Scales + First 6 Tall Stats)
     const monPart1 = document.getElementById('mseMonitorPart1');
     if (monPart1) {
-      buildMonitorScreen1(monPart1, 455);
+      buildMonitorScreen1(monPart1, 554);
     }
 
     // 4B. Health Monitor Screen 2 (Second 6 Tall Stats + Standing Wave V-Index Profile)
     const monPart2 = document.getElementById('mseMonitorPart2');
-    if (monPart2) buildMonitorScreen2(monPart2, 455);
+    if (monPart2) buildMonitorScreen2(monPart2, 554);
 
     // 4C. Center 3D Anatomical Avatar + Link Plate (click avatar/plate to cycle skins)
     const avatarSolo = document.getElementById('mseAvatarSolo');
@@ -1394,7 +1394,7 @@
     // 6. Auth / Registration Modal — Looped Autonomous Registration Animation (no topbar buttons)
     const authModal = document.getElementById('mseAuthModal');
     if (authModal) {
-      const authHost = authModal.closest('.interactive-frame') || authModal;
+      const authHost = authModal.closest('.mse-macbook-frame, .mse-ipad-frame, .mse-iphone14-frame, .interactive-frame') || authModal;
       registerObserved(authHost);
 
       loadLottie(authModal.querySelector('[data-pipe-comp]'), LOTTIE.computer, 0.9);
@@ -1723,7 +1723,7 @@
 
       const renderPdfDoc = (url) => window.pdfjsLib.getDocument(url).promise.then((pdf) => pdf.getPage(1)).then((page) => {
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        const targetWidth = 614;
+        const targetWidth = 590;
         const baseViewport = page.getViewport({ scale: 1 });
         const scale = (targetWidth / baseViewport.width) * dpr;
         const viewport = page.getViewport({ scale });
@@ -1743,7 +1743,7 @@
         });
     }
 
-    // Badge lotties
+    // Badge lotties (no island lottie — island uses static EdelFav SVG)
     document.querySelectorAll('.interactive-frame__lottie').forEach((el) => {
       loadLottie(el, LOTTIE.edelweiss, 0.8);
     });

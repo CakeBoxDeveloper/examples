@@ -556,16 +556,15 @@
       <p>Это попытка собрать следующую ступеньку эволюции персональных цифровых инструментов, где нет рекламных лент, навязчивых уведомлений и десятков разрозненных приложений. Вся рабочая среда построена в строгой монохромной палитре, все данные пользователей полностью анонимны, а на телефонах система открывается и устанавливается на домашний экран в формате PWA напрямую из браузера, без скачивания из App Store или Google Play.</p>
       <p>Точкой входа в сеть служит портал <code>mse.zone/feed</code>. Туда подтягиваются публикации и многослайдовые карусели из Instagram проекта, а сверху закреплена док-панель модулей с бегущей контурной подсветкой, связывающая всю экосистему: основное рабочее ядро <strong>MSE Core</strong> (подробный разбор ниже), модуль планирования и декомпозиции целей <strong>MSE Cascade</strong>, саму ленту публикаций, магазин ключей доступа к закрытым методикам и шлюз прямой поддержки инфраструктуры.</p>
 
-      <!-- 0. ВХОДНОЙ ПОРТАЛ MSE.ZONE/FEED -->
-      <div class="interactive-frame">
-        <div class="interactive-frame__bar">
-          <span class="interactive-frame__badge">
-            <span class="interactive-frame__lottie"></span>
-            Интерактивный элемент · Лента и хаб mse.zone/feed
-          </span>
-
-        </div>
-        <div class="mse-stage" id="mseFeedDemo">
+      <!-- 0. MSE.ZONE/FEED (MACBOOK PRO) -->
+      <div class="mse-ipad-frame">
+        <div class="mse-mobile-frame-bar"><img src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/31a84ffdfe125dd9756dadd19d72da85ce18bd6a/EdelFav.svg" alt=""><span>Интерактивный элемент · Лента и хаб mse.zone/feed</span></div>
+        <span class="mse-ipad-btn-t1" aria-hidden="true"></span>
+        <span class="mse-ipad-btn-t2" aria-hidden="true"></span>
+        <span class="mse-ipad-btn-r" aria-hidden="true"></span>
+        <div class="mse-ipad-cam"></div>
+        <div class="mse-ipad-screen mse-ipad-screen--feed">
+          <div class="mse-stage" id="mseFeedDemo">
           <div class="mse-header-inner">
             <div class="mse-logo-wrap">
               <img src="https://raw.githubusercontent.com/CakeBoxDeveloper/MSE/main/MSESVGWhite.svg" alt="MSE">
@@ -604,6 +603,11 @@
             <div class="mse-feed-scroll" data-feed-posts></div>
           </div>
         </div>
+        </div>
+        <div class="mse-ipad-chin">
+          <img src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/31a84ffdfe125dd9756dadd19d72da85ce18bd6a/EdelFav.svg" alt="">
+          <span>edelwei.cc</span>
+        </div>
       </div>
 
       <div class="checkpoint">
@@ -619,16 +623,15 @@
       <p>Ядро платформы построено вокруг двух равноправных рабочих окон: слева расположен «Браузер» с теоретической базой, протоколами и расчётами, справа работает диалоговый терминал модели «София». Никаких выпадающих сайдбаров и многоуровневой навигации, сбивающей концентрацию: спортсмен читает методику или считает макронутриенты в левой половине экрана и тут же обсуждает корректировку нагрузки в правой.</p>
       <p>За этими двумя панелями скрыт третий полноэкранный слой: биометрический монитор здоровья. При сворачивании рабочих окон они без перестроения вёрстки уходят в мягкое размытие, оставляя по краям узкие боковые планки возврата, а по центру проявляется диагностическая панель звена.</p>
 
-      <!-- 1. ОБЩИЙ ЭКРАН ПК (БЕЗ БАГОВ ПЕРЕСТРОЕНИЯ ТЕКСТА ПРИ СВОРАЧИВАНИИ) -->
-      <div class="interactive-frame">
-        <div class="interactive-frame__bar">
-          <span class="interactive-frame__badge">
-            <span class="interactive-frame__lottie"></span>
-            Интерактивный элемент · Общий экран MSE
-          </span>
-
-        </div>
-        <div class="mse-stage">
+      <!-- 1. ОБЩИЙ ЭКРАН MSE (MACBOOK PRO) -->
+      <div class="mse-ipad-frame">
+        <div class="mse-mobile-frame-bar"><img src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/31a84ffdfe125dd9756dadd19d72da85ce18bd6a/EdelFav.svg" alt=""><span>Интерактивный элемент · Общий экран MSE</span></div>
+        <span class="mse-ipad-btn-t1" aria-hidden="true"></span>
+        <span class="mse-ipad-btn-t2" aria-hidden="true"></span>
+        <span class="mse-ipad-btn-r" aria-hidden="true"></span>
+        <div class="mse-ipad-cam"></div>
+        <div class="mse-ipad-screen mse-ipad-screen--overview">
+          <div class="mse-stage">
           <div class="mse-header-inner">
             <div class="mse-logo-wrap">
               <img src="https://raw.githubusercontent.com/CakeBoxDeveloper/MSE/main/MSESVGWhite.svg" alt="MSE">
@@ -695,6 +698,11 @@
             </div>
           </div>
         </div>
+        </div>
+        <div class="mse-ipad-chin">
+          <img src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/31a84ffdfe125dd9756dadd19d72da85ce18bd6a/EdelFav.svg" alt="">
+          <span>edelwei.cc</span>
+        </div>
       </div>
 
       <div class="checkpoint">
@@ -709,18 +717,13 @@
       <p class="article__h1">Окно «Браузер»: 5 прикладных разделов</p>
       <p>В первых сборках десктопный браузер включал только материалы, тренировки и прогресс. По мере развития мобильной ветки модуль расширился до пяти самостоятельных разделов с мгновенным сквозным поиском по всей базе и отдельными векторными Lottie-экранами для гостевого режима до синхронизации звена.</p>
 
-      <!-- 2. ОТДЕЛЬНО БЛОК БРАУЗЕР -->
-      <div class="interactive-frame">
-        <div class="interactive-frame__bar">
-          <span class="interactive-frame__badge">
-            <span class="interactive-frame__lottie"></span>
-            Интерактивный элемент · Браузер (5 вкладок)
-          </span>
-          <div class="interactive-frame__actions">
-            <button type="button" class="mse-bar-btn" id="mseBrowserGuestToggle">Режим: Авторизован</button>
-          </div>
-        </div>
-        <div class="mse-stage mse-solo-stage" id="mseBrowserSolo">
+      <!-- 2. ОТДЕЛЬНО БЛОК БРАУЗЕР (IPAD) -->
+      <div class="mse-macbook-frame">
+        <div class="mse-mobile-frame-bar"><img src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/31a84ffdfe125dd9756dadd19d72da85ce18bd6a/EdelFav.svg" alt=""><span>Интерактивный элемент · Браузер (5 вкладок)</span></div>
+        <div class="mse-macbook-lid">
+          <div class="mse-macbook-cam"><img src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/31a84ffdfe125dd9756dadd19d72da85ce18bd6a/EdelFav.svg" alt=""></div>
+          <div class="mse-macbook-screen mse-macbook-screen--browser">
+            <div class="mse-stage mse-solo-stage" id="mseBrowserSolo">
           <div class="mse-inner-tabs">
             <div class="mse-tablist" role="tablist" aria-label="Разделы браузера">
               <button type="button" class="mse-inner-tab" role="tab" aria-selected="true" data-tab="materials"><img class="mse-icon-gray" src="https://raw.githubusercontent.com/CakeBoxDeveloper/MSE/main/tab_materials.svg" alt=""><span>Теория</span></button>
@@ -729,6 +732,7 @@
               <button type="button" class="mse-inner-tab" role="tab" aria-selected="false" data-tab="calculators"><img class="mse-icon-gray" src="https://raw.githubusercontent.com/CakeBoxDeveloper/MSE/main/mathematics.svg" alt=""><span>Счёты</span></button>
               <button type="button" class="mse-inner-tab" role="tab" aria-selected="false" data-tab="progress"><img class="mse-icon-gray" src="https://raw.githubusercontent.com/CakeBoxDeveloper/MSE/main/tab_progress.svg" alt=""><span>Прогресс</span></button>
             </div>
+            <button type="button" class="mse-bar-btn" id="mseBrowserGuestToggle" style="margin-right:2px;">Авторизован</button>
             <button type="button" class="mse-hdr-btn" data-browser-search-btn title="Поиск по вкладкам">
               <svg viewBox="0 0 24 24" fill="none" stroke="var(--text-secondary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
             </button>
@@ -738,6 +742,22 @@
           </div>
           <div class="mse-browser-body" data-browser-body></div>
         </div>
+          </div>
+          <div class="mse-macbook-chin">
+            <span>EdElWEI.CC</span>
+          </div>
+        </div>
+        <div class="mse-macbook-hinge" aria-hidden="true"></div>
+        <div class="mse-macbook-deck" aria-hidden="true">
+          <div class="mse-macbook-keys">
+            <div class="mse-macbook-keyrow"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="mse-macbook-keyrow"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="mse-macbook-keyrow"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="mse-macbook-keyrow"><i></i><i></i><i></i><i class="space"></i><i></i><i></i><i></i></div>
+          </div>
+          <div class="mse-macbook-trackpad"></div>
+        </div>
+        <div class="mse-macbook-base"><div class="mse-macbook-notch"></div></div>
       </div>
 
       <ul>
@@ -762,16 +782,13 @@
       <p>В ходе живого диалога Интеллект «София» сам оценивает глубину понимания тем пользователем. Здесь нет формальных школьных оценок или тестов с угадыванием вариантов: когда модель по вопросам, формулировкам и отчётам спортсмена видит, что человек действительно разобрался в механизмах кардиоадаптации, прогрессивной перегрузки или нутритивного баланса, она фиксирует аналитическую заметку в досье и автоматически разблокирует соответствующее достижение в разделе «Прогресс». При клике на карточку достижения в диалоге браузер слева сразу подсвечивает эту запись.</p>
       <p>Для защиты приватности хранение данных разделено на два контура: текстовая структура веток синхронизируется с облачной базой по номеру звена, а прикреплённые фотографии формы или бланки анализов кэшируются локально в хранилище браузера на самом устройстве пользователя.</p>
 
-      <!-- 3. ОТДЕЛЬНО ТЕРМИНАЛ ИНТЕЛЛЕКТА СОФИЯ -->
-      <div class="interactive-frame">
-        <div class="interactive-frame__bar">
-          <span class="interactive-frame__badge">
-            <span class="interactive-frame__lottie"></span>
-            Интерактивный элемент · Интеллект «София»
-          </span>
-          <span class="interactive-frame__hint">Выбери запрос, чтобы проверить реакцию модели</span>
-        </div>
-        <div class="mse-stage mse-solo-stage mse-solo-stage--chat" id="mseChatSolo">
+      <!-- 3. ОТДЕЛЬНО ТЕРМИНАЛ ИНТЕЛЛЕКТА СОФИЯ (IPAD) -->
+      <div class="mse-macbook-frame">
+        <div class="mse-mobile-frame-bar"><img src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/31a84ffdfe125dd9756dadd19d72da85ce18bd6a/EdelFav.svg" alt=""><span>Интерактивный элемент · Интеллект «София»</span></div>
+        <div class="mse-macbook-lid">
+          <div class="mse-macbook-cam"><img src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/31a84ffdfe125dd9756dadd19d72da85ce18bd6a/EdelFav.svg" alt=""></div>
+          <div class="mse-macbook-screen mse-macbook-screen--chat">
+            <div class="mse-stage mse-solo-stage mse-solo-stage--chat" id="mseChatSolo">
           <div class="mse-chat-top">
             <button type="button" class="mse-hdr-btn" data-chat-new title="Создать новую вкладку диалога">
               <img class="mse-icon-gray" src="https://raw.githubusercontent.com/CakeBoxDeveloper/MSE/main/new-chat.svg" alt="">
@@ -794,6 +811,22 @@
             </button>
           </div>
         </div>
+          </div>
+          <div class="mse-macbook-chin">
+            <span>EdElWEI.CC</span>
+          </div>
+        </div>
+        <div class="mse-macbook-hinge" aria-hidden="true"></div>
+        <div class="mse-macbook-deck" aria-hidden="true">
+          <div class="mse-macbook-keys">
+            <div class="mse-macbook-keyrow"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="mse-macbook-keyrow"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="mse-macbook-keyrow"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="mse-macbook-keyrow"><i></i><i></i><i></i><i class="space"></i><i></i><i></i><i></i></div>
+          </div>
+          <div class="mse-macbook-trackpad"></div>
+        </div>
+        <div class="mse-macbook-base"><div class="mse-macbook-notch"></div></div>
       </div>
 
       <div class="checkpoint">
@@ -808,44 +841,65 @@
       <p class="article__h1">Монитор здоровья: кардиограмма, состав тела и В-индекс</p>
       <p>Диагностический слой платформы сводит разрозненные показатели атлета в наглядную приборную панель. В первом блоке слева работает процедурный генератор ЭКГ на Canvas (зубец P, комплекс QRS и волна T масштабируются по частоте и амплитуде пропорционально текущему пульсу), а под ним размещены кольцевые весы с расчётом доли скелетной мускулатуры, жировой ткани и воды. Справа выстроена первая шестёрка десятибалльных индикаторов функциональных систем.</p>
 
-      <!-- 4A. МОНИТОР ЗДОРОВЬЯ: ЭКГ, ВЕСЫ И ПЕРВЫЕ 6 СТАТОВ -->
-      <div class="interactive-frame">
-        <div class="interactive-frame__bar">
-          <span class="interactive-frame__badge">
-            <span class="interactive-frame__lottie"></span>
-            Интерактивный элемент · Признаки жизни, весы и статы
-          </span>
-
+      <!-- 4A. МОНИТОР ЗДОРОВЬЯ (MACBOOK PRO) -->
+      <div class="mse-ipad-frame">
+        <div class="mse-mobile-frame-bar"><img src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/31a84ffdfe125dd9756dadd19d72da85ce18bd6a/EdelFav.svg" alt=""><span>Интерактивный элемент · Признаки жизни, весы и статы</span></div>
+        <span class="mse-ipad-btn-t1" aria-hidden="true"></span>
+        <span class="mse-ipad-btn-t2" aria-hidden="true"></span>
+        <span class="mse-ipad-btn-r" aria-hidden="true"></span>
+        <div class="mse-ipad-cam"></div>
+        <div class="mse-ipad-screen mse-ipad-screen--mon">
+          <div class="mse-stage" id="mseMonitorPart1"></div>
         </div>
-        <div class="mse-stage" id="mseMonitorPart1"></div>
+        <div class="mse-ipad-chin">
+          <img src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/31a84ffdfe125dd9756dadd19d72da85ce18bd6a/EdelFav.svg" alt="">
+          <span>edelwei.cc</span>
+        </div>
       </div>
 
       <p>Второй блок объединяет оставшиеся шесть систем (когнитивность, сердце, кровообращение, пищеварение, гормональный фон и выносливость) с двухслойной карточкой «Общий профиль». Поверх текстового медицинского резюме здесь рендерится динамический резервуар со стоячей волной, отражающий интегральный <strong>В-индекс</strong> готовности организма. Изменение любого из двенадцати показателей мгновенно пересчитывает высоту уровня жидкости, а клик по самой карточке профиля плавно переключает её к детальным рекомендациям.</p>
 
-      <!-- 4B. МОНИТОР ЗДОРОВЬЯ: ВТОРЫЕ 6 СТАТОВ И ОБЩИЙ ПРОФИЛЬ (В-ИНДЕКС) -->
-      <div class="interactive-frame">
-        <div class="interactive-frame__bar">
-          <span class="interactive-frame__badge">
-            <span class="interactive-frame__lottie"></span>
-            Интерактивный элемент · Статы и В-Индекс
-          </span>
-
+      <!-- 4B. МОНИТОР ЗДОРОВЬЯ (MACBOOK PRO) -->
+      <div class="mse-ipad-frame">
+        <div class="mse-mobile-frame-bar"><img src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/31a84ffdfe125dd9756dadd19d72da85ce18bd6a/EdelFav.svg" alt=""><span>Интерактивный элемент · Статы и В-Индекс</span></div>
+        <span class="mse-ipad-btn-t1" aria-hidden="true"></span>
+        <span class="mse-ipad-btn-t2" aria-hidden="true"></span>
+        <span class="mse-ipad-btn-r" aria-hidden="true"></span>
+        <div class="mse-ipad-cam"></div>
+        <div class="mse-ipad-screen mse-ipad-screen--mon">
+          <div class="mse-stage" id="mseMonitorPart2"></div>
         </div>
-        <div class="mse-stage" id="mseMonitorPart2"></div>
+        <div class="mse-ipad-chin">
+          <img src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/31a84ffdfe125dd9756dadd19d72da85ce18bd6a/EdelFav.svg" alt="">
+          <span>edelwei.cc</span>
+        </div>
       </div>
 
       <p>В центре монитора располагается трёхмерный анатомический силуэт звена (мужская или женская модель, выбираемая при регистрации) в формате WebM с альфа-каналом и нижней панелью идентификации с быстрым переходом к таблице звеньев и генератору инвайтов. Клик по аватарам случайным образом переключает диагностические слои отображения: рентгеновский контур <code>X-Ray</code>, тепловую карту <code>Heat</code> и каркасную сетку <code>Grid</code>.</p>
 
-      <!-- 4C. ЦЕНТРАЛЬНЫЙ АВАТАР ЗВЕНА -->
-      <div class="interactive-frame">
-        <div class="interactive-frame__bar">
-          <span class="interactive-frame__badge">
-            <span class="interactive-frame__lottie"></span>
-            Интерактивный элемент · Аватар звена
-          </span>
-
+      <!-- 4C. ЦЕНТРАЛЬНЫЙ АВАТАР ЗВЕНА (IPAD) -->
+      <div class="mse-macbook-frame">
+        <div class="mse-mobile-frame-bar"><img src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/31a84ffdfe125dd9756dadd19d72da85ce18bd6a/EdelFav.svg" alt=""><span>Интерактивный элемент · Аватар звена</span></div>
+        <div class="mse-macbook-lid">
+          <div class="mse-macbook-cam"><img src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/31a84ffdfe125dd9756dadd19d72da85ce18bd6a/EdelFav.svg" alt=""></div>
+          <div class="mse-macbook-screen mse-macbook-screen--avatar">
+            <div class="mse-stage" id="mseAvatarSolo"></div>
+          </div>
+          <div class="mse-macbook-chin">
+            <span>EdElWEI.CC</span>
+          </div>
         </div>
-        <div class="mse-stage" id="mseAvatarSolo"></div>
+        <div class="mse-macbook-hinge" aria-hidden="true"></div>
+        <div class="mse-macbook-deck" aria-hidden="true">
+          <div class="mse-macbook-keys">
+            <div class="mse-macbook-keyrow"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="mse-macbook-keyrow"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="mse-macbook-keyrow"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="mse-macbook-keyrow"><i></i><i></i><i></i><i class="space"></i><i></i><i></i><i></i></div>
+          </div>
+          <div class="mse-macbook-trackpad"></div>
+        </div>
+        <div class="mse-macbook-base"><div class="mse-macbook-notch"></div></div>
       </div>
 
       <div class="checkpoint">
@@ -861,19 +915,22 @@
       <p>Отдельный акцент в архитектуре сделан на мгновенной доступности с любого телефона. Мобильная сборка <code>mse.zone/mobile</code> работает как полноценное Progressive Web App: пользователю не нужно ничего скачивать из App Store или Google Play, проходить региональные блокировки или занимать гигабайты памяти. Достаточно открыть ссылку в мобильном браузере и при желании добавить ярлык на домашний экран, после чего платформа запускается в полноэкранном режиме без адресной строки.</p>
       <p>При этом мобильная версия не прячет разделы в бургер-меню и не урезает функционал: тот же самый аскетичный интерфейс просто перестраивается по вертикали. Верхнюю половину экрана занимает пятисекционный браузер с компактными квадратными иконками неактивных вкладок, а нижнюю половину удерживает терминал модели «София».</p>
 
-      <!-- 5. ДВА ВЕРТИКАЛЬНЫХ ЭКРАНА PWA РЯДОМ -->
-      <div class="interactive-frame">
-        <div class="interactive-frame__bar">
-          <span class="interactive-frame__badge">
-            <span class="interactive-frame__lottie"></span>
-            Интерактивный элемент · Мобильный интерфейс PWA
-          </span>
-        </div>
-        <div class="mse-stage">
-          <div class="mse-pwa-pair">
-            <!-- Left Vertical Screen: Browser + Sofia -->
-            <div class="mse-pwa-screen">
-              <div class="mse-header-inner">
+      <!-- 5. ДВА ВЕРТИКАЛЬНЫХ ЭКРАНА PWA РЯДОМ (IPHONE 14 PRO) -->
+      <div class="mse-pwa-pair-wrap">
+        <div class="mse-mobile-frame-bar"><img src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/31a84ffdfe125dd9756dadd19d72da85ce18bd6a/EdelFav.svg" alt=""><span>Интерактивный элемент · Мобильный интерфейс PWA</span></div>
+        <div class="mse-pwa-pair">
+            <!-- Left Vertical Screen: iPhone 14 Pro Frame (Test) -->
+            <div class="mse-iphone14-frame">
+              <span class="mse-iphone14-btn-l1" aria-hidden="true"></span>
+              <span class="mse-iphone14-btn-l2" aria-hidden="true"></span>
+              <span class="mse-iphone14-btn-l3" aria-hidden="true"></span>
+              <span class="mse-iphone14-btn-r" aria-hidden="true"></span>
+              <div class="mse-iphone14-screen">
+                <div class="mse-iphone14-island">
+                  <img src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/31a84ffdfe125dd9756dadd19d72da85ce18bd6a/EdelFav.svg" alt="" class="mse-iphone14-island-fav">
+                  <span class="mse-iphone14-island-url">edelwei.cc</span>
+                </div>
+                <div class="mse-header-inner">
                 <div class="mse-logo-wrap"><img src="https://raw.githubusercontent.com/CakeBoxDeveloper/MSE/main/MSESVGWhite.svg" alt="MSE"></div>
                 <div class="mse-header-controls">
                   <span class="mse-hdr-btn"><img class="mse-icon-gray" src="https://raw.githubusercontent.com/CakeBoxDeveloper/MSE/main/Shop.svg" alt=""></span>
@@ -917,10 +974,20 @@
                   <span class="mse-pwa-tab"><img class="mse-icon-gray" src="https://raw.githubusercontent.com/CakeBoxDeveloper/MSE/main/send.svg" alt=""></span>
                 </div>
               </div>
+              </div>
             </div>
 
-            <!-- Right Vertical Screen: Mobile Health Monitor -->
-            <div class="mse-pwa-screen">
+            <!-- Right Vertical Screen: Mobile Health Monitor (iPhone 14 Pro) -->
+            <div class="mse-iphone14-frame">
+              <span class="mse-iphone14-btn-l1" aria-hidden="true"></span>
+              <span class="mse-iphone14-btn-l2" aria-hidden="true"></span>
+              <span class="mse-iphone14-btn-l3" aria-hidden="true"></span>
+              <span class="mse-iphone14-btn-r" aria-hidden="true"></span>
+              <div class="mse-iphone14-screen">
+                <div class="mse-iphone14-island">
+                  <img src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/31a84ffdfe125dd9756dadd19d72da85ce18bd6a/EdelFav.svg" alt="" class="mse-iphone14-island-fav">
+                  <span class="mse-iphone14-island-url">edelwei.cc</span>
+                </div>
               <div class="mse-header-inner">
                 <div class="mse-logo-wrap"><img src="https://raw.githubusercontent.com/CakeBoxDeveloper/MSE/main/MSESVGWhite.svg" alt="MSE"></div>
                 <div class="mse-header-controls">
@@ -980,9 +1047,9 @@
                 <span class="mse-pwa-tab is-active">София</span>
                 <span class="mse-pwa-tab" style="margin-left:auto;"><img class="mse-icon-gray" src="https://raw.githubusercontent.com/CakeBoxDeveloper/MSE/main/expand.svg" alt=""></span>
               </div>
+              </div>
             </div>
           </div>
-        </div>
       </div>
 
       <div class="checkpoint">
@@ -998,16 +1065,15 @@
       <p>MSE полностью отказывается от сбора почтовых адресов, телефонных номеров, SMS-кодов и OAuth-авторизации. При подключении нового участника система проверяет свободный пул в базе данных и сразу резервирует четырёхзначный <strong>номер звена</strong>. От человека требуется только задать собственный 4-значный PIN-ключ доступа и запомнить эту пару: из-за отсутствия привязки к почте или телефону ключ принципиально не подлежит внешнему сбросу, что исключает утечку личных данных.</p>
       <p>На втором шаге указываются только биологический пол и возраст, необходимые для выбора анатомической модели и коэффициентов основного обмена. Этот же идентификатор звена работает сквозным ключом во всех остальных модулях сети, включая планировщик Cascade.</p>
 
-      <!-- 6. ТОЧНАЯ КОПИЯ #authModal ИЗ РЕПОЗИТОРИЯ -->
-      <div class="interactive-frame">
-        <div class="interactive-frame__bar">
-          <span class="interactive-frame__badge">
-            <span class="interactive-frame__lottie"></span>
-            Интерактивный элемент · Окно синхронизации
-          </span>
-
-        </div>
-        <div class="mse-stage mse-auth-backdrop">
+      <!-- 6. ОКНО СИНХРОНИЗАЦИИ (IPHONE 14 PRO) -->
+      <div class="mse-ipad-frame">
+        <div class="mse-mobile-frame-bar"><img src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/31a84ffdfe125dd9756dadd19d72da85ce18bd6a/EdelFav.svg" alt=""><span>Интерактивный элемент · Окно синхронизации</span></div>
+        <span class="mse-ipad-btn-t1" aria-hidden="true"></span>
+        <span class="mse-ipad-btn-t2" aria-hidden="true"></span>
+        <span class="mse-ipad-btn-r" aria-hidden="true"></span>
+        <div class="mse-ipad-cam"></div>
+        <div class="mse-ipad-screen mse-ipad-screen--auth">
+          <div class="mse-stage mse-auth-backdrop">
           <div class="mse-auth-modal" id="mseAuthModal">
             <div class="mse-grain-overlay" data-grain-overlay><canvas></canvas></div>
 
@@ -1082,6 +1148,11 @@
             </div>
           </div>
         </div>
+        </div>
+        <div class="mse-ipad-chin">
+          <img src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/31a84ffdfe125dd9756dadd19d72da85ce18bd6a/EdelFav.svg" alt="">
+          <span>edelwei.cc</span>
+        </div>
       </div>
 
       <div class="checkpoint">
@@ -1098,16 +1169,15 @@
       <p>В левом окне Cascade работает диспетчер задач с иерархией шагов и подшагов. Цель можно набрать текстом или надиктовать через <strong>голосовой ввод</strong>: модель «Проксима» сама извлекает суть, выставляет один из пяти рангов приоритета (от <code>МИНИМАЛЬНО</code> до <code>КРИТИЧНО</code>), дедлайн и строит готовый пайплайн этапов. Поддерживается <strong>умное редактирование задач</strong> прямо из диалога: достаточно упомянуть задачу и попросить сдвинуть сроки, разбить сложный пункт на подшаги или добавить проверку, и модель перестроит дерево без ручного переписывания.</p>
       <p>Для ситуаций, когда руки заняты (за рулём, во время ремонта или на ходу), предусмотрен <strong>режим звонка</strong>: прямой голосовой диалог с моделью «Проксима» в реальном времени, в котором можно отмечать выполненные этапы и корректировать план на лету. В верхней панели модуля дополнительно реализовано плавное переключение между ночной и дневной оптической схемой.</p>
 
-      <!-- 8. МОДУЛЬ MSE CASCADE И МОДЕЛЬ ПРОКСИМА -->
-      <div class="interactive-frame">
-        <div class="interactive-frame__bar">
-          <span class="interactive-frame__badge">
-            <span class="interactive-frame__lottie"></span>
-            Интерактивный элемент · MSE Cascade (mse.zone/cascade)
-          </span>
-          <span class="interactive-frame__hint">Открой задачу слева, отмечай шаги или смени тему ☾</span>
-        </div>
-        <div class="mse-stage mse-cascade-stage" id="mseCascadeDemo">
+      <!-- 8. МОДУЛЬ MSE CASCADE (MACBOOK PRO) -->
+      <div class="mse-ipad-frame">
+        <div class="mse-mobile-frame-bar"><img src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/31a84ffdfe125dd9756dadd19d72da85ce18bd6a/EdelFav.svg" alt=""><span>Интерактивный элемент · MSE Cascade (mse.zone/cascade)</span></div>
+        <span class="mse-ipad-btn-t1" aria-hidden="true"></span>
+        <span class="mse-ipad-btn-t2" aria-hidden="true"></span>
+        <span class="mse-ipad-btn-r" aria-hidden="true"></span>
+        <div class="mse-ipad-cam"></div>
+        <div class="mse-ipad-screen mse-ipad-screen--cascade">
+          <div class="mse-stage mse-cascade-stage" id="mseCascadeDemo">
           <div class="mse-header-inner">
             <div class="mse-logo-wrap">
               <img src="https://raw.githubusercontent.com/CakeBoxDeveloper/MSE/main/MSESVGWhite.svg" alt="MSE">
@@ -1164,6 +1234,11 @@
             </div>
           </div>
         </div>
+        </div>
+        <div class="mse-ipad-chin">
+          <img src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/31a84ffdfe125dd9756dadd19d72da85ce18bd6a/EdelFav.svg" alt="">
+          <span>edelwei.cc</span>
+        </div>
       </div>
 
       <div class="checkpoint">
@@ -1179,19 +1254,15 @@
       <p>Во время тяжёлой силовой работы экран смартфона в зале часто мешает держать темп. Для этого в состав MSE вынесен автономный верстальщик тренировочных протоколов <a href="https://mse.zone/generator" target="_blank" rel="noopener noreferrer">mse.zone/generator</a>. Оператор или сам атлет задаёт буквенный индекс протокола, выбирает пресет или собирает упражнения вручную с числом подходов, повторений и секундами отдыха.</p>
       <p>Кнопка-связка между соседними строками объединяет движения в суперсет с общей левой скобой и группировкой раундов. Алгоритм на лету рассчитывает высоту блоков с учётом пагинации листа A4, отрисовывает векторный штрихкод стандарта <code>CODE128</code> и QR-метку перехода в сеть, а при экспорте в PNG записывает в бинарный заголовок файла физическую плотность пикселей (чанк <code>pHYs</code> на 300 DPI), чтобы лист печатался на бумаге один к одному без размытия.</p>
 
-      <!-- 7. ГЕНЕРАТОР ТРЕНИРОВОК (ЛИСТ A4 НА ВСЮ ШИРИНУ ПРОПОРЦИОНАЛЬНО 210:297) -->
-      <div class="interactive-frame">
-        <div class="interactive-frame__bar">
-          <span class="interactive-frame__badge">
-            <span class="interactive-frame__lottie"></span>
-            Интерактивный элемент · Генератор тренировок
-          </span>
-          <div class="interactive-frame__actions">
-            <a class="mse-bar-btn" href="https://mse.zone/generator" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">mse.zone/generator ↗</a>
-          </div>
-        </div>
-        <div class="mse-stage mse-gen-stage" id="mseGeneratorDemo">
-          <div class="mse-gen-editor">
+      <!-- 7. ГЕНЕРАТОР ТРЕНИРОВОК (MACBOOK PRO) -->
+      <div id="mseGeneratorDemo">
+        <div class="mse-macbook-frame">
+          <div class="mse-mobile-frame-bar"><img src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/31a84ffdfe125dd9756dadd19d72da85ce18bd6a/EdelFav.svg" alt=""><span>Интерактивный элемент · Генератор тренировок</span></div>
+          <div class="mse-macbook-lid">
+            <div class="mse-macbook-cam"><img src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/31a84ffdfe125dd9756dadd19d72da85ce18bd6a/EdelFav.svg" alt=""></div>
+            <div class="mse-macbook-screen mse-macbook-screen--gen-editor">
+              <div class="mse-stage mse-gen-stage">
+                <div class="mse-gen-editor">
             <div class="mse-gen-top">
               <input type="text" class="mse-gen-input" data-gen-code value="UPR1" maxlength="8" style="width:104px;" placeholder="Код">
               <select class="mse-gen-select" data-gen-preset style="flex:1;">
@@ -1202,12 +1273,33 @@
             </div>
             <div class="mse-gen-subhead">
               <span>Упражнения</span>
-              <button type="button" class="mse-gen-btn" data-gen-add>+ Добавить упражнение</button>
+              <div style="display:flex;gap:6px;align-items:center;"><a class="mse-bar-btn" href="https://mse.zone/generator" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">mse.zone/generator ↗</a><button type="button" class="mse-gen-btn" data-gen-add>+ Добавить упражнение</button></div>
             </div>
             <div class="mse-gen-rows" data-gen-rows></div>
           </div>
+              </div>
+            </div>
+            <div class="mse-macbook-chin">
+            <span>EdElWEI.CC</span>
+          </div>
+          </div>
+        <div class="mse-macbook-hinge" aria-hidden="true"></div>
+        <div class="mse-macbook-deck" aria-hidden="true">
+          <div class="mse-macbook-keys">
+            <div class="mse-macbook-keyrow"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="mse-macbook-keyrow"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="mse-macbook-keyrow"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="mse-macbook-keyrow"><i></i><i></i><i></i><i class="space"></i><i></i><i></i><i></i></div>
+          </div>
+          <div class="mse-macbook-trackpad"></div>
+        </div>
+        <div class="mse-macbook-base"><div class="mse-macbook-notch"></div></div>
+        </div>
 
-          <div class="mse-a4-full">
+        <div class="mse-sleeve-frame">
+          <div class="mse-sleeve-strip" aria-hidden="true"></div>
+          <div class="mse-sleeve-pocket">
+            <div class="mse-a4-full">
             <div class="mse-a4-head">
               <img class="mse-a4-logo" src="https://raw.githubusercontent.com/CakeBoxDeveloper/MSE/main/MSESVGWhite.svg" alt="MSE">
               <div class="mse-a4-code" data-a4-code>UPR1</div>
@@ -1222,27 +1314,28 @@
               <div class="mse-a4-note" data-a4-note>Тренировочный план UPR1 создан интеллектуальной системой MSE под контролем оператора</div>
             </div>
           </div>
+          </div>
         </div>
       </div>
 
       <p class="article__h1">Пример готового протокола (PDF)</p>
       <p>Ниже приведён реальный 60-минутный тренировочный протокол <code>MSE-T-01-L1</code>, собранный системой и моделью «София» как наглядный пример глубины проработки: стартер на 5 кругов с таймингами работы и отдыха, два случайным образом чередующихся силовых блока <code>A/B</code>, финишер на 3 круга, расчёт энергозатрат (480–740 ккал) и готовый семидневный график чередования нагрузки с идентификатором звена и сроком актуальности протокола.</p>
 
-      <!-- 9. ПРИМЕР ПЛАНА ТРЕНИРОВОК В PDF -->
-      <div class="interactive-frame">
-        <div class="interactive-frame__bar">
-          <span class="interactive-frame__badge">
-            <span class="interactive-frame__lottie"></span>
-            Документ · MSE Workout.pdf
-          </span>
-          <div class="interactive-frame__actions">
-            <a class="mse-bar-btn" href="mse/MSE-Workout.pdf" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Открыть PDF ↗</a>
-            <a class="mse-bar-btn" href="mse/MSE-Workout.pdf" download="MSE-Workout.pdf" style="text-decoration:none;">Скачать</a>
+      <!-- 9. ПРИМЕР ПЛАНА ТРЕНИРОВОК В PDF (IPHONE 14 PRO) -->
+      <div class="mse-sleeve-frame">
+        <div class="mse-sleeve-strip" aria-hidden="true"></div>
+        <div class="mse-sleeve-pocket">
+          <div class="mse-sleeve-actions">
+            <span class="mse-sleeve-label">MSE Workout.pdf · 60 мин</span>
+            <div class="mse-pdf-toolbar-actions">
+              <a class="mse-bar-btn" href="mse/MSE-Workout.pdf" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Открыть ↗</a>
+              <a class="mse-bar-btn" href="mse/MSE-Workout.pdf" download="MSE-Workout.pdf" style="text-decoration:none;">Скачать</a>
+            </div>
           </div>
-        </div>
-        <div class="mse-stage mse-pdf-stage">
-          <div class="mse-pdf-status" id="mseWorkoutPdfStatus">Загрузка протокола MSE Workout.pdf...</div>
-          <canvas id="mseWorkoutPdfCanvas" class="mse-pdf-canvas" style="display:none;"></canvas>
+          <div class="mse-stage mse-pdf-stage">
+            <div class="mse-pdf-status" id="mseWorkoutPdfStatus">Загрузка протокола MSE Workout.pdf...</div>
+            <canvas id="mseWorkoutPdfCanvas" class="mse-pdf-canvas" style="display:none;"></canvas>
+          </div>
         </div>
       </div>
 
