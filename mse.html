@@ -3,9 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>MSE — Mixed Sport Elements</title>
+  <title>MSE | Mixed Sport Elements</title>
   <link rel="icon" type="image/svg+xml" href="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/31a84ffdfe125dd9756dadd19d72da85ce18bd6a/EdelFav.svg" />
+  <link rel="stylesheet" href="mse-demos.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.11.3/JsBarcode.all.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/SVGLoader.js"></script>
   <style>
@@ -136,7 +139,7 @@
     /* Callout */
     .article__callout { margin: 20px 0; padding: 14px 18px; border-radius: var(--r); display: flex; gap: 12px; align-items: flex-start; }
     .article__callout--info, .article__callout--warn, .article__callout--tip { background: hsla(0, 0%, 95%, 0.07); border: 1px solid hsla(0, 0%, 95%, 0.22); }
-    .article__callout-icon { flex-shrink: 0; width: 16px; height: 16px; margin-top: 2px; filter: grayscale(1) brightness(1.2); }
+    .article__callout-icon { flex-shrink: 0; width: 16px; height: 16px; margin-top: 2px; filter: brightness(0) invert(0.65); }
     .article__callout p { margin: 0; font-size: 0.88rem; color: var(--text-muted); line-height: 1.7; }
 
     /* Checkpoint */
@@ -495,7 +498,7 @@
           </svg>
           Mixed Sport Elements
         </span>
-        <p class="hero__desc">Веб-приложение для спортсменов: трекинг тренировок, питание, расчёт макронутриентов, Instagram-интеграция, AI-ассистент, система донатов и экзамены для тренеров. Firebase, React, адаптивный дизайн.</p>
+        <p class="hero__desc">Экосистема нового поколения, объединяющая проверенный человеческий опыт и суперинтеллект. Создана для реальной помощи людям, экономии времени, системного самосовершенствования, постановки и достижения целей. Работает в формате PWA на смартфонах и компьютерах прямо из браузера, полностью анонимно и без визуального шума.</p>
       </div>
     </div>
   </section>
@@ -504,28 +507,28 @@
     <div class="tech__inner">
       <div class="tech__grid">
         <div class="tech__cell">
-          <span class="tech__cell-key">Платформа</span>
-          <span class="tech__cell-val">Web + Mobile PWA</span>
+          <span class="tech__cell-key">Формат</span>
+          <span class="tech__cell-val">Web + PWA (без сторов)</span>
         </div>
         <div class="tech__cell">
-          <span class="tech__cell-key">Frontend</span>
-          <span class="tech__cell-val">React + Vite</span>
+          <span class="tech__cell-key">Клиент</span>
+          <span class="tech__cell-val">Vanilla JS + Canvas</span>
         </div>
         <div class="tech__cell">
-          <span class="tech__cell-key">Backend</span>
-          <span class="tech__cell-val">Firebase + Node.js</span>
+          <span class="tech__cell-key">Синхронизация</span>
+          <span class="tech__cell-val">Firebase Firestore</span>
         </div>
         <div class="tech__cell">
-          <span class="tech__cell-key">Animations</span>
-          <span class="tech__cell-val">GSAP + Lottie</span>
+          <span class="tech__cell-key">Графика</span>
+          <span class="tech__cell-val">Lottie + WebM Alpha</span>
         </div>
         <div class="tech__cell">
-          <span class="tech__cell-key">AI</span>
-          <span class="tech__cell-val">OpenAI GPT-4</span>
+          <span class="tech__cell-key">Вычислительные модели</span>
+          <span class="tech__cell-val">София и Проксима</span>
         </div>
         <div class="tech__cell">
-          <span class="tech__cell-key">Integrations</span>
-          <span class="tech__cell-val">Instagram API</span>
+          <span class="tech__cell-key">Модули сети</span>
+          <span class="tech__cell-val">Feed · Core · Cascade · A4</span>
         </div>
       </div>
     </div>
@@ -548,176 +551,766 @@
   <article class="article">
     <div class="article__inner">
 
-      <p class="article__h1">Всё для спорта в одном приложении</p>
-      <p>MSE — это веб-платформа для спортсменов и тренеров. Трекинг тренировок, питание с автоматическим расчётом макронутриентов, Instagram-интеграция для визуального прогресса, AI-ассистент для консультаций, система донатов и экзамены для тренеров. Всё в одном интерфейсе, с синхронизацией через Firebase и адаптивным дизайном для мобильных устройств.</p>
-      <p>Работает как веб-приложение и как PWA — можно установить на рабочий стол и использовать как нативное приложение. Авторизация через Google и Apple, реалтайм-синхронизация данных, анимации GSAP и Lottie для плавного UX.</p>
+      <p class="article__h1">Новая ступенька эволюции: опыт людей и суперинтеллект</p>
+      <p>MSE (Mixed Sport Elements) создавался как целостная экосистема, в которой накопленный человеческий опыт в физиологии, спорте и дисциплине соединён с вычислительным суперинтеллектом. Главная цель платформы практическая: помогать людям системно развиваться, беречь время на поиске и проверке информации, превращать размытые намерения в чёткие планы и доводить поставленные цели до измеримого результата.</p>
+      <p>Это попытка собрать следующую ступеньку эволюции персональных цифровых инструментов, где нет рекламных лент, навязчивых уведомлений и десятков разрозненных приложений. Вся рабочая среда построена в строгой монохромной палитре, все данные пользователей полностью анонимны, а на телефонах система открывается и устанавливается на домашний экран в формате PWA напрямую из браузера, без скачивания из App Store или Google Play.</p>
+      <p>Точкой входа в сеть служит портал <code>mse.zone/feed</code>. Туда подтягиваются публикации и многослайдовые карусели из Instagram проекта, а сверху закреплена док-панель модулей с бегущей контурной подсветкой, связывающая всю экосистему: основное рабочее ядро <strong>MSE Core</strong> (подробный разбор ниже), модуль планирования и декомпозиции целей <strong>MSE Cascade</strong>, саму ленту публикаций, магазин ключей доступа к закрытым методикам и шлюз прямой поддержки инфраструктуры.</p>
+
+      <!-- 0. ВХОДНОЙ ПОРТАЛ MSE.ZONE/FEED -->
+      <div class="interactive-frame">
+        <div class="interactive-frame__bar">
+          <span class="interactive-frame__badge">
+            <span class="interactive-frame__lottie"></span>
+            Интерактивный элемент · Лента и хаб mse.zone/feed
+          </span>
+
+        </div>
+        <div class="mse-stage" id="mseFeedDemo">
+          <div class="mse-header-inner">
+            <div class="mse-logo-wrap">
+              <img src="https://raw.githubusercontent.com/CakeBoxDeveloper/MSE/main/MSESVGWhite.svg" alt="MSE">
+            </div>
+            <div class="mse-header-controls">
+              <button type="button" class="mse-hdr-btn" title="Магазин"><img class="mse-icon-gray" src="https://raw.githubusercontent.com/CakeBoxDeveloper/MSE/main/Shop.svg" alt=""></button>
+              <button type="button" class="mse-hdr-btn" title="Вход"><img class="mse-icon-gray" src="https://raw.githubusercontent.com/CakeBoxDeveloper/MSE/main/door.svg" alt=""></button>
+            </div>
+          </div>
+
+          <div class="mse-feed-shell">
+            <div class="mse-feed-dock-wrap">
+              <div class="mse-modules-grid">
+                <button type="button" class="mse-module-btn" data-feed-mod="core" title="MSE Core" aria-label="MSE Core">
+                  <img class="mse-icon-gray" src="https://raw.githubusercontent.com/CakeBoxDeveloper/MSE/main/dashboard.svg" alt="">
+                </button>
+                <button type="button" class="mse-module-btn" data-feed-mod="cascade" title="MSE Cascade" aria-label="MSE Cascade">
+                  <img class="mse-icon-gray" src="https://raw.githubusercontent.com/CakeBoxDeveloper/MSE/main/tab_workouts.svg" alt="">
+                </button>
+                <button type="button" class="mse-module-btn is-active" data-feed-mod="feed" title="Лента" aria-label="Лента">
+                  <img class="mse-icon-gray" src="https://raw.githubusercontent.com/CakeBoxDeveloper/MSE/main/send.svg" alt="">
+                </button>
+                <button type="button" class="mse-module-btn" data-feed-mod="shop" title="Магазин" aria-label="Магазин">
+                  <img class="mse-icon-gray" src="https://raw.githubusercontent.com/CakeBoxDeveloper/MSE/main/Shop.svg" alt="">
+                </button>
+                <button type="button" class="mse-module-btn" data-feed-mod="donate" title="Поддержка" aria-label="Поддержка">
+                  <img class="mse-icon-gray" src="https://raw.githubusercontent.com/CakeBoxDeveloper/MSE/main/credit-card.svg" alt="">
+                </button>
+              </div>
+            </div>
+
+            <div class="mse-feed-module-desc" data-feed-mod-desc>
+              <span><strong>Лента (mse.zone/feed)</strong>: стартовый портал экосистемы, куда синхронизируются посты и карусели из Instagram.</span>
+            </div>
+
+            <div class="mse-feed-scroll" data-feed-posts></div>
+          </div>
+        </div>
+      </div>
 
       <div class="checkpoint">
         <div class="checkpoint__line"></div>
         <div class="checkpoint__badge">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
-          Интерфейс
+          Рабочая среда
         </div>
         <div class="checkpoint__line"></div>
       </div>
 
-      <p class="article__h1">Дизайн, который не отвлекает</p>
-      <p>Интерфейс построен на принципе "меньше элементов — больше функций". Главный экран — дашборд с быстрым доступом ко всем модулям: тренировки, питание, прогресс, чат с AI, Instagram, донаты. Каждая секция открывается в отдельной панели без перезагрузки страницы. Анимации плавные, навигация интуитивная, весь интерфейс адаптирован под мобильные устройства.</p>
+      <p class="article__h1">Главный экран и трёхслойная компоновка</p>
+      <p>Ядро платформы построено вокруг двух равноправных рабочих окон: слева расположен «Браузер» с теоретической базой, протоколами и расчётами, справа работает диалоговый терминал модели «София». Никаких выпадающих сайдбаров и многоуровневой навигации, сбивающей концентрацию: спортсмен читает методику или считает макронутриенты в левой половине экрана и тут же обсуждает корректировку нагрузки в правой.</p>
+      <p>За этими двумя панелями скрыт третий полноэкранный слой: биометрический монитор здоровья. При сворачивании рабочих окон они без перестроения вёрстки уходят в мягкое размытие, оставляя по краям узкие боковые планки возврата, а по центру проявляется диагностическая панель звена.</p>
 
-      <div class="image-placeholder" role="img" aria-label="Загрузка изображения">
-        <svg class="image-placeholder__icon" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="23.5" cy="18.5" r="4.5" fill="currentColor"/>
-          <path d="M10.5 48 C7.5 48 5.8 44.6 7.6 42.2 L16.2 30.8 C18.1 28.3 21.8 28.3 23.7 30.8 L28.4 37 L35.2 24.4 C37.2 20.8 42.3 20.8 44.3 24.4 L55.4 42.2 C57 44.8 55.2 48 52.1 48 Z" fill="currentColor"/>
-        </svg>
+      <!-- 1. ОБЩИЙ ЭКРАН ПК (БЕЗ БАГОВ ПЕРЕСТРОЕНИЯ ТЕКСТА ПРИ СВОРАЧИВАНИИ) -->
+      <div class="interactive-frame">
+        <div class="interactive-frame__bar">
+          <span class="interactive-frame__badge">
+            <span class="interactive-frame__lottie"></span>
+            Интерактивный элемент · Общий экран MSE
+          </span>
+
+        </div>
+        <div class="mse-stage">
+          <div class="mse-header-inner">
+            <div class="mse-logo-wrap">
+              <img src="https://raw.githubusercontent.com/CakeBoxDeveloper/MSE/main/MSESVGWhite.svg" alt="MSE">
+            </div>
+            <div class="mse-header-controls">
+              <button type="button" class="mse-hdr-btn" title="Магазин ключей">
+                <img class="mse-icon-gray" src="https://raw.githubusercontent.com/CakeBoxDeveloper/MSE/main/Shop.svg" alt="">
+              </button>
+              <button type="button" class="mse-hdr-btn" title="Синхронизация">
+                <img class="mse-icon-gray" src="https://raw.githubusercontent.com/CakeBoxDeveloper/MSE/main/door.svg" alt="">
+              </button>
+            </div>
+          </div>
+
+          <div class="mse-content-grid mse-static-overview" id="mseDesktopGrid">
+            <!-- Left Block: Browser -->
+            <div class="mse-content-block" id="mseDeskBrowser">
+              <div class="mse-block-body">
+                <div class="mse-inner-tabs mse-inner-tabs--compact">
+                  <div class="mse-tablist" role="tablist" aria-label="Вкладки браузера MSE">
+                    <button type="button" class="mse-inner-tab" role="tab" aria-selected="true" data-tab="materials"><img class="mse-icon-gray" src="https://raw.githubusercontent.com/CakeBoxDeveloper/MSE/main/tab_materials.svg" alt=""><span>Теория</span></button>
+                    <button type="button" class="mse-inner-tab" role="tab" aria-selected="false" data-tab="workouts"><img class="mse-icon-gray" src="https://raw.githubusercontent.com/CakeBoxDeveloper/MSE/main/tab_workouts.svg" alt=""><span>Практика</span></button>
+                    <button type="button" class="mse-inner-tab" role="tab" aria-selected="false" data-tab="exams"><img class="mse-icon-gray" src="https://raw.githubusercontent.com/CakeBoxDeveloper/MSE/main/chemistry.svg" alt=""><span>Тесты</span></button>
+                    <button type="button" class="mse-inner-tab" role="tab" aria-selected="false" data-tab="calculators"><img class="mse-icon-gray" src="https://raw.githubusercontent.com/CakeBoxDeveloper/MSE/main/mathematics.svg" alt=""><span>Счёты</span></button>
+                    <button type="button" class="mse-inner-tab" role="tab" aria-selected="false" data-tab="progress"><img class="mse-icon-gray" src="https://raw.githubusercontent.com/CakeBoxDeveloper/MSE/main/tab_progress.svg" alt=""><span>Прогресс</span></button>
+                  </div>
+                  <button type="button" class="mse-hdr-btn" style="width:32px;height:32px;" data-browser-search-btn title="Поиск">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="var(--text-secondary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+                  </button>
+                  <button type="button" class="mse-hdr-btn" style="width:32px;height:32px;" data-desk-min="browser" title="Открыть монитор здоровья">
+                    <img class="mse-icon-gray" src="https://raw.githubusercontent.com/CakeBoxDeveloper/MSE/main/minimize.svg" alt="">
+                  </button>
+                </div>
+                <div class="mse-search-wrap" data-browser-search-wrap>
+                  <input type="text" class="mse-search-input" data-browser-search-input placeholder="Поиск по всем вкладкам...">
+                </div>
+                <div class="mse-browser-body" data-browser-body></div>
+              </div>
+            </div>
+
+            <!-- Right Block: Sofia -->
+            <div class="mse-content-block" id="mseDeskChat">
+              <div class="mse-block-body">
+                <div class="mse-chat-top">
+                  <button type="button" class="mse-hdr-btn" style="width:32px;height:32px;" data-chat-new title="Новая ветка диалога">
+                    <img class="mse-icon-gray" src="https://raw.githubusercontent.com/CakeBoxDeveloper/MSE/main/new-chat.svg" alt="">
+                  </button>
+                  <div class="mse-chat-tabs" data-chat-tabs></div>
+                  <button type="button" class="mse-hdr-btn" style="width:32px;height:32px;" data-desk-min="chat" title="Открыть монитор здоровья">
+                    <img class="mse-icon-gray" src="https://raw.githubusercontent.com/CakeBoxDeveloper/MSE/main/minimize.svg" alt="">
+                  </button>
+                </div>
+                <div class="mse-chat-messages" data-chat-messages></div>
+                <div class="mse-chat-input-row">
+                  <input type="text" class="mse-chat-input" data-chat-input placeholder="Задай вопрос Софии...">
+                  <button type="button" class="mse-hdr-btn" style="width:34px;height:34px;" title="Прикрепить файл">
+                    <img class="mse-icon-gray" src="https://raw.githubusercontent.com/CakeBoxDeveloper/MSE/main/attach.svg" alt="">
+                  </button>
+                  <button type="button" class="mse-hdr-btn" style="width:34px;height:34px;" data-chat-send title="Отправить">
+                    <img class="mse-icon-gray" src="https://raw.githubusercontent.com/CakeBoxDeveloper/MSE/main/send.svg" alt="">
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
-
-      <div class="article__callout article__callout--info">
-        <img loading="lazy" decoding="async" class="article__callout-icon" src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/5be0ebe96952423e33590c003c2c07aefb0927bf/info-svgrepo-com.svg" alt="">
-        <p>Графитовая цветовая схема — без ярких акцентов, чтобы не отвлекать от контента. Белые элементы на тёмном фоне, минимализм в типографике, GSAP-анимации для плавных переходов.</p>
-      </div>
-
-      <p>Все формы адаптивны: добавление тренировки, запись питания, загрузка фото в Instagram — всё работает в реалтайме, с валидацией и автосохранением. При потере соединения данные сохраняются локально и синхронизируются при восстановлении сети.</p>
 
       <div class="checkpoint">
         <div class="checkpoint__line"></div>
         <div class="checkpoint__badge">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
-          Функции
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/></svg>
+          Браузер MSE
         </div>
         <div class="checkpoint__line"></div>
       </div>
 
-      <p class="article__h1">Трекинг тренировок и питания</p>
-      <p>Спортсмен записывает тренировки: упражнения, подходы, повторения, вес. Система автоматически строит графики прогресса и показывает динамику по каждому упражнению. Питание работает так же: вводишь продукты, система считает калории, белки, жиры, углеводы — всё автоматически. Можно задать цель (набор массы, сушка, поддержание) — система подстроит рекомендации.</p>
+      <p class="article__h1">Окно «Браузер»: 5 прикладных разделов</p>
+      <p>В первых сборках десктопный браузер включал только материалы, тренировки и прогресс. По мере развития мобильной ветки модуль расширился до пяти самостоятельных разделов с мгновенным сквозным поиском по всей базе и отдельными векторными Lottie-экранами для гостевого режима до синхронизации звена.</p>
 
-      <div class="think-tree">
-        <div class="think-tree__node think-tree__node--done">
-          <div class="think-tree__dot"></div>
-          <div class="think-tree__content">
-            <div class="think-tree__label">Трекинг тренировок</div>
-            <div class="think-tree__desc">Запись упражнений, подходов, весов. Автоматическое построение графиков прогресса</div>
+      <!-- 2. ОТДЕЛЬНО БЛОК БРАУЗЕР -->
+      <div class="interactive-frame">
+        <div class="interactive-frame__bar">
+          <span class="interactive-frame__badge">
+            <span class="interactive-frame__lottie"></span>
+            Интерактивный элемент · Браузер (5 вкладок)
+          </span>
+          <div class="interactive-frame__actions">
+            <button type="button" class="mse-bar-btn" id="mseBrowserGuestToggle">Режим: Авторизован</button>
           </div>
         </div>
-        <div class="think-tree__node think-tree__node--done">
-          <div class="think-tree__dot"></div>
-          <div class="think-tree__content">
-            <div class="think-tree__label">Калькулятор питания</div>
-            <div class="think-tree__desc">Автоматический расчёт макронутриентов, калорий, рекомендации по целям</div>
+        <div class="mse-stage mse-solo-stage" id="mseBrowserSolo">
+          <div class="mse-inner-tabs">
+            <div class="mse-tablist" role="tablist" aria-label="Разделы браузера">
+              <button type="button" class="mse-inner-tab" role="tab" aria-selected="true" data-tab="materials"><img class="mse-icon-gray" src="https://raw.githubusercontent.com/CakeBoxDeveloper/MSE/main/tab_materials.svg" alt=""><span>Теория</span></button>
+              <button type="button" class="mse-inner-tab" role="tab" aria-selected="false" data-tab="workouts"><img class="mse-icon-gray" src="https://raw.githubusercontent.com/CakeBoxDeveloper/MSE/main/tab_workouts.svg" alt=""><span>Практика</span></button>
+              <button type="button" class="mse-inner-tab" role="tab" aria-selected="false" data-tab="exams"><img class="mse-icon-gray" src="https://raw.githubusercontent.com/CakeBoxDeveloper/MSE/main/chemistry.svg" alt=""><span>Тесты</span></button>
+              <button type="button" class="mse-inner-tab" role="tab" aria-selected="false" data-tab="calculators"><img class="mse-icon-gray" src="https://raw.githubusercontent.com/CakeBoxDeveloper/MSE/main/mathematics.svg" alt=""><span>Счёты</span></button>
+              <button type="button" class="mse-inner-tab" role="tab" aria-selected="false" data-tab="progress"><img class="mse-icon-gray" src="https://raw.githubusercontent.com/CakeBoxDeveloper/MSE/main/tab_progress.svg" alt=""><span>Прогресс</span></button>
+            </div>
+            <button type="button" class="mse-hdr-btn" data-browser-search-btn title="Поиск по вкладкам">
+              <svg viewBox="0 0 24 24" fill="none" stroke="var(--text-secondary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            </button>
           </div>
-        </div>
-        <div class="think-tree__node think-tree__node--done">
-          <div class="think-tree__dot"></div>
-          <div class="think-tree__content">
-            <div class="think-tree__label">Instagram-интеграция</div>
-            <div class="think-tree__desc">Загрузка фото прогресса напрямую из приложения, автопостинг с хештегами</div>
+          <div class="mse-search-wrap" data-browser-search-wrap>
+            <input type="text" class="mse-search-input" data-browser-search-input placeholder="Поиск по всем вкладкам...">
           </div>
-        </div>
-        <div class="think-tree__node think-tree__node--done">
-          <div class="think-tree__dot"></div>
-          <div class="think-tree__content">
-            <div class="think-tree__label">AI-ассистент</div>
-            <div class="think-tree__desc">Консультации по тренировкам, питанию, восстановлению. GPT-4 с датасетом спортивной литературы</div>
-          </div>
-        </div>
-        <div class="think-tree__node think-tree__node--done">
-          <div class="think-tree__dot"></div>
-          <div class="think-tree__content">
-            <div class="think-tree__label">Система донатов</div>
-            <div class="think-tree__desc">Поддержка тренеров от подписчиков, интеграция с платёжными системами</div>
-          </div>
-        </div>
-        <div class="think-tree__node think-tree__node--done">
-          <div class="think-tree__dot"></div>
-          <div class="think-tree__content">
-            <div class="think-tree__label">Экзамены для тренеров</div>
-            <div class="think-tree__desc">Проверка знаний тренеров, выдача сертификатов, рейтинг</div>
-          </div>
+          <div class="mse-browser-body" data-browser-body></div>
         </div>
       </div>
 
-      <div class="article__callout article__callout--tip">
-        <img loading="lazy" decoding="async" class="article__callout-icon" src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/5be0ebe96952423e33590c003c2c07aefb0927bf/bulb-on-svgrepo-com.svg" alt="">
-        <p>Firebase Realtime Database позволяет видеть изменения в реалтайме: если тренер обновил программу, спортсмен видит это мгновенно. Без перезагрузки, без задержек.</p>
-      </div>
+      <ul>
+        <li><strong>Теория:</strong> закрытая библиотека методических пособий и PDF-протоколов, собранных инструкторами проекта под контролем Интеллекта «София». Базовые разделы открыты сразу, а специализированные гайды активируются шестнадцатизначным ключом продукта формата <code>XXXX-XXXX-XXXX-XXXX</code>.</li>
+        <li><strong>Практика:</strong> структурированные тренировочные планы и интервальные сессии с точным таймингом и разбивкой по целевым группам. Протоколы на стадии закрытого тестирования помечаются индикатором ожидания.</li>
+        <li><strong>Тесты:</strong> закреплённая вверху вступительная анкета из 18 вопросов (рост, вес, травмы, частота нагрузок, качество сна, уровень стресса, водный режим) и проверочные бланки по физиологии. Ответы из анкеты калибруют исходную матрицу здоровья звена.</li>
+        <li><strong>Счёты:</strong> встроенные расчётные модули суточного энергообмена и пропорций белков, жиров и углеводов под конкретную задачу (дефицит, удержание формы или набор мышечной массы) прямо внутри рабочей панели.</li>
+        <li><strong>Прогресс:</strong> личное досье звена, куда попадают аналитические записи и карточки достижений, автоматически присвоенные моделью «София» по результатам работы.</li>
+      </ul>
 
       <div class="checkpoint">
         <div class="checkpoint__line"></div>
         <div class="checkpoint__badge">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
-          Архитектура
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          Интеллект София
         </div>
         <div class="checkpoint__line"></div>
       </div>
 
-      <p class="article__h1">Как устроено внутри</p>
-      <p>Frontend на React + Vite — быстрая сборка, hot reload, минимальный bundle size. Backend на Firebase: аутентификация, Realtime Database для синхронизации, Cloud Functions для бизнес-логики. AI-ассистент работает через OpenAI API с кастомными промптами и датасетом спортивной литературы. Instagram-интеграция через официальный API, донаты через Stripe.</p>
+      <p class="article__h1">Интеллект «София»: скрытая аттестация и личное досье</p>
+      <p>Правое окно занимает терминал связи с моделью «София». Принципиальное отличие этой реализации от поверхностных текстовых виджетов заключается в том, что модель София непрерывно работает с контекстом конкретного звена: она учитывает данные вступительной анкеты, динамику веса, показатели восстановления и список изученных методик.</p>
+      <p>В ходе живого диалога Интеллект «София» сам оценивает глубину понимания тем пользователем. Здесь нет формальных школьных оценок или тестов с угадыванием вариантов: когда модель по вопросам, формулировкам и отчётам спортсмена видит, что человек действительно разобрался в механизмах кардиоадаптации, прогрессивной перегрузки или нутритивного баланса, она фиксирует аналитическую заметку в досье и автоматически разблокирует соответствующее достижение в разделе «Прогресс». При клике на карточку достижения в диалоге браузер слева сразу подсвечивает эту запись.</p>
+      <p>Для защиты приватности хранение данных разделено на два контура: текстовая структура веток синхронизируется с облачной базой по номеру звена, а прикреплённые фотографии формы или бланки анализов кэшируются локально в хранилище браузера на самом устройстве пользователя.</p>
 
-      <div class="article__code">
-        <div class="article__code-header">
-          <span class="article__code-lang">JavaScript</span>
-          <button class="article__code-copy" style="display:none"></button>
+      <!-- 3. ОТДЕЛЬНО ТЕРМИНАЛ ИНТЕЛЛЕКТА СОФИЯ -->
+      <div class="interactive-frame">
+        <div class="interactive-frame__bar">
+          <span class="interactive-frame__badge">
+            <span class="interactive-frame__lottie"></span>
+            Интерактивный элемент · Интеллект «София»
+          </span>
+          <span class="interactive-frame__hint">Выбери запрос, чтобы проверить реакцию модели</span>
         </div>
-        <pre><code>// Реалтайм-синхронизация тренировок через Firebase
-const workoutsRef = ref(db, `users/${userId}/workouts`);
-onValue(workoutsRef, (snapshot) => {
-  const data = snapshot.val();
-  setWorkouts(data); // Обновление UI автоматически
-});</code></pre>
+        <div class="mse-stage mse-solo-stage mse-solo-stage--chat" id="mseChatSolo">
+          <div class="mse-chat-top">
+            <button type="button" class="mse-hdr-btn" data-chat-new title="Создать новую вкладку диалога">
+              <img class="mse-icon-gray" src="https://raw.githubusercontent.com/CakeBoxDeveloper/MSE/main/new-chat.svg" alt="">
+            </button>
+            <div class="mse-chat-tabs" data-chat-tabs></div>
+          </div>
+          <div class="mse-chat-messages" data-chat-messages></div>
+          <div class="mse-quick-chips">
+            <button type="button" class="mse-chip" data-chat-chip="Разбери пульс 73">Разбери пульс 73</button>
+            <button type="button" class="mse-chip" data-chat-chip="Сколько мне нужно белка?">Сколько мне нужно белка?</button>
+            <button type="button" class="mse-chip" data-chat-chip="План на сегодня">План на сегодня</button>
+          </div>
+          <div class="mse-chat-input-row">
+            <input type="text" class="mse-chat-input" data-chat-input placeholder="Задай вопрос Софии...">
+            <button type="button" class="mse-hdr-btn" title="Прикрепить файл">
+              <img class="mse-icon-gray" src="https://raw.githubusercontent.com/CakeBoxDeveloper/MSE/main/attach.svg" alt="">
+            </button>
+            <button type="button" class="mse-hdr-btn" data-chat-send title="Отправить">
+              <img class="mse-icon-gray" src="https://raw.githubusercontent.com/CakeBoxDeveloper/MSE/main/send.svg" alt="">
+            </button>
+          </div>
+        </div>
       </div>
 
       <div class="checkpoint">
         <div class="checkpoint__line"></div>
         <div class="checkpoint__badge">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-          Этапы
+          Монитор здоровья
         </div>
         <div class="checkpoint__line"></div>
       </div>
+
+      <p class="article__h1">Монитор здоровья: кардиограмма, состав тела и В-индекс</p>
+      <p>Диагностический слой платформы сводит разрозненные показатели атлета в наглядную приборную панель. В первом блоке слева работает процедурный генератор ЭКГ на Canvas (зубец P, комплекс QRS и волна T масштабируются по частоте и амплитуде пропорционально текущему пульсу), а под ним размещены кольцевые весы с расчётом доли скелетной мускулатуры, жировой ткани и воды. Справа выстроена первая шестёрка десятибалльных индикаторов функциональных систем.</p>
+
+      <!-- 4A. МОНИТОР ЗДОРОВЬЯ: ЭКГ, ВЕСЫ И ПЕРВЫЕ 6 СТАТОВ -->
+      <div class="interactive-frame">
+        <div class="interactive-frame__bar">
+          <span class="interactive-frame__badge">
+            <span class="interactive-frame__lottie"></span>
+            Интерактивный элемент · Признаки жизни, весы и статы
+          </span>
+
+        </div>
+        <div class="mse-stage" id="mseMonitorPart1"></div>
+      </div>
+
+      <p>Второй блок объединяет оставшиеся шесть систем (когнитивность, сердце, кровообращение, пищеварение, гормональный фон и выносливость) с двухслойной карточкой «Общий профиль». Поверх текстового медицинского резюме здесь рендерится динамический резервуар со стоячей волной, отражающий интегральный <strong>В-индекс</strong> готовности организма. Изменение любого из двенадцати показателей мгновенно пересчитывает высоту уровня жидкости, а клик по самой карточке профиля плавно переключает её к детальным рекомендациям.</p>
+
+      <!-- 4B. МОНИТОР ЗДОРОВЬЯ: ВТОРЫЕ 6 СТАТОВ И ОБЩИЙ ПРОФИЛЬ (В-ИНДЕКС) -->
+      <div class="interactive-frame">
+        <div class="interactive-frame__bar">
+          <span class="interactive-frame__badge">
+            <span class="interactive-frame__lottie"></span>
+            Интерактивный элемент · Статы и В-Индекс
+          </span>
+
+        </div>
+        <div class="mse-stage" id="mseMonitorPart2"></div>
+      </div>
+
+      <p>В центре монитора располагается трёхмерный анатомический силуэт звена (мужская или женская модель, выбираемая при регистрации) в формате WebM с альфа-каналом и нижней панелью идентификации с быстрым переходом к таблице звеньев и генератору инвайтов. Клик по аватарам случайным образом переключает диагностические слои отображения: рентгеновский контур <code>X-Ray</code>, тепловую карту <code>Heat</code> и каркасную сетку <code>Grid</code>.</p>
+
+      <!-- 4C. ЦЕНТРАЛЬНЫЙ АВАТАР ЗВЕНА -->
+      <div class="interactive-frame">
+        <div class="interactive-frame__bar">
+          <span class="interactive-frame__badge">
+            <span class="interactive-frame__lottie"></span>
+            Интерактивный элемент · Аватар звена
+          </span>
+
+        </div>
+        <div class="mse-stage" id="mseAvatarSolo"></div>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint__line"></div>
+        <div class="checkpoint__badge">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+          PWA и смартфоны
+        </div>
+        <div class="checkpoint__line"></div>
+      </div>
+
+      <p class="article__h1">Доступность без сторов: вертикальный PWA-интерфейс</p>
+      <p>Отдельный акцент в архитектуре сделан на мгновенной доступности с любого телефона. Мобильная сборка <code>mse.zone/mobile</code> работает как полноценное Progressive Web App: пользователю не нужно ничего скачивать из App Store или Google Play, проходить региональные блокировки или занимать гигабайты памяти. Достаточно открыть ссылку в мобильном браузере и при желании добавить ярлык на домашний экран, после чего платформа запускается в полноэкранном режиме без адресной строки.</p>
+      <p>При этом мобильная версия не прячет разделы в бургер-меню и не урезает функционал: тот же самый аскетичный интерфейс просто перестраивается по вертикали. Верхнюю половину экрана занимает пятисекционный браузер с компактными квадратными иконками неактивных вкладок, а нижнюю половину удерживает терминал модели «София».</p>
+
+      <!-- 5. ДВА ВЕРТИКАЛЬНЫХ ЭКРАНА PWA РЯДОМ -->
+      <div class="interactive-frame">
+        <div class="interactive-frame__bar">
+          <span class="interactive-frame__badge">
+            <span class="interactive-frame__lottie"></span>
+            Интерактивный элемент · Мобильный интерфейс PWA
+          </span>
+        </div>
+        <div class="mse-stage">
+          <div class="mse-pwa-pair">
+            <!-- Left Vertical Screen: Browser + Sofia -->
+            <div class="mse-pwa-screen">
+              <div class="mse-header-inner">
+                <div class="mse-logo-wrap"><img src="https://raw.githubusercontent.com/CakeBoxDeveloper/MSE/main/MSESVGWhite.svg" alt="MSE"></div>
+                <div class="mse-header-controls">
+                  <span class="mse-hdr-btn"><img class="mse-icon-gray" src="https://raw.githubusercontent.com/CakeBoxDeveloper/MSE/main/Shop.svg" alt=""></span>
+                  <span class="mse-hdr-btn"><img class="mse-icon-gray" src="https://raw.githubusercontent.com/CakeBoxDeveloper/MSE/main/door.svg" alt=""></span>
+                </div>
+              </div>
+
+              <div class="mse-pwa-panel" style="flex:1.15;">
+                <div class="mse-pwa-tabs">
+                  <span class="mse-pwa-tab is-active"><img src="https://raw.githubusercontent.com/CakeBoxDeveloper/MSE/main/tab_materials.svg" alt="">Теория</span>
+                  <span class="mse-pwa-tab"><img class="mse-icon-gray" src="https://raw.githubusercontent.com/CakeBoxDeveloper/MSE/main/tab_workouts.svg" alt=""></span>
+                  <span class="mse-pwa-tab"><img class="mse-icon-gray" src="https://raw.githubusercontent.com/CakeBoxDeveloper/MSE/main/chemistry.svg" alt=""></span>
+                  <span class="mse-pwa-tab"><img class="mse-icon-gray" src="https://raw.githubusercontent.com/CakeBoxDeveloper/MSE/main/mathematics.svg" alt=""></span>
+                  <span class="mse-pwa-tab"><img class="mse-icon-gray" src="https://raw.githubusercontent.com/CakeBoxDeveloper/MSE/main/tab_progress.svg" alt=""></span>
+                </div>
+                <div class="mse-pwa-card">
+                  <div class="mse-pwa-card-ico"><img class="mse-icon-gray" src="https://raw.githubusercontent.com/CakeBoxDeveloper/MSE/main/default_material.svg" alt=""></div>
+                  <div class="mse-pwa-card-txt"><b>Анатомия кардиотренировок</b><span>Основы сердечно-сосудистых тренировок</span></div>
+                </div>
+                <div class="mse-pwa-card is-dim">
+                  <div class="mse-pwa-card-ico"><img class="mse-icon-gray" src="https://raw.githubusercontent.com/CakeBoxDeveloper/MSE/main/default_material.svg" alt=""></div>
+                  <div class="mse-pwa-card-txt"><b>Основы правильного питания</b><span>Гайд по макронутриентам и калориям</span></div>
+                </div>
+                <div class="mse-pwa-card is-dim">
+                  <div class="mse-pwa-card-ico"><img class="mse-icon-gray" src="https://raw.githubusercontent.com/CakeBoxDeveloper/MSE/main/default_material.svg" alt=""></div>
+                  <div class="mse-pwa-card-txt"><b>Техника упражнений</b><span>Видео-уроки от профессионалов</span></div>
+                </div>
+              </div>
+
+              <div class="mse-pwa-panel" style="flex:1;justify-content:space-between;">
+                <div class="mse-pwa-tabs" style="margin-bottom:0;">
+                  <span class="mse-pwa-tab"><img class="mse-icon-gray" src="https://raw.githubusercontent.com/CakeBoxDeveloper/MSE/main/new-chat.svg" alt=""></span>
+                  <span class="mse-pwa-tab is-active">София</span>
+                </div>
+                <div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:4px;">
+                  <div id="msePwaSofiaEye" style="width:38px;height:38px;filter:brightness(0) invert(0.65);"></div>
+                  <div style="font-size:8.5px;line-height:1.4;color:#888;max-width:210px;">Меня зовут София, я создана инженерами проекта MSE. Я смотрю как ты тренируешься и помогаю прогрессировать.</div>
+                </div>
+                <div style="display:flex;gap:4px;">
+                  <div style="flex:1;height:24px;border-radius:4px;border:1px solid var(--glass-border);background:rgba(255,255,255,.04);padding:0 8px;display:flex;align-items:center;font-size:8.5px;color:#666;">Задай вопрос Софии...</div>
+                  <span class="mse-pwa-tab"><img class="mse-icon-gray" src="https://raw.githubusercontent.com/CakeBoxDeveloper/MSE/main/send.svg" alt=""></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Vertical Screen: Mobile Health Monitor -->
+            <div class="mse-pwa-screen">
+              <div class="mse-header-inner">
+                <div class="mse-logo-wrap"><img src="https://raw.githubusercontent.com/CakeBoxDeveloper/MSE/main/MSESVGWhite.svg" alt="MSE"></div>
+                <div class="mse-header-controls">
+                  <span class="mse-hdr-btn"><img class="mse-icon-gray" src="https://raw.githubusercontent.com/CakeBoxDeveloper/MSE/main/Shop.svg" alt=""></span>
+                  <span class="mse-hdr-btn"><img class="mse-icon-gray" src="https://raw.githubusercontent.com/CakeBoxDeveloper/MSE/main/door.svg" alt=""></span>
+                </div>
+              </div>
+
+              <div class="mse-pwa-mini-bar">
+                <span class="mse-pwa-tab"><img class="mse-icon-gray" src="https://raw.githubusercontent.com/CakeBoxDeveloper/MSE/main/tab_materials.svg" alt=""></span>
+                <span class="mse-pwa-tab"><img class="mse-icon-gray" src="https://raw.githubusercontent.com/CakeBoxDeveloper/MSE/main/tab_workouts.svg" alt=""></span>
+                <span class="mse-pwa-tab is-active"><img src="https://raw.githubusercontent.com/CakeBoxDeveloper/MSE/main/chemistry.svg" alt="">Тесты</span>
+                <span class="mse-pwa-tab"><img class="mse-icon-gray" src="https://raw.githubusercontent.com/CakeBoxDeveloper/MSE/main/mathematics.svg" alt=""></span>
+                <span class="mse-pwa-tab"><img class="mse-icon-gray" src="https://raw.githubusercontent.com/CakeBoxDeveloper/MSE/main/tab_progress.svg" alt=""></span>
+              </div>
+
+              <div class="mse-pwa-mon-grid">
+                <div class="mse-pwa-mon-col">
+                  <div class="mse-pwa-mon-box">
+                    <div class="mse-pwa-mon-title"><span>ПРИЗНАКИ ЖИЗНИ</span><img class="mse-icon-gray" src="https://raw.githubusercontent.com/CakeBoxDeveloper/MSE/main/rate.svg" alt=""></div>
+                    <div class="mse-ecg-box" style="margin-bottom:4px;">
+                      <svg viewBox="0 0 100 80" preserveAspectRatio="none"><defs><pattern id="pwaG" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M 8 0 L 0 0 0 8" fill="none" stroke="rgba(153,153,153,0.18)" stroke-width="0.4"/></pattern></defs><rect width="100" height="80" fill="url(#pwaG)"/></svg>
+                      <canvas id="msePwaEcg"></canvas>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;font-size:7.5px;color:#888;"><span>Пульс 69</span><span>ЧСС 67</span><span>O₂ 99%</span></div>
+                  </div>
+                  <div class="mse-pwa-mon-box">
+                    <div class="mse-pwa-mon-title"><span>ВЕСЫ</span><img class="mse-icon-gray" src="https://raw.githubusercontent.com/CakeBoxDeveloper/MSE/main/scale.svg" alt=""></div>
+                    <div style="flex:1;display:flex;align-items:center;justify-content:center;position:relative;">
+                      <svg viewBox="0 0 200 200" style="width:64px;height:64px;">
+                        <circle cx="100" cy="100" r="70" fill="none" stroke="#fff" stroke-width="20" stroke-dasharray="330 440" transform="rotate(-90 100 100)"/>
+                        <circle cx="100" cy="100" r="70" fill="none" stroke="#646464" stroke-width="20" stroke-dasharray="66 440" stroke-dashoffset="-330" transform="rotate(-90 100 100)"/>
+                        <circle cx="100" cy="100" r="70" fill="none" stroke="#b4b4b4" stroke-width="20" stroke-dasharray="44 440" stroke-dashoffset="-396" transform="rotate(-90 100 100)"/>
+                      </svg>
+                      <span style="position:absolute;font-size:11px;font-weight:600;color:#999;">75.0</span>
+                    </div>
+                    <div style="display:flex;flex-direction:column;gap:1px;font-size:7.5px;color:#888;">
+                      <div style="display:flex;justify-content:space-between;"><span>Мышцы</span><span>75%</span></div>
+                      <div style="display:flex;justify-content:space-between;"><span>Жир</span><span>15%</span></div>
+                      <div style="display:flex;justify-content:space-between;"><span>Вода</span><span>10%</span></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="mse-pwa-mon-col">
+                  <div class="mse-pwa-stat"><div class="mse-pwa-stat-top"><span>Здоровье ЦНС</span><span>8</span></div><div class="mse-pwa-stat-bars"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div></div>
+                  <div class="mse-pwa-stat"><div class="mse-pwa-stat-top"><span>Лёгкие</span><span>6</span></div><div class="mse-pwa-stat-bars"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i></div></div>
+                  <div class="mse-pwa-stat"><div class="mse-pwa-stat-top"><span>Иммунитет</span><span>7</span></div><div class="mse-pwa-stat-bars"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div></div>
+                  <div class="mse-pwa-stat"><div class="mse-pwa-stat-top"><span>Энергообмен</span><span>9</span></div><div class="mse-pwa-stat-bars"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div></div>
+                  <div class="mse-pwa-stat"><div class="mse-pwa-stat-top"><span>Адаптивность</span><span>4</span></div><div class="mse-pwa-stat-bars"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+                  <div class="mse-pwa-stat"><div class="mse-pwa-stat-top"><span>Сила мышц</span><span>8</span></div><div class="mse-pwa-stat-bars"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div></div>
+                </div>
+              </div>
+
+              <div class="mse-pwa-mini-bar">
+                <span class="mse-pwa-tab"><img class="mse-icon-gray" src="https://raw.githubusercontent.com/CakeBoxDeveloper/MSE/main/new-chat.svg" alt=""></span>
+                <span class="mse-pwa-tab is-active">София</span>
+                <span class="mse-pwa-tab" style="margin-left:auto;"><img class="mse-icon-gray" src="https://raw.githubusercontent.com/CakeBoxDeveloper/MSE/main/expand.svg" alt=""></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint__line"></div>
+        <div class="checkpoint__badge">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          Анонимные звенья
+        </div>
+        <div class="checkpoint__line"></div>
+      </div>
+
+      <p class="article__h1">Анонимная регистрация по номеру звена</p>
+      <p>MSE полностью отказывается от сбора почтовых адресов, телефонных номеров, SMS-кодов и OAuth-авторизации. При подключении нового участника система проверяет свободный пул в базе данных и сразу резервирует четырёхзначный <strong>номер звена</strong>. От человека требуется только задать собственный 4-значный PIN-ключ доступа и запомнить эту пару: из-за отсутствия привязки к почте или телефону ключ принципиально не подлежит внешнему сбросу, что исключает утечку личных данных.</p>
+      <p>На втором шаге указываются только биологический пол и возраст, необходимые для выбора анатомической модели и коэффициентов основного обмена. Этот же идентификатор звена работает сквозным ключом во всех остальных модулях сети, включая планировщик Cascade.</p>
+
+      <!-- 6. ТОЧНАЯ КОПИЯ #authModal ИЗ РЕПОЗИТОРИЯ -->
+      <div class="interactive-frame">
+        <div class="interactive-frame__bar">
+          <span class="interactive-frame__badge">
+            <span class="interactive-frame__lottie"></span>
+            Интерактивный элемент · Окно синхронизации
+          </span>
+
+        </div>
+        <div class="mse-stage mse-auth-backdrop">
+          <div class="mse-auth-modal" id="mseAuthModal">
+            <div class="mse-grain-overlay" data-grain-overlay><canvas></canvas></div>
+
+            <div data-auth-view="login" style="display:flex;flex-direction:column;justify-content:space-between;flex:1;">
+              <div>
+                <div class="mse-auth-top-pill">Запрос на подключение к сети MSE</div>
+                <div class="mse-login-pipeline">
+                  <div class="mse-pipe-icon" data-pipe-comp></div>
+                  <div class="mse-pipe-line"></div>
+                  <div class="mse-pipe-icon mse-pipe-icon--fp" data-pipe-fp></div>
+                  <div class="mse-pipe-line"></div>
+                  <div class="mse-pipe-icon" data-pipe-eye></div>
+                </div>
+                <div class="mse-step-instruction" data-login-instr>Введите номер звена</div>
+                <div class="mse-pin-container">
+                  <input type="text" inputmode="numeric" maxlength="1" class="mse-pin-digit" autocomplete="off">
+                  <input type="text" inputmode="numeric" maxlength="1" class="mse-pin-digit" autocomplete="off">
+                  <input type="text" inputmode="numeric" maxlength="1" class="mse-pin-digit" autocomplete="off">
+                  <input type="text" inputmode="numeric" maxlength="1" class="mse-pin-digit" autocomplete="off">
+                </div>
+              </div>
+              <div class="mse-auth-switch">
+                Нет аккаунта? <button type="button" data-go-register>Присоединиться к MSE</button>
+              </div>
+            </div>
+
+            <div data-auth-view="reg1" style="display:none;flex-direction:column;justify-content:space-between;flex:1;gap:10px;">
+              <div class="mse-user-id-display">
+                <span>ВЫ СТАНЕТЕ ЗВЕНОМ ПОД НОМЕРОМ:</span>
+                <span data-new-user-id>1048</span>
+              </div>
+              <div class="mse-form-label-key">
+                <img class="mse-icon-gray" src="https://raw.githubusercontent.com/CakeBoxDeveloper/MSE/main/key.svg" alt="">
+                <span>Создайте уникальный ключ доступа</span>
+              </div>
+              <div class="mse-pin-container">
+                <input type="text" inputmode="numeric" maxlength="1" class="mse-pin-digit" autocomplete="off">
+                <input type="text" inputmode="numeric" maxlength="1" class="mse-pin-digit" autocomplete="off">
+                <input type="text" inputmode="numeric" maxlength="1" class="mse-pin-digit" autocomplete="off">
+                <input type="text" inputmode="numeric" maxlength="1" class="mse-pin-digit" autocomplete="off">
+              </div>
+              <div class="mse-reg-warn">
+                Внимание! Ключ доступа не восстанавливается. Запомните номер звена и PIN-код, чтобы не потерять доступ к ячейке.
+              </div>
+            </div>
+
+            <div data-auth-view="reg2" style="display:none;flex-direction:column;justify-content:space-between;flex:1;gap:14px;">
+              <div>
+                <div class="mse-age-display">
+                  <span class="mse-age-label">Возраст</span>
+                  <span class="mse-age-val" data-reg-age-val>18</span>
+                </div>
+                <input type="range" class="mse-age-slider" data-reg-age min="6" max="99" value="18">
+              </div>
+              <div class="mse-gender-buttons">
+                <button type="button" class="mse-gender-btn" data-gender="male">Мужской</button>
+                <button type="button" class="mse-gender-btn" data-gender="female">Женский</button>
+              </div>
+              <label class="mse-checkbox-group">
+                <input type="checkbox" data-reg-terms>
+                <span>Я принимаю <strong style="color:#999;">условия подключения к сети MSE</strong></span>
+              </label>
+              <div class="mse-auth-buttons">
+                <button type="button" class="mse-auth-btn" data-cancel-reg>Отмена</button>
+                <button type="button" class="mse-auth-btn is-primary" data-reg-submit disabled>Создать аккаунт</button>
+              </div>
+            </div>
+
+            <div class="mse-auth-success" data-auth-view="success">
+              <div class="mse-auth-success-lottie" data-success-chain></div>
+              <div style="font-size:16px;font-weight:500;color:#999;" data-success-text>Синхронизация завершена</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint__line"></div>
+        <div class="checkpoint__badge">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          MSE Cascade
+        </div>
+        <div class="checkpoint__line"></div>
+      </div>
+
+      <p class="article__h1">MSE Cascade и модель «Проксима»: декомпозиция задач</p>
+      <p>Если Интеллект «София» отвечает за физиологию, питание и тренировочный процесс, то соседний модуль экосистемы <code>mse.zone/cascade</code> решает задачу ежедневной исполнительской дисциплины для любых бытовых и рабочих дел. Его ядром выступает вторая специализированная модель проекта: <strong>Интеллект «Проксима»</strong>, визуализированный в виде векторного герба-пазла <code>Proxima.json</code>.</p>
+      <p>В левом окне Cascade работает диспетчер задач с иерархией шагов и подшагов. Цель можно набрать текстом или надиктовать через <strong>голосовой ввод</strong>: модель «Проксима» сама извлекает суть, выставляет один из пяти рангов приоритета (от <code>МИНИМАЛЬНО</code> до <code>КРИТИЧНО</code>), дедлайн и строит готовый пайплайн этапов. Поддерживается <strong>умное редактирование задач</strong> прямо из диалога: достаточно упомянуть задачу и попросить сдвинуть сроки, разбить сложный пункт на подшаги или добавить проверку, и модель перестроит дерево без ручного переписывания.</p>
+      <p>Для ситуаций, когда руки заняты (за рулём, во время ремонта или на ходу), предусмотрен <strong>режим звонка</strong>: прямой голосовой диалог с моделью «Проксима» в реальном времени, в котором можно отмечать выполненные этапы и корректировать план на лету. В верхней панели модуля дополнительно реализовано плавное переключение между ночной и дневной оптической схемой.</p>
+
+      <!-- 8. МОДУЛЬ MSE CASCADE И МОДЕЛЬ ПРОКСИМА -->
+      <div class="interactive-frame">
+        <div class="interactive-frame__bar">
+          <span class="interactive-frame__badge">
+            <span class="interactive-frame__lottie"></span>
+            Интерактивный элемент · MSE Cascade (mse.zone/cascade)
+          </span>
+          <span class="interactive-frame__hint">Открой задачу слева, отмечай шаги или смени тему ☾</span>
+        </div>
+        <div class="mse-stage mse-cascade-stage" id="mseCascadeDemo">
+          <div class="mse-header-inner">
+            <div class="mse-logo-wrap">
+              <img src="https://raw.githubusercontent.com/CakeBoxDeveloper/MSE/main/MSESVGWhite.svg" alt="MSE">
+            </div>
+            <div class="mse-header-controls">
+              <button type="button" class="mse-hdr-btn" data-cascade-theme title="Переключить дневную / ночную тему">
+                <img class="mse-icon-gray" data-cascade-theme-icon src="https://raw.githubusercontent.com/CakeBoxDeveloper/MSE/main/moon.svg" alt="">
+              </button>
+              <button type="button" class="mse-hdr-btn" title="Синхронизация">
+                <img class="mse-icon-gray" src="https://raw.githubusercontent.com/CakeBoxDeveloper/MSE/main/door.svg" alt="">
+              </button>
+            </div>
+          </div>
+
+          <div class="mse-cascade-grid">
+            <!-- Left: Task Overview & Step Pipelines -->
+            <div class="mse-content-block">
+              <div class="mse-block-body">
+                <div class="mse-chat-top">
+                  <button type="button" class="mse-hdr-btn" style="width:32px;height:32px;font-size:17px;color:#888;" data-cascade-add title="Создать задачу">+</button>
+                  <button type="button" class="mse-chat-tab is-active" data-cascade-overview title="Сводка задач" style="padding:0 9px;">
+                    <img class="mse-icon-gray" src="https://raw.githubusercontent.com/CakeBoxDeveloper/MSE/main/dashboard.svg" alt="" style="width:13px;height:13px;">
+                  </button>
+                  <div class="mse-chat-tabs" data-cascade-tabs></div>
+                </div>
+                <div class="mse-browser-body" data-cascade-body></div>
+              </div>
+            </div>
+
+            <!-- Right: Model Proxima -->
+            <div class="mse-content-block">
+              <div class="mse-block-body">
+                <div class="mse-chat-top">
+                  <button type="button" class="mse-chat-tab is-active">Проксима</button>
+                </div>
+                <div class="mse-chat-messages" data-proxima-messages></div>
+                <div class="mse-quick-chips">
+                  <button type="button" class="mse-chip" data-prox-chip="Добавь шаг про проверку гарантии в задачу по телефону">Умная правка задачи</button>
+                  <button type="button" class="mse-chip" data-prox-chip="Запусти режим звонка">Режим звонка</button>
+                </div>
+                <div class="mse-chat-input-row">
+                  <input type="text" class="mse-chat-input" data-proxima-input placeholder="Чем займёмся сегодня?">
+                  <button type="button" class="mse-hdr-btn" style="width:32px;height:32px;" data-proxima-call title="Режим звонка">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                  </button>
+                  <button type="button" class="mse-hdr-btn" style="width:32px;height:32px;" title="Голосовой ввод">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
+                  </button>
+                  <button type="button" class="mse-hdr-btn" style="width:32px;height:32px;" data-proxima-send title="Отправить">
+                    <img class="mse-icon-gray" src="https://raw.githubusercontent.com/CakeBoxDeveloper/MSE/main/send.svg" alt="">
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint__line"></div>
+        <div class="checkpoint__badge">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          Генератор тренировок
+        </div>
+        <div class="checkpoint__line"></div>
+      </div>
+
+      <p class="article__h1">Генератор тренировок</p>
+      <p>Во время тяжёлой силовой работы экран смартфона в зале часто мешает держать темп. Для этого в состав MSE вынесен автономный верстальщик тренировочных протоколов <a href="https://mse.zone/generator" target="_blank" rel="noopener noreferrer">mse.zone/generator</a>. Оператор или сам атлет задаёт буквенный индекс протокола, выбирает пресет или собирает упражнения вручную с числом подходов, повторений и секундами отдыха.</p>
+      <p>Кнопка-связка между соседними строками объединяет движения в суперсет с общей левой скобой и группировкой раундов. Алгоритм на лету рассчитывает высоту блоков с учётом пагинации листа A4, отрисовывает векторный штрихкод стандарта <code>CODE128</code> и QR-метку перехода в сеть, а при экспорте в PNG записывает в бинарный заголовок файла физическую плотность пикселей (чанк <code>pHYs</code> на 300 DPI), чтобы лист печатался на бумаге один к одному без размытия.</p>
+
+      <!-- 7. ГЕНЕРАТОР ТРЕНИРОВОК (ЛИСТ A4 НА ВСЮ ШИРИНУ ПРОПОРЦИОНАЛЬНО 210:297) -->
+      <div class="interactive-frame">
+        <div class="interactive-frame__bar">
+          <span class="interactive-frame__badge">
+            <span class="interactive-frame__lottie"></span>
+            Интерактивный элемент · Генератор тренировок
+          </span>
+          <div class="interactive-frame__actions">
+            <a class="mse-bar-btn" href="https://mse.zone/generator" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">mse.zone/generator ↗</a>
+          </div>
+        </div>
+        <div class="mse-stage mse-gen-stage" id="mseGeneratorDemo">
+          <div class="mse-gen-editor">
+            <div class="mse-gen-top">
+              <input type="text" class="mse-gen-input" data-gen-code value="UPR1" maxlength="8" style="width:104px;" placeholder="Код">
+              <select class="mse-gen-select" data-gen-preset style="flex:1;">
+                <option value="upper">Пресет: Верх (Тяни / Толкай)</option>
+                <option value="hiit">Пресет: HIIT Интервалы</option>
+                <option value="arms">Пресет: Руки и спина</option>
+              </select>
+            </div>
+            <div class="mse-gen-subhead">
+              <span>Упражнения</span>
+              <button type="button" class="mse-gen-btn" data-gen-add>+ Добавить упражнение</button>
+            </div>
+            <div class="mse-gen-rows" data-gen-rows></div>
+          </div>
+
+          <div class="mse-a4-full">
+            <div class="mse-a4-head">
+              <img class="mse-a4-logo" src="https://raw.githubusercontent.com/CakeBoxDeveloper/MSE/main/MSESVGWhite.svg" alt="MSE">
+              <div class="mse-a4-code" data-a4-code>UPR1</div>
+            </div>
+            <div class="mse-a4-warmup">Разминка 7-10 мин: суставная мобилизация плечевого пояса, лёгкое кардио до пульса 115 уд/мин и 2 подводящих подхода с пустым грифом в первом базовом движении.</div>
+            <div class="mse-a4-list" data-a4-list></div>
+            <div class="mse-a4-footer">
+              <div class="mse-a4-codes">
+                <div class="mse-a4-barcode"><svg id="mseGenBarcode"></svg></div>
+                <div class="mse-a4-qr" id="mseGenQr"></div>
+              </div>
+              <div class="mse-a4-note" data-a4-note>Тренировочный план UPR1 создан интеллектуальной системой MSE под контролем оператора</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p class="article__h1">Пример готового протокола (PDF)</p>
+      <p>Ниже приведён реальный 60-минутный тренировочный протокол <code>MSE-T-01-L1</code>, собранный системой и моделью «София» как наглядный пример глубины проработки: стартер на 5 кругов с таймингами работы и отдыха, два случайным образом чередующихся силовых блока <code>A/B</code>, финишер на 3 круга, расчёт энергозатрат (480–740 ккал) и готовый семидневный график чередования нагрузки с идентификатором звена и сроком актуальности протокола.</p>
+
+      <!-- 9. ПРИМЕР ПЛАНА ТРЕНИРОВОК В PDF -->
+      <div class="interactive-frame">
+        <div class="interactive-frame__bar">
+          <span class="interactive-frame__badge">
+            <span class="interactive-frame__lottie"></span>
+            Документ · MSE Workout.pdf
+          </span>
+          <div class="interactive-frame__actions">
+            <a class="mse-bar-btn" href="mse/MSE-Workout.pdf" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Открыть PDF ↗</a>
+            <a class="mse-bar-btn" href="mse/MSE-Workout.pdf" download="MSE-Workout.pdf" style="text-decoration:none;">Скачать</a>
+          </div>
+        </div>
+        <div class="mse-stage mse-pdf-stage">
+          <div class="mse-pdf-status" id="mseWorkoutPdfStatus">Загрузка протокола MSE Workout.pdf...</div>
+          <canvas id="mseWorkoutPdfCanvas" class="mse-pdf-canvas" style="display:none;"></canvas>
+        </div>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint__line"></div>
+        <div class="checkpoint__badge">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          Дорожная карта
+        </div>
+        <div class="checkpoint__line"></div>
+      </div>
+
+      <p class="article__h1">Инфраструктура, масштаб и план развития</p>
+      <p>Сейчас клиентская часть экосистемы, мобильное PWA-приложение, планировщик задач и генератор печатных протоколов уже собраны в единую рабочую сеть. При этом для выхода на высокую плотность одновременных подключений проект требует глубокой инженерной доработки серверной инфраструктуры: переезда на выделенный отказоустойчивый контур, наращивания вычислительных мощностей для мгновенного отклика моделей «София» и «Проксима» под нагрузкой, а также прямой аппаратной интеграции носимых датчиков здоровья.</p>
 
       <div class="file-tree">
         <div class="file-tree__group">
           <div class="file-tree__item--folder">
             <span class="file-tree__roman">I</span>
-            Дизайн и прототип
+            Клиентское ядро и модули сети
             <span class="file-tree__badge">Сделано</span>
           </div>
           <div class="file-tree__children">
-            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Графитовая цветовая схема, белый логотип MSE</div>
-            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Дашборд с модулями: тренировки, питание, AI, Instagram</div>
-            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Адаптивный интерфейс для мобильных устройств</div>
+            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Входной портал mse.zone/feed с синхронизацией постов из Instagram и док-панелью модулей</div>
+            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Двухпанельная среда MSE Core и вертикальная PWA-версия для смартфонов без установки из сторов</div>
+            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Анонимная система регистрации по номеру звена и 4-значному PIN-ключу без почты и телефона</div>
+            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Пятисекционный браузер базы знаний, встроенные калькуляторы обмена веществ и модуль ключей доступа</div>
+            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Генератор печатных тренировочных бланков A4 (mse.zone/generator) с суперсетами и экспортом 300 DPI</div>
           </div>
         </div>
         <div class="file-tree__group">
           <div class="file-tree__item--folder">
             <span class="file-tree__roman">II</span>
-            Разработка
+            Вычислительные модели и биометрия
             <span class="file-tree__badge">В работе</span>
           </div>
           <div class="file-tree__children">
-            <div class="file-tree__item--child"><span class="file-tree__connector"></span>React + Vite — сборка и hot reload</div>
-            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Firebase — аутентификация, база данных, Cloud Functions</div>
-            <div class="file-tree__item--child"><span class="file-tree__connector"></span>AI-ассистент — OpenAI GPT-4 с датасетом</div>
-            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Instagram API — загрузка фото, автопостинг</div>
-            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Система донатов — Stripe интеграция</div>
-            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Экзамены для тренеров — тесты, сертификаты</div>
+            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Интеллект «София»: оценка понимания тем в ходе живого общения, ведение досье и выдача достижений</div>
+            <div class="file-tree__item--child"><span class="file-tree__connector"></span>MSE Cascade и модель «Проксима»: голосовой ввод целей, ранги приоритетов и декомпозиция на пайплайны шагов</div>
+            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Перенос расширенного монитора здоровья (радиальные весы, В-индекс, слои 3D-аватара) на все ветки платформы</div>
+            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Магазин методических протоколов и автономный шлюз поддержки инфраструктуры</div>
           </div>
         </div>
         <div class="file-tree__group">
           <div class="file-tree__item--folder">
             <span class="file-tree__roman">III</span>
-            Планы
-            <span class="file-tree__badge">Планируется</span>
+            Серверная инфраструктура и аппаратная интеграция
+            <span class="file-tree__badge">Масштабирование</span>
           </div>
           <div class="file-tree__children">
-            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Интеграция с фитнес-трекерами (Apple Health, Google Fit)</div>
-            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Видео-разборы техники упражнений с AI-анализом</div>
-            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Социальная сеть для спортсменов внутри платформы</div>
+            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Переработка бэкенд-инфраструктуры и горизонтальное масштабирование базы под тысячи активных звеньев</div>
+            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Выделение собственных вычислительных мощностей для быстрой параллельной обработки запросов моделями София и Проксима</div>
+            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Интеграция фитнес-гаджетов, нагрудных пульсометров, умных часов и биоимпедансных весов для потоковой подачи ЧСС, ВСР, сатурации и сна в монитор здоровья</div>
+            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Сквозное шифрование резервных копий локального медиахранилища между устройствами одного звена</div>
           </div>
         </div>
       </div>
 
+      <div class="article__callout article__callout--info">
+        <img decoding="async" class="article__callout-icon" src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/5be0ebe96952423e33590c003c2c07aefb0927bf/info-svgrepo-com.svg" alt="">
+        <p>MSE развивается как долгосрочный инженерный проект с горизонтом релиза полной аппаратно-серверной связки к 2027 году. Открытые узлы сети уже доступны в браузере и в режиме PWA на <code>mse.zone/feed</code>, <code>mse.zone</code>, <code>mse.zone/cascade</code> и <code>mse.zone/generator</code>.</p>
+      </div>
+
     </div>
   </article>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="mse-demos.js"></script>
 
   <script>
   // Лучи
