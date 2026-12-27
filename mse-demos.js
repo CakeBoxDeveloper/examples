@@ -1745,6 +1745,55 @@
         });
     }
 
+    // Dynamic vertical & horizontal fadeout gradients on all scrollable lists
+    function updateFadeMask(el, axis) {
+      if (!el) return;
+      if (axis === 'y') {
+        const over = el.scrollHeight - el.clientHeight > 2;
+        el.classList.remove('mse-fade-y-top', 'mse-fade-y-bottom', 'mse-fade-y-both');
+        if (!over) return;
+        const atTop = el.scrollTop <= 2;
+        const atBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 2;
+        if (!atTop && !atBottom) el.classList.add('mse-fade-y-both');
+        else if (atTop && !atBottom) el.classList.add('mse-fade-y-bottom');
+        else if (!atTop && atBottom) el.classList.add('mse-fade-y-top');
+      } else {
+        const over = el.scrollWidth - el.clientWidth > 2;
+        el.classList.remove('mse-fade-x-left', 'mse-fade-x-right', 'mse-fade-x-both');
+        if (!over) return;
+        const atLeft = el.scrollLeft <= 2;
+        const atRight = el.scrollLeft + el.clientWidth >= el.scrollWidth - 2;
+        if (!atLeft && !atRight) el.classList.add('mse-fade-x-both');
+        else if (atLeft && !atRight) el.classList.add('mse-fade-x-right');
+        else if (!atLeft && atRight) el.classList.add('mse-fade-x-left');
+      }
+    }
+
+    const boundFadeEls = new WeakSet();
+    function scanAndBindFades() {
+      document.querySelectorAll('.mse-browser-body, .mse-materials-list, .mse-chat-messages, .mse-casc-steps, .mse-profile-layer1').forEach((el) => {
+        if (!boundFadeEls.has(el)) {
+          boundFadeEls.add(el);
+          el.addEventListener('scroll', () => updateFadeMask(el, 'y'), { passive: true });
+        }
+        updateFadeMask(el, 'y');
+      });
+      document.querySelectorAll('.mse-chat-tabs:not([data-cascade-tabs]), .mse-tablist').forEach((el) => {
+        if (!boundFadeEls.has(el)) {
+          boundFadeEls.add(el);
+          el.addEventListener('scroll', () => updateFadeMask(el, 'x'), { passive: true });
+        }
+        updateFadeMask(el, 'x');
+      });
+    }
+
+    scanAndBindFades();
+    window.addEventListener('resize', scanAndBindFades, { passive: true });
+    const fadeMo = new MutationObserver(() => requestAnimationFrame(scanAndBindFades));
+    document.querySelectorAll('.mse-browser-body, .mse-chat-messages, .mse-chat-tabs, #mseCascadeDemo').forEach((root) => {
+      fadeMo.observe(root, { childList: true, subtree: true });
+    });
+
     // Badge lotties (no island lottie — island uses static EdelFav SVG)
     document.querySelectorAll('.interactive-frame__lottie').forEach((el) => {
       loadLottie(el, LOTTIE.edelweiss, 0.8);

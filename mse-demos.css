@@ -2368,9 +2368,11 @@
 .mse-auth-phone .mse-form-label-key {
   font-size: 10.5px;
 }
+.mse-auth-phone .mse-reg-warn,
 .mse-auth-phone .mse-reg-warning {
   font-size: 8.5px;
-  line-height: 1.3;
+  line-height: 1.35;
+  text-align: left !important;
 }
 .mse-auth-phone .mse-gender-buttons {
   gap: 6px;
@@ -2407,6 +2409,32 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+}
+
+/* Dynamic Scroll Fadeout Gradients (smooth soft vertical & horizontal fades) */
+.mse-fade-y-bottom {
+  mask-image: linear-gradient(to bottom, black 0%, black 72%, rgba(0, 0, 0, 0.45) 88%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, black 0%, black 72%, rgba(0, 0, 0, 0.45) 88%, transparent 100%);
+}
+.mse-fade-y-top {
+  mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.45) 12%, black 28%, black 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.45) 12%, black 28%, black 100%);
+}
+.mse-fade-y-both {
+  mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.45) 11%, black 25%, black 75%, rgba(0, 0, 0, 0.45) 89%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.45) 11%, black 25%, black 75%, rgba(0, 0, 0, 0.45) 89%, transparent 100%);
+}
+.mse-fade-x-right {
+  mask-image: linear-gradient(to right, black 0%, black 82%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, black 0%, black 82%, transparent 100%);
+}
+.mse-fade-x-left {
+  mask-image: linear-gradient(to right, transparent 0%, black 18%, black 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 18%, black 100%);
+}
+.mse-fade-x-both {
+  mask-image: linear-gradient(to right, transparent 0%, black 16%, black 84%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 16%, black 84%, transparent 100%);
 }
 
 /* Cascade tabs fadeout mask + locked non-clickable tabs */
@@ -2524,18 +2552,16 @@
   top: -12%;
   bottom: -12%;
   left: 0;
-  width: 72%;
+  width: 115%;
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(255, 255, 255, 0.03) 18%,
-    rgba(255, 255, 255, 0.14) 38%,
-    rgba(255, 255, 255, 0.17) 50%,
-    rgba(255, 255, 255, 0.14) 62%,
-    rgba(255, 255, 255, 0.03) 82%,
+    rgba(255, 255, 255, 0.015) 22%,
+    rgba(255, 255, 255, 0.045) 50%,
+    rgba(255, 255, 255, 0.015) 78%,
     transparent 100%
   );
-  animation: mseSleeveShimmer 8.5s ease-in-out infinite;
+  animation: mseSleeveShimmer 10s ease-in-out infinite;
   pointer-events: none;
   z-index: 8;
 }
