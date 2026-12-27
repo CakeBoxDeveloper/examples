@@ -464,7 +464,7 @@
         const meta = LOCKED_META[currentTab] || LOCKED_META.materials;
         body.innerHTML = `<div class="mse-empty-state">
           <div class="mse-empty-center">
-            <div class="mse-empty-lottie" data-guest-lottie></div>
+            <div class="mse-empty-lottie" data-guest-lottie data-guest-tab="${currentTab}"></div>
             <h3>${meta.title}</h3>
             <p>${meta.desc}</p>
           </div>
@@ -493,29 +493,8 @@
         ].join('');
       }
       body.innerHTML = `<div class="mse-materials-list">${listHtml}</div>`;
-
-      body.querySelectorAll('[data-action]').forEach((el) => {
-        const activate = () => {
-          const act = el.dataset.action;
-          if (!act) return;
-          const [type, val] = act.split(':');
-          if (type === 'calc') renderCalc(val);
-          else if (type === 'mat') {
-            const it = TAB_DATA.materials[+val];
-            renderDetail(it.title, it.locked
-              ? 'Материал закрыт ключом продукта. В приложении по клику открывается модальное окно ввода 16-символьного ключа (XXXX-XXXX-XXXX-XXXX).'
-              : it.preview);
-          } else if (type === 'wrk') {
-            const it = TAB_DATA.workouts[+val];
-            renderDetail(it.title, it.soon ? 'Тренировочный план скоро станет доступен после обновления базы.' : it.preview);
-          } else if (type === 'ex') {
-            const it = TAB_DATA.exams[+val];
-            renderDetail(it.title, `Вопрос 1 из 18: «${it.sampleQ}». Ответы обрабатываются Софией и формируют стартовые баллы систем организма.`);
-          }
-        };
-        el.addEventListener('click', activate);
-        el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); activate(); } });
-      });
+      // Items inside standalone Browser are read-only showcase cards (only tabs/search/guest toggle are interactive)
+      return;
     }
 
     tabs.forEach((btn, idx) => {
@@ -1198,9 +1177,11 @@
 
       function renderCascadeLeft() {
         overviewTabBtn.classList.toggle('is-active', activeTaskTab === 'overview');
-        taskTabsBox.innerHTML = tasks.map((t) =>
-          `<button type="button" class="mse-chat-tab${activeTaskTab === t.id ? ' is-active' : ''}" data-ctid="${t.id}">${t.short}</button>`
-        ).join('');
+        taskTabsBox.innerHTML = tasks.map((t) => {
+          const isPhone = t.id === 't1';
+          const cls = `mse-chat-tab${activeTaskTab === t.id ? ' is-active' : ''}${isPhone ? '' : ' mse-casc-tab-locked'}`;
+          return `<button type="button" class="${cls}" ${isPhone ? `data-ctid="${t.id}"` : 'tabindex="-1" aria-disabled="true"'}>${t.short}</button>`;
+        }).join('');
         taskTabsBox.querySelectorAll('[data-ctid]').forEach((b) => {
           b.addEventListener('click', () => { activeTaskTab = b.dataset.ctid; renderCascadeLeft(); });
         });
@@ -1209,7 +1190,8 @@
           taskBody.innerHTML = `<div class="mse-materials-list">${tasks.map((t) => {
             const { total, done, pct } = countTaskProgress(t);
             const allDone = total > 0 && done === total;
-            return `<div class="mse-casc-item" data-open-task="${t.id}">
+            const isPhone = t.id === 't1';
+            return `<div class="mse-casc-item${isPhone ? '' : ' mse-casc-item-locked'}" ${isPhone ? `data-open-task="${t.id}"` : ''}>
               <div class="mse-casc-icon"><img class="mse-icon-gray" src="${ICONS.material}" alt=""></div>
               <div class="mse-casc-info">
                 <div class="mse-casc-title"><span>${t.title}</span>${allDone ? CHECK_SVG : ''}</div>
@@ -1283,35 +1265,7 @@
       }
 
       overviewTabBtn.addEventListener('click', () => { activeTaskTab = 'overview'; renderCascadeLeft(); });
-      addTaskBtn.addEventListener('click', () => {
-        if (tasks.length >= 3) { activeTaskTab = tasks[tasks.length - 1].id; renderCascadeLeft(); return; }
-        const id = 't' + (tasks.length + 1);
-        tasks.push({
-          id,
-          short: 'Загранпаспорт',
-          title: 'Собрать документы на загранпаспорт',
-          priority: 'КРИТИЧНО',
-          deadline: '10.01.2027 12:00',
-          steps: [
-            {
-              title: 'Заполнить анкету и оплатить пошлину',
-              desc: 'Проверить трудовую историю за 10 лет и сохранить квитанцию',
-              done: false,
-              substeps: [
-                { text: 'Сделать фото 35×45 в электронном формате', done: false }
-              ]
-            },
-            {
-              title: 'Записаться на подачу и биометрию',
-              desc: 'Выбрать ближайший слот и взять оригиналы документов',
-              done: false,
-              substeps: []
-            }
-          ]
-        });
-        activeTaskTab = id;
-        renderCascadeLeft();
-      });
+      // "+" button is intentionally decorative / non-interactive in this showcase
       renderCascadeLeft();
 
       // Right side: Model Proxima chat (with smart task editing + voice/call demos)
@@ -1391,23 +1345,83 @@
       renderProxima();
     }
 
-    // 6. Auth / Registration Modal — Looped Autonomous Registration Animation (no topbar buttons)
+    // 6A. Left Phone: Autonomous Login Animation (#mseLoginModal)
+    const loginModal = document.getElementById('mseLoginModal');
+    if (loginModal) {
+      const loginHost = loginModal.closest('.mse-iphone14-frame') || loginModal;
+      registerObserved(loginHost);
+
+      loadLottie(loginModal.querySelector('[data-pipe-comp]'), LOTTIE.computer, 0.9);
+      const lFp = loadLottie(loginModal.querySelector('[data-pipe-fp]'), LOTTIE.fingerprint, 1.2);
+      if (lFp) {
+        lFp.addEventListener('DOMLoaded', () => {
+          lFp.goToAndStop(Math.floor(lFp.totalFrames * 0.5), true);
+        });
+      }
+      loadLottie(loginModal.querySelector('[data-pipe-eye]'), LOTTIE.eye, 0.5);
+      loadLottie(loginModal.querySelector('[data-login-chain]'), LOTTIE.link, 0.8);
+
+      const loginFormView = loginModal.querySelector('[data-login-view="form"]');
+      const loginSuccessView = loginModal.querySelector('[data-login-view="success"]');
+      const loginInstr = loginModal.querySelector('[data-login-instr]');
+      const loginPins = Array.from(loginModal.querySelectorAll('.mse-pin-digit'));
+      const loginGrain = loginModal.querySelector('[data-grain-overlay]');
+      const loginSuccessTxt = loginModal.querySelector('[data-login-success-text]');
+
+      const waitL = (ms) => new Promise((r) => setTimeout(r, ms));
+      const waitVisL = async () => { while (!isElementActive(loginHost)) await waitL(350); };
+
+      (async function runLoginLoop() {
+        const ids = [['1', '0', '4', '8'], ['1', '7', '1', '9'], ['2', '0', '9', '4']];
+        let idx = 0;
+        while (true) {
+          await waitVisL();
+          const digits = ids[idx % ids.length];
+          idx += 1;
+
+          loginFormView.style.display = 'flex';
+          loginSuccessView.style.display = 'none';
+          loginInstr.textContent = 'Введите номер звена';
+          loginPins.forEach((p) => { p.value = ''; });
+          await waitL(800);
+
+          for (let i = 0; i < 4; i++) {
+            await waitVisL();
+            loginPins[i].value = digits[i];
+            await waitL(300);
+          }
+          await waitL(600);
+
+          loginInstr.textContent = 'Введите PIN-ключ доступа';
+          loginPins.forEach((p) => { p.value = ''; });
+          await waitL(450);
+
+          for (let i = 0; i < 4; i++) {
+            await waitVisL();
+            loginPins[i].value = '•';
+            await waitL(280);
+          }
+          await waitL(500);
+
+          loginSuccessTxt.textContent = `Звено #${digits.join('')} авторизовано`;
+          await new Promise((res) => playGrainTransition(loginGrain, 480, () => {
+            loginFormView.style.display = 'none';
+            loginSuccessView.style.display = 'flex';
+            res();
+          }));
+          await waitL(2100);
+        }
+      })();
+    }
+
+    // 6B. Right Phone: Autonomous Registration Animation (#mseAuthModal)
     const authModal = document.getElementById('mseAuthModal');
     if (authModal) {
       const authHost = authModal.closest('.mse-macbook-frame, .mse-ipad-frame, .mse-iphone14-frame, .interactive-frame') || authModal;
       registerObserved(authHost);
 
-      loadLottie(authModal.querySelector('[data-pipe-comp]'), LOTTIE.computer, 0.9);
-      const fpAnim = loadLottie(authModal.querySelector('[data-pipe-fp]'), LOTTIE.fingerprint, 1.2);
-      if (fpAnim) {
-        fpAnim.addEventListener('DOMLoaded', () => {
-          fpAnim.goToAndStop(Math.floor(fpAnim.totalFrames * 0.5), true);
-        });
-      }
-      loadLottie(authModal.querySelector('[data-pipe-eye]'), LOTTIE.eye, 0.5);
       loadLottie(authModal.querySelector('[data-success-chain]'), LOTTIE.link, 0.8);
 
-      const loginView = authModal.querySelector('[data-auth-view="login"]');
       const regStep1 = authModal.querySelector('[data-auth-view="reg1"]');
       const regStep2 = authModal.querySelector('[data-auth-view="reg2"]');
       const successView = authModal.querySelector('[data-auth-view="success"]');
@@ -1423,9 +1437,8 @@
       const createBtn = regStep2.querySelector('[data-reg-submit]');
 
       function showView(name) {
-        [loginView, regStep1, regStep2, successView].forEach((el) => { el.style.display = 'none'; });
-        if (name === 'login') loginView.style.display = 'flex';
-        else if (name === 'reg1') {
+        [regStep1, regStep2, successView].forEach((el) => { if (el) el.style.display = 'none'; });
+        if (name === 'reg1') {
           regStep1.style.filter = 'blur(0)';
           regStep1.style.opacity = '1';
           regStep1.style.display = 'flex';
@@ -1451,35 +1464,25 @@
         while (true) {
           await waitUntilVisible();
 
-          // Stage 1: Login screen (showing pipeline + "Присоединиться к MSE")
-          showView('login');
-          await wait(2000);
-          await waitUntilVisible();
-
-          // Grain transition to Register Step 1
           const linkNum = demoIds[cycleIdx % demoIds.length];
           cycleIdx += 1;
           newIdSpan.textContent = linkNum;
           regPins.forEach((p) => { p.value = ''; });
-
-          await new Promise((res) => playGrainTransition(grainOverlay, 520, () => { showView('reg1'); res(); }));
+          showView('reg1');
           await wait(700);
 
-          // Type 4 PIN digits one-by-one
           for (let i = 0; i < regPins.length; i++) {
             await waitUntilVisible();
             regPins[i].value = demoPins[i];
-            await wait(340);
+            await wait(320);
           }
           await wait(550);
 
-          // Blur transition Step 1 -> Step 2
           regStep1.style.transition = 'filter 0.3s ease, opacity 0.3s ease';
           regStep1.style.filter = 'blur(8px)';
           regStep1.style.opacity = '0';
           await wait(320);
 
-          // Reset & animate Step 2 (Age slider -> Gender -> Terms -> Create)
           ageSlider.value = '18';
           ageVal.textContent = '18';
           genderMale.classList.remove('is-selected');
@@ -1502,9 +1505,8 @@
           createBtn.disabled = false;
           await wait(700);
 
-          // Grain transition to Success ("Синхронизация завершена")
           successText.textContent = `Звено #${linkNum} подключено к сети MSE`;
-          await new Promise((res) => playGrainTransition(grainOverlay, 520, () => { showView('success'); res(); }));
+          await new Promise((res) => playGrainTransition(grainOverlay, 480, () => { showView('success'); res(); }));
           await wait(2200);
         }
       }
@@ -1723,7 +1725,7 @@
 
       const renderPdfDoc = (url) => window.pdfjsLib.getDocument(url).promise.then((pdf) => pdf.getPage(1)).then((page) => {
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        const targetWidth = 590;
+        const targetWidth = 300;
         const baseViewport = page.getViewport({ scale: 1 });
         const scale = (targetWidth / baseViewport.width) * dpr;
         const viewport = page.getViewport({ scale });

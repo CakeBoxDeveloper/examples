@@ -92,7 +92,22 @@
   font-display: swap;
 }
 
-/* ── DEVICE MOCKUPS: MACBOOK PRO (WITH PERSPECTIVE KEYBOARD) ── */
+/* Shared MSE design tokens on all device wrappers so tokens never go undefined outside .mse-stage */
+.mse-macbook-frame,
+.mse-ipad-frame,
+.mse-iphone14-frame,
+.mse-sleeve-frame,
+.mse-pwa-pair-wrap,
+.mse-auth-pair {
+  --bg-primary: #000000;
+  --glass-bg: rgba(255, 255, 255, 0.05);
+  --glass-border: rgba(255, 255, 255, 0.12);
+  --text-primary: #999999;
+  --text-secondary: #888888;
+  --text-tertiary: #666666;
+}
+
+/* ── DEVICE MOCKUPS: MACBOOK PRO (16:10 DISPLAY + CLEAN VECTOR PERSPECTIVE KEYBOARD) ── */
 .mse-macbook-frame {
   width: 100%;
   margin: 26px 0;
@@ -101,12 +116,12 @@
   align-items: center;
 }
 .mse-macbook-lid {
-  width: 90%;
-  background: linear-gradient(180deg, #151518 0%, #0b0b0d 100%);
+  width: 86%;
+  background: linear-gradient(180deg, #16161a 0%, #0b0b0d 100%);
   border: 2px solid rgba(255, 255, 255, 0.2);
   border-bottom: none;
-  border-radius: 16px 16px 0 0;
-  padding: 9px 11px 0;
+  border-radius: 14px 14px 0 0;
+  padding: 8px 9px 0;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.14),
     inset 0 0 0 1px rgba(0, 0, 0, 0.85),
@@ -146,21 +161,31 @@
   pointer-events: none;
   z-index: 4;
 }
-.mse-macbook-screen--browser    { height: 395px; }
-.mse-macbook-screen--browser .mse-inner-tabs { gap: 5px; }
-.mse-macbook-screen--browser .mse-tablist { gap: 5px; flex: 1; min-width: 0; }
-.mse-macbook-screen--browser .mse-inner-tab { height: 28px; padding: 0 8px; font-size: 10px; gap: 4px; }
-.mse-macbook-screen--browser .mse-inner-tab img { width: 11px; height: 11px; }
-.mse-macbook-screen--browser .mse-bar-btn { height: 26px; padding: 0 8px; font-size: 9.5px; white-space: nowrap; flex-shrink: 0; }
-.mse-macbook-screen--browser .mse-hdr-btn { width: 28px; height: 28px; flex-shrink: 0; }
-.mse-macbook-screen--chat       { height: 410px; }
-.mse-macbook-screen--avatar     { height: 425px; }
-.mse-macbook-screen--gen-editor { height: 455px; }
-.mse-macbook-screen--gen-editor .mse-gen-stage { padding: 8px; overflow: hidden; }
-.mse-macbook-screen--gen-editor .mse-gen-editor { padding: 10px; gap: 6px; }
-.mse-macbook-screen--gen-editor .mse-gen-rows { gap: 4px; }
-.mse-macbook-screen--gen-editor .mse-gen-row { padding: 5px 7px; gap: 5px; }
-.mse-macbook-screen--gen-editor .mse-gen-link { width: 20px; height: 20px; margin: -2px auto; }
+.mse-macbook-screen--browser    { height: 325px; }
+.mse-macbook-screen--browser .mse-inner-tabs { gap: 4px; margin-bottom: 8px; }
+.mse-macbook-screen--browser .mse-tablist { gap: 4px; flex: 1; min-width: 0; }
+.mse-macbook-screen--browser .mse-inner-tab { height: 25px; padding: 0 6.5px; font-size: 9.5px; gap: 3.5px; }
+.mse-macbook-screen--browser .mse-inner-tab img { width: 10.5px; height: 10.5px; }
+.mse-macbook-screen--browser .mse-bar-btn { height: 24px; padding: 0 7px; font-size: 9px; white-space: nowrap; flex-shrink: 0; }
+.mse-macbook-screen--browser .mse-hdr-btn { width: 25px; height: 25px; flex-shrink: 0; }
+.mse-macbook-screen--browser .mse-materials-list { gap: 6px; }
+.mse-macbook-screen--browser .mse-material-item { cursor: default; pointer-events: none; padding: 8px 10px; min-height: 46px; }
+.mse-macbook-screen--chat       { height: 335px; }
+.mse-macbook-screen--avatar     { height: 340px; }
+.mse-macbook-screen--avatar .mse-avatar-screen { height: 100% !important; padding: 10px; }
+.mse-macbook-screen--avatar .mse-avatar-video { max-height: 268px; }
+.mse-macbook-screen--gen-editor { height: 372px; }
+.mse-macbook-screen--gen-editor .mse-gen-stage { padding: 6px; overflow: hidden; }
+.mse-macbook-screen--gen-editor .mse-gen-editor { padding: 7px 8px; gap: 4px; }
+.mse-macbook-screen--gen-editor .mse-gen-top { gap: 6px; }
+.mse-macbook-screen--gen-editor .mse-gen-input,
+.mse-macbook-screen--gen-editor .mse-gen-select { height: 28px; font-size: 11px; padding: 0 8px; }
+.mse-macbook-screen--gen-editor .mse-gen-btn { height: 26px; font-size: 10px; padding: 0 8px; }
+.mse-macbook-screen--gen-editor .mse-gen-rows { gap: 3px; }
+.mse-macbook-screen--gen-editor .mse-gen-row { padding: 3px 6px; gap: 4px; }
+.mse-macbook-screen--gen-editor .mse-gen-row select,
+.mse-macbook-screen--gen-editor .mse-gen-row input { height: 24px; font-size: 10.5px; }
+.mse-macbook-screen--gen-editor .mse-gen-link { width: 17px; height: 17px; margin: -2px auto; }
 
 .mse-macbook-screen > .mse-stage {
   flex: 1;
@@ -180,100 +205,38 @@
 }
 .mse-macbook-chin span {
   font-family: 'GrphcsBold', 'Inter', sans-serif;
-  font-size: 11px;
+  font-size: 9.5px;
   font-weight: 400;
   letter-spacing: 0.06em;
   color: rgba(255, 255, 255, 0.72);
   line-height: 1;
+  transform: translateY(1px);
 }
 
-/* Hinge + Wide Perspective Keyboard Deck */
-.mse-macbook-hinge {
-  width: 82%;
-  height: 5px;
-  background: linear-gradient(180deg, #0a0a0c 0%, #24252a 55%, #0f1013 100%);
-  border-left: 1px solid rgba(255, 255, 255, 0.08);
-  border-right: 1px solid rgba(255, 255, 255, 0.08);
-  position: relative;
-  z-index: 2;
-}
-.mse-macbook-deck {
+/* Clean Vector Perspective Keyboard Deck SVG (zero overlap, crisp geometry) */
+.mse-macbook-deck-svg {
   width: 100%;
-  height: 58px;
-  background: linear-gradient(180deg, #27282e 0%, #373941 52%, #2b2d34 100%);
-  clip-path: polygon(5% 0%, 95% 0%, 100% 100%, 0% 100%);
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-between;
-  padding: 5px 4.5% 4px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
-}
-.mse-macbook-keys {
-  width: 94%;
-  height: 29px;
-  background: rgba(10, 10, 13, 0.7);
-  border-radius: 3px;
-  padding: 2.5px 4px;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  transform: perspective(260px) rotateX(24deg);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-}
-.mse-macbook-keyrow {
-  flex: 1;
-  display: flex;
-  gap: 2px;
-}
-.mse-macbook-keyrow i {
-  flex: 1;
-  background: linear-gradient(180deg, #1d1e23 0%, #141518 100%);
-  border-radius: 1.5px;
-  border-top: 0.5px solid rgba(255, 255, 255, 0.1);
-}
-.mse-macbook-keyrow i.space {
-  flex: 4.5;
-}
-.mse-macbook-trackpad {
-  width: 24%;
-  height: 14px;
-  border-radius: 3px;
-  background: rgba(255, 255, 255, 0.045);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  transform: perspective(220px) rotateX(30deg);
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.58));
 }
 
-.mse-macbook-base {
-  width: 100%;
-  height: 11px;
-  background: linear-gradient(to bottom, #3e4047 0%, #232429 58%, #151619 100%);
-  border-radius: 0 0 10px 10px;
-  border-top: 1px solid rgba(255, 255, 255, 0.24);
-  position: relative;
-  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.6);
-}
-.mse-macbook-notch {
-  width: 72px;
-  height: 4px;
-  background: #141518;
-  border-radius: 0 0 4px 4px;
-  margin: 0 auto;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
-}
-
-/* ── IPAD MOCKUP (tablet proportions) ── */
+/* ── IPAD MOCKUP (volumetric aluminum bezel, EdelFav cam, GrphcsBold chin) ── */
 .mse-ipad-frame {
   width: 620px;
   max-width: 100%;
-  margin: 22px auto;
+  margin: 24px auto;
   position: relative;
-  background: linear-gradient(145deg, #242428 0%, #121214 55%, #1a1a1d 100%);
-  border: 1.5px solid rgba(255, 255, 255, 0.16);
-  border-radius: 22px;
-  padding: 12px;
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.78), 0 12px 28px rgba(0, 0, 0, 0.52);
+  background: linear-gradient(145deg, #2e2f36 0%, #15161a 46%, #1f2026 100%);
+  border: 2.5px solid rgba(255, 255, 255, 0.22);
+  border-radius: 26px;
+  padding: 12px 15px 0;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1.5px 0 rgba(255, 255, 255, 0.08),
+    inset 0 0 0 2px rgba(0, 0, 0, 0.88),
+    0 20px 44px rgba(0, 0, 0, 0.68),
+    0 2px 6px rgba(0, 0, 0, 0.5);
   display: flex;
   flex-direction: column;
 }
@@ -281,23 +244,29 @@
 .mse-ipad-btn-t2,
 .mse-ipad-btn-r {
   position: absolute;
-  width: 2.5px;
-  background: rgba(255, 255, 255, 0.18);
+  width: 3px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.14));
   border-radius: 2px;
   pointer-events: none;
 }
 /* Side buttons only (volume on left edge, power on right edge) */
-.mse-ipad-btn-t1 { left: -3px; top: 82px; height: 28px; }
-.mse-ipad-btn-t2 { left: -3px; top: 120px; height: 28px; }
-.mse-ipad-btn-r  { right: -3px; top: 92px; height: 36px; }
+.mse-ipad-btn-t1 { left: -4px; top: 82px; height: 28px; }
+.mse-ipad-btn-t2 { left: -4px; top: 120px; height: 28px; }
+.mse-ipad-btn-r  { right: -4px; top: 92px; height: 36px; }
 
 .mse-ipad-cam {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: #25262b;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  margin: 0 auto 7px;
+  width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 8px;
+}
+.mse-ipad-cam img {
+  width: 16px;
+  height: 16px;
+  filter: brightness(0) invert(0.76);
+  display: block;
 }
 .mse-ipad-screen {
   width: 100%;
@@ -349,25 +318,20 @@
 }
 .mse-ipad-screen > .mse-stage::-webkit-scrollbar { display: none; }
 .mse-ipad-chin {
-  height: 18px;
+  height: 30px;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  margin-top: 6px;
-}
-.mse-ipad-chin img {
-  width: 11px;
-  height: 11px;
-  filter: brightness(0) invert(0.75);
-  display: block;
+  margin-top: 0;
 }
 .mse-ipad-chin span {
-  font-size: 9.5px;
-  font-weight: 500;
-  letter-spacing: 0.03em;
-  color: rgba(255, 255, 255, 0.62);
+  font-family: 'GrphcsBold', 'Inter', sans-serif;
+  font-size: 10.5px;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.72);
   line-height: 1;
+  transform: translateY(1px);
 }
 
 .mse-macbook-chin {
@@ -446,9 +410,7 @@
   }
   .mse-macbook-cam,
   .mse-macbook-chin,
-  .mse-macbook-hinge,
-  .mse-macbook-deck,
-  .mse-macbook-base,
+  .mse-macbook-deck-svg,
   .mse-ipad-cam,
   .mse-ipad-chin,
   .mse-ipad-btn-t1,
@@ -942,6 +904,12 @@
   height: 92px;
   margin: 0 auto 8px;
   filter: grayscale(100%) brightness(0.85);
+}
+.mse-empty-lottie[data-guest-tab="workouts"] {
+  filter: brightness(0) invert(0.62);
+}
+.mse-empty-lottie[data-guest-tab="exams"] {
+  filter: invert(1) brightness(0.75);
 }
 .mse-empty-center h3 {
   margin: 0 0 6px;
@@ -1646,11 +1614,15 @@
   flex-shrink: 0;
 }
 .mse-iphone14-island-url {
-  font-size: 9.5px;
-  font-weight: 500;
-  letter-spacing: 0.02em;
-  color: rgba(255, 255, 255, 0.72);
+  font-family: 'GrphcsBold', 'Inter', sans-serif;
+  font-size: 8.5px;
+  font-weight: 400;
+  letter-spacing: 0.05em;
+  color: rgba(255, 255, 255, 0.78);
   line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  transform: translateY(1px);
 }
 .mse-iphone14-screen .mse-header-inner { height: 34px; padding: 4px 8px; }
 .mse-iphone14-screen .mse-logo-wrap img { height: 15px; }
@@ -2337,14 +2309,235 @@
   background-size: 30px 76px;
   background-repeat: repeat-y;
 }
+/* Dual Auth Phones (Login + Registration side-by-side, compact unstretched modals) */
+.mse-auth-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  width: 100%;
+  margin: 22px 0;
+}
+@media (max-width: 700px) {
+  .mse-auth-pair { grid-template-columns: 1fr; }
+}
+.mse-auth-phone .mse-auth-backdrop {
+  padding: 10px 8px;
+  background: radial-gradient(circle at 50% 50%, rgba(28, 28, 28, 0.36) 0%, #050505 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+}
+.mse-auth-phone .mse-auth-modal {
+  width: 100%;
+  max-width: 266px;
+  height: auto;
+  flex: 0 0 auto;
+  min-height: 256px;
+  padding: 14px 12px 12px;
+  border-radius: 7px;
+  background: rgb(26, 26, 26);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
+}
+.mse-auth-phone .mse-pin-container {
+  gap: 6px;
+  margin: 6px 0;
+}
+.mse-auth-phone .mse-pin-digit {
+  width: 42px;
+  height: 42px;
+  font-size: 17px;
+  border-radius: 5px;
+}
+.mse-auth-phone .mse-user-id-display {
+  font-size: 9px;
+  padding: 6px 8px;
+}
+.mse-auth-phone .mse-auth-top-pill {
+  font-size: 9.5px;
+  padding: 5px 8px;
+}
+.mse-auth-phone .mse-login-pipeline {
+  height: 64px;
+}
+.mse-auth-phone .mse-pipe-icon {
+  width: 34px;
+  height: 34px;
+}
+.mse-auth-phone .mse-form-label-key {
+  font-size: 10.5px;
+}
+.mse-auth-phone .mse-reg-warning {
+  font-size: 8.5px;
+  line-height: 1.3;
+}
+.mse-auth-phone .mse-gender-buttons {
+  gap: 6px;
+}
+.mse-auth-phone .mse-gender-btn {
+  height: 32px;
+  padding: 0 8px;
+  font-size: 11px;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.mse-auth-phone .mse-checkbox-group {
+  font-size: 10px;
+  line-height: 1.3;
+  gap: 6px;
+}
+.mse-auth-phone .mse-checkbox-group input {
+  width: 15px;
+  height: 15px;
+}
+.mse-auth-phone .mse-auth-buttons {
+  display: flex;
+  gap: 6px;
+  width: 100%;
+}
+.mse-auth-phone .mse-auth-btn {
+  flex: 1;
+  height: 32px;
+  padding: 0 8px;
+  font-size: 10.5px;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Cascade tabs fadeout mask + locked non-clickable tabs */
+.mse-cascade-stage [data-cascade-tabs] {
+  overflow: hidden;
+  mask-image: linear-gradient(to right, black 0%, black 76%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, black 0%, black 76%, transparent 100%);
+}
+.mse-cascade-stage [data-cascade-add],
+.mse-cascade-stage .mse-casc-tab-locked,
+.mse-cascade-stage .mse-casc-item-locked {
+  cursor: default !important;
+  pointer-events: none;
+}
+
+/* Two Punched Sleeves Side-by-Side (Equal height, bottom gloss fadeout for multi-page docs, wide 1/3 shimmer) */
+.mse-sleeves-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  align-items: stretch;
+  width: 100%;
+  margin: 20px 0 24px;
+}
+.mse-sleeves-pair .mse-sleeve-frame {
+  margin: 0;
+  height: 515px;
+  overflow: hidden;
+}
+.mse-sleeves-pair .mse-sleeve-strip {
+  width: 22px;
+  background-image:
+    radial-gradient(circle 3.5px at 11px 18px, #070709 0%, #070709 85%, rgba(255, 255, 255, 0.34) 95%, transparent 100%),
+    radial-gradient(circle 3.5px at 11px 46px, #070709 0%, #070709 85%, rgba(255, 255, 255, 0.34) 95%, transparent 100%);
+  background-size: 22px 58px;
+}
+.mse-sleeves-pair .mse-sleeve-pocket {
+  padding: 7px 7px 0 6px;
+  gap: 6px;
+  height: 100%;
+  overflow: hidden;
+}
+.mse-sleeves-pair .mse-a4-full {
+  padding: 11px 10px;
+  gap: 6px;
+  aspect-ratio: auto;
+  flex: 1;
+  overflow: hidden;
+}
+.mse-sleeves-pair .mse-a4-logo { height: 14px; }
+.mse-sleeves-pair .mse-a4-code { font-size: 12px; }
+.mse-sleeves-pair .mse-a4-warmup { font-size: 6.8px; padding: 4px 6px; line-height: 1.3; margin-bottom: 0; }
+.mse-sleeves-pair .mse-a4-list { gap: 6px; }
+.mse-sleeves-pair .mse-a4-ex-title { font-size: 8.5px; padding: 4px 7px; border-radius: 4px; }
+.mse-sleeves-pair .mse-a4-sets { gap: 4px; margin-top: 5px; }
+.mse-sleeves-pair .mse-a4-box { width: 24px; height: 24px; font-size: 7.5px; border-width: 1.5px; border-radius: 3px; }
+.mse-sleeves-pair .mse-a4-box span { padding: 0 2px; }
+.mse-sleeves-pair .mse-a4-rest { font-size: 7px; padding: 0 1px; }
+.mse-sleeves-pair .mse-a4-footer { margin-top: 8px; }
+.mse-sleeves-pair .mse-a4-barcode svg { height: 24px !important; }
+.mse-sleeves-pair .mse-a4-qr canvas,
+.mse-sleeves-pair .mse-a4-qr img { width: 32px !important; height: 32px !important; }
+.mse-sleeves-pair .mse-a4-note { font-size: 6px; padding: 3px 5px; }
+
+/* Bottom fadeout on sleeves: white for printable A4 sheet, gray for MSE-T-L1-01 */
+.mse-sleeve-bottom-fade {
+  position: absolute;
+  left: 6px;
+  right: 7px;
+  bottom: 0;
+  height: 76px;
+  pointer-events: none;
+  z-index: 7;
+}
+.mse-sleeve-bottom-fade--white {
+  background: linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.72) 55%,
+    rgba(255, 255, 255, 1) 100%
+  );
+}
+.mse-sleeve-bottom-fade--gray {
+  background: linear-gradient(
+    to bottom,
+    rgba(24, 24, 26, 0) 0%,
+    rgba(24, 24, 26, 0.76) 58%,
+    rgba(20, 20, 22, 0.98) 100%
+  );
+}
+
+@media (max-width: 700px) {
+  .mse-sleeves-pair { grid-template-columns: 1fr; }
+  .mse-sleeves-pair .mse-sleeve-frame { height: 520px; }
+}
+
+@keyframes mseSleeveShimmer {
+  0%   { transform: translateX(-160%) skewX(-22deg); }
+  100% { transform: translateX(220%) skewX(-22deg); }
+}
+
 .mse-sleeve-pocket {
   flex: 1;
   min-width: 0;
   padding: 10px 10px 10px 8px;
   position: relative;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+.mse-sleeve-pocket::before {
+  content: '';
+  position: absolute;
+  top: -12%;
+  bottom: -12%;
+  left: 0;
+  width: 72%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.03) 18%,
+    rgba(255, 255, 255, 0.14) 38%,
+    rgba(255, 255, 255, 0.17) 50%,
+    rgba(255, 255, 255, 0.14) 62%,
+    rgba(255, 255, 255, 0.03) 82%,
+    transparent 100%
+  );
+  animation: mseSleeveShimmer 8.5s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 8;
 }
 .mse-sleeve-pocket::after {
   content: '';
