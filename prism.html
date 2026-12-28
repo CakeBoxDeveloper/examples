@@ -590,18 +590,47 @@
     .prism-j-time { font-size: 0.66rem; color: var(--pd-t3); font-family: ui-monospace, Consolas, monospace; white-space: nowrap; }
     #pdHmsList { min-height: 224px; }
     .prism-notif-table {
-      width: 100%; border-collapse: collapse; margin: 18px 0 24px;
-      border: 1px solid hsla(0, 65%, 52%, 0.24); border-radius: 10px; overflow: hidden;
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      margin: 18px 0 18px;
+      border: 1px solid var(--border-accent);
+      border-radius: var(--r);
+      background: var(--bg-card);
+      overflow: hidden;
       font-size: 0.82rem;
     }
-    .prism-notif-table th, .prism-notif-table td {
-      padding: 10px 12px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.07);
+    .prism-notif-table th,
+    .prism-notif-table td {
+      padding: 11px 14px;
+      text-align: left;
+      border-right: 1px solid hsla(0, 100%, 55%, 0.24);
+      border-bottom: 1px solid hsla(0, 100%, 55%, 0.24);
+    }
+    .prism-notif-table th:last-child,
+    .prism-notif-table td:last-child {
+      border-right: none;
     }
     .prism-notif-table th {
-      background: rgba(255, 45, 45, 0.10); color: hsl(0, 82%, 70%);
-      font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em;
+      background: rgba(255, 45, 45, 0.12);
+      color: hsl(0, 88%, 70%);
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
     }
-    .prism-notif-table tr:last-child td { border-bottom: none; }
+    .prism-notif-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+    @media (max-width: 480px) {
+      .prism-notif-table {
+        font-size: 0.74rem;
+      }
+      .prism-notif-table th,
+      .prism-notif-table td {
+        padding: 8px 9px;
+      }
+    }
 
 
   </style>
@@ -610,6 +639,375 @@
   section, article, .case-section, .bento-grid, .timeline { content-visibility: auto; contain-intrinsic-size: 1px 500px; }
 }
 </style>
+  <link rel="stylesheet" href="mse-demos.css">
+  <style id="prism-device-theme">
+    /* ── Deep Crimson / Dark Ruby Device Mockup Theme for Prism ── */
+    .prism-device.mse-macbook-frame .mse-macbook-lid {
+      background: linear-gradient(180deg, #281013 0%, #140809 100%);
+      border-color: hsla(0, 62%, 56%, 0.28);
+      box-shadow:
+        inset 0 1px 0 hsla(0, 65%, 74%, 0.18),
+        inset 0 0 0 1px rgba(10, 4, 5, 0.92),
+        0 14px 32px rgba(0, 0, 0, 0.62);
+    }
+    .prism-device.mse-ipad-frame {
+      background: linear-gradient(145deg, #2e1215 0%, #16080a 48%, #210d0f 100%);
+      border-color: hsla(0, 62%, 56%, 0.28);
+      box-shadow:
+        inset 0 1.5px 0 hsla(0, 65%, 74%, 0.2),
+        inset 0 -1.5px 0 hsla(0, 55%, 58%, 0.08),
+        inset 0 0 0 2px rgba(10, 4, 5, 0.92),
+        0 20px 44px rgba(0, 0, 0, 0.7),
+        0 2px 6px rgba(0, 0, 0, 0.52);
+    }
+    .prism-device.mse-iphone14-frame {
+      background: linear-gradient(145deg, #2c1215 0%, #150809 55%, #200d0f 100%);
+      border-color: hsla(0, 62%, 56%, 0.28);
+      box-shadow:
+        inset 0 0 0 1px rgba(10, 4, 5, 0.88),
+        0 14px 32px rgba(0, 0, 0, 0.64);
+    }
+    .prism-device .mse-ipad-btn-t1,
+    .prism-device .mse-ipad-btn-t2,
+    .prism-device .mse-ipad-btn-r,
+    .prism-device .mse-iphone14-btn-l1,
+    .prism-device .mse-iphone14-btn-l2,
+    .prism-device .mse-iphone14-btn-l3,
+    .prism-device .mse-iphone14-btn-r {
+      background: linear-gradient(180deg, hsla(0, 62%, 68%, 0.34), hsla(0, 55%, 58%, 0.16));
+    }
+    .prism-device .mse-macbook-screen,
+    .prism-device .mse-ipad-screen,
+    .prism-device .mse-iphone14-screen {
+      background: #120809;
+      border-color: hsla(0, 60%, 58%, 0.15);
+    }
+    .prism-device .mse-iphone14-island {
+      background: #0d0506;
+      border-color: hsla(0, 60%, 58%, 0.2);
+    }
+    /* Crimson-rose EdelFav & EdElWEI.CC branding */
+    .prism-device .mse-macbook-cam img,
+    .prism-device .mse-ipad-cam img,
+    .prism-device .mse-iphone14-island-fav {
+      filter: brightness(0) saturate(100%) invert(76%) sepia(17%) saturate(560%) hue-rotate(314deg) brightness(98%) contrast(94%);
+      opacity: 0.9;
+    }
+    .prism-device .mse-mobile-frame-bar img {
+      filter: brightness(0) saturate(100%) invert(48%) sepia(85%) saturate(2200%) hue-rotate(338deg) brightness(102%) contrast(101%);
+      opacity: 0.95;
+    }
+    .prism-device .mse-macbook-chin span,
+    .prism-device .mse-ipad-chin span,
+    .prism-device .mse-iphone14-island-url {
+      font-family: 'GrphcsBold', 'Inter', sans-serif;
+      color: rgba(235, 182, 185, 0.78);
+    }
+
+    /* ── 1. Block 1 (#prismNotifFrame): Журнал событий inside MacBook Pro 16:10 ── */
+    .prism-screen--notif {
+      height: 326px;
+      padding: 0;
+    }
+    .prism-screen--notif .prism-demo {
+      width: 100%;
+      height: 100%;
+      padding: 0 !important;
+      border: none;
+      border-radius: 0;
+      background: #150b0c;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .prism-screen--notif .prism-journal-head {
+      padding: 10px 14px;
+      background: #1d0f11;
+      border-bottom: 1px solid hsla(0, 60%, 55%, 0.18);
+      flex-shrink: 0;
+    }
+    .prism-screen--notif #pdHmsList {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      scrollbar-width: none;
+      display: flex;
+      flex-direction: column;
+    }
+    .prism-screen--notif #pdHmsList::-webkit-scrollbar {
+      display: none;
+    }
+    .prism-screen--notif .prism-j-row {
+      padding: 12px 14px;
+      align-items: center;
+    }
+    .prism-j-empty {
+      display: none;
+      flex: 1;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.76rem;
+      color: var(--pd-t3);
+      padding: 24px;
+      text-align: center;
+    }
+
+    /* ── 2. Block 2 (#prismScanFrame): SSDP Поиск принтеров inside MacBook Pro 16:10 ── */
+    .prism-screen--scan {
+      height: 356px;
+      padding: 0;
+    }
+    .prism-screen--scan .prism-demo {
+      width: 100%;
+      height: 100%;
+      padding: 0;
+      border: none;
+      border-radius: 0;
+      background: #150b0c;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .prism-scan-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 14px;
+      background: #1d0f11;
+      border-bottom: 1px solid hsla(0, 60%, 55%, 0.18);
+      flex-shrink: 0;
+    }
+    .prism-scan-top__left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .prism-phone-subbar__brand {
+      font-size: 0.67rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #f5eaea;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .prism-phone-subbar__dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: hsl(0, 85%, 60%);
+      box-shadow: 0 0 6px hsla(0, 100%, 60%, 0.7);
+    }
+    .prism-phone-subbar__badge {
+      font-size: 0.62rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 50, 50, 0.13);
+      border: 1px solid hsla(0, 65%, 58%, 0.28);
+      color: hsl(0, 78%, 68%);
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+    .prism-screen--scan .prism-toolbar {
+      margin: 0;
+      padding: 0;
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .prism-screen--scan #pdScanBtn,
+    .prism-screen--scan #pdRefreshBtn {
+      padding: 6px 11px;
+      font-size: 0.7rem;
+      white-space: nowrap;
+    }
+    .prism-screen--scan .prism-list-panel {
+      flex: 1;
+      min-height: 0;
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .prism-screen--scan .prism-list-head {
+      padding: 6px 14px;
+      font-size: 0.61rem;
+      background: rgba(255, 255, 255, 0.018);
+      border-bottom: 1px solid hsla(0, 60%, 55%, 0.14);
+      flex-shrink: 0;
+    }
+    .prism-screen--scan #pdScanList {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .prism-screen--scan .prism-printer-row {
+      padding: 6.5px 14px;
+      gap: 3px;
+      line-height: 1.35;
+    }
+    .prism-screen--scan .prism-printer-top {
+      font-size: 0.76rem;
+    }
+    .prism-screen--scan .prism-printer-eta {
+      font-size: 0.7rem;
+    }
+    .prism-screen--scan .prism-printer-file {
+      font-size: 0.66rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .prism-phone-foot {
+      margin-top: auto;
+      padding: 6px 14px;
+      border-top: 1px solid hsla(0, 60%, 55%, 0.14);
+      background: #13090a;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.62rem;
+      color: var(--pd-t3);
+      font-family: ui-monospace, Consolas, monospace;
+      flex-shrink: 0;
+    }
+
+    /* ── 3. Block 3 (#prismDemoFrame): Контроль печати inside Volumetric iPad ── */
+    .prism-screen--demo {
+      height: 508px;
+      padding: 0;
+    }
+    .prism-screen--demo .prism-demo {
+      width: 100%;
+      height: 100%;
+      border: none;
+      border-radius: 0;
+      padding: 15px 18px;
+      background: #150b0c;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .prism-screen--demo .prism-demo__head {
+      margin-bottom: 0.55rem;
+      flex-shrink: 0;
+    }
+    .prism-screen--demo .prism-demo__preview {
+      height: 156px;
+      margin-bottom: 0.35rem;
+      flex-shrink: 0;
+    }
+    .prism-screen--demo .prism-demo__pct {
+      font-size: 2.15rem;
+    }
+    .prism-screen--demo .prism-demo__stats {
+      margin: 0.65rem 0;
+      flex-shrink: 0;
+    }
+    .prism-screen--demo .prism-demo__log-btn {
+      margin-top: 0.35rem;
+      flex-shrink: 0;
+    }
+    .prism-demo__log {
+      white-space: pre-line;
+      scrollbar-width: none;
+    }
+    .prism-demo__log::-webkit-scrollbar {
+      display: none;
+    }
+    .prism-screen--demo .prism-demo__log {
+      padding: 0.48rem 0.7rem;
+      margin-top: 0.38rem;
+      font-size: 0.67rem;
+      line-height: 1.5;
+      max-height: none;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    /* ── Mobile Fallback (<700px) in Crimson Prism Palette ── */
+    @media (max-width: 700px) {
+      .prism-device.mse-macbook-frame,
+      .prism-device.mse-ipad-frame,
+      .prism-device.mse-iphone14-frame--solo {
+        width: 100% !important;
+        height: auto !important;
+        margin: 24px 0 !important;
+        padding: 0 !important;
+        background: rgba(18, 8, 9, 0.82) !important;
+        border: 1px solid hsla(0, 65%, 52%, 0.30) !important;
+        border-radius: 14px !important;
+        box-shadow: 0 8px 32px rgba(200, 20, 20, 0.08) !important;
+        overflow: hidden !important;
+      }
+      .prism-device .mse-macbook-lid {
+        width: 100% !important;
+        padding: 0 !important;
+        border: none !important;
+        border-radius: 0 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+      }
+      .prism-device .mse-macbook-screen,
+      .prism-device .mse-ipad-screen,
+      .prism-device .mse-iphone14-screen {
+        height: auto !important;
+        border: none !important;
+        border-radius: 0 !important;
+        padding: 0 !important;
+        background: transparent !important;
+      }
+      .prism-device .mse-mobile-frame-bar {
+        display: flex !important;
+        background: rgba(255, 45, 45, 0.08) !important;
+        border-bottom: 1px solid hsla(0, 65%, 52%, 0.22) !important;
+        color: hsl(0, 82%, 68%) !important;
+        padding: 10px 14px !important;
+        font-size: 0.7rem !important;
+        font-weight: 700 !important;
+        letter-spacing: 0.05em !important;
+      }
+      .prism-screen--notif .prism-demo {
+        min-height: 270px;
+      }
+      .prism-screen--scan .prism-demo {
+        border: none;
+        border-radius: 0;
+        padding: 0;
+      }
+      .prism-scan-top {
+        flex-wrap: wrap;
+        padding: 11px 12px;
+      }
+      .prism-screen--scan .prism-toolbar {
+        width: 100%;
+        flex-wrap: wrap;
+      }
+      .prism-screen--scan #pdScanBtn {
+        flex: 1;
+      }
+      .prism-screen--scan #pdScanBtn,
+      .prism-screen--scan #pdRefreshBtn {
+        font-size: 0.72rem;
+        padding: 0.46rem 0.78rem;
+      }
+      .prism-screen--demo .prism-demo {
+        padding: 16px;
+      }
+    }
+  </style>
 </head>
 <body>
 
@@ -713,13 +1111,14 @@
         </tbody>
       </table>
 
-      <div class="interactive-frame" id="prismNotifFrame">
-        <div class="interactive-frame__bar">
-          <span class="interactive-frame__lottie" data-prism-lottie></span>
-          Интерактивный элемент
-        </div>
-        <div class="interactive-frame__body">
-          <div class="prism-demo" style="padding:0;overflow:hidden;">
+      <p>Все события со всех машин в реальном времени стекаются в единый журнал. Чтобы в потоке уведомлений от десятка принтеров не выискивать проблему глазами, ленту можно прямо на лету отфильтровать по категории — например, оставить только критические ошибки и паузы, требующие подхода к принтеру, или быстро сверить список готовых деталей на съём со стола.</p>
+
+      <div class="mse-macbook-frame prism-device prism-macbook--notif" id="prismNotifFrame">
+        <div class="mse-mobile-frame-bar"><img src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/31a84ffdfe125dd9756dadd19d72da85ce18bd6a/EdelFav.svg" alt=""><span>Интерактивный элемент · Журнал событий</span></div>
+        <div class="mse-macbook-lid">
+          <div class="mse-macbook-cam"><img src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/31a84ffdfe125dd9756dadd19d72da85ce18bd6a/EdelFav.svg" alt=""></div>
+          <div class="mse-macbook-screen prism-screen--notif">
+            <div class="prism-demo" style="padding:0;overflow:hidden;">
             <div class="prism-journal-head">
               <span style="font-size:0.66rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--pd-t3);font-weight:700;">Журнал событий</span>
               <div class="prism-journal-filters" id="pdJournalFilters">
@@ -758,9 +1157,35 @@
                 </div>
                 <span class="prism-j-time">00:29:15</span>
               </div>
+              <div class="prism-j-empty" id="pdHmsEmpty">Нет событий по выбранным фильтрам</div>
             </div>
           </div>
+          </div>
+          <div class="mse-macbook-chin">
+            <span>EdElWEI.CC</span>
+          </div>
         </div>
+        <svg class="mse-macbook-deck-svg" viewBox="0 0 640 68" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="prismNotifDeckG" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#281013"/>
+              <stop offset="55%" stop-color="#36161a"/>
+              <stop offset="100%" stop-color="#230e10"/>
+            </linearGradient>
+            <linearGradient id="prismNotifLipG" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#4a1e23"/>
+              <stop offset="55%" stop-color="#291013"/>
+              <stop offset="100%" stop-color="#150809"/>
+            </linearGradient>
+          </defs>
+          <rect x="78" y="0" width="484" height="5" rx="1.5" fill="#130708" stroke="rgba(235,150,155,0.16)" stroke-width="0.6"/>
+          <polygon points="45,4 595,4 636,56 4,56" fill="url(#prismNotifDeckG)" stroke="rgba(235,150,155,0.24)" stroke-width="1"/>
+          <polygon points="75.1,8.2 564.9,8.2 586.2,38.8 53.8,38.8" fill="#110607" stroke="rgba(235,150,155,0.12)" stroke-width="0.7"/>
+          <polygon points="82.1,10.2 114.5,10.2 111.5,15.4 78.6,15.4" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="119,10.2 151.5,10.2 149,15.4 116.1,15.4" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="156,10.2 188.4,10.2 186.5,15.4 153.6,15.4" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="192.9,10.2 225.4,10.2 224,15.4 191.1,15.4" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="229.9,10.2 262.3,10.2 261.5,15.4 228.5,15.4" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="266.8,10.2 299.3,10.2 299,15.4 266,15.4" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="303.8,10.2 336.2,10.2 336.5,15.4 303.5,15.4" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="340.7,10.2 373.2,10.2 374,15.4 341,15.4" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="377.7,10.2 410.1,10.2 411.5,15.4 378.5,15.4" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="414.6,10.2 447.1,10.2 448.9,15.4 416,15.4" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="451.6,10.2 484,10.2 486.4,15.4 453.5,15.4" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="488.5,10.2 521,10.2 523.9,15.4 491,15.4" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="525.5,10.2 557.9,10.2 561.4,15.4 528.5,15.4" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="77.5,17 113.8,17 110.8,22.2 74.1,22.2" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="118.3,17 154.6,17 152.2,22.2 115.4,22.2" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="159.1,17 195.3,17 193.6,22.2 156.8,22.2" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="199.9,17 236.1,17 234.9,22.2 198.2,22.2" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="240.7,17 276.9,17 276.3,22.2 239.6,22.2" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="281.5,17 317.7,17 317.7,22.2 280.9,22.2" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="322.3,17 358.5,17 359.1,22.2 322.3,22.2" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="363.1,17 399.3,17 400.4,22.2 363.7,22.2" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="403.9,17 440.1,17 441.8,22.2 405.1,22.2" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="444.7,17 480.9,17 483.2,22.2 446.4,22.2" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="485.4,17 521.7,17 524.6,22.2 487.8,22.2" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="526.2,17 562.5,17 565.9,22.2 529.2,22.2" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="73,23.8 113.7,23.8 110.5,29.5 69.2,29.5" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="118.3,23.8 159,23.8 156.5,29.5 115.2,29.5" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="163.7,23.8 204.3,23.8 202.6,29.5 161.2,29.5" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="209,23.8 249.7,23.8 248.6,29.5 207.3,29.5" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="254.3,23.8 295,23.8 294.6,29.5 253.3,29.5" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="299.7,23.8 340.3,23.8 340.7,29.5 299.3,29.5" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="345,23.8 385.7,23.8 386.7,29.5 345.4,29.5" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="390.3,23.8 431,23.8 432.7,29.5 391.4,29.5" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="435.7,23.8 476.3,23.8 478.8,29.5 437.4,29.5" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="481,23.8 521.7,23.8 524.8,29.5 483.5,29.5" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="526.3,23.8 567,23.8 570.8,29.5 529.5,29.5" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="68.1,31 112.3,31 109.2,36.8 64.3,36.8" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="117.1,31 161.3,31 158.9,36.8 114,36.8" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="166,31 215.8,31 214.2,36.8 163.7,36.8" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="220.5,31 419.5,31 421,36.8 219,36.8" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="424.2,31 474,31 476.3,36.8 425.8,36.8" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="478.7,31 522.9,31 526,36.8 481.1,36.8" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="527.7,31 571.9,31 575.7,36.8 530.8,36.8" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/>
+          <polygon points="234.7,41.4 405.3,41.4 407.8,52.9 232.2,52.9" fill="rgba(235,150,155,0.05)" stroke="rgba(235,150,155,0.17)" stroke-width="0.8"/>
+          <path d="M 4 56 L 636 56 L 636 61 Q 636 67 626 67 L 14 67 Q 4 67 4 61 Z" fill="url(#prismNotifLipG)" stroke="rgba(235,150,155,0.22)" stroke-width="0.8"/>
+          <path d="M 284 56 L 356 56 L 353 60 Q 352 61 350 61 L 290 61 Q 288 61 287 60 Z" fill="#130708" stroke="rgba(235,150,155,0.15)" stroke-width="0.6"/>
+        </svg>
       </div>
 
       <div class="checkpoint">
@@ -775,51 +1200,82 @@
       <p class="article__h1">Поиск принтеров и панель фермы</p>
       <p>Чтобы не вбивать IP-адреса вручную, я добавил сканер локальной сети через SSDP M-SEARCH. Принтеры Bambu Lab сами отвечают на мультикаст-запрос, и приложение сразу подтягивает их адрес, серийник и модель. Конфигурация сохраняется в printers.json.</p>
 
-                  <div class="interactive-frame" id="prismScanFrame">
-        <div class="interactive-frame__bar">
-          <span class="interactive-frame__lottie" data-prism-lottie></span>
-          Интерактивный элемент
-        </div>
-        <div class="interactive-frame__body">
-          <div class="prism-demo">
-            <div class="prism-toolbar">
-              <button type="button" class="prism-btn prism-btn--accent" id="pdScanBtn">Найти принтеры в сети</button>
-              <button type="button" class="prism-btn" id="pdRefreshBtn">Обновить IP</button>
-            </div>
-            <div class="prism-list-panel">
-              <div class="prism-list-head">
-                <span>Список принтеров</span>
-                <span>По прогрессу</span>
+                  <div class="mse-macbook-frame prism-device prism-macbook--scan" id="prismScanFrame">
+        <div class="mse-mobile-frame-bar"><img src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/31a84ffdfe125dd9756dadd19d72da85ce18bd6a/EdelFav.svg" alt=""><span>Интерактивный элемент · Поиск принтеров</span></div>
+        <div class="mse-macbook-lid">
+          <div class="mse-macbook-cam"><img src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/31a84ffdfe125dd9756dadd19d72da85ce18bd6a/EdelFav.svg" alt=""></div>
+          <div class="mse-macbook-screen prism-screen--scan">
+            <div class="prism-demo">
+              <div class="prism-scan-top">
+                <div class="prism-scan-top__left">
+                  <span class="prism-phone-subbar__brand"><span class="prism-phone-subbar__dot"></span>Prism LAN</span>
+                  <span class="prism-phone-subbar__badge" id="pdNodeCount">3 в сети</span>
+                </div>
+                <div class="prism-toolbar">
+                  <button type="button" class="prism-btn prism-btn--accent" id="pdScanBtn">Найти принтеры в сети</button>
+                  <button type="button" class="prism-btn" id="pdRefreshBtn">Обновить IP</button>
+                </div>
               </div>
-              <div id="pdScanList">
-                <div class="prism-printer-row">
-                  <div class="prism-printer-top">
-                    <span class="prism-printer-name"><span class="prism-printer-dot"></span>PR-04</span>
-                    <span class="prism-printer-eta">95% · 0ч 10м</span>
-                  </div>
-                  <div class="prism-printer-bar"><div class="prism-printer-fill" style="width:95%"></div></div>
-                  <div class="prism-printer-file">HorseNebulaCaptain.gcode.3mf</div>
+              <div class="prism-list-panel">
+                <div class="prism-list-head">
+                  <span>Список принтеров</span>
+                  <span>По прогрессу</span>
                 </div>
-                <div class="prism-printer-row">
-                  <div class="prism-printer-top">
-                    <span class="prism-printer-name"><span class="prism-printer-dot"></span>ZX-12</span>
-                    <span class="prism-printer-eta">89% · 0ч 21м</span>
+                <div id="pdScanList">
+                  <div class="prism-printer-row">
+                    <div class="prism-printer-top">
+                      <span class="prism-printer-name"><span class="prism-printer-dot"></span>PR-04</span>
+                      <span class="prism-printer-eta">95% · 0ч 10м</span>
+                    </div>
+                    <div class="prism-printer-bar"><div class="prism-printer-fill" style="width:95%"></div></div>
+                    <div class="prism-printer-file">HorseNebulaCaptain.gcode.3mf · 10.0.0.11</div>
                   </div>
-                  <div class="prism-printer-bar"><div class="prism-printer-fill" style="width:89%"></div></div>
-                  <div class="prism-printer-file">MintRocketOwl.gcode.3mf</div>
-                </div>
-                <div class="prism-printer-row">
-                  <div class="prism-printer-top">
-                    <span class="prism-printer-name"><span class="prism-printer-dot"></span>NX-07</span>
-                    <span class="prism-printer-eta">74% · 0ч 42м</span>
+                  <div class="prism-printer-row">
+                    <div class="prism-printer-top">
+                      <span class="prism-printer-name"><span class="prism-printer-dot"></span>ZX-12</span>
+                      <span class="prism-printer-eta">89% · 0ч 21м</span>
+                    </div>
+                    <div class="prism-printer-bar"><div class="prism-printer-fill" style="width:89%"></div></div>
+                    <div class="prism-printer-file">MintRocketOwl.gcode.3mf · 10.0.0.14</div>
                   </div>
-                  <div class="prism-printer-bar"><div class="prism-printer-fill" style="width:74%"></div></div>
-                  <div class="prism-printer-file">VelvetTigerBox.gcode.3mf</div>
+                  <div class="prism-printer-row">
+                    <div class="prism-printer-top">
+                      <span class="prism-printer-name"><span class="prism-printer-dot"></span>NX-07</span>
+                      <span class="prism-printer-eta">74% · 0ч 42м</span>
+                    </div>
+                    <div class="prism-printer-bar"><div class="prism-printer-fill" style="width:74%"></div></div>
+                    <div class="prism-printer-file">VelvetTigerBox.gcode.3mf · 10.0.0.17</div>
+                  </div>
                 </div>
+                <div class="prism-phone-foot"><span id="pdLanSub">SSDP M-SEARCH · 239.255.255.250:2021</span><span>LAN Only · TLS</span></div>
               </div>
             </div>
           </div>
+          <div class="mse-macbook-chin">
+            <span>EdElWEI.CC</span>
+          </div>
         </div>
+        <svg class="mse-macbook-deck-svg" viewBox="0 0 640 68" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="prismScanDeckG" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#281013"/>
+              <stop offset="55%" stop-color="#36161a"/>
+              <stop offset="100%" stop-color="#230e10"/>
+            </linearGradient>
+            <linearGradient id="prismScanLipG" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#4a1e23"/>
+              <stop offset="55%" stop-color="#291013"/>
+              <stop offset="100%" stop-color="#150809"/>
+            </linearGradient>
+          </defs>
+          <rect x="78" y="0" width="484" height="5" rx="1.5" fill="#130708" stroke="rgba(235,150,155,0.16)" stroke-width="0.6"/>
+          <polygon points="45,4 595,4 636,56 4,56" fill="url(#prismScanDeckG)" stroke="rgba(235,150,155,0.24)" stroke-width="1"/>
+          <polygon points="75.1,8.2 564.9,8.2 586.2,38.8 53.8,38.8" fill="#110607" stroke="rgba(235,150,155,0.12)" stroke-width="0.7"/>
+          <polygon points="82.1,10.2 114.5,10.2 111.5,15.4 78.6,15.4" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="119,10.2 151.5,10.2 149,15.4 116.1,15.4" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="156,10.2 188.4,10.2 186.5,15.4 153.6,15.4" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="192.9,10.2 225.4,10.2 224,15.4 191.1,15.4" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="229.9,10.2 262.3,10.2 261.5,15.4 228.5,15.4" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="266.8,10.2 299.3,10.2 299,15.4 266,15.4" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="303.8,10.2 336.2,10.2 336.5,15.4 303.5,15.4" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="340.7,10.2 373.2,10.2 374,15.4 341,15.4" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="377.7,10.2 410.1,10.2 411.5,15.4 378.5,15.4" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="414.6,10.2 447.1,10.2 448.9,15.4 416,15.4" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="451.6,10.2 484,10.2 486.4,15.4 453.5,15.4" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="488.5,10.2 521,10.2 523.9,15.4 491,15.4" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="525.5,10.2 557.9,10.2 561.4,15.4 528.5,15.4" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="77.5,17 113.8,17 110.8,22.2 74.1,22.2" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="118.3,17 154.6,17 152.2,22.2 115.4,22.2" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="159.1,17 195.3,17 193.6,22.2 156.8,22.2" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="199.9,17 236.1,17 234.9,22.2 198.2,22.2" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="240.7,17 276.9,17 276.3,22.2 239.6,22.2" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="281.5,17 317.7,17 317.7,22.2 280.9,22.2" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="322.3,17 358.5,17 359.1,22.2 322.3,22.2" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="363.1,17 399.3,17 400.4,22.2 363.7,22.2" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="403.9,17 440.1,17 441.8,22.2 405.1,22.2" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="444.7,17 480.9,17 483.2,22.2 446.4,22.2" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="485.4,17 521.7,17 524.6,22.2 487.8,22.2" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="526.2,17 562.5,17 565.9,22.2 529.2,22.2" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="73,23.8 113.7,23.8 110.5,29.5 69.2,29.5" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="118.3,23.8 159,23.8 156.5,29.5 115.2,29.5" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="163.7,23.8 204.3,23.8 202.6,29.5 161.2,29.5" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="209,23.8 249.7,23.8 248.6,29.5 207.3,29.5" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="254.3,23.8 295,23.8 294.6,29.5 253.3,29.5" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="299.7,23.8 340.3,23.8 340.7,29.5 299.3,29.5" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="345,23.8 385.7,23.8 386.7,29.5 345.4,29.5" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="390.3,23.8 431,23.8 432.7,29.5 391.4,29.5" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="435.7,23.8 476.3,23.8 478.8,29.5 437.4,29.5" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="481,23.8 521.7,23.8 524.8,29.5 483.5,29.5" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="526.3,23.8 567,23.8 570.8,29.5 529.5,29.5" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="68.1,31 112.3,31 109.2,36.8 64.3,36.8" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="117.1,31 161.3,31 158.9,36.8 114,36.8" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="166,31 215.8,31 214.2,36.8 163.7,36.8" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="220.5,31 419.5,31 421,36.8 219,36.8" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="424.2,31 474,31 476.3,36.8 425.8,36.8" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="478.7,31 522.9,31 526,36.8 481.1,36.8" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/><polygon points="527.7,31 571.9,31 575.7,36.8 530.8,36.8" fill="#1b0b0d" stroke="rgba(235,150,155,0.13)" stroke-width="0.6"/>
+          <polygon points="234.7,41.4 405.3,41.4 407.8,52.9 232.2,52.9" fill="rgba(235,150,155,0.05)" stroke="rgba(235,150,155,0.17)" stroke-width="0.8"/>
+          <path d="M 4 56 L 636 56 L 636 61 Q 636 67 626 67 L 14 67 Q 4 67 4 61 Z" fill="url(#prismScanLipG)" stroke="rgba(235,150,155,0.22)" stroke-width="0.8"/>
+          <path d="M 284 56 L 356 56 L 353 60 Q 352 61 350 61 L 290 61 Q 288 61 287 60 Z" fill="#130708" stroke="rgba(235,150,155,0.15)" stroke-width="0.6"/>
+        </svg>
       </div>
 
       <div class="article__callout article__callout--info">
@@ -900,12 +1356,13 @@ with ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:
       <p class="article__h1">Контроль печати и катушек AMS</p>
       <p>По локальному MQTT приложение получает живую телеметрию с каждого принтера: температуру хотэнда и стола, процент выполнения, оставшееся время и ошибки. Отдельно парсится блок AMS (_build_ams), чтобы прямо в браузере видеть установленные катушки, их цвета и тип пластика, а также управлять подсветкой, паузой и остановкой печати.</p>
 
-            <div class="interactive-frame" id="prismDemoFrame">
-        <div class="interactive-frame__bar">
-          <span class="interactive-frame__lottie" data-prism-lottie></span>
-          Интерактивный элемент
-        </div>
-        <div class="interactive-frame__body">
+            <div class="mse-ipad-frame prism-device prism-ipad--demo" id="prismDemoFrame">
+        <div class="mse-mobile-frame-bar"><img src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/31a84ffdfe125dd9756dadd19d72da85ce18bd6a/EdelFav.svg" alt=""><span>Интерактивный элемент · Контроль печати</span></div>
+        <span class="mse-ipad-btn-t1" aria-hidden="true"></span>
+        <span class="mse-ipad-btn-t2" aria-hidden="true"></span>
+        <span class="mse-ipad-btn-r" aria-hidden="true"></span>
+        <div class="mse-ipad-cam"><img src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/31a84ffdfe125dd9756dadd19d72da85ce18bd6a/EdelFav.svg" alt=""></div>
+        <div class="mse-ipad-screen prism-screen--demo">
           <div class="prism-demo">
             <div class="prism-demo__head">
               <span class="prism-demo__title">Bambu Lab P1S · PR-04</span>
@@ -932,14 +1389,64 @@ with ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:
               <div class="prism-demo__stat"><div class="prism-demo__stat-l">Wi-Fi</div><div class="prism-demo__stat-v">-48 dBm</div></div>
             </div>
             <button type="button" class="prism-demo__log-btn" id="pdLogBtn">Логи <span id="pdLogArr">▲</span></button>
-            <div class="prism-demo__log is-open" id="pdLog">
-<span class="lc-ok">[MQTT]</span> connected 10.0.x.11:8883 (TLS)
+            <div class="prism-demo__log is-open" id="pdLog"><span class="lc-ok">[MQTT]</span> connected 10.0.x.11:8883 (TLS)
 <span class="lc-bold">[FTPS]</span> STOR /HorseNebulaCaptain.gcode.3mf -> 226 OK
 <span class="lc-ok">[JOB]</span> print_speed=100% nozzle=220C bed=60C
-<span class="lc-ok">[AMS]</span> slot0=PETG(78%) slot1=PLA(45%) slot2=ABS(92%)
-            </div>
+<span class="lc-ok">[AMS]</span> slot0=PETG(78%) slot1=PLA(45%) slot2=ABS(92%)</div>
           </div>
         </div>
+        <div class="mse-ipad-chin">
+          <span>EdElWEI.CC</span>
+        </div>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint__line"></div>
+        <div class="checkpoint__badge">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          Защита и шифрование
+        </div>
+        <div class="checkpoint__line"></div>
+      </div>
+
+      <p class="article__h1">Защита трафика, шифрование и закрытый контур</p>
+      <p>На коммерческих 3D-фермах и в инженерных студиях часто печатают прототипы под NDA и серийные детали заказчиков, которые нельзя светить на сторонних серверах. В облачных решениях каждый отправленный файл сначала уходит через внешний ретранслятор производителя, где оседают геометрия модели, метаданные проекта и история тиражей. В Prism я полностью исключил внешний контур: вся система разворачивается внутри изолированного сегмента локальной сети без выхода в интернет и без единого открытого наружу порта.</p>
+      <p>Даже внутри самой локальной сети трафик между сервером Prism и принтерами никогда не идёт в открытом виде — перехватить сигнал сниффером, подменить задание на лету или подключиться к машинам без авторизации невозможно:</p>
+
+      <div class="think-tree">
+        <div class="think-tree__node think-tree__node--done">
+          <div class="think-tree__dot"></div>
+          <div class="think-tree__content">
+            <div class="think-tree__label">Изолированный контур LAN Only (Air-Gap)</div>
+            <div class="think-tree__desc">Ферма может работать в физически изолированной подсети вообще без доступа к WAN. В интернете нет ни публичных IP, ни облачных вебхуков, ни внешних точек входа для взлома или удалённого сканирования.</div>
+          </div>
+        </div>
+        <div class="think-tree__node think-tree__node--done">
+          <div class="think-tree__dot"></div>
+          <div class="think-tree__content">
+            <div class="think-tree__label">Implicit FTPS на порту 990 + TLS Session Reuse</div>
+            <div class="think-tree__desc">Передача .3mf и .gcode.3mf файлов шифруется по TLS с первого байта соединения. Обязательное переиспользование TLS-сессии между управляющим и data-сокетом блокирует перехват потока и MITM-подмену пакетов внутри подсети.</div>
+          </div>
+        </div>
+        <div class="think-tree__node think-tree__node--done">
+          <div class="think-tree__dot"></div>
+          <div class="think-tree__content">
+            <div class="think-tree__label">Шифрованная телеметрия MQTT over TLS (порт 8883)</div>
+            <div class="think-tree__desc">Команды управления печатью и обратный поток статусов защищены TLS-туннелем и локальной аутентификацией по уникальному LAN Access Code и серийному номеру устройства, доступным только физически с экрана самого принтера.</div>
+          </div>
+        </div>
+        <div class="think-tree__node think-tree__node--done">
+          <div class="think-tree__dot"></div>
+          <div class="think-tree__content">
+            <div class="think-tree__label">Конфиденциальность интеллектуальной собственности</div>
+            <div class="think-tree__desc">Исходная 3D-геометрия, профили слайсинга, параметры техпроцесса и статистика заказов никогда не покидают периметр студии и не попадают в облачные логи и сторонние датасеты.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="article__callout article__callout--info">
+        <img loading="lazy" decoding="async" class="article__callout-icon" src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/5be0ebe96952423e33590c003c2c07aefb0927bf/info-svgrepo-com.svg" alt="">
+        <p>За счёт сочетания закрытого сетевого контура LAN Only и принудительного TLS-шифрования на обоих протоколах (FTPS 990 и MQTT 8883) перехватить управляющий сигнал или вытащить коммерческую 3D-модель по сети невозможно ни извне, ни при прослушивании локального эфира.</p>
       </div>
 
       <div class="checkpoint">
@@ -1852,8 +2359,10 @@ with ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:
         setTimeout(function () {
           var row = document.createElement('div');
           row.className = 'prism-printer-row';
-          row.innerHTML = '<div class="prism-printer-top"><span class="prism-printer-name"><span class="prism-printer-dot"></span>TR-19</span><span class="prism-printer-eta">100% · Готов</span></div><div class="prism-printer-bar"><div class="prism-printer-fill" style="width:100%"></div></div><div class="prism-printer-file">Ожидание задания</div>';
+          row.innerHTML = '<div class="prism-printer-top"><span class="prism-printer-name"><span class="prism-printer-dot"></span>TR-19</span><span class="prism-printer-eta">100% · Готов</span></div><div class="prism-printer-bar"><div class="prism-printer-fill" style="width:100%"></div></div><div class="prism-printer-file">Ожидание задания · 10.0.0.19</div>';
           if (scanList.children.length < 4) scanList.appendChild(row);
+          var nc = document.getElementById('pdNodeCount');
+          if (nc) nc.textContent = scanList.children.length + ' в сети';
           scanBtn.disabled = false;
           scanBtn.textContent = 'Найти принтеры в сети';
         }, 550);
@@ -1861,6 +2370,21 @@ with ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:
     }
 
     
+
+    var refreshBtn = document.getElementById('pdRefreshBtn');
+    if (refreshBtn) {
+      refreshBtn.addEventListener('click', function () {
+        refreshBtn.disabled = true;
+        var orig = refreshBtn.textContent;
+        refreshBtn.textContent = 'Опрос...';
+        var sub = document.getElementById('pdLanSub');
+        setTimeout(function () {
+          refreshBtn.disabled = false;
+          refreshBtn.textContent = orig;
+          if (sub) sub.textContent = 'IP синхр. · 10.0.0.11–19';
+        }, 420);
+      });
+    }
 
     var filters = document.getElementById('pdJournalFilters');
     var hmsList = document.getElementById('pdHmsList');
@@ -1873,9 +2397,14 @@ with ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:
         filters.querySelectorAll('.prism-filter-pill.is-on').forEach(function (el) {
           active[el.dataset.kind] = true;
         });
+        var shown = 0;
         hmsList.querySelectorAll('.prism-j-row').forEach(function (row) {
-          row.style.display = active[row.dataset.kind] ? 'flex' : 'none';
+          var vis = !!active[row.dataset.kind];
+          row.style.display = vis ? 'flex' : 'none';
+          if (vis) shown++;
         });
+        var emptyEl = document.getElementById('pdHmsEmpty');
+        if (emptyEl) emptyEl.style.display = shown === 0 ? 'flex' : 'none';
       });
     }
   })();
