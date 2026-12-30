@@ -543,7 +543,1022 @@
   section, article, .case-section, .bento-grid, .timeline { content-visibility: auto; contain-intrinsic-size: 1px 500px; }
 }
 </style>
+  <link rel="stylesheet" href="mse-demos.css" />
   <link rel="stylesheet" href="kremua-demos.css" />
+  <style id="kremua-device-theme">
+    /* ── Midnight Navy / Sapphire-Slate Device Mockup Theme for Kremua ── */
+    .kr-device.mse-macbook-frame .mse-macbook-lid {
+      background: linear-gradient(180deg, #162334 0%, #0b121c 100%);
+      border-color: hsla(210, 68%, 62%, 0.28);
+      box-shadow:
+        inset 0 1px 0 hsla(210, 75%, 78%, 0.18),
+        inset 0 0 0 1px rgba(5, 9, 15, 0.92),
+        0 14px 32px rgba(0, 0, 0, 0.62);
+    }
+    .kr-device.mse-ipad-frame {
+      background: linear-gradient(145deg, #1b2b3e 0%, #0c141f 48%, #152232 100%);
+      border-color: hsla(210, 68%, 62%, 0.28);
+      box-shadow:
+        inset 0 1.5px 0 hsla(210, 75%, 78%, 0.2),
+        inset 0 -1.5px 0 hsla(210, 60%, 60%, 0.09),
+        inset 0 0 0 2px rgba(5, 9, 15, 0.92),
+        0 20px 44px rgba(0, 0, 0, 0.7),
+        0 2px 6px rgba(0, 0, 0, 0.52);
+    }
+    .kr-device.mse-iphone14-frame,
+    .kr-device .mse-iphone14-frame {
+      background: linear-gradient(145deg, #1a293b 0%, #0c131e 55%, #142030 100%);
+      border-color: hsla(210, 68%, 62%, 0.28);
+      box-shadow:
+        inset 0 0 0 1px rgba(5, 9, 15, 0.88),
+        0 14px 32px rgba(0, 0, 0, 0.64);
+    }
+    .kr-device .mse-ipad-btn-t1,
+    .kr-device .mse-ipad-btn-t2,
+    .kr-device .mse-ipad-btn-r,
+    .kr-device .mse-iphone14-btn-l1,
+    .kr-device .mse-iphone14-btn-l2,
+    .kr-device .mse-iphone14-btn-l3,
+    .kr-device .mse-iphone14-btn-r {
+      background: linear-gradient(180deg, hsla(208, 72%, 72%, 0.36), hsla(210, 60%, 58%, 0.16));
+    }
+    .kr-device .mse-macbook-screen,
+    .kr-device .mse-ipad-screen,
+    .kr-device .mse-iphone14-screen {
+      background: #17212b;
+      border-color: rgba(106, 178, 242, 0.16);
+    }
+    .kr-device .mse-iphone14-island {
+      background: #080d14;
+      border-color: rgba(106, 178, 242, 0.22);
+    }
+    .kr-device .mse-macbook-cam img,
+    .kr-device .mse-ipad-cam img,
+    .kr-device .mse-iphone14-island-fav {
+      filter: brightness(0) saturate(100%) invert(73%) sepia(26%) saturate(920%) hue-rotate(180deg) brightness(101%) contrast(94%);
+      opacity: 0.92;
+    }
+    .kr-device .mse-mobile-frame-bar img {
+      filter: brightness(0) saturate(100%) invert(64%) sepia(66%) saturate(1044%) hue-rotate(178deg) brightness(101%) contrast(93%);
+      opacity: 0.95;
+    }
+    .kr-device .mse-macbook-chin span,
+    .kr-device .mse-ipad-chin span,
+    .kr-device .mse-iphone14-island-url {
+      font-family: 'GrphcsBold', 'Inter', sans-serif;
+      color: rgba(164, 206, 246, 0.82);
+    }
+
+    /* Smooth pinned vertical scroll fade overlays (zero discrete pop, immune to 3D mask layer drops) */
+    .kr-vfade-top,
+    .kr-vfade-bot {
+      position: absolute;
+      left: 0;
+      right: 0;
+      pointer-events: none;
+      z-index: 6;
+      opacity: 0;
+    }
+    .kr-vfade-top {
+      top: 0;
+      height: 40px;
+      background: linear-gradient(to bottom, #17212b 0%, rgba(23, 33, 43, 0.88) 34%, rgba(23, 33, 43, 0) 100%);
+    }
+    .kr-vfade-bot {
+      bottom: 0;
+      height: 44px;
+      background: linear-gradient(to top, #17212b 0%, rgba(23, 33, 43, 0.9) 36%, rgba(23, 33, 43, 0) 100%);
+    }
+
+    /* ── 1. Block 1 (#krHomeFrame): 1:1 TMA Home Screen centered on MacBook Pro PC (preserved scale & proportions) ── */
+    .kr-screen--home {
+      height: 331px;
+      padding: 0;
+    }
+    .kr-screen--home .kr-stage {
+      width: 100%;
+      height: 100%;
+      padding: 0;
+      background: #17212b;
+      position: relative;
+      overflow: hidden;
+    }
+    .kr-screen--home .kr-avatar-header video {
+      width: 210px;
+      height: 215px;
+      object-fit: contain;
+    }
+    .kr-screen--home .kr-app {
+      width: 376px;
+      max-width: none;
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      transform: translateX(-50%) scale(0.56);
+      transform-origin: top center;
+    }
+
+    /* ── 2. Block 2 (#krCatalogFrame): 3-Column Catalog inside iPad with EXACT full-width category slider ── */
+    .kr-screen--catalog {
+      height: 616px;
+      padding: 0;
+    }
+    .kr-screen--catalog .kr-stage {
+      width: 100%;
+      height: 100%;
+      padding: 18px 26px;
+      overflow: hidden;
+    }
+    .kr-screen--catalog .kr-app {
+      max-width: 520px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .kr-screen--catalog .kr-horiz-slider {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      overflow: visible;
+      mask-image: none !important;
+      -webkit-mask-image: none !important;
+    }
+    .kr-screen--catalog .kr-cat-pill {
+      flex: 1;
+      justify-content: center;
+      padding: 8px 10px;
+    }
+    .kr-screen--catalog .kr-cat-pill.active {
+      transform: none;
+    }
+
+    /* ── 2b. Dual Inward-Angled Phones (#krCompareFrame): Lottie Vector vs WebP Alpha Render (frameless bottom caption) ── */
+    .kr-phones-compare .mse-iphone14-frame {
+      height: 530px;
+    }
+    .kr-screen--compare {
+      padding: 6px 10px 12px;
+      gap: 8px;
+      background: #17212b;
+    }
+    .kr-compare-stage {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      font-family: Arial, sans-serif;
+    }
+    .kr-compare-head {
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .kr-compare-head--lottie {
+      background: #1d2b3a;
+      border: 1px solid #6ab2f2;
+      color: #6ab2f2;
+    }
+    .kr-compare-head--webp {
+      background: #443621;
+      border: 1px solid #f7a632;
+      color: #f7a632;
+    }
+    .kr-compare-card {
+      flex: 1;
+      min-height: 0;
+      background: #1d2b3a;
+      border: 1px solid rgba(106, 178, 242, 0.22);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      position: relative;
+      overflow: hidden;
+    }
+    .kr-compare-card--webp {
+      border-color: rgba(247, 166, 50, 0.26);
+    }
+    .kr-compare-visual {
+      width: 196px;
+      height: 196px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .kr-compare-visual svg,
+    .kr-compare-visual img {
+      width: 100% !important;
+      height: 100% !important;
+      object-fit: contain;
+      display: block;
+    }
+    .kr-compare-chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 5px;
+    }
+    .kr-compare-chip {
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 10.5px;
+      font-weight: 700;
+      background: rgba(106, 178, 242, 0.12);
+      color: #6ab2f2;
+      border: 1px solid rgba(106, 178, 242, 0.28);
+    }
+    .kr-compare-chip--amber {
+      background: rgba(247, 166, 50, 0.12);
+      color: #f7a632;
+      border-color: rgba(247, 166, 50, 0.3);
+    }
+    .kr-compare-desc,
+    .kr-compare-desc--webp {
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      padding: 4px 6px 2px;
+      font-size: 12px;
+      line-height: 1.44;
+      color: rgba(232, 242, 255, 0.88);
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    /* ── 3. Block 3 (#krConstructorFrame): Scripted Auto-Scroll & A4 Blueprint Fly-In inside iPad at Full Readable Scale ── */
+    .kr-screen--constructor {
+      height: 620px;
+      padding: 0;
+      pointer-events: none !important;
+      user-select: none !important;
+    }
+    .kr-screen--constructor .kr-stage--constructor {
+      min-height: 0 !important;
+      width: 100%;
+      height: 100%;
+      padding: 0;
+      position: relative;
+      overflow: hidden;
+      background: #17212b;
+      display: flex;
+      flex-direction: column;
+    }
+    .kr-constructor-viewport {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      padding: 16px 32px 24px;
+      overflow-y: hidden;
+      overflow-x: hidden;
+      position: relative;
+      z-index: 1;
+    }
+    .kr-screen--constructor .kr-app {
+      width: 100%;
+      max-width: 456px;
+      margin: 0 auto;
+      position: relative;
+      top: auto;
+      left: auto;
+      transform: none;
+    }
+    .kr-screen--constructor .kr-constr-header {
+      margin-top: -4px;
+      margin-bottom: 16px;
+    }
+    .kr-screen--constructor .kr-constr-header video,
+    .kr-screen--constructor .kr-constr-header img {
+      width: 100%;
+      height: auto;
+      display: block;
+      object-fit: contain;
+    }
+    .kr-screen--constructor .kr-slider-sec {
+      margin-bottom: 12px;
+    }
+    .kr-screen--constructor .kr-textarea {
+      min-height: 68px;
+    }
+    .kr-screen--constructor #krCreateBpBtn.is-sim-tap {
+      transform: scale(0.97);
+      background: #6af27d;
+      color: #1d3a22;
+    }
+    .kr-screen--constructor .kr-bp-overlay {
+      padding: 14px 16px;
+    }
+    .kr-screen--constructor .kr-bp-modal {
+      width: 382px;
+      padding: 14px 16px;
+      transform: translateY(38px) scale(0.93);
+      transition: transform 0.48s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .kr-screen--constructor .kr-bp-overlay.active .kr-bp-modal {
+      transform: translateY(0) scale(1);
+    }
+    .kr-screen--constructor .kr-pdf-preview {
+      width: 282px;
+      margin: 0 auto 10px;
+    }
+
+    /* ── 4. Block 4 (#krCalcFrame): Portion Calculator inside MacBook Pro 16:10 (zero bottom clip) ── */
+    .kr-screen--calc {
+      height: 378px;
+      padding: 0;
+    }
+    .kr-screen--calc .kr-stage {
+      width: 100%;
+      height: 100%;
+      padding: 14px 18px 16px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .kr-screen--calc .kr-app {
+      max-width: 100%;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .kr-screen--calc .kr-calc-guide {
+      padding: 11px 16px;
+      margin-bottom: 10px;
+      flex-shrink: 0;
+    }
+    .kr-screen--calc .kr-calc-title {
+      font-size: 15px;
+      margin-bottom: 7px;
+    }
+    .kr-screen--calc .kr-calc-guests {
+      font-size: 22px;
+      margin: 7px 0 3px;
+    }
+    .kr-screen--calc .kr-calc-rec {
+      font-size: 13px;
+    }
+    .kr-screen--calc .kr-fmt-cards {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      flex: 0 0 auto;
+    }
+    .kr-screen--calc .kr-fmt-card {
+      padding: 9px 12px;
+    }
+
+    /* ── 5. Block 5 (#krReceiptFrame): Non-Clickable Scripted Phone-Scale Order & Slide-Up Receipt Animation ── */
+    .kr-iphone--receipt.mse-iphone14-frame--solo {
+      width: 314px;
+      height: 530px;
+    }
+    .kr-screen--receipt {
+      padding: 6px 0 0;
+      gap: 4px;
+      pointer-events: none !important;
+      user-select: none !important;
+    }
+    .kr-screen--receipt .kr-stage--receipt {
+      min-height: 0 !important;
+      flex: 1;
+      width: 100%;
+      padding: 0;
+      position: relative;
+      overflow: hidden;
+      background: #17212b;
+      display: flex;
+      flex-direction: column;
+    }
+    .kr-receipt-viewport {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      padding: 6px 11px 16px;
+      overflow-y: hidden;
+      overflow-x: hidden;
+      position: relative;
+      z-index: 1;
+    }
+    .kr-screen--receipt .kr-app {
+      width: 100%;
+      max-width: 100%;
+      position: relative;
+      transform: none;
+    }
+    .kr-screen--receipt .kr-cake-switcher {
+      gap: 5px;
+      margin-bottom: 12px;
+    }
+    .kr-screen--receipt .kr-cake-tab {
+      padding: 8px 4px;
+      font-size: 13px;
+    }
+    .kr-screen--receipt .kr-photo-stack {
+      width: 148px;
+      height: 206px;
+      margin: 16px auto 22px;
+    }
+    .kr-screen--receipt .kr-photo-stack.is-fanned .kr-photo-stack-item:nth-child(1) {
+      transform: rotate(-13deg) translate(-48px, -4px);
+    }
+    .kr-screen--receipt .kr-photo-stack.is-fanned .kr-photo-stack-item:nth-child(3) {
+      transform: rotate(13deg) translate(48px, -2px);
+    }
+    .kr-screen--receipt #krOrderBtn.is-sim-tap {
+      transform: scale(0.96);
+      background: #6af27d;
+      color: #1d3a22;
+    }
+    .kr-screen--receipt .kr-receipt-overlay {
+      padding: 0 6px;
+      background: transparent;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+    .kr-screen--receipt .kr-receipt-overlay::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.42);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0px, rgba(0, 0, 0, 0.65) 14px, #000 28px);
+      mask-image: linear-gradient(to bottom, transparent 0px, rgba(0, 0, 0, 0.65) 14px, #000 28px);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .kr-screen--receipt .kr-receipt-modal-content {
+      width: 340px;
+      max-width: none;
+      height: 548px;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 2;
+      transform-origin: bottom center;
+      transform: translateY(105%) scale(0.81);
+    }
+    .kr-screen--receipt .kr-receipt-overlay.active .kr-receipt-modal-content {
+      transform: translateY(0) scale(0.81);
+    }
+    .kr-screen--receipt .kr-receipt-overlay::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 36px;
+      background: linear-gradient(to bottom, #17212b 0%, rgba(23, 33, 43, 0.94) 36%, rgba(23, 33, 43, 0.55) 70%, rgba(23, 33, 43, 0) 100%);
+      pointer-events: none;
+      z-index: 1;
+    }
+    .kr-screen--receipt .kr-vfade-top {
+      height: 42px;
+      background: linear-gradient(to bottom, #17212b 0%, rgba(23, 33, 43, 0.92) 38%, rgba(23, 33, 43, 0) 100%);
+    }
+
+    /* ── 6. Block 6 (.kr-lottery-showcase): Two inward-angled phones — Final Lottery Screen + Drop Table ── */
+    .kr-lottery-showcase {
+      display: grid;
+      grid-template-columns: repeat(2, 314px);
+      justify-content: space-between;
+      gap: 12px;
+      margin: 24px 0 28px;
+      padding: 6px 4px;
+      perspective: 1100px;
+    }
+    .kr-lottery-showcase > .mse-iphone14-frame--solo {
+      width: 314px;
+      max-width: 100%;
+      height: 530px;
+      margin: 0;
+    }
+    .kr-lottery-showcase > .kr-iphone--lottery {
+      transform: rotateY(9deg);
+      transform-origin: right center;
+    }
+    .kr-lottery-showcase > .kr-iphone--drop {
+      transform: rotateY(-9deg);
+      transform-origin: left center;
+    }
+    .kr-screen--drop {
+      padding: 6px 0 0;
+      gap: 4px;
+    }
+    .kr-drop-stage {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      background: #17212b;
+      position: relative;
+      overflow: hidden;
+      font-family: Arial, sans-serif;
+    }
+    .kr-drop-app {
+      width: 376px;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.745);
+      transform-origin: center center;
+    }
+    .kr-drop-app .kr-coupons-table {
+      margin: 0 0 18px;
+      width: 100%;
+    }
+    .kr-drop-app .kr-coupons-table th {
+      padding: 11px 14px;
+      font-size: 15px;
+    }
+    .kr-drop-app .kr-coupons-table td {
+      padding: 8px 14px;
+      font-size: 14px;
+      line-height: 1.2;
+    }
+    .kr-drop-spin {
+      position: relative;
+      width: 100%;
+      margin: 0 0 18px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .kr-drop-spin-track {
+      position: relative;
+      width: 100%;
+      height: 116px;
+      overflow: hidden;
+    }
+    .kr-drop-spin-track::before,
+    .kr-drop-spin-track::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 58px;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .kr-drop-spin-track::before {
+      left: 0;
+      background: linear-gradient(to right, #17212b 0%, rgba(23, 33, 43, 0.9) 34%, rgba(23, 33, 43, 0) 100%);
+    }
+    .kr-drop-spin-track::after {
+      right: 0;
+      background: linear-gradient(to left, #17212b 0%, rgba(23, 33, 43, 0.9) 34%, rgba(23, 33, 43, 0) 100%);
+    }
+    .kr-drop-spin-track img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+    }
+    .kr-drop-spin-caption {
+      margin-top: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #d4af37;
+      text-align: center;
+      animation: krSpinPulse 1.6s ease-in-out infinite;
+    }
+    @keyframes krSpinPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.55; }
+    }
+    .kr-drop-rules {
+      background: #1d2b3a;
+      border: 1px solid rgba(106, 242, 125, 0.34);
+      border-radius: 6px;
+      padding: 11px 14px;
+      font-size: 12.5px;
+      line-height: 1.48;
+      color: rgba(186, 214, 240, 0.85);
+      text-align: center;
+    }
+    .kr-drop-min {
+      color: #6af27d;
+      font-weight: 700;
+    }
+
+    /* ── 7. Block 7 (#krSocialFrame): Social Media Visuals Slideshow inside iPhone ── */
+    .kr-screen--social {
+      padding: 6px 10px 10px;
+      gap: 6px;
+      background: #17212b;
+      pointer-events: none !important;
+      user-select: none !important;
+    }
+    .kr-social-stage {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: Arial, sans-serif;
+    }
+    .kr-social-viewport {
+      position: relative;
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #0e1621;
+      border: 1px solid rgba(106, 178, 242, 0.24);
+    }
+    .kr-social-slide {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transform: scale(1.03);
+      transition: opacity 0.55s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+    .kr-social-slide.is-active {
+      opacity: 1;
+      transform: scale(1);
+    }
+    .kr-social-dots {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 2px 0 4px;
+      flex-shrink: 0;
+    }
+    .kr-social-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      border: none;
+      padding: 0;
+      background: rgba(106, 178, 242, 0.28);
+      cursor: pointer;
+      transition: width 0.25s ease, background 0.25s ease;
+    }
+    .kr-social-dot.is-active {
+      width: 20px;
+      background: #6ab2f2;
+    }
+
+    .kr-screen--lottery {
+      padding: 6px 0 0;
+      gap: 4px;
+    }
+    .kr-lot-stage {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      background: #17212b;
+      position: relative;
+      overflow: hidden;
+      font-family: Arial, sans-serif;
+    }
+    .kr-fuse-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 25;
+    }
+    .kr-lot-app {
+      width: 376px;
+      position: absolute;
+      top: 4px;
+      left: 50%;
+      transform: translateX(-50%) scale(0.745);
+      transform-origin: top center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .kr-lot-avatar {
+      width: 178px;
+      height: 178px;
+      aspect-ratio: 1 / 1;
+      object-fit: contain;
+      display: block;
+      margin: -4px auto 2px;
+      position: relative;
+      left: 8px;
+      pointer-events: none;
+      flex-shrink: 0;
+    }
+    .kr-lot-participants {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      font-size: 14.5px;
+      color: #d4af37;
+      margin-bottom: 10px;
+    }
+    .kr-lot-participants b {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      min-width: 18px;
+      text-align: right;
+    }
+    .kr-winners-widget {
+      width: 100%;
+      height: 144px;
+      background: #1d2b3a;
+      border: 1px solid rgba(106, 178, 242, 0.2);
+      color: #6ab2f2;
+      border-radius: 6px;
+      overflow: hidden;
+      margin: 0 auto 12px;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .kr-winners-widget::before,
+    .kr-winners-widget::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 36px;
+      pointer-events: none;
+      z-index: 3;
+    }
+    .kr-winners-widget::before {
+      top: 0;
+      background: linear-gradient(to bottom, #1d2b3a 0%, rgba(29, 43, 58, 0.9) 34%, rgba(29, 43, 58, 0) 100%);
+    }
+    .kr-winners-widget::after {
+      bottom: 0;
+      background: linear-gradient(to top, #1d2b3a 0%, rgba(29, 43, 58, 0.9) 34%, rgba(29, 43, 58, 0) 100%);
+    }
+    .kr-winners-widget ul {
+      list-style: none !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      display: block !important;
+      width: 100%;
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 1;
+    }
+    .article__inner .kr-winners-widget ul li,
+    .kr-winners-widget ul li {
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px !important;
+      font-size: 13.5px !important;
+      line-height: 1 !important;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      background: #1d2b3a;
+      box-sizing: border-box;
+      position: relative;
+    }
+    .article__inner .kr-winners-widget ul li::before {
+      content: none !important;
+      display: none !important;
+    }
+    .kr-winner-id {
+      color: #ffffff;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    .kr-winner-coupon {
+      color: #6ab2f2;
+      font-weight: 600;
+    }
+    .kr-my-coupons {
+      width: 100%;
+      background: rgba(247, 166, 50, 0.08);
+      border-radius: 6px;
+      padding: 13px 14px;
+      margin: 0 auto 12px;
+      box-sizing: border-box;
+      position: relative;
+      --coupon-border-color: #d4af37;
+      --burn-progress: 12;
+      --coupon-fade: 1;
+    }
+    .kr-my-coupons::before {
+      content: '';
+      position: absolute;
+      inset: -2px;
+      border-radius: 8px;
+      pointer-events: none;
+      z-index: 0;
+      opacity: var(--coupon-fade, 1);
+      background: conic-gradient(
+        from 0deg,
+        transparent 0deg,
+        transparent calc(var(--burn-progress) * 3.6deg),
+        var(--coupon-border-color) calc(var(--burn-progress) * 3.6deg),
+        var(--coupon-border-color) 360deg
+      );
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      padding: 2px;
+    }
+    .kr-my-coupons-head {
+      font-size: 13px;
+      font-weight: 600;
+      color: #d4af37;
+      margin-bottom: 9px;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .kr-my-coupons-timer {
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      font-variant-numeric: tabular-nums;
+    }
+    .kr-my-coupon-item {
+      background: transparent;
+      border: 2px solid #d4af37;
+      border-radius: 4px;
+      padding: 9px 10px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      position: relative;
+      z-index: 2;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    .kr-my-coupon-code {
+      font-family: monospace;
+      font-size: 17px;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      color: #d4af37;
+      text-align: center;
+    }
+    .kr-my-coupon-item.copied {
+      background: #d4af37;
+    }
+    .kr-my-coupon-item.copied .kr-my-coupon-code {
+      color: #17212b;
+    }
+    .kr-lot-countdown {
+      width: 100%;
+      background: #1d2b3a;
+      border: 1px solid #6ab2f2;
+      border-radius: 4px;
+      text-align: center;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #6ab2f2;
+      letter-spacing: 0.4px;
+      box-sizing: border-box;
+    }
+    .kr-lot-countdown b {
+      margin-left: 5px;
+      font-variant-numeric: tabular-nums;
+    }
+    .kr-lot-shop-btn {
+      width: 100%;
+      padding: 12px 16px;
+      background: #1d3a22;
+      border: 1px solid #6af27d;
+      color: #6af27d;
+      border-radius: 6px;
+      font-size: 14.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      box-sizing: border-box;
+      cursor: pointer;
+    }
+
+    /* ── Mobile Fallback (<700px) in Kremua Blue Palette ── */
+    @media (max-width: 700px) {
+      .kr-device.mse-macbook-frame,
+      .kr-device.mse-ipad-frame,
+      .kr-device.mse-iphone14-frame--solo,
+      .kr-phones-compare.mse-pwa-pair-wrap {
+        width: 100% !important;
+        max-width: 100% !important;
+        height: auto !important;
+        margin: 24px 0 !important;
+        padding: 0 !important;
+        background: rgba(10, 16, 28, 0.88) !important;
+        border: 1px solid hsla(220, 65%, 55%, 0.32) !important;
+        border-radius: 14px !important;
+        box-shadow: 0 12px 36px rgba(0, 0, 0, 0.38) !important;
+        overflow: hidden !important;
+      }
+      .kr-lottery-showcase {
+        grid-template-columns: 1fr;
+        gap: 0;
+        padding: 0;
+        perspective: none;
+      }
+      .kr-lottery-showcase > .mse-iphone14-frame--solo {
+        transform: none !important;
+      }
+      .kr-phones-compare .mse-iphone14-frame {
+        height: auto !important;
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+      }
+      .kr-device .mse-macbook-lid {
+        width: 100% !important;
+        padding: 0 !important;
+        border: none !important;
+        border-radius: 0 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+      }
+      .kr-device .mse-macbook-screen,
+      .kr-device .mse-ipad-screen,
+      .kr-device .mse-iphone14-screen {
+        height: auto !important;
+        border: none !important;
+        border-radius: 0 !important;
+        padding: 0 !important;
+        background: transparent !important;
+      }
+      .kr-device .mse-mobile-frame-bar {
+        display: flex !important;
+        background: rgba(106, 178, 242, 0.08) !important;
+        border-bottom: 1px solid hsla(220, 65%, 55%, 0.22) !important;
+        color: hsl(214, 78%, 72%) !important;
+        padding: 10px 14px !important;
+        font-size: 0.7rem !important;
+        font-weight: 700 !important;
+        letter-spacing: 0.05em !important;
+      }
+      .kr-screen--home .kr-stage,
+      .kr-screen--catalog .kr-stage,
+      .kr-screen--calc .kr-stage,
+      .kr-lot-stage,
+      .kr-drop-stage {
+        padding: 18px 16px 20px !important;
+        overflow: hidden !important;
+      }
+      .kr-compare-stage {
+        padding: 12px;
+      }
+      .kr-screen--constructor .kr-stage--constructor {
+        height: 550px !important;
+        padding: 0 !important;
+      }
+      .kr-constructor-viewport {
+        padding: 14px 16px 18px;
+      }
+      .kr-screen--receipt .kr-stage--receipt {
+        height: 490px !important;
+      }
+      .kr-receipt-viewport {
+        padding: 14px 16px 18px;
+      }
+      .kr-screen--home .kr-app,
+      .kr-lot-app,
+      .kr-drop-app {
+        position: relative !important;
+        top: auto !important;
+        left: auto !important;
+        width: 100% !important;
+        max-width: 390px !important;
+        margin: 0 auto;
+        transform: none !important;
+      }
+      .kr-screen--catalog .kr-horiz-slider {
+        overflow-x: auto;
+        justify-content: flex-start;
+      }
+      .kr-screen--catalog .kr-cat-pill {
+        flex: 0 0 auto;
+      }
+      .kr-screen--calc .kr-fmt-cards {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
 </head>
 <body>
 
@@ -588,19 +1603,19 @@
         </div>
         <div class="tech__cell">
           <span class="tech__cell-key">Анимации</span>
-          <span class="tech__cell-val">Lottie + VP8 Alpha</span>
+          <span class="tech__cell-val">Lottie + WebM Alpha</span>
         </div>
         <div class="tech__cell">
-          <span class="tech__cell-key">Криптография</span>
-          <span class="tech__cell-val">Web Crypto HMAC</span>
+          <span class="tech__cell-key">Архитектура</span>
+          <span class="tech__cell-val">Client-First · 60 FPS</span>
         </div>
         <div class="tech__cell">
           <span class="tech__cell-key">Генерация ТЗ</span>
           <span class="tech__cell-val">A4 Blueprint + Share</span>
         </div>
         <div class="tech__cell">
-          <span class="tech__cell-key">Звук и UI</span>
-          <span class="tech__cell-val">Custom SFX + Confetti</span>
+          <span class="tech__cell-key">Удержание и UI</span>
+          <span class="tech__cell-val">FOMO + Custom SFX</span>
         </div>
       </div>
     </div>
@@ -625,8 +1640,8 @@
     <div class="article__inner">
 
       <p class="article__h1">Единое приложение вместо переписок в директе</p>
-      <p>«Кремуа» начиналась как локальная кондитерская на заказ из Николаева, где каждый торт обсуждался вручную в директе: какие есть начинки, сколько килограммов взять на восемь гостей, как посчитать добавки и куда скинуть референс. Я спроектировал и собрал цельную экосистему из пяти связанных модулей (главная витрина, каталог, конструктор с чертежом, ежедневная лотерея и админ-генератор билетов), которая работает из одной кодовой базы сразу как Telegram Mini App, обычный сайт на ПК и устанавливаемая PWA на телефоне.</p>
-      <p>У проекта нет серверной базы данных и платного бэкенда: все расчёты цены, генерация технического задания, физика частиц и криптографическая проверка лотерейных билетов выполняются прямо на клиенте.</p>
+      <p>«Кремуа» начиналась как локальная кондитерская на заказ, где каждый торт обсуждался вручную в директе: какие есть начинки, сколько килограммов взять на восемь гостей, как посчитать добавки и куда скинуть пожелания. Я спроектировал и собрал единую продуктовую экосистему — живая витрина, интерактивный каталог, конструктор с чертежом, калькулятор порций и ежедневный розыгрыш бонусов — которая работает сразу как Telegram Mini App, сайт на ПК и устанавливаемая PWA на смартфоне.</p>
+      <p>В основе лежит принцип разумной нагрузки: там, где можно не грузить сервер, мы его не грузим. Пересчёт рецептуры, вёрстка спецификации А4, калькуляция порций и физика частиц вынесены на сторону клиента и работают с мгновенным откликом 60 FPS даже при слабом мобильном интернете.</p>
 
       <div class="article__callout article__callout--info">
         <img loading="lazy" decoding="async" class="article__callout-icon" src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/5be0ebe96952423e33590c003c2c07aefb0927bf/info-svgrepo-com.svg" alt="">
@@ -643,16 +1658,15 @@
       </div>
 
       <p class="article__h1">3D-аватар кондитера и живая витрина</p>
-      <p>Первое, что встречает пользователя на главной странице, это анимированный 3D-аватар кондитера. Сцена собрана со сложным светом, шейдерами и мягкими бликами, которые невозможно без потерь выгрузить в векторный JSON для Lottie. Поэтому я отрендерил персонажа в видеопоток WebM (VP8) с прозрачностью и мягко вписал его в тёмно-синий фон приложения (#17212b) через пересечение градиентных CSS-масок по краям кадра.</p>
-      <p>Под аватаром плавно набегает счётчик аудитории, расположены карточки с анимированными иконками метрик и умная кнопка перехода в лотерею: пока дневная попытка свободна, она горит золотым акцентом (#f7a632), а сразу после розыгрыша сама перекрашивается в спокойный синий статус «Центр бонусів» с живым обратным отсчётом до следующего вращения.</p>
+      <p>Первое, что встречает пользователя на главной странице, — анимированный 3D-аватар кондитера. Сцена собрана со сложным светом, шейдерами и мягкими бликами, поэтому персонаж отрендерен в WebM с альфа-каналом и органично вписан в интерфейс.</p>
+      <p>Живая витрина сразу работает на вовлечение и статистику: интерактивный первый экран удерживает внимание посетителей, повышает конверсию в просмотр каталога и превращает каждый переход из сторис или чатов в полноценную игровую сессию, что дало заметный виральный рост в социальных сетях.</p>
 
-      <div class="interactive-frame" id="krHomeFrame">
-        <div class="interactive-frame__bar">
-          <span class="interactive-frame__badge"><span class="interactive-frame__lottie" data-kr-lottie></span>Интерактивный элемент</span>
-          <span class="interactive-frame__hint">Нажмите на кнопку лотереи, чтобы переключить режим таймера</span>
-        </div>
-        <div class="interactive-frame__body" style="padding:0;">
-          <div class="kr-stage" id="krHomeStage">
+      <div class="mse-macbook-frame kr-device kr-macbook--home" id="krHomeFrame">
+        <div class="mse-mobile-frame-bar"><img src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/31a84ffdfe125dd9756dadd19d72da85ce18bd6a/EdelFav.svg" alt=""><span>Интерактивный элемент · Главный экран</span></div>
+        <div class="mse-macbook-lid">
+          <div class="mse-macbook-cam"><img src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/31a84ffdfe125dd9756dadd19d72da85ce18bd6a/EdelFav.svg" alt=""></div>
+          <div class="mse-macbook-screen kr-screen--home">
+            <div class="kr-stage" id="krHomeStage">
             <div class="kr-app">
               <div class="kr-avatar-header">
                 <video autoplay loop muted playsinline src="https://cdn.jsdelivr.net/gh/cakeboxdeveloper/kremua@main/ModAvatarModRender.webm"></video>
@@ -676,17 +1690,17 @@
               </button>
               <div class="kr-stats-grid">
                 <div class="kr-stat-card">
-                  <img loading="lazy" decoding="async" src="https://github.com/Tarikul-Islam-Anik/Telegram-Animated-Emojis/blob/main/Food%20and%20Drink/Pancakes.webp?raw=true" alt="">
+                  <img decoding="async" src="https://github.com/Tarikul-Islam-Anik/Telegram-Animated-Emojis/blob/main/Food%20and%20Drink/Pancakes.webp?raw=true" alt="">
                   <div class="kr-stat-num">15</div>
                   <div class="kr-stat-lbl">категорій</div>
                 </div>
                 <div class="kr-stat-card">
-                  <img loading="lazy" decoding="async" src="https://github.com/Tarikul-Islam-Anik/Telegram-Animated-Emojis/blob/main/Food%20and%20Drink/Pie.webp?raw=true" alt="">
+                  <img decoding="async" src="https://github.com/Tarikul-Islam-Anik/Telegram-Animated-Emojis/blob/main/Food%20and%20Drink/Pie.webp?raw=true" alt="">
                   <div class="kr-stat-num">26</div>
                   <div class="kr-stat-lbl">начинок</div>
                 </div>
                 <div class="kr-stat-card">
-                  <img loading="lazy" decoding="async" src="https://github.com/Tarikul-Islam-Anik/Telegram-Animated-Emojis/blob/main/Food%20and%20Drink/Cupcake.webp?raw=true" alt="">
+                  <img decoding="async" src="https://github.com/Tarikul-Islam-Anik/Telegram-Animated-Emojis/blob/main/Food%20and%20Drink/Cupcake.webp?raw=true" alt="">
                   <div class="kr-stat-num">390</div>
                   <div class="kr-stat-lbl">комбінацій</div>
                 </div>
@@ -707,7 +1721,32 @@
               </div>
             </div>
           </div>
+          </div>
+          <div class="mse-macbook-chin">
+            <span>EdElWEI.CC</span>
+          </div>
         </div>
+        <svg class="mse-macbook-deck-svg" viewBox="0 0 640 68" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="krHomeDeckG" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#152233"/>
+              <stop offset="55%" stop-color="#1e3047"/>
+              <stop offset="100%" stop-color="#121c2a"/>
+            </linearGradient>
+            <linearGradient id="krHomeLipG" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#2b4564"/>
+              <stop offset="55%" stop-color="#172536"/>
+              <stop offset="100%" stop-color="#0b121c"/>
+            </linearGradient>
+          </defs>
+          <rect x="78" y="0" width="484" height="5" rx="1.5" fill="#091018" stroke="rgba(125,185,245,0.18)" stroke-width="0.6"/>
+          <polygon points="45,4 595,4 636,56 4,56" fill="url(#krHomeDeckG)" stroke="rgba(125,185,245,0.25)" stroke-width="1"/>
+          <polygon points="75.1,8.2 564.9,8.2 586.2,38.8 53.8,38.8" fill="#091019" stroke="rgba(125,185,245,0.13)" stroke-width="0.7"/>
+          <polygon points="82.1,10.2 114.5,10.2 111.5,15.4 78.6,15.4" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="119,10.2 151.5,10.2 149,15.4 116.1,15.4" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="156,10.2 188.4,10.2 186.5,15.4 153.6,15.4" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="192.9,10.2 225.4,10.2 224,15.4 191.1,15.4" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="229.9,10.2 262.3,10.2 261.5,15.4 228.5,15.4" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="266.8,10.2 299.3,10.2 299,15.4 266,15.4" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="303.8,10.2 336.2,10.2 336.5,15.4 303.5,15.4" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="340.7,10.2 373.2,10.2 374,15.4 341,15.4" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="377.7,10.2 410.1,10.2 411.5,15.4 378.5,15.4" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="414.6,10.2 447.1,10.2 448.9,15.4 416,15.4" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="451.6,10.2 484,10.2 486.4,15.4 453.5,15.4" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="488.5,10.2 521,10.2 523.9,15.4 491,15.4" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="525.5,10.2 557.9,10.2 561.4,15.4 528.5,15.4" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="77.5,17 113.8,17 110.8,22.2 74.1,22.2" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="118.3,17 154.6,17 152.2,22.2 115.4,22.2" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="159.1,17 195.3,17 193.6,22.2 156.8,22.2" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="199.9,17 236.1,17 234.9,22.2 198.2,22.2" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="240.7,17 276.9,17 276.3,22.2 239.6,22.2" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="281.5,17 317.7,17 317.7,22.2 280.9,22.2" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="322.3,17 358.5,17 359.1,22.2 322.3,22.2" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="363.1,17 399.3,17 400.4,22.2 363.7,22.2" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="403.9,17 440.1,17 441.8,22.2 405.1,22.2" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="444.7,17 480.9,17 483.2,22.2 446.4,22.2" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="485.4,17 521.7,17 524.6,22.2 487.8,22.2" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="526.2,17 562.5,17 565.9,22.2 529.2,22.2" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="73,23.8 113.7,23.8 110.5,29.5 69.2,29.5" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="118.3,23.8 159,23.8 156.5,29.5 115.2,29.5" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="163.7,23.8 204.3,23.8 202.6,29.5 161.2,29.5" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="209,23.8 249.7,23.8 248.6,29.5 207.3,29.5" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="254.3,23.8 295,23.8 294.6,29.5 253.3,29.5" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="299.7,23.8 340.3,23.8 340.7,29.5 299.3,29.5" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="345,23.8 385.7,23.8 386.7,29.5 345.4,29.5" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="390.3,23.8 431,23.8 432.7,29.5 391.4,29.5" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="435.7,23.8 476.3,23.8 478.8,29.5 437.4,29.5" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="481,23.8 521.7,23.8 524.8,29.5 483.5,29.5" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="526.3,23.8 567,23.8 570.8,29.5 529.5,29.5" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="68.1,31 112.3,31 109.2,36.8 64.3,36.8" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="117.1,31 161.3,31 158.9,36.8 114,36.8" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="166,31 215.8,31 214.2,36.8 163.7,36.8" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="220.5,31 419.5,31 421,36.8 219,36.8" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="424.2,31 474,31 476.3,36.8 425.8,36.8" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="478.7,31 522.9,31 526,36.8 481.1,36.8" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="527.7,31 571.9,31 575.7,36.8 530.8,36.8" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/>
+          <polygon points="234.7,41.4 405.3,41.4 407.8,52.9 232.2,52.9" fill="rgba(125,185,245,0.06)" stroke="rgba(125,185,245,0.18)" stroke-width="0.8"/>
+          <path d="M 4 56 L 636 56 L 636 61 Q 636 67 626 67 L 14 67 Q 4 67 4 61 Z" fill="url(#krHomeLipG)" stroke="rgba(125,185,245,0.22)" stroke-width="0.8"/>
+          <path d="M 284 56 L 356 56 L 353 60 Q 352 61 350 61 L 290 61 Q 288 61 287 60 Z" fill="#091018" stroke="rgba(125,185,245,0.16)" stroke-width="0.6"/>
+        </svg>
       </div>
 
       <div class="checkpoint">
@@ -720,14 +1759,15 @@
       </div>
 
       <p class="article__h1">Каскадная фильтрация в каталоге и связка Lottie с WebP</p>
-      <p>В каталоге у каждой позиции своя кастомная анимация в стилистике Telegram и web3: неоновые контуры, мягкое свечение и плавный цикл движения. Чтобы переключение между разделами («Торти», «Вафлі», «Кекси», «Інше») ощущалось физически живым, я написал каскадную перестройку сетки по трём колонкам: карточки выезжают снизу с пружинной кривой cubic-bezier(0.34, 1.56, 0.64, 1) и задержкой 55 мс на каждый столбец, а горизонтальная лента категорий сама отслеживает положение скролла и размывает только тот край, за которым ещё остались кнопки.</p>
+      <p>Каталог сделан в игровом web3-стиле, который уже стал нативным для Telegram, с умным применением кривых Безье для анимаций в стиле Apple. Переключение категорий, перестроение карточек и плавный отклик интерфейса создают ощущение нативного мобильного приложения.</p>
 
-      <div class="interactive-frame" id="krCatalogFrame">
-        <div class="interactive-frame__bar">
-          <span class="interactive-frame__badge"><span class="interactive-frame__lottie" data-kr-lottie></span>Интерактивный элемент</span>
-          <span class="interactive-frame__hint">Переключайте категории или нажмите на десерт</span>
-        </div>
-        <div class="interactive-frame__body" style="padding:0;">
+      <div class="mse-ipad-frame kr-device kr-ipad--catalog" id="krCatalogFrame">
+        <div class="mse-mobile-frame-bar"><img src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/31a84ffdfe125dd9756dadd19d72da85ce18bd6a/EdelFav.svg" alt=""><span>Интерактивный элемент · Каталог десертов</span></div>
+        <span class="mse-ipad-btn-t1" aria-hidden="true"></span>
+        <span class="mse-ipad-btn-t2" aria-hidden="true"></span>
+        <span class="mse-ipad-btn-r" aria-hidden="true"></span>
+        <div class="mse-ipad-cam"><img src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/31a84ffdfe125dd9756dadd19d72da85ce18bd6a/EdelFav.svg" alt=""></div>
+        <div class="mse-ipad-screen kr-screen--catalog">
           <div class="kr-stage">
             <div class="kr-app">
               <div class="kr-faq-box">
@@ -748,22 +1788,67 @@
             </div>
           </div>
         </div>
+        <div class="mse-ipad-chin">
+          <span>EdElWEI.CC</span>
+        </div>
       </div>
 
       <p>Часть иллюстраций для витрины экспортирована из After Effects напрямую в векторный JSON (Lottie), а сцены со сложными частицами, преломлениями и густым свечением отрендерены с альфа-каналом в WebP и WebM. Палитра и толщина линий выровнены так, что вектор и растр в одной сетке визуально не отличаются друг от друга.</p>
 
-      <div class="anim-compare">
-        <div class="anim-compare__item">
-          <div class="anim-compare__preview" id="lottiePreview"></div>
-          <div class="anim-compare__label">Вектор (Lottie JSON)</div>
-          <div class="anim-compare__desc">Бесконечное масштабирование на Retina-экранах без потери резкости и минимальный вес файла.</div>
-        </div>
-        <div class="anim-compare__item">
-          <div class="anim-compare__preview">
-            <img loading="lazy" decoding="async" src="https://raw.githubusercontent.com/CakeBoxDeveloper/kremua/main/Cinnabon.webp" alt="Рендер Cinnabon">
+      <div class="mse-pwa-pair-wrap kr-device kr-phones-compare" id="krCompareFrame">
+        <div class="mse-mobile-frame-bar"><img src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/31a84ffdfe125dd9756dadd19d72da85ce18bd6a/EdelFav.svg" alt=""><span>Интерактивный элемент · Вектор Lottie и альфа-рендер WebP</span></div>
+        <div class="mse-pwa-pair">
+          <div class="mse-iphone14-frame kr-device">
+            <span class="mse-iphone14-btn-l1" aria-hidden="true"></span>
+            <span class="mse-iphone14-btn-l2" aria-hidden="true"></span>
+            <span class="mse-iphone14-btn-l3" aria-hidden="true"></span>
+            <span class="mse-iphone14-btn-r" aria-hidden="true"></span>
+            <div class="mse-iphone14-screen kr-screen--compare">
+              <div class="mse-iphone14-island">
+                <img src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/31a84ffdfe125dd9756dadd19d72da85ce18bd6a/EdelFav.svg" alt="" class="mse-iphone14-island-fav">
+                <span class="mse-iphone14-island-url">EdElWEI.CC</span>
+              </div>
+              <div class="kr-compare-stage">
+                <div class="kr-compare-head kr-compare-head--lottie">Вектор · Lottie JSON</div>
+                <div class="kr-compare-card">
+                  <div class="kr-compare-visual" id="lottiePreview"></div>
+                  <div class="kr-compare-chips">
+                    <span class="kr-compare-chip">SVG DOM</span>
+                    <span class="kr-compare-chip">60 FPS</span>
+                    <span class="kr-compare-chip">Retina ∞</span>
+                  </div>
+                </div>
+                <div class="kr-compare-desc">Бесконечное масштабирование на Retina-экранах без потери резкости и минимальный вес файла.</div>
+              </div>
+            </div>
           </div>
-          <div class="anim-compare__label">Альфа-рендер (WebP)</div>
-          <div class="anim-compare__desc">Сложные шейдеры, объёмный свет и мягкие ореолы, сохранённые в растр с прозрачным фоном.</div>
+
+          <div class="mse-iphone14-frame kr-device">
+            <span class="mse-iphone14-btn-l1" aria-hidden="true"></span>
+            <span class="mse-iphone14-btn-l2" aria-hidden="true"></span>
+            <span class="mse-iphone14-btn-l3" aria-hidden="true"></span>
+            <span class="mse-iphone14-btn-r" aria-hidden="true"></span>
+            <div class="mse-iphone14-screen kr-screen--compare">
+              <div class="mse-iphone14-island">
+                <img src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/31a84ffdfe125dd9756dadd19d72da85ce18bd6a/EdelFav.svg" alt="" class="mse-iphone14-island-fav">
+                <span class="mse-iphone14-island-url">EdElWEI.CC</span>
+              </div>
+              <div class="kr-compare-stage">
+                <div class="kr-compare-head kr-compare-head--webp">Альфа-рендер · WebP</div>
+                <div class="kr-compare-card kr-compare-card--webp">
+                  <div class="kr-compare-visual">
+                    <img decoding="async" src="https://raw.githubusercontent.com/CakeBoxDeveloper/kremua/main/Cinnabon.webp" alt="Рендер Cinnabon">
+                  </div>
+                  <div class="kr-compare-chips">
+                    <span class="kr-compare-chip kr-compare-chip--amber">RGBA Alpha</span>
+                    <span class="kr-compare-chip kr-compare-chip--amber">Shaders</span>
+                    <span class="kr-compare-chip kr-compare-chip--amber">Glow</span>
+                  </div>
+                </div>
+                <div class="kr-compare-desc kr-compare-desc--webp">Сложные шейдеры, объёмный свет и мягкие ореолы, сохранённые в растр с прозрачным фоном.</div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -777,23 +1862,27 @@
       </div>
 
       <p class="article__h1">Конструктор тортов с выдачей инженерного чертежа</p>
-      <p>Для нестандартных заказов я вынес отдельный экран конструктора. Пользователь собирает торт по шагам из четырёх цветовых групп: тип коржей (розовые теги), мультивыбор начинок (голубые), мультивыбор добавок (зелёные) и формат веса (янтарные). Ориентировочная стоимость пересчитывается на лету при каждом нажатии. Если лень выбирать вручную, кнопка «випадковий торт» запускает автоматический макрос: интерфейс сам прокручивает ленты, подсвечивает случайные ингредиенты, посимвольно печатает пожелание в поле комментария и формирует документ.</p>
-      <p>По нажатию на «Накреслити торт» приложение собирает полноценный лист спецификации А4 (blueprint.html) с изометрическими разрезами торта (Cake1.png и Cake2.png), пунктирными рамками ЕСКД, номером заказа, текстовой формулой рецепта и расчётом цены. В окне предпросмотра белый лист инвертируется на синюю инженерную синьку (#003366) через комбинацию filter: invert(1) и mix-blend-mode: screen с бегущим диагональным бликом и звуковым сигналом готовности HeavenGate.mp3.</p>
+      <p>Для нестандартных заказов вынесен отдельный экран конструктора: пользователь по шагам собирает тип коржей, начинки, добавки и формат веса, а ориентировочная стоимость пересчитывается на лету при каждом нажатии. Если не хочется выбирать вручную, кнопка случайного торта запускает автоматический сценарий подбора и заполняет комментарий.</p>
+      <p>По нажатию на «Накреслити торт» приложение собирает лист спецификации А4 с изометрическими разрезами торта, номером заказа, формулой рецепта и расчётом цены. Это одновременно чёткое техническое задание для кондитера и необычный цифровой артефакт для покупателя — оформление заказа воспринимается как часть увлекательного игрового процесса, а не скучная форма заявки.</p>
 
-      <div class="interactive-frame" id="krConstructorFrame">
-        <div class="interactive-frame__bar">
-          <span class="interactive-frame__badge"><span class="interactive-frame__lottie" data-kr-lottie></span>Интерактивный элемент</span>
-          <button type="button" class="kr-sound-toggle" data-kr-sound-toggle>Звук: вимк</button>
-        </div>
-        <div class="interactive-frame__body" style="padding:0;">
+      <div class="mse-ipad-frame kr-device kr-ipad--constructor" id="krConstructorFrame">
+        <div class="mse-mobile-frame-bar"><img src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/31a84ffdfe125dd9756dadd19d72da85ce18bd6a/EdelFav.svg" alt=""><span>Интерактивный элемент · Конструктор и чертёж</span></div>
+        <span class="mse-ipad-btn-t1" aria-hidden="true"></span>
+        <span class="mse-ipad-btn-t2" aria-hidden="true"></span>
+        <span class="mse-ipad-btn-r" aria-hidden="true"></span>
+        <div class="mse-ipad-cam"><img src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/31a84ffdfe125dd9756dadd19d72da85ce18bd6a/EdelFav.svg" alt=""></div>
+        <div class="mse-ipad-screen kr-screen--constructor">
           <div class="kr-stage kr-stage--constructor" id="krConstructorStage">
             <div class="kr-constr-loader" id="krConstrLoader">
               <img loading="lazy" decoding="async" src="https://github.com/Tarikul-Islam-Anik/Telegram-Animated-Emojis/blob/main/Objects/Hourglass%20Done.webp?raw=true" alt="Завантаження">
               <div class="kr-constr-loader-txt">Створюємо креслення...</div>
             </div>
-            <div class="kr-app">
+            <div class="kr-vfade-top" id="krConstrVfadeTop" aria-hidden="true"></div>
+            <div class="kr-vfade-bot" id="krConstrVfadeBot" aria-hidden="true"></div>
+            <div class="kr-constructor-viewport" id="krConstructorViewport">
+              <div class="kr-app">
               <div class="kr-constr-header">
-                <video autoplay loop muted playsinline poster="https://raw.githubusercontent.com/CakeBoxDeveloper/kremua/main/WEBPBuilAv2.webp" src="https://raw.githubusercontent.com/CakeBoxDeveloper/kremua/main/Final4CakeConstr.webm"></video>
+                <img decoding="async" src="https://github.com/CakeBoxDeveloper/kremua/blob/main/WEBPBuilAv2.webp?raw=true" alt="Конструктор тортів">
               </div>
               <div class="kr-faq-box">
                 Щоб побачити, як працює конструктор, спробуйте створити <span class="kr-random-link" id="krRandomCakeBtn">випадковий торт</span>.
@@ -837,10 +1926,11 @@
                 назад в каталог
               </button>
             </div>
+            </div>
 
             <div class="kr-bp-overlay" id="krBpOverlay">
               <div class="kr-bp-modal" id="krBpModal">
-                <p style="font-size:13.5px;color:#6ab2f2;margin:0 0 12px;line-height:1.4;">
+                <p style="font-size:13px;color:#6ab2f2;margin:0 0 10px;line-height:1.35;">
                   Це ваше ТЗ. Орієнтовна вартість: <span id="krBpHintPrice" style="color:#6ab2f2;font-weight:bold;">1570 грн</span>. Це ціна без урахування знижки.
                 </p>
                 <div class="kr-pdf-preview" id="krPdfPreview">
@@ -874,14 +1964,17 @@
                     </div>
                   </div>
                 </div>
-                <button type="button" class="kr-green-btn" id="krBpDownloadBtn" style="padding:12px 12px;margin-bottom:8px;font-size:15px;">
-                  <img src="https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/download.svg" style="width:18px;height:18px;filter:invert(81%) sepia(38%) saturate(464%) hue-rotate(72deg) brightness(98%) contrast(96%);" alt="">
+                <button type="button" class="kr-green-btn" id="krBpDownloadBtn" style="padding:10px 12px;margin-bottom:7px;font-size:14px;">
+                  <img src="https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/download.svg" style="width:17px;height:17px;filter:invert(81%) sepia(38%) saturate(464%) hue-rotate(72deg) brightness(98%) contrast(96%);" alt="">
                   Завантажити файл
                 </button>
-                <button type="button" class="kr-blue-btn" id="krBpCloseBtn" style="padding:10px 12px;font-size:15px;">Закрити</button>
+                <button type="button" class="kr-blue-btn" id="krBpCloseBtn" style="padding:9px 12px;font-size:14px;">Закрити</button>
               </div>
             </div>
           </div>
+        </div>
+        <div class="mse-ipad-chin">
+          <span>EdElWEI.CC</span>
         </div>
       </div>
 
@@ -891,15 +1984,15 @@
         <div class="think-tree__node think-tree__node--done">
           <div class="think-tree__dot"></div>
           <div class="think-tree__content">
-            <div class="think-tree__label">Рендер документа через скрытый iframe + html2canvas</div>
-            <div class="think-tree__desc">В оригинальном конструкторе выбранные параметры передаются query-строкой в blueprint.html (794x1123 px, формат А4) и конвертируются в чёткий PNG с удвоенным DPI (scale: 2).</div>
+            <div class="think-tree__label">Рендер спецификации А4 в удвоенном разрешении</div>
+            <div class="think-tree__desc">Собранная конфигурация торта автоматически верстается в полноразмерный лист формата А4 (794×1123 px) и экспортируется в чёткое изображение с удвоенной плотностью пикселей (2x DPI), чтобы все схемы и детали рецепта идеально читались в чате.</div>
           </div>
         </div>
         <div class="think-tree__node think-tree__node--done">
           <div class="think-tree__dot"></div>
           <div class="think-tree__content">
             <div class="think-tree__label">Адаптация экспорта под платформу</div>
-            <div class="think-tree__desc">Скрипт сам распознаёт окружение: в мобильном браузере вызывает системное меню отправки файла через Web Share API (navigator.share), внутри Telegram Mini App сохраняет PNG с нативным showAlert, а на ПК отдаёт прямое скачивание.</div>
+            <div class="think-tree__desc">Интерфейс сам распознаёт окружение пользователя: в мобильном браузере открывает системное меню быстрой отправки через Web Share API, внутри Telegram Mini App использует нативный сценарий сохранения, а на десктопе отдаёт готовый файл в один клик.</div>
           </div>
         </div>
       </div>
@@ -916,13 +2009,12 @@
       <p class="article__h1">Калькулятор порций вместо гадания по килограммам</p>
       <p>Покупателю сложно с ходу перевести граммовку торта в количество людей за столом. Поэтому в блок выбора формата я встроил интерактивный калькулятор гостей на базе ползунка от 2 до 20 человек: он динамически закрашивает шкалу прогресса, склоняет числительные и сразу подсказывает подходящий формат от компактного набора пирожных #спліт до большого праздничного #XXL (а для компании свыше 16 гостей советует комбинацию из нескольких тортов).</p>
 
-      <div class="interactive-frame" id="krCalcFrame">
-        <div class="interactive-frame__bar">
-          <span class="interactive-frame__badge"><span class="interactive-frame__lottie" data-kr-lottie></span>Интерактивный элемент</span>
-          <span class="interactive-frame__hint">Двигайте ползунок или нажимайте на карточки форматов</span>
-        </div>
-        <div class="interactive-frame__body" style="padding:0;">
-          <div class="kr-stage">
+      <div class="mse-macbook-frame kr-device kr-macbook--calc" id="krCalcFrame">
+        <div class="mse-mobile-frame-bar"><img src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/31a84ffdfe125dd9756dadd19d72da85ce18bd6a/EdelFav.svg" alt=""><span>Интерактивный элемент · Калькулятор порций</span></div>
+        <div class="mse-macbook-lid">
+          <div class="mse-macbook-cam"><img src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/31a84ffdfe125dd9756dadd19d72da85ce18bd6a/EdelFav.svg" alt=""></div>
+          <div class="mse-macbook-screen kr-screen--calc">
+            <div class="kr-stage">
             <div class="kr-app">
               <div class="kr-calc-guide">
                 <div class="kr-calc-title">
@@ -958,7 +2050,32 @@
               </div>
             </div>
           </div>
+          </div>
+          <div class="mse-macbook-chin">
+            <span>EdElWEI.CC</span>
+          </div>
         </div>
+        <svg class="mse-macbook-deck-svg" viewBox="0 0 640 68" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="krCalcDeckG" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#152233"/>
+              <stop offset="55%" stop-color="#1e3047"/>
+              <stop offset="100%" stop-color="#121c2a"/>
+            </linearGradient>
+            <linearGradient id="krCalcLipG" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#2b4564"/>
+              <stop offset="55%" stop-color="#172536"/>
+              <stop offset="100%" stop-color="#0b121c"/>
+            </linearGradient>
+          </defs>
+          <rect x="78" y="0" width="484" height="5" rx="1.5" fill="#091018" stroke="rgba(125,185,245,0.18)" stroke-width="0.6"/>
+          <polygon points="45,4 595,4 636,56 4,56" fill="url(#krCalcDeckG)" stroke="rgba(125,185,245,0.25)" stroke-width="1"/>
+          <polygon points="75.1,8.2 564.9,8.2 586.2,38.8 53.8,38.8" fill="#091019" stroke="rgba(125,185,245,0.13)" stroke-width="0.7"/>
+          <polygon points="82.1,10.2 114.5,10.2 111.5,15.4 78.6,15.4" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="119,10.2 151.5,10.2 149,15.4 116.1,15.4" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="156,10.2 188.4,10.2 186.5,15.4 153.6,15.4" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="192.9,10.2 225.4,10.2 224,15.4 191.1,15.4" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="229.9,10.2 262.3,10.2 261.5,15.4 228.5,15.4" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="266.8,10.2 299.3,10.2 299,15.4 266,15.4" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="303.8,10.2 336.2,10.2 336.5,15.4 303.5,15.4" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="340.7,10.2 373.2,10.2 374,15.4 341,15.4" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="377.7,10.2 410.1,10.2 411.5,15.4 378.5,15.4" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="414.6,10.2 447.1,10.2 448.9,15.4 416,15.4" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="451.6,10.2 484,10.2 486.4,15.4 453.5,15.4" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="488.5,10.2 521,10.2 523.9,15.4 491,15.4" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="525.5,10.2 557.9,10.2 561.4,15.4 528.5,15.4" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="77.5,17 113.8,17 110.8,22.2 74.1,22.2" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="118.3,17 154.6,17 152.2,22.2 115.4,22.2" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="159.1,17 195.3,17 193.6,22.2 156.8,22.2" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="199.9,17 236.1,17 234.9,22.2 198.2,22.2" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="240.7,17 276.9,17 276.3,22.2 239.6,22.2" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="281.5,17 317.7,17 317.7,22.2 280.9,22.2" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="322.3,17 358.5,17 359.1,22.2 322.3,22.2" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="363.1,17 399.3,17 400.4,22.2 363.7,22.2" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="403.9,17 440.1,17 441.8,22.2 405.1,22.2" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="444.7,17 480.9,17 483.2,22.2 446.4,22.2" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="485.4,17 521.7,17 524.6,22.2 487.8,22.2" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="526.2,17 562.5,17 565.9,22.2 529.2,22.2" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="73,23.8 113.7,23.8 110.5,29.5 69.2,29.5" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="118.3,23.8 159,23.8 156.5,29.5 115.2,29.5" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="163.7,23.8 204.3,23.8 202.6,29.5 161.2,29.5" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="209,23.8 249.7,23.8 248.6,29.5 207.3,29.5" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="254.3,23.8 295,23.8 294.6,29.5 253.3,29.5" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="299.7,23.8 340.3,23.8 340.7,29.5 299.3,29.5" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="345,23.8 385.7,23.8 386.7,29.5 345.4,29.5" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="390.3,23.8 431,23.8 432.7,29.5 391.4,29.5" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="435.7,23.8 476.3,23.8 478.8,29.5 437.4,29.5" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="481,23.8 521.7,23.8 524.8,29.5 483.5,29.5" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="526.3,23.8 567,23.8 570.8,29.5 529.5,29.5" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="68.1,31 112.3,31 109.2,36.8 64.3,36.8" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="117.1,31 161.3,31 158.9,36.8 114,36.8" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="166,31 215.8,31 214.2,36.8 163.7,36.8" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="220.5,31 419.5,31 421,36.8 219,36.8" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="424.2,31 474,31 476.3,36.8 425.8,36.8" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="478.7,31 522.9,31 526,36.8 481.1,36.8" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/><polygon points="527.7,31 571.9,31 575.7,36.8 530.8,36.8" fill="#101b29" stroke="rgba(125,185,245,0.14)" stroke-width="0.6"/>
+          <polygon points="234.7,41.4 405.3,41.4 407.8,52.9 232.2,52.9" fill="rgba(125,185,245,0.06)" stroke="rgba(125,185,245,0.18)" stroke-width="0.8"/>
+          <path d="M 4 56 L 636 56 L 636 61 Q 636 67 626 67 L 14 67 Q 4 67 4 61 Z" fill="url(#krCalcLipG)" stroke="rgba(125,185,245,0.22)" stroke-width="0.8"/>
+          <path d="M 284 56 L 356 56 L 353 60 Q 352 61 350 61 L 290 61 Q 288 61 287 60 Z" fill="#091018" stroke="rgba(125,185,245,0.16)" stroke-width="0.6"/>
+        </svg>
       </div>
 
       <div class="checkpoint">
@@ -971,52 +2088,61 @@
       </div>
 
       <p class="article__h1">Карточка десерта, бумажный чек с предсказанием и звуковой отклик</p>
-      <p>Внутри карточки каждого десерта фотографии сложены в живую стопку (.photo-stack) с небольшим наклоном слоёв: при нажатии снимки веером расходятся в стороны. Ниже раскрывается полный состав и расчёт КБЖУ, выбираются доступные именно для этого рецепта начинки и формат. Как только пользователь нажимает «Замовити», срабатывает тактильная связка из звука, физики и анимации: раздаётся короткий щелчок кассы (CheckMP3.mp3), снизу с инерцией выезжает зубчатый бумажный чек с WebM-эмблемой и звоном Win.mp3, а поверх экрана разлетаются 300 частиц конфетти на Canvas с гравитацией, сопротивлением воздуха и 3D-вращением через косинус масштаба.</p>
-      <p>В самом чеке помимо выбранной начинки, бесплатной упаковки, открытки и deep-link кнопки в Telegram (куда автоматически прокидывается параметр ?start= с названием торта и начинкой) всегда печатается случайное короткое предсказание или тёплое наблюдение в самом низу ленты.</p>
+      <p>Внутри карточки каждого десерта фотографии сложены в интерактивную стопку, которая веером раскрывается при нажатии. Ниже доступны полный состав, расчёт КБЖУ, выбор начинки и формата. После нажатия «Замовити» срабатывает тактильная связка из звука, физики и анимации: раздаётся короткий щелчок кассы, снизу с инерцией выезжает зубчатый бумажный чек с эмблемой, а поверх экрана разлетаются 300 частиц конфетти на Canvas с гравитацией и 3D-вращением.</p>
+      <p>В самом чеке помимо выбранной начинки, упаковки, открытки и быстрого перехода в Telegram-бот сразу с параметрами заказа всегда печатается случайное короткое предсказание внизу ленты — это добавляет эмоциональный якорь и повышает доходимость до финального оформления.</p>
 
-      <div class="interactive-frame" id="krReceiptFrame">
-        <div class="interactive-frame__bar">
-          <span class="interactive-frame__badge"><span class="interactive-frame__lottie" data-kr-lottie></span>Интерактивный элемент</span>
-          <button type="button" class="kr-sound-toggle" data-kr-sound-toggle>Звук: вимк</button>
-        </div>
-        <div class="interactive-frame__body" style="padding:0;">
+      <div class="mse-iphone14-frame mse-iphone14-frame--solo kr-device kr-iphone--receipt" id="krReceiptFrame">
+        <div class="mse-mobile-frame-bar"><img src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/31a84ffdfe125dd9756dadd19d72da85ce18bd6a/EdelFav.svg" alt=""><span>Интерактивный элемент · Заказ и чек</span></div>
+        <span class="mse-iphone14-btn-l1" aria-hidden="true"></span>
+        <span class="mse-iphone14-btn-l2" aria-hidden="true"></span>
+        <span class="mse-iphone14-btn-l3" aria-hidden="true"></span>
+        <span class="mse-iphone14-btn-r" aria-hidden="true"></span>
+        <div class="mse-iphone14-screen kr-screen--receipt">
+          <div class="mse-iphone14-island">
+            <img src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/31a84ffdfe125dd9756dadd19d72da85ce18bd6a/EdelFav.svg" alt="" class="mse-iphone14-island-fav">
+            <span class="mse-iphone14-island-url">EdElWEI.CC</span>
+          </div>
           <div class="kr-stage kr-stage--receipt" id="krReceiptStage">
             <canvas class="kr-confetti-canvas" id="krConfettiCanvas"></canvas>
-            <div class="kr-app">
-              <div class="kr-cake-switcher">
-                <button type="button" class="kr-cake-tab active" data-kr-cake="napoleon">Наполеон</button>
-                <button type="button" class="kr-cake-tab" data-kr-cake="medovik">Медовик</button>
-                <button type="button" class="kr-cake-tab" data-kr-cake="cheesecake">Чізкейк</button>
-              </div>
-
-              <div class="kr-photo-stack" id="krPhotoStack" title="Натисніть, щоб розкласти фото віялом"></div>
-
-              <div class="kr-desc-wrap" id="krDescWrap">
-                <div class="kr-desc-toggle" id="krDescToggle">
-                  <span id="krDescLabel">Відкрити повний опис</span>
-                  <span class="kr-desc-arrow">▾</span>
+            <div class="kr-vfade-top" id="krReceiptVfadeTop" aria-hidden="true"></div>
+            <div class="kr-vfade-bot" id="krReceiptVfadeBot" aria-hidden="true"></div>
+            <div class="kr-receipt-viewport" id="krReceiptViewport">
+              <div class="kr-app">
+                <div class="kr-cake-switcher">
+                  <button type="button" class="kr-cake-tab active" data-kr-cake="napoleon">Наполеон</button>
+                  <button type="button" class="kr-cake-tab" data-kr-cake="medovik">Медовик</button>
+                  <button type="button" class="kr-cake-tab" data-kr-cake="cheesecake">Чізкейк</button>
                 </div>
-                <div class="kr-desc-body" id="krDescBody"></div>
-              </div>
 
-              <div class="kr-slider-sec">
-                <div class="kr-horiz-slider" id="krCakeFillRow"></div>
-              </div>
-              <div class="kr-slider-sec">
-                <div class="kr-formats-row" id="krCakeFmtRow"></div>
-              </div>
+                <div class="kr-photo-stack" id="krPhotoStack"></div>
 
-              <button type="button" class="kr-green-btn" id="krOrderBtn" style="margin-bottom:0;">
-                <img src="https://raw.githubusercontent.com/CakeBoxDeveloper/kremua/main/OrderSVG1.svg" style="width:18px;height:18px;filter:brightness(0) saturate(100%) invert(78%) sepia(48%) saturate(426%) hue-rotate(72deg) brightness(98%) contrast(93%);" alt="">
-                <span id="krOrderBtnLabel">Замовити · 850 ₴</span>
-              </button>
+                <div class="kr-desc-wrap" id="krDescWrap">
+                  <div class="kr-desc-toggle" id="krDescToggle">
+                    <span id="krDescLabel">Відкрити повний опис</span>
+                    <span class="kr-desc-arrow">▾</span>
+                  </div>
+                  <div class="kr-desc-body" id="krDescBody"><div class="kr-desc-body-inner" id="krDescBodyInner"></div></div>
+                </div>
+
+                <div class="kr-slider-sec">
+                  <div class="kr-horiz-slider" id="krCakeFillRow"></div>
+                </div>
+                <div class="kr-slider-sec">
+                  <div class="kr-formats-row" id="krCakeFmtRow"></div>
+                </div>
+
+                <button type="button" class="kr-green-btn" id="krOrderBtn" style="margin-bottom:0;">
+                  <img src="https://raw.githubusercontent.com/CakeBoxDeveloper/kremua/main/OrderSVG1.svg" style="width:18px;height:18px;filter:brightness(0) saturate(100%) invert(78%) sepia(48%) saturate(426%) hue-rotate(72deg) brightness(98%) contrast(93%);" alt="">
+                  <span id="krOrderBtnLabel">Замовити від 850 ₴</span>
+                </button>
+              </div>
             </div>
 
             <div class="kr-receipt-overlay" id="krReceiptOverlay">
               <div class="kr-receipt-modal-content">
                 <img class="kr-receipt-svg-bg" src="https://raw.githubusercontent.com/CakeBoxDeveloper/kremua/main/RecR3F.svg" alt="Receipt">
                 <div class="kr-receipt-inner">
-                  <video class="kr-receipt-video" id="krReceiptVideo" src="https://raw.githubusercontent.com/CakeBoxDeveloper/kremua/main/KFC%20Overlay.webm" loop muted playsinline></video>
+                  <video class="kr-receipt-video" id="krReceiptVideo" src="https://raw.githubusercontent.com/CakeBoxDeveloper/kremua/main/KFC%20Overlay.webm" preload="auto" loop muted playsinline></video>
                   <p class="kr-receipt-num" id="krRecNum">Замовлення #48219 успішно сформовано!</p>
 
                   <div class="kr-receipt-line">
@@ -1058,7 +2184,7 @@
         </div>
       </div>
 
-      <p>Звуковое оформление в проекте разделено по сценариям, чтобы каждое ключевое действие имело собственный короткий аудио-маркер. Ниже собраны оригинальные сэмплы в виде голосовых сообщений:</p>
+      <p>Звуковое оформление в проекте разделено по сценариям, чтобы каждое ключевое действие имело собственный короткий аудио-маркер. Сегодня на сайтах и в PWA звук почти не используют — веб привыкли делать полностью немым, хотя продуманный тактильный аудио-отклик работает как настоящий геймченджер: он даёт физическое ощущение нажатия, мгновенно выделяет продукт на фоне шаблонных интерфейсов и удерживает внимание пользователя не хуже мобильных игр.</p>
 
       <div class="kr-tg-voice-list" id="krTgVoiceList">
         <div class="kr-tg-voice" data-kr-voice="CheckMP3.mp3">
@@ -1134,15 +2260,72 @@
         <div class="checkpoint__line"></div>
         <div class="checkpoint__badge">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
-          Лотерея и криптография
+          Механика FOMO и удержание
         </div>
         <div class="checkpoint__line"></div>
       </div>
 
-      <p class="article__h1">Бессерверная лотерея, билеты с HMAC-SHA256 и горящий фитиль</p>
-      <p>Чтобы аудитория возвращалась в приложение органически без рекламного бюджета, я собрал отдельный игровой модуль (roll.html) и панель выпуска подарочных билетов для кондитера (admin.html). Раз в 24 часа каждый посетитель может прокрутить рулетку и выбить один из четырёх купонов разной редкости:</p>
+      <p class="article__h1">Механика FOMO, двухэтапные таймеры и физика частиц</p>
+      <p>Чтобы аудитория возвращалась в приложение органически без рекламного бюджета, в продукт встроена ежедневная беспроигрышная рулетка с механикой FOMO (страх упущенной выгоды). Раз в 24 часа посетитель может испытать удачу и гарантированно получить один из четырёх купонов разной редкости:</p>
 
-      <div class="kr-coupons-table">
+      <div class="kr-lottery-showcase" id="krLotteryShowcase">
+        <div class="mse-iphone14-frame mse-iphone14-frame--solo kr-device kr-iphone--lottery" id="krLotteryFrame">
+        <div class="mse-mobile-frame-bar"><img src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/31a84ffdfe125dd9756dadd19d72da85ce18bd6a/EdelFav.svg" alt=""><span>Интерактивный элемент · Финальный экран лотереи</span></div>
+        <span class="mse-iphone14-btn-l1" aria-hidden="true"></span>
+        <span class="mse-iphone14-btn-l2" aria-hidden="true"></span>
+        <span class="mse-iphone14-btn-l3" aria-hidden="true"></span>
+        <span class="mse-iphone14-btn-r" aria-hidden="true"></span>
+        <div class="mse-iphone14-screen kr-screen--lottery">
+          <div class="mse-iphone14-island">
+            <img src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/31a84ffdfe125dd9756dadd19d72da85ce18bd6a/EdelFav.svg" alt="" class="mse-iphone14-island-fav">
+            <span class="mse-iphone14-island-url">EdElWEI.CC</span>
+          </div>
+          <div class="kr-lot-stage" id="krLotteryStage">
+            <canvas class="kr-fuse-canvas" id="krFuseCanvas"></canvas>
+            <div class="kr-lot-app">
+              <video autoplay loop muted playsinline class="kr-lot-avatar">
+                <source src="https://cdn.jsdelivr.net/gh/cakeboxdeveloper/kremua@main/LowSlotQQ.webm" type="video/webm">
+              </video>
+              <div class="kr-lot-participants">
+                <b id="krLotParticipants">47</b>
+                <span>учасників крутили коло сьогоднi</span>
+              </div>
+              <div class="kr-winners-widget">
+                <ul id="krWinnersList"></ul>
+              </div>
+              <div class="kr-my-coupons" id="krMyCouponsBox">
+                <div class="kr-my-coupons-head">
+                  Цей купон самознищиться через: <span class="kr-my-coupons-timer" id="krCouponTimer">00:00:26</span>
+                </div>
+                <div class="kr-my-coupon-item" id="krMyCouponItem" title="Натисніть, щоб скопіювати промокод">
+                  <span class="kr-my-coupon-code" id="krMyCouponCode">K7M9-P4X2-Q8W3-N5R6</span>
+                </div>
+              </div>
+              <div class="kr-lot-countdown">
+                <span>Наступна спроба через:</span><b id="krNextSpinTimer">23:59:48</b>
+              </div>
+              <div class="kr-lot-shop-btn" id="krLotShopBtn">
+                <img src="https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/grid-2x2.svg" style="width:17px;height:17px;filter:brightness(0) saturate(100%) invert(78%) sepia(48%) saturate(426%) hue-rotate(72deg) brightness(98%) contrast(93%);" alt="">
+                <span>В магазин</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+        <div class="mse-iphone14-frame mse-iphone14-frame--solo kr-device kr-iphone--drop" id="krDropFrame">
+        <div class="mse-mobile-frame-bar"><img src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/31a84ffdfe125dd9756dadd19d72da85ce18bd6a/EdelFav.svg" alt=""><span>Интерактивный элемент · Призы и условия</span></div>
+        <span class="mse-iphone14-btn-l1" aria-hidden="true"></span>
+        <span class="mse-iphone14-btn-l2" aria-hidden="true"></span>
+        <span class="mse-iphone14-btn-l3" aria-hidden="true"></span>
+        <span class="mse-iphone14-btn-r" aria-hidden="true"></span>
+        <div class="mse-iphone14-screen kr-screen--drop">
+          <div class="mse-iphone14-island">
+            <img src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/31a84ffdfe125dd9756dadd19d72da85ce18bd6a/EdelFav.svg" alt="" class="mse-iphone14-island-fav">
+            <span class="mse-iphone14-island-url">EdElWEI.CC</span>
+          </div>
+          <div class="kr-drop-stage">
+            <div class="kr-drop-app">
+              <div class="kr-coupons-table">
         <table>
           <thead>
             <tr>
@@ -1205,43 +2388,97 @@
           </tbody>
         </table>
       </div>
+              <div class="kr-drop-spin">
+                <div class="kr-drop-spin-track">
+                  <img decoding="async" src="https://github.com/cakeboxdeveloper/kremua/blob/main/RollingAnim.webp?raw=true" alt="Рулетка купонів">
+                </div>
+                <div class="kr-drop-spin-caption">Генеруємо ваш промокод...</div>
+              </div>
+              <div class="kr-drop-rules">
+                Безпрограшний оберт: <span class="kr-drop-min">мінімальна знижка 150 грн гарантовано доступна кожному учаснику</span> — жоден спін не залишає без призу.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      </div>
 
-      <p>Самая интересная инженерная задача здесь заключалась в том, как выдавать клиентам персональные ссылки и QR-билеты на внеочередное вращение (в том числе с заранее зашитым цветом приза для розыгрышей в сторис) без единого сервера. В админ-панели кондитер выбирает нужный цвет купона, а скрипт через браузерный Web Crypto API формирует строку из таймстемпа, случайной соли, кода цвета и криптографической подписи HMAC-SHA256:</p>
+      <p>Вся воронка удержания построена на двух последовательных таймерах FOMO, которые переводят игровой азарт в реальный заказ. Сначала включается короткий таймер: выпавший 16-значный код расшифровывается посимвольно с эффектом матричного перебора, и пользователь спешит поймать и скопировать промокод, пока фигурная карточка не рассыпалась в облако пиксельных частиц. Сразу после этого запускается длинный таймер: вокруг сохранённого купона загорается фитиль, подталкивая выбрать десерт и оформить покупку, пока бонус активен.</p>
 
       <div class="article__code">
         <div class="article__code-header">
-          <span class="article__code-lang">JavaScript · Web Crypto API</span>
+          <span class="article__code-lang">JavaScript · Canvas Geometry</span>
           <button class="article__code-copy" style="display:none"></button>
         </div>
-        <pre><code>// Проверка подписанного билета на стороне клиента без базы данных:
-// формат ссылки: roll.html?ticket=TIMESTAMP-RANDOM-COLOR-HMAC16
-const payload = `${timestamp}-${randomData}-${colorCode}`;
-const key = await crypto.subtle.importKey(
-  'raw', new TextEncoder().encode(SECRET_KEY),
-  { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']
-);
-const sigBuf = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(payload));
-const expected = Array.from(new Uint8Array(sigBuf))
-  .map(b =&gt; b.toString(16).padStart(2, '0')).join('').slice(0, 16);
-
-const isValid = (signature === expected) &amp;&amp; (Date.now() - Number(timestamp) &lt; MAX_TTL);</code></pre>
+        <pre><code>// Геометрический расчёт кончика догорающего фитиля вдоль рамки (60 FPS)
+function getFuseTipPoint(progress, halfW, halfH, cx, cy) {
+  const rad = ((270 + progress * 3.6) * Math.PI) / 180;
+  const dx = Math.cos(rad), dy = Math.sin(rad);
+  const tx = dx !== 0 ? Math.abs(halfW / dx) : Infinity;
+  const ty = dy !== 0 ? Math.abs(halfH / dy) : Infinity;
+  const t = Math.min(tx, ty);
+  return { x: cx + dx * t, y: cy + dy * t };
+}</code></pre>
       </div>
 
-      <p>Если подпись в ссылке совпадает и срок действия не истёк, открывается модальное окно с золотым билетом (Ticket.webp) и звуком TicketKR.mp3, сбрасывающее суточный кулдаун; при попытке подменить хотя бы один символ в URL всплывает красный экран отказа (NoTicket.webp).</p>
-      <p>Когда рулетка останавливается, карточка купона вырезается по фигурной векторной маске с боковыми выемками (CPNSVG11.svg), а сам 16-значный код расшифровывается посимвольно с эффектом бегущих матричных символов. После копирования карточка буквально сгорает с правого нижнего угла: мягкая диагональная маска стирает купон, превращая его в облако улетающих пиксельных частиц на Canvas, а код падает в блок «Мої купони». Вокруг этого блока по часовой стрелке уменьшается рамка на conic-gradient, а геометрический солвер на каждом кадре ищет точку пересечения луча с прямоугольником и спавнит на кончике догорающего фитиля падающие искры.</p>
+      <p>Чтобы анимация догорающего контура не вызывала перерасчёт DOM-дерева и не сажала батарею смартфона, убывающая рамка отрисовывается на видеоядре через конический градиент, а лёгкий геометрический солвер на каждом кадре вычисляет координаты кромки огня и спавнит в этой точке падающие искры на Canvas.</p>
+
+      <div class="checkpoint">
+        <div class="checkpoint__line"></div>
+        <div class="checkpoint__badge">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+          Визуал для соцсетей
+        </div>
+        <div class="checkpoint__line"></div>
+      </div>
+
+      <p class="article__h1">Единый визуальный стиль для социальных сетей</p>
+      <p>Вместе с созданием 3D-маскота пришёл и цельный визуальный стиль оформления для социальных сетей. Серия карточек для сторис и постов в Telegram и Instagram повторяет палитру, типографику и игровой характер мини-приложения, превращая каждый анонс конструктора, калькулятора или розыгрыша в узнаваемый бренд-контент.</p>
+
+      <div class="mse-iphone14-frame mse-iphone14-frame--solo kr-device kr-iphone--social" id="krSocialFrame">
+        <div class="mse-mobile-frame-bar"><img src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/31a84ffdfe125dd9756dadd19d72da85ce18bd6a/EdelFav.svg" alt=""><span>Визуальный стиль · Социальные сети</span></div>
+        <span class="mse-iphone14-btn-l1" aria-hidden="true"></span>
+        <span class="mse-iphone14-btn-l2" aria-hidden="true"></span>
+        <span class="mse-iphone14-btn-l3" aria-hidden="true"></span>
+        <span class="mse-iphone14-btn-r" aria-hidden="true"></span>
+        <div class="mse-iphone14-screen kr-screen--social">
+          <div class="mse-iphone14-island">
+            <img src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/31a84ffdfe125dd9756dadd19d72da85ce18bd6a/EdelFav.svg" alt="" class="mse-iphone14-island-fav">
+            <span class="mse-iphone14-island-url">EdElWEI.CC</span>
+          </div>
+          <div class="kr-social-stage" id="krSocialStage">
+            <div class="kr-social-viewport">
+              <img class="kr-social-slide is-active" decoding="async" src="https://raw.githubusercontent.com/CakeBoxDeveloper/kremua/main/W4Constructior2-3.webp" alt="Визуал конструктора для соцсетей">
+              <img class="kr-social-slide" loading="lazy" decoding="async" src="https://raw.githubusercontent.com/CakeBoxDeveloper/kremua/main/W4Order2-3.webp" alt="Визуал заказа для соцсетей">
+              <img class="kr-social-slide" loading="lazy" decoding="async" src="https://raw.githubusercontent.com/CakeBoxDeveloper/kremua/main/W4Prize2-3.webp" alt="Визуал розыгрыша для соцсетей">
+              <img class="kr-social-slide" loading="lazy" decoding="async" src="https://raw.githubusercontent.com/CakeBoxDeveloper/kremua/main/W4Updates.webp" alt="Визуал обновлений для соцсетей">
+              <img class="kr-social-slide" loading="lazy" decoding="async" src="https://raw.githubusercontent.com/CakeBoxDeveloper/kremua/main/W4Calc.webp" alt="Визуал калькулятора для соцсетей">
+              <img class="kr-social-slide" loading="lazy" decoding="async" src="https://raw.githubusercontent.com/CakeBoxDeveloper/kremua/main/W4Calc22-33.webp" alt="Визуал расчёта порций для соцсетей">
+            </div>
+            <div class="kr-social-dots" id="krSocialDots">
+              <button type="button" class="kr-social-dot is-active" aria-label="Слайд 1"></button>
+              <button type="button" class="kr-social-dot" aria-label="Слайд 2"></button>
+              <button type="button" class="kr-social-dot" aria-label="Слайд 3"></button>
+              <button type="button" class="kr-social-dot" aria-label="Слайд 4"></button>
+              <button type="button" class="kr-social-dot" aria-label="Слайд 5"></button>
+              <button type="button" class="kr-social-dot" aria-label="Слайд 6"></button>
+            </div>
+          </div>
+        </div>
+      </div>
 
       
 
       <div class="article__callout article__callout--tip">
         <img loading="lazy" decoding="async" class="article__callout-icon" src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/5be0ebe96952423e33590c003c2c07aefb0927bf/bulb-on-svgrepo-com.svg" alt="">
-        <p>Сочетание ежедневной рулетки, ограниченного таймером горящего купона и готовых технических чертежей дало стабильный органический приток заказов из чатов без затрат на таргетированную рекламу и поддержку серверов.</p>
+        <p>Сочетание игровой витрины, ежедневной рулетки с FOMO-таймерами и автоматической сборки чертежей заказа сократило время согласования в мессенджерах и дало стабильный органический приток клиентов из соцсетей без затрат на таргетированную рекламу.</p>
       </div>
 
       <div class="checkpoint">
         <div class="checkpoint__line"></div>
         <div class="checkpoint__badge">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-          Архитектура репозитория
+          Модули экосистемы
         </div>
         <div class="checkpoint__line"></div>
       </div>
@@ -1250,37 +2487,37 @@ const isValid = (signature === expected) &amp;&amp; (Date.now() - Number(timesta
         <div class="file-tree__group">
           <div class="file-tree__item--folder">
             <span class="file-tree__roman">I</span>
-            Витрина, каталог и оформление (index.html)
+            Витрина, каталог и оформление заказа
             <span class="file-tree__badge">Сделано</span>
           </div>
           <div class="file-tree__children">
-            <div class="file-tree__item--child"><span class="file-tree__connector"></span>3D-рендер аватара кондитера в WebM с альфа-маской и счётчик аудитории</div>
-            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Каскадная фильтрация каталога по колонкам + гибрид Lottie JSON и WebP</div>
-            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Веерная стопка фото, выезжающий чек с предсказанием, конфетти и SFX</div>
+            <div class="file-tree__item--child"><span class="file-tree__connector"></span>3D-маскот кондитера в WebM с альфа-каналом и вовлекающий первый экран</div>
+            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Интерактивный каталог в web3-эстетике Telegram с анимациями на кривых Безье</div>
+            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Веерная галерея десерта, выезжающий чек с предсказанием, конфетти и тактильный звук</div>
           </div>
         </div>
         <div class="file-tree__group">
           <div class="file-tree__item--folder">
             <span class="file-tree__roman">II</span>
-            Конструктор и чертёж (constructor.html, blueprint.html)
+            Конструктор рецептов и инженерный чертёж
             <span class="file-tree__badge">Сделано</span>
           </div>
           <div class="file-tree__children">
-            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Сборка рецепта с макросом автопечати «випадковий торт» и живой ценой</div>
-            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Калькулятор порций на 2-20 гостей с автоподбором формата</div>
-            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Генерация технического задания А4 в стиле инженерной синьки и Web Share</div>
+            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Пошаговая сборка кастомного торта с живым расчётом цены и автоподбором рецепта</div>
+            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Калькулятор порций на 2–20 гостей с мгновенной рекомендацией формата</div>
+            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Генерация спецификации А4 для кондитера и цифровой артефакт для покупателя</div>
           </div>
         </div>
         <div class="file-tree__group">
           <div class="file-tree__item--folder">
             <span class="file-tree__roman">III</span>
-            Лотерея и крипто-билеты (roll.html, admin.html)
+            Игровая FOMO-механика и бренд-контент
             <span class="file-tree__badge">Сделано</span>
           </div>
           <div class="file-tree__children">
-            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Ежедневная рулетка на 4 уровня купонов с матричным декодером кода</div>
-            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Генератор и клиентская валидация бонус-билетов через HMAC-SHA256</div>
-            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Распад карточки купона на частицы и горящий фитиль с искрами на Canvas</div>
+            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Ежедневная беспроигрышная рулетка на 4 уровня купонов с матричным декодером кода</div>
+            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Двухэтапные FOMO-таймеры: распад купона на частицы и догорающий фитиль на Canvas</div>
+            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Единая дизайн-система визуалов для сторис и анонсов в социальных сетях</div>
           </div>
         </div>
       </div>
