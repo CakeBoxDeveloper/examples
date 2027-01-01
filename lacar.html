@@ -1,0 +1,2134 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Lacar · Международные пассажирские перевозки</title>
+  <link rel="icon" type="image/svg+xml" href="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/31a84ffdfe125dd9756dadd19d72da85ce18bd6a/EdelFav.svg" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/SVGLoader.js"></script>
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
+  <link rel="stylesheet" href="mse-demos.css" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap');
+    @font-face {
+      font-family: 'PixelLCD';
+      src: url('https://raw.githubusercontent.com/CakeBoxDeveloper/lacar/main/Pixel%20LCD-7.ttf') format('truetype');
+      font-display: swap;
+    }
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --hue: 45; /* 🟡 Жёлто-золотой акцент */
+      --bg:            #070707;
+      --bg-alt:        #0d0d0d;
+      --bg-card:       #121212;
+      --accent:        #e8c56c;
+      --text:          #eceae4;
+      --text-muted:    #9f9b91;
+      --text-dim:      #58554f;
+      --border:        rgba(255, 255, 255, 0.08);
+      --border-accent: hsla(var(--hue), 65%, 55%, 0.35);
+      --font: 'Inter', system-ui, sans-serif;
+      --r: 6px;
+      --block-w: calc((100vw - 80px) / 3);
+    }
+
+    html { scroll-behavior: smooth; }
+    html, body { overflow-x: hidden; max-width: 100vw; }
+    body { font-family: var(--font); background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; line-height: 1.6; overflow-x: hidden; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    img { display: block; max-width: 100%; }
+
+    /* TOPBAR */
+    .topbar {
+      position: fixed; top: 20px; left: 50vw; transform: translateX(-50%); z-index: 100;
+      display: inline-flex; align-items: center; gap: 12px; padding: 10px 26px 10px 12px;
+      background-color: hsla(var(--hue), 45%, 50%, 0.12);
+      backdrop-filter: blur(12px) saturate(160%); -webkit-backdrop-filter: blur(12px) saturate(160%);
+      border: none; border-radius: 100px;
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, #fff 14%, transparent), inset 1.8px 3px 0px -2px color-mix(in srgb, #fff 70%, transparent), inset -2px -2px 0px -2px color-mix(in srgb, #fff 55%, transparent), inset -3px -8px 1px -6px color-mix(in srgb, #fff 40%, transparent), inset -0.3px -1px 4px 0px color-mix(in srgb, #000 18%, transparent), inset -1.5px 2.5px 0px -2px color-mix(in srgb, #000 22%, transparent), inset 0px 3px 4px -2px color-mix(in srgb, #000 20%, transparent), inset 2px -6.5px 1px -4px color-mix(in srgb, #000 12%, transparent), 0px 1px 5px 0px color-mix(in srgb, #000 18%, transparent), 0px 6px 16px 0px color-mix(in srgb, #000 14%, transparent);
+      white-space: nowrap; cursor: pointer; text-decoration: none;
+      transition: background-color 0.25s, transform 0.3s ease, opacity 0.3s ease;
+    }
+    .topbar:hover { background-color: hsla(var(--hue), 45%, 50%, 0.22); text-decoration: none; }
+    .topbar.is-hidden { transform: translateX(-50%) translateY(-80px); opacity: 0; pointer-events: none; }
+    .topbar__lottie { width: 36px; height: 36px; flex-shrink: 0; filter: invert(78%) sepia(42%) saturate(600%) hue-rotate(8deg) brightness(102%); }
+    .topbar__label { font-size: 1.06rem; font-weight: 800; letter-spacing: 0.01em; color: var(--text-muted); text-transform: lowercase; }
+
+    /* HERO */
+    .hero { min-height: 100svh; display: flex; align-items: center; justify-content: center; padding: 20px 24px 12px; position: relative; z-index: 1; background: radial-gradient(ellipse 60% 50% at 50% 40%, rgba(232, 197, 108, 0.06) 0%, transparent 70%); }
+    .hero__tiles-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+    .hero__fg-tiles-canvas { position: absolute; top: -180px; left: 0; width: 100%; height: calc(100% + 380px); pointer-events: none; z-index: 3; filter: blur(3.5px); opacity: 1; }
+    .hero__inner { display: flex; flex-direction: column; align-items: center; gap: 0; width: 100%; position: relative; z-index: 1; }
+    .holocard-wrap { width: var(--block-w); min-width: 240px; max-width: 480px; aspect-ratio: 3 / 4; position: relative; cursor: grab; touch-action: none; user-select: none; margin-bottom: -48px; }
+    .holocard-rays { position: absolute; pointer-events: none; z-index: 0; }
+    .holocard-wrap:active { cursor: grabbing; }
+    .holocard-wrap canvas:not(.holocard-rays) { width: 100% !important; height: 100% !important; border-radius: 18px; display: block; position: relative; z-index: 1; }
+    .hero__meta { text-align: center; display: flex; flex-direction: column; gap: 8px; align-items: center; }
+    .hero__tag { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 20px; border: 1px solid var(--border-accent); font-size: 0.7rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
+    .hero__title { font-size: clamp(1.6rem, 4vw, 2.4rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; color: var(--text); margin: 0; }
+    .hero__desc { font-size: 0.95rem; color: var(--text-muted); line-height: 1.7; text-align: justify; hyphens: auto; -webkit-hyphens: auto; width: 100%; max-width: 640px; }
+
+    /* TECH */
+    .tech { padding: 0 24px 48px; display: flex; justify-content: center; position: relative; z-index: 1; }
+    .tech__inner { width: 100%; max-width: 640px; display: flex; flex-direction: column; gap: 0; }
+    .tech__grid { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--border-accent); border-radius: var(--r); overflow: hidden; }
+    .tech__cell { background: var(--bg-card); padding: 14px 18px; display: flex; flex-direction: column; gap: 5px; border-right: 1px solid var(--border-accent); border-bottom: 1px solid var(--border-accent); }
+    .tech__cell:nth-child(3n) { border-right: none; }
+    .tech__cell:nth-last-child(-n+3) { border-bottom: none; }
+    .tech__cell-key { font-size: 0.6rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-dim); }
+    .tech__cell-val { font-size: 0.85rem; font-weight: 600; color: var(--text-muted); }
+
+    /* ANIMATED TIMELINE STATUS (1:1 portfolio style) */
+    .timeline-status { width: 100%; max-width: 640px; margin: 0 auto; padding: 0; display: flex; align-items: stretch; gap: 0; position: relative; height: auto; z-index: 1; }
+    .timeline-status__date-bubble { flex-shrink: 0; padding: 8px 14px; background: hsl(var(--hue), 55%, 35%); border: none; font-size: 0.65rem; font-weight: 600; color: var(--bg); white-space: nowrap; position: relative; z-index: 2; display: flex; align-items: center; }
+    .timeline-status__date-bubble:first-child { border-radius: 10px 0 0 10px; border-right: none; }
+    .timeline-status__date-bubble:last-child { border-radius: 0 10px 10px 0; border-left: none; }
+    .timeline-status__center { flex: 1; display: flex; align-items: stretch; gap: 0; position: relative; min-width: 0; }
+    .timeline-status__line { flex: 1; height: auto; position: relative; overflow: hidden; align-self: stretch; background: repeating-linear-gradient(45deg, hsl(var(--hue), 55%, 35%) 0, hsl(var(--hue), 55%, 35%) 10px, var(--border-accent) 10px, var(--border-accent) 20px); background-size: 28.28px 28.28px; animation: stripes-move 2s infinite linear; }
+    .timeline-status__line::before { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 1; background: linear-gradient(45deg, hsl(var(--hue), 55%, 35%) 0px, hsl(var(--hue), 55%, 35%) 24px, transparent 58px, transparent calc(100% - 58px), hsl(var(--hue), 55%, 35%) calc(100% - 24px), hsl(var(--hue), 55%, 35%) 100%); }
+    @keyframes stripes-move { 0% { background-position: 0 0; } 100% { background-position: 28.28px 0; } }
+    .timeline-status__badge { flex-shrink: 0; display: inline-flex; align-items: center; gap: 3px; padding: 7px 14px; border-radius: 0; font-size: 0.58rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; background: hsl(var(--hue), 55%, 35%); color: var(--bg); border: none; position: relative; z-index: 2; white-space: nowrap; overflow: hidden; }
+    .timeline-status__badge--done, .timeline-status__badge--wip { background: hsl(var(--hue), 55%, 35%); color: var(--bg); border: none; }
+    @media (max-width: 860px) {
+      .hero__tiles-canvas, .hero__fg-tiles-canvas { display: none !important; }
+      .hero { overflow-x: clip; }
+    }
+    @media (max-width: 688px) { .timeline-status { width: calc(100% - 48px); } }
+    @media (max-width: 640px) {
+      .timeline-status { padding: 0; gap: 0; }
+      .timeline-status__center { gap: 0; }
+      .timeline-status__date-bubble { padding: 8px 14px; font-size: 0.65rem; min-width: 0; }
+      .timeline-status__date-bubble:first-child { border-radius: 10px 0 0 10px; }
+      .timeline-status__date-bubble:last-child { border-radius: 0 10px 10px 0; }
+      .timeline-status__line { min-width: 0; }
+      .timeline-status__badge { padding: 7px 14px; font-size: 0.58rem; white-space: nowrap; }
+    }
+    @media (max-width: 480px) { .timeline-status { width: calc(100% - 32px); } }
+
+    /* ARTICLE */
+    .article { padding: 0 24px 96px; display: flex; justify-content: center; position: relative; z-index: 1; }
+    .article__inner { width: 100%; max-width: 640px; }
+    .article__inner p { font-size: 0.95rem; color: var(--text-muted); line-height: 1.8; margin-bottom: 18px; }
+    .article__inner .article__h1 { font-size: clamp(1.5rem, 3.5vw, 2rem); font-weight: 800; letter-spacing: -0.025em; line-height: 1.2; color: var(--text); margin: 56px 0 8px; }
+
+    /* CHECKPOINT */
+    .checkpoint { display: flex; align-items: center; gap: 12px; margin: 36px 0; user-select: none; }
+    .checkpoint__line { flex: 1; height: 1px; background: linear-gradient(to right, transparent, var(--border-accent), transparent); }
+    .checkpoint__badge { display: inline-flex; align-items: center; gap: 7px; padding: 5px 14px; border-radius: 20px; border: 1px solid var(--border-accent); font-size: 0.65rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); background: rgba(232, 197, 108, 0.08); white-space: nowrap; }
+
+    /* CALLOUT */
+    .article__callout { display: flex; gap: 12px; padding: 14px 16px; border-radius: var(--r); margin: 22px 0; border: 1px solid var(--border-accent); background: rgba(232, 197, 108, 0.06); }
+    .article__callout-icon { width: 18px; height: 18px; flex-shrink: 0; margin-top: 3px; filter: invert(84%) sepia(32%) saturate(650%) hue-rotate(3deg) brightness(102%); }
+    .article__callout p { margin: 0 !important; font-size: 0.88rem !important; line-height: 1.65 !important; }
+
+    /* FILE TREE */
+    .file-tree { margin: 28px 0; display: flex; flex-direction: column; gap: 14px; }
+    .file-tree__group { border: 1px solid var(--border-accent); border-radius: var(--r); background: var(--bg-card); overflow: hidden; }
+    .file-tree__item--folder { display: flex; align-items: center; gap: 10px; padding: 12px 16px; font-weight: 700; font-size: 0.88rem; color: var(--text); border-bottom: 1px solid var(--border); background: rgba(255, 255, 255, 0.02); }
+    .file-tree__roman { font-size: 0.72rem; font-weight: 800; color: var(--accent); min-width: 18px; }
+    .file-tree__badge { margin-left: auto; font-size: 0.62rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding: 2px 8px; border-radius: 4px; border: 1px solid var(--border-accent); color: var(--accent); background: rgba(232, 197, 108, 0.1); }
+    .file-tree__children { padding: 10px 16px 12px; display: flex; flex-direction: column; gap: 7px; }
+    .file-tree__item--child { display: flex; align-items: center; gap: 8px; font-size: 0.83rem; color: var(--text-muted); }
+    .file-tree__connector { width: 10px; height: 1px; background: var(--border-accent); flex-shrink: 0; }
+
+    /* PAGE LOADER */
+    .page-loader { position: fixed; inset: 0; z-index: 9999; background: var(--bg); display: flex; align-items: center; justify-content: center; transition: opacity 0.45s ease, visibility 0.45s ease; }
+    .page-loader.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    .page-loader__lottie { width: 100px; height: 100px; filter: invert(82%) sepia(38%) saturate(550%) hue-rotate(8deg) brightness(102%); }
+
+    /* ── LACAR BLACK & GOLD DEVICE MOCKUP THEME ── */
+    .lc-device.mse-macbook-frame .mse-macbook-lid {
+      background: linear-gradient(180deg, #1b1a16 0%, #0d0c0a 100%);
+      border-color: rgba(232, 197, 108, 0.34);
+      box-shadow: inset 0 1px 0 rgba(255, 224, 150, 0.18), inset 0 0 0 1px rgba(8, 7, 5, 0.94), 0 14px 32px rgba(0, 0, 0, 0.72);
+    }
+    .lc-device.mse-ipad-frame {
+      background: linear-gradient(145deg, #211e18 0%, #0f0e0b 48%, #181611 100%);
+      border-color: rgba(232, 197, 108, 0.34);
+      box-shadow: inset 0 1.5px 0 rgba(255, 224, 150, 0.2), inset 0 0 0 2px rgba(6, 5, 4, 0.94), 0 20px 44px rgba(0, 0, 0, 0.75);
+    }
+    .lc-device.mse-iphone14-frame--solo {
+      background: linear-gradient(145deg, #1f1d17 0%, #0e0d0a 55%, #171510 100%);
+      border-color: rgba(232, 197, 108, 0.34);
+      box-shadow: inset 0 0 0 1px rgba(8, 7, 5, 0.9), 0 14px 32px rgba(0, 0, 0, 0.7);
+    }
+    .lc-device .mse-ipad-btn-t1, .lc-device .mse-ipad-btn-t2, .lc-device .mse-ipad-btn-r,
+    .lc-device .mse-iphone14-btn-l1, .lc-device .mse-iphone14-btn-l2, .lc-device .mse-iphone14-btn-l3, .lc-device .mse-iphone14-btn-r {
+      background: linear-gradient(180deg, rgba(232, 197, 108, 0.42), rgba(232, 197, 108, 0.16));
+    }
+    .lc-device .mse-macbook-screen, .lc-device .mse-ipad-screen, .lc-device .mse-iphone14-screen {
+      background: #0b0b0b;
+      border-color: rgba(232, 197, 108, 0.18);
+    }
+    .lc-device .mse-iphone14-island {
+      background: #060606;
+      border-color: rgba(232, 197, 108, 0.26);
+    }
+    .lc-device .mse-macbook-cam img, .lc-device .mse-ipad-cam img, .lc-device .mse-iphone14-island-fav, .lc-device .mse-mobile-frame-bar img {
+      filter: brightness(0) saturate(100%) invert(84%) sepia(32%) saturate(650%) hue-rotate(3deg) brightness(102%);
+      opacity: 0.94;
+    }
+    .lc-device .mse-macbook-chin span, .lc-device .mse-ipad-chin span, .lc-device .mse-iphone14-island-url {
+      font-family: 'GrphcsBold', 'Inter', sans-serif;
+      color: rgba(232, 197, 108, 0.86);
+    }
+
+    /* ── SHARED LACAR SCOREBOARD PIXEL HEADINGS ── */
+    .lc-lcd-title {
+      font-family: 'PixelLCD', monospace;
+      font-weight: 400;
+      letter-spacing: 0.05em;
+      color: #e8c56c;
+      text-align: center;
+      line-height: 1.2;
+      user-select: none;
+    }
+
+    /* ── 1. MACBOOK HERO (1:1 VERY TOP OF SITE + BOTTOM FADEOUT) ── */
+    .lc-screen--hero { height: 356px; padding: 0; }
+    .lc-hero-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: #0d0d0d;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 18px 20px 0;
+      overflow: hidden;
+      font-family: 'Manrope', 'Inter', sans-serif;
+    }
+    .lc-lang-switch {
+      position: absolute;
+      top: 12px;
+      right: 14px;
+      z-index: 10;
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 3px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    .lc-lang-item {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      padding: 3px 8px;
+      border-radius: 999px;
+      color: #a0a0a0;
+    }
+    .lc-lang-item.is-active {
+      background: #e8c56c;
+      color: #141414;
+    }
+    .lc-hero-particles {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .lc-hero-3d {
+      position: relative;
+      width: 224px;
+      height: 194px;
+      z-index: 2;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .lc-hero-3d model-viewer {
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      --progress-bar-height: 0px;
+      --progress-bar-color: transparent;
+    }
+    .lc-hero-brand {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      max-width: 410px;
+      margin-top: 4px;
+      text-align: center;
+    }
+    .lc-hero-brand .lc-lcd-title {
+      font-size: 26px;
+      margin-bottom: 8px;
+    }
+    .lc-perks-sub {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: #a0a0a0;
+      line-height: 1.48;
+      text-align: center;
+    }
+    .lc-hero-peek {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      width: 100%;
+      max-width: 410px;
+      margin-top: 16px;
+      opacity: 0.72;
+    }
+    .lc-hero-peek-chip {
+      height: 36px;
+      border-radius: 9px;
+      background: #171717;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .lc-hero-fadeout {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 92px;
+      background: linear-gradient(
+        to top,
+        #0b0b0b 0%,
+        #0b0b0b 16%,
+        rgba(11, 11, 11, 0.92) 44%,
+        rgba(11, 11, 11, 0.45) 74%,
+        rgba(11, 11, 11, 0) 100%
+      );
+      pointer-events: none;
+      z-index: 6;
+    }
+
+    /* ── 2. IPAD STAMPS COLLECTION (3x3 non-interactive WebP stamps with coats of arms) ── */
+    .lc-screen--stamps { height: 500px; padding: 0; }
+    .lc-stamps-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(ellipse 74% 66% at 50% 50%, rgba(232, 197, 108, 0.06) 0%, #0b0b0b 78%);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 20px 14px;
+      font-family: 'Manrope', 'Inter', sans-serif;
+      user-select: none;
+    }
+    .lc-stamps-head {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .lc-stamps-head .lc-lcd-title { font-size: 18px; }
+    .lc-stamps-sub { font-size: 10.5px; color: #9a968c; }
+    .lc-stamps-grid {
+      width: 100%;
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      gap: 10px 12px;
+      place-items: center;
+      padding: 8px 4px 4px;
+      pointer-events: none;
+    }
+    .lc-stamp-card {
+      width: 100%;
+      max-width: 158px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      transform: rotate(var(--tilt, 0deg));
+    }
+    .lc-stamp-card img {
+      width: 100%;
+      height: 104px;
+      object-fit: contain;
+      display: block;
+    }
+    .lc-stamp-city {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: rgba(232, 197, 108, 0.78);
+      line-height: 1;
+    }
+    .lc-stamps-hint {
+      position: relative;
+      z-index: 2;
+      font-size: 10px;
+      color: rgba(255, 255, 255, 0.42);
+      text-align: center;
+    }
+
+    /* ── 3. IPAD ROUTES INFINITE VERTICAL SCROLL (1-col full width) ── */
+    .lc-screen--routes { height: 500px; padding: 0; }
+    .lc-routes-stage {
+      width: 100%;
+      height: 100%;
+      padding: 18px 20px 16px;
+      background: #0c0c0c;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow: hidden;
+      font-family: 'Manrope', 'Inter', sans-serif;
+    }
+    .lc-routes-stage .lc-lcd-title { font-size: 19px; flex-shrink: 0; }
+    .lc-routes-viewport {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 10%, #000 88%, transparent 100%);
+      mask-image: linear-gradient(to bottom, transparent 0%, #000 10%, #000 88%, transparent 100%);
+    }
+    .lc-routes-track {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      will-change: transform;
+      animation: lcRoutesScroll 34s linear infinite;
+    }
+    .lc-device.is-offscreen .lc-routes-track,
+    .timeline-status.is-offscreen .timeline-status__line {
+      animation-play-state: paused !important;
+    }
+    @keyframes lcRoutesScroll {
+      0% { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(0, -50%, 0); }
+    }
+    .lc-route-chip {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 16px;
+      border-radius: 9px;
+      background: rgba(20, 20, 20, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 12.5px;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .lc-route-chip--geo { border-color: rgba(232, 197, 108, 0.58); background: rgba(232, 197, 108, 0.08); }
+    .lc-route-chip--geo .lc-route-from, .lc-route-chip--geo .lc-route-to { color: #e8c56c; }
+    .lc-route-from, .lc-route-to { display: flex; align-items: center; gap: 7px; font-weight: 600; color: #eceae4; white-space: nowrap; flex: 1; }
+    .lc-route-to { justify-content: flex-end; }
+    .lc-route-mid { font-size: 11px; color: #9a968c; white-space: nowrap; text-align: center; }
+    .lc-flag { display: inline-block; width: 18px; height: 12px; border-radius: 2px; flex-shrink: 0; box-shadow: 0 0 0 1px rgba(255,255,255,0.12); }
+    .lc-flag--ua { background: linear-gradient(180deg,#005bbb 50%,#ffd500 50%); }
+    .lc-flag--pl { background: linear-gradient(180deg,#fff 50%,#dc143c 50%); }
+    .lc-flag--md { background: linear-gradient(90deg,#003da5 33.3%,#ffd200 33.3% 66.6%,#cc092f 66.6%); }
+    .lc-flag--ro { background: linear-gradient(90deg,#002b7f 33.3%,#fcd116 33.3% 66.6%,#ce1126 66.6%); }
+    .lc-flag--bg { background: linear-gradient(180deg,#fff 33.3%,#00966e 33.3% 66.6%,#d62612 66.6%); }
+    .lc-flag--de { background: linear-gradient(180deg,#000 33.3%,#dd0000 33.3% 66.6%,#ffce00 66.6%); }
+    .lc-routes-more { flex-shrink: 0; text-align: center; font-size: 11px; font-weight: 600; color: #e8c56c; padding: 8px 12px; border: 1px dashed rgba(232,197,108,0.34); border-radius: 7px; background: rgba(232,197,108,0.04); }
+
+    /* ── 4. IPAD 3D FLEET CAROUSEL (GPU-only transform + opacity, zero blur repaint) ── */
+    .lc-screen--fleet { height: 420px; padding: 0; }
+    .lc-fleet-stage { width: 100%; height: 100%; padding: 20px 22px; background: #0c0c0c; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; font-family: 'Manrope', 'Inter', sans-serif; }
+    .lc-fleet-stage .lc-lcd-title { font-size: 19px; }
+    .lc-fleet-head { text-align: center; font-size: 15px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #e8c56c; }
+    .lc-cars-carousel { position: relative; height: 290px; width: 100%; display: flex; align-items: center; justify-content: center; perspective: 950px; overflow: hidden; margin: 4px 0; contain: layout style paint; }
+    .lc-car-slide {
+      position: absolute;
+      width: 250px;
+      height: 230px;
+      border-radius: 14px;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease;
+      will-change: transform, opacity;
+      backface-visibility: hidden;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .lc-car-slide[data-pos="0"] { transform: translate3d(0, 0, 0) scale(1.16); z-index: 10; opacity: 1; }
+    .lc-car-slide[data-pos="1"] { transform: translate3d(70%, 0, 0) scale(0.74) rotate(5deg); z-index: 5; opacity: 0.34; }
+    .lc-car-slide[data-pos="-1"] { transform: translate3d(-70%, 0, 0) scale(0.74) rotate(-5deg); z-index: 5; opacity: 0.34; }
+    .lc-car-slide[data-pos="hide"] { opacity: 0; transform: translate3d(0, 0, 0) scale(0.5); pointer-events: none; z-index: 1; }
+    .lc-car-top { font-size: 14px; font-weight: 800; color: #f5f3ee; opacity: 0; transition: opacity 0.25s; margin-bottom: 4px; }
+    .lc-car-img { width: 100%; height: 165px; object-fit: contain; transform: translateZ(0); }
+    .lc-car-bot { font-size: 11px; color: #e8c56c; opacity: 0; transition: opacity 0.25s; text-align: center; white-space: nowrap; }
+    .lc-car-slide[data-pos="0"] .lc-car-top, .lc-car-slide[data-pos="0"] .lc-car-bot { opacity: 1; }
+    .lc-fleet-hint { text-align: center; font-size: 11px; color: rgba(255,255,255,0.45); }
+
+    /* ── 5. IPAD REVIEWS BLOCK (1:1 #reviews slider + animated Telegram emoji avatar-stack) ── */
+    .lc-screen--reviews { height: 392px; padding: 0; }
+    .lc-reviews-stage {
+      width: 100%;
+      height: 100%;
+      padding: 22px 24px 20px;
+      background: #0d0d0d;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      font-family: 'Manrope', 'Inter', sans-serif;
+    }
+    .lc-reviews-stage .lc-lcd-title { font-size: 20px; margin-bottom: 2px; }
+    .lc-reviews-slider {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      padding: 4px 56px 4px 0;
+      scrollbar-width: none;
+      -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 68px), transparent 100%);
+      mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 68px), transparent 100%);
+    }
+    .lc-reviews-slider::-webkit-scrollbar { display: none; }
+    .lc-review-card {
+      flex: 0 0 264px;
+      scroll-snap-align: start;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 15px 16px;
+      background: #1a1a1a;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 13px;
+      color: #ffffff;
+      transition: border-color 0.25s ease;
+    }
+    .lc-review-card:hover { border-color: rgba(232, 197, 108, 0.45); }
+    .lc-review-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .lc-review-author { font-weight: 700; color: #f5f3ee; }
+    .lc-review-stars { color: #e8c56c; letter-spacing: 1px; font-size: 11.5px; }
+    .lc-review-text {
+      font-size: 12px !important;
+      line-height: 1.5 !important;
+      color: #a8a49c !important;
+      margin: 0 !important;
+    }
+    .lc-review-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #77736b;
+    }
+    .lc-review-tg { color: #e8c56c; font-weight: 700; }
+    .lc-reviews-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      width: 100%;
+    }
+    .lc-avatar-stack {
+      display: inline-flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .lc-avatar-item,
+    .lc-avatar-more {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 2.5px solid #0d0d0d;
+      margin-left: -10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .lc-avatar-item:first-child { margin-left: 0; }
+    .lc-avatar-item img {
+      width: 76%;
+      height: 76%;
+      object-fit: contain;
+      display: block;
+    }
+    .lc-avatar-more {
+      background: #e8c56c;
+      color: #0d0d0d;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .lc-reviews-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+      padding: 11px 18px;
+      border-radius: 999px;
+      background: #e8c56c;
+      color: #0d0d0d;
+      font-size: 13.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      text-decoration: none !important;
+      cursor: default;
+    }
+
+    /* ── PRODUCTION METRICS & STATS TABLE ── */
+    .lc-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border: 1px solid var(--border-accent);
+      border-radius: var(--r);
+      overflow: hidden;
+      margin: 22px 0 24px;
+      background: var(--bg-card);
+    }
+    .lc-stat-cell {
+      padding: 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      border-right: 1px solid var(--border-accent);
+      border-bottom: 1px solid var(--border-accent);
+    }
+    .lc-stat-cell:nth-child(3n) { border-right: none; }
+    .lc-stat-cell:nth-last-child(-n+3) { border-bottom: none; }
+    .lc-stat-num {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--accent);
+      line-height: 1.15;
+    }
+    .lc-stat-lbl {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .lc-stat-sub {
+      font-size: 0.7rem;
+      color: var(--text-dim);
+      line-height: 1.35;
+    }
+    .lc-channels-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      margin: 18px 0 22px;
+      border: 1px solid var(--border-accent);
+      border-radius: var(--r);
+      background: var(--bg-card);
+      overflow: hidden;
+      font-size: 0.83rem;
+    }
+    .lc-channels-table th,
+    .lc-channels-table td {
+      padding: 11px 14px;
+      text-align: left;
+      border-right: 1px solid hsla(var(--hue), 65%, 55%, 0.22);
+      border-bottom: 1px solid hsla(var(--hue), 65%, 55%, 0.22);
+    }
+    .lc-channels-table th:last-child,
+    .lc-channels-table td:last-child { border-right: none; }
+    .lc-channels-table tr:last-child td { border-bottom: none; }
+    .lc-channels-table th {
+      background: rgba(232, 197, 108, 0.1);
+      color: var(--accent);
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .lc-channels-table td { color: var(--text-muted); }
+    .lc-channels-table td strong { color: var(--text); font-weight: 700; }
+
+    /* ── 4. IPHONE SCRIPTED TICKET CALCULATOR ANIMATION ── */
+    .lc-iphone--calc.mse-iphone14-frame--solo { width: 314px; height: 530px; pointer-events: none !important; user-select: none !important; }
+    .lc-screen--calc { padding: 6px 10px 12px; gap: 6px; background: #0b0b0b; }
+    .lc-calc-stage { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 10px; }
+    .lc-calc-title { text-align: center; font-size: 13px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: #e8c56c; }
+    .lc-t-ctrl.is-active { border-bottom-color: #e8c56c; color: #e8c56c; }
+    .lc-t-order-btn.is-sim-tap { transform: scale(0.95); filter: brightness(1.14); }
+    .lc-t-phone-box { overflow: hidden; max-height: 0; opacity: 0; transition: max-height 0.35s ease, opacity 0.35s ease, margin-top 0.35s ease; margin-top: 0; }
+    .lc-t-phone-box.is-open { max-height: 54px; opacity: 1; margin-top: 4px; }
+    .lc-ticket {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      padding: 18px 18px 16px;
+      background: #161512;
+      border: 1px solid rgba(232, 197, 108, 0.25);
+      border-radius: 12px;
+      -webkit-mask-image: radial-gradient(circle 11px at 0% 52%, transparent 98%, #fff 100%), radial-gradient(circle 11px at 100% 52%, transparent 98%, #fff 100%);
+      -webkit-mask-size: 51% 100%;
+      -webkit-mask-position: left center, right center;
+      -webkit-mask-repeat: no-repeat;
+      mask-image: radial-gradient(circle 11px at 0% 52%, transparent 98%, #fff 100%), radial-gradient(circle 11px at 100% 52%, transparent 98%, #fff 100%);
+      mask-size: 51% 100%;
+      mask-position: left center, right center;
+      mask-repeat: no-repeat;
+    }
+    .lc-t-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .lc-t-field { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .lc-t-lbl { font-size: 8.5px; font-weight: 800; letter-spacing: 0.14em; color: #e8c56c; text-transform: uppercase; }
+    .lc-t-ctrl {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1.5px solid rgba(255,255,255,0.16);
+      padding: 4px 0;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #f4f1ea;
+      font-family: inherit;
+      outline: none;
+    }
+    .lc-t-ctrl:focus { border-bottom-color: #e8c56c; }
+    .lc-t-ctrl option { background: #181714; color: #f4f1ea; }
+    .lc-t-result {
+      margin-top: 2px;
+      background: rgba(232, 197, 108, 0.08);
+      border: 1px solid rgba(232, 197, 108, 0.36);
+      border-radius: 8px;
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .lc-t-res-row { display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; color: #b5b0a5; }
+    .lc-t-res-row strong { color: #f5f3ee; font-weight: 700; }
+    .lc-t-res-row--price { border-top: 1px dashed rgba(232, 197, 108, 0.3); padding-top: 5px; margin-top: 2px; }
+    .lc-t-res-row--price strong { color: #e8c56c; font-size: 15px; }
+    .lc-t-order-btn {
+      width: 100%;
+      margin-top: 4px;
+      padding: 9px 10px;
+      border-radius: 7px;
+      border: none;
+      background: linear-gradient(135deg, #e8c56c 0%, #c89b3c 100%);
+      color: #11100d;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    .lc-t-order-btn:active { transform: scale(0.97); }
+    .lc-t-status { text-align: center; font-size: 10.5px; color: #e8c56c; min-height: 15px; }
+
+    @media (max-width: 700px) {
+      .lc-device.mse-macbook-frame, .lc-device.mse-ipad-frame, .lc-device.mse-iphone14-frame--solo {
+        width: 100% !important; max-width: 100% !important; height: auto !important; margin: 22px 0 !important;
+        padding: 0 !important; background: rgba(18, 17, 14, 0.9) !important;
+        border: 1px solid rgba(232, 197, 108, 0.32) !important; border-radius: 14px !important;
+        box-shadow: none !important; overflow: hidden !important;
+      }
+      .lc-device .mse-macbook-screen, .lc-device .mse-ipad-screen, .lc-device .mse-iphone14-screen { height: auto !important; background: transparent !important; }
+      .lc-device .mse-mobile-frame-bar {
+        display: flex !important; background: rgba(232, 197, 108, 0.08) !important;
+        border-bottom: 1px solid rgba(232, 197, 108, 0.22) !important; color: #e8c56c !important;
+        padding: 10px 14px !important; font-size: 0.7rem !important; font-weight: 700 !important;
+      }
+      .lc-hero-stage, .lc-stamps-stage, .lc-routes-stage, .lc-fleet-stage, .lc-reviews-stage, .lc-calc-stage { padding: 16px 14px 18px !important; height: auto !important; }
+      .lc-hero-stage { min-height: 310px !important; padding-bottom: 34px !important; }
+      .lc-stamps-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+      .lc-stamp-card img { height: 74px; }
+      .lc-routes-viewport { max-height: 290px; }
+      .lc-route-chip { padding: 10px 12px; font-size: 11.5px; }
+      .lc-stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .lc-stat-cell:nth-child(3n) { border-right: 1px solid var(--border-accent); }
+      .lc-stat-cell:nth-child(2n) { border-right: none; }
+      .lc-stat-cell:nth-last-child(-n+3) { border-bottom: 1px solid var(--border-accent); }
+      .lc-stat-cell:nth-last-child(-n+2) { border-bottom: none; }
+    }
+    @media (max-width: 480px) {
+      :root { --block-w: calc(100vw - 32px); }
+      .hero { padding: 16px 16px 8px; }
+      .tech { padding: 0 16px 48px; }
+      .article { padding: 0 16px 72px; }
+      .tech__grid { grid-template-columns: repeat(2, 1fr); }
+      .tech__cell:nth-child(n) { border-right: 1px solid var(--border-accent); border-bottom: 1px solid var(--border-accent); }
+      .tech__cell:nth-child(2n) { border-right: none; }
+      .tech__cell:nth-last-child(-n+2) { border-bottom: none; }
+      .lc-channels-table { font-size: 0.76rem; }
+      .lc-channels-table th, .lc-channels-table td { padding: 9px 10px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="page-loader" id="pageLoader">
+    <div class="page-loader__lottie" id="loaderLottie"></div>
+  </div>
+
+  <a href="index.html" class="topbar" id="topbar">
+    <div class="topbar__lottie" id="topbarLottie"></div>
+    <span class="topbar__label">на главную</span>
+  </a>
+
+  <section class="hero">
+    <canvas class="hero__tiles-canvas" id="tilesCanvas"></canvas>
+    <canvas class="hero__fg-tiles-canvas" id="fgTilesCanvas"></canvas>
+    <canvas class="holocard-rays" id="holoRaysCanvas"></canvas>
+    <div class="hero__inner">
+      <div class="holocard-wrap" id="holowrap"></div>
+      <div class="hero__meta">
+        <h1 class="hero__title">Lacar</h1>
+        <span class="hero__tag">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+          </svg>
+          Международные перевозки
+        </span>
+        <p class="hero__desc">Многоязычная платформа и интерактивный калькулятор трансферов по направлениям Украина — Европа. 3D-эмблема в реальном времени, объёмная карусель автопарка, мгновенный расчёт маршрута в формате посадочного талона и прямая передача заявок в мессенджеры.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech">
+    <div class="tech__inner">
+      <div class="tech__grid">
+        <div class="tech__cell"><span class="tech__cell-key">Платформа</span><span class="tech__cell-val">Web + Mobile</span></div>
+        <div class="tech__cell"><span class="tech__cell-key">3D-сцена</span><span class="tech__cell-val">GLB + Canvas</span></div>
+        <div class="tech__cell"><span class="tech__cell-key">Стек</span><span class="tech__cell-val">Vanilla JS + CSS 3D</span></div>
+        <div class="tech__cell"><span class="tech__cell-key">Маршруты</span><span class="tech__cell-val">18+ направлений</span></div>
+        <div class="tech__cell"><span class="tech__cell-key">Гео-логика</span><span class="tech__cell-val">Матрица цен и км</span></div>
+        <div class="tech__cell"><span class="tech__cell-key">Конверсия</span><span class="tech__cell-val">Direct Messengers</span></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="timeline-status">
+    <div class="timeline-status__date-bubble">Фев 2025</div>
+    <div class="timeline-status__center">
+      <div class="timeline-status__line"></div>
+      <span class="timeline-status__badge timeline-status__badge--done">Актуально</span>
+      <div class="timeline-status__line"></div>
+    </div>
+    <div class="timeline-status__date-bubble">Апр 2025</div>
+  </div>
+
+  <article class="article">
+    <div class="article__inner">
+
+      <p class="article__h1">Премиальная подача и 3D-эмблема в реальном времени</p>
+      <p>Рынок международных частных трансферов перенасыщен однотипными лендингами со стоковыми фотографиями автобусов, перегруженными таблицами и длинными формами обратной связи. Для Lacar главной задачей было с первой секунды выстроить ощущение приватного сервиса бизнес-класса: глубокая чёрная палитра с тёплым золотым металлом, минималистичная иерархия и мгновенный переход к расчёту поездки без лишнего визуального шума.</p>
+      <p>В самой верхушке сайта пользователя встречает компактный переключатель локали, объёмная 3D-эмблема бренда с процедурным металлическим PBR-шейдером и потоком золотых микрочастиц на Canvas, а также фирменный заголовок со световой индикацией в стилистике табло вылетов международного аэропорта. Плавное затемнение нижнего края экрана мягко фокусирует внимание на центральной композиции и ведёт взгляд дальше по воронке.</p>
+
+      <div class="mse-macbook-frame lc-device" id="lcHeroFrame">
+        <div class="mse-mobile-frame-bar"><img src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/31a84ffdfe125dd9756dadd19d72da85ce18bd6a/EdelFav.svg" alt=""><span>Интерактивный элемент · Верхушка сайта Lacar</span></div>
+        <div class="mse-macbook-lid">
+          <div class="mse-macbook-cam"><img src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/31a84ffdfe125dd9756dadd19d72da85ce18bd6a/EdelFav.svg" alt=""></div>
+          <div class="mse-macbook-screen lc-screen--hero">
+            <div class="lc-hero-stage" id="lcHeroStage">
+              <div class="lc-lang-switch" aria-hidden="true">
+                <span class="lc-lang-item is-active">UA</span>
+                <span class="lc-lang-item">RU</span>
+              </div>
+              <canvas class="lc-hero-particles" id="lcHeroParticles"></canvas>
+              <div class="lc-hero-3d">
+                <model-viewer
+                  id="lcHeroModel"
+                  src="https://raw.githubusercontent.com/CakeBoxDeveloper/lacar/main/LC.glb"
+                  alt="Lacar 3D Logo"
+                  camera-controls
+                  disable-pan
+                  disable-zoom
+                  camera-orbit="0deg 90deg 105%"
+                  field-of-view="30deg"
+                  orientation="0deg -90deg 0deg"
+                  environment-image="neutral"
+                  exposure="3.0"
+                  shadow-intensity="0"
+                  interaction-prompt="none"
+                  tone-mapping="commerce"
+                  style="transform:scaleX(-1) rotate(180deg);"
+                ></model-viewer>
+              </div>
+              <div class="lc-hero-brand">
+                <div class="lc-lcd-title">Lacar Transfer</div>
+                <span class="lc-perks-sub">Міжнародні пасажирські перевезення та індивідуальні трансфери Україна ↔ Молдова, Польща, Європа</span>
+              </div>
+              <div class="lc-hero-peek" aria-hidden="true">
+                <div class="lc-hero-peek-chip"></div>
+                <div class="lc-hero-peek-chip"></div>
+                <div class="lc-hero-peek-chip"></div>
+              </div>
+              <div class="lc-hero-fadeout" aria-hidden="true"></div>
+            </div>
+          </div>
+          <div class="mse-macbook-chin"><span>EdElWEI.CC</span></div>
+        </div>
+        <svg class="mse-macbook-deck-svg" viewBox="0 0 640 68" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="lcDeckG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1c1a14"/><stop offset="55%" stop-color="#27241c"/><stop offset="100%" stop-color="#14130f"/></linearGradient>
+            <linearGradient id="lcLipG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#383326"/><stop offset="55%" stop-color="#1d1b15"/><stop offset="100%" stop-color="#0d0c0a"/></linearGradient>
+          </defs>
+          <rect x="78" y="0" width="484" height="5" rx="1.5" fill="#0b0a08" stroke="rgba(232,197,108,0.2)" stroke-width="0.6"/>
+          <polygon points="45,4 595,4 636,56 4,56" fill="url(#lcDeckG)" stroke="rgba(232,197,108,0.26)" stroke-width="1"/>
+          <polygon points="75.1,8.2 564.9,8.2 586.2,38.8 53.8,38.8" fill="#0c0b09" stroke="rgba(232,197,108,0.12)" stroke-width="0.7"/>
+          <polygon points="82.1,10.2 114.5,10.2 111.5,15.4 78.6,15.4" fill="#171510" stroke="rgba(232,197,108,0.13)" stroke-width="0.6"/><polygon points="119,10.2 151.5,10.2 149,15.4 116.1,15.4" fill="#171510" stroke="rgba(232,197,108,0.13)" stroke-width="0.6"/><polygon points="156,10.2 188.4,10.2 186.5,15.4 153.6,15.4" fill="#171510" stroke="rgba(232,197,108,0.13)" stroke-width="0.6"/><polygon points="192.9,10.2 225.4,10.2 224,15.4 191.1,15.4" fill="#171510" stroke="rgba(232,197,108,0.13)" stroke-width="0.6"/><polygon points="229.9,10.2 262.3,10.2 261.5,15.4 228.5,15.4" fill="#171510" stroke="rgba(232,197,108,0.13)" stroke-width="0.6"/><polygon points="266.8,10.2 299.3,10.2 299,15.4 266,15.4" fill="#171510" stroke="rgba(232,197,108,0.13)" stroke-width="0.6"/><polygon points="303.8,10.2 336.2,10.2 336.5,15.4 303.5,15.4" fill="#171510" stroke="rgba(232,197,108,0.13)" stroke-width="0.6"/><polygon points="340.7,10.2 373.2,10.2 374,15.4 341,15.4" fill="#171510" stroke="rgba(232,197,108,0.13)" stroke-width="0.6"/><polygon points="377.7,10.2 410.1,10.2 411.5,15.4 378.5,15.4" fill="#171510" stroke="rgba(232,197,108,0.13)" stroke-width="0.6"/><polygon points="414.6,10.2 447.1,10.2 448.9,15.4 416,15.4" fill="#171510" stroke="rgba(232,197,108,0.13)" stroke-width="0.6"/><polygon points="451.6,10.2 484,10.2 486.4,15.4 453.5,15.4" fill="#171510" stroke="rgba(232,197,108,0.13)" stroke-width="0.6"/><polygon points="488.5,10.2 521,10.2 523.9,15.4 491,15.4" fill="#171510" stroke="rgba(232,197,108,0.13)" stroke-width="0.6"/><polygon points="525.5,10.2 557.9,10.2 561.4,15.4 528.5,15.4" fill="#171510" stroke="rgba(232,197,108,0.13)" stroke-width="0.6"/><polygon points="77.5,17 113.8,17 110.8,22.2 74.1,22.2" fill="#171510" stroke="rgba(232,197,108,0.13)" stroke-width="0.6"/><polygon points="118.3,17 154.6,17 152.2,22.2 115.4,22.2" fill="#171510" stroke="rgba(232,197,108,0.13)" stroke-width="0.6"/><polygon points="159.1,17 195.3,17 193.6,22.2 156.8,22.2" fill="#171510" stroke="rgba(232,197,108,0.13)" stroke-width="0.6"/><polygon points="199.9,17 236.1,17 234.9,22.2 198.2,22.2" fill="#171510" stroke="rgba(232,197,108,0.13)" stroke-width="0.6"/><polygon points="240.7,17 276.9,17 276.3,22.2 239.6,22.2" fill="#171510" stroke="rgba(232,197,108,0.13)" stroke-width="0.6"/><polygon points="281.5,17 317.7,17 317.7,22.2 280.9,22.2" fill="#171510" stroke="rgba(232,197,108,0.13)" stroke-width="0.6"/><polygon points="322.3,17 358.5,17 359.1,22.2 322.3,22.2" fill="#171510" stroke="rgba(232,197,108,0.13)" stroke-width="0.6"/><polygon points="363.1,17 399.3,17 400.4,22.2 363.7,22.2" fill="#171510" stroke="rgba(232,197,108,0.13)" stroke-width="0.6"/><polygon points="403.9,17 440.1,17 441.8,22.2 405.1,22.2" fill="#171510" stroke="rgba(232,197,108,0.13)" stroke-width="0.6"/><polygon points="444.7,17 480.9,17 483.2,22.2 446.4,22.2" fill="#171510" stroke="rgba(232,197,108,0.13)" stroke-width="0.6"/><polygon points="485.4,17 521.7,17 524.6,22.2 487.8,22.2" fill="#171510" stroke="rgba(232,197,108,0.13)" stroke-width="0.6"/><polygon points="526.2,17 562.5,17 565.9,22.2 529.2,22.2" fill="#171510" stroke="rgba(232,197,108,0.13)" stroke-width="0.6"/><polygon points="73,23.8 113.7,23.8 110.5,29.5 69.2,29.5" fill="#171510" stroke="rgba(232,197,108,0.13)" stroke-width="0.6"/><polygon points="118.3,23.8 159,23.8 156.5,29.5 115.2,29.5" fill="#171510" stroke="rgba(232,197,108,0.13)" stroke-width="0.6"/><polygon points="163.7,23.8 204.3,23.8 202.6,29.5 161.2,29.5" fill="#171510" stroke="rgba(232,197,108,0.13)" stroke-width="0.6"/><polygon points="209,23.8 249.7,23.8 248.6,29.5 207.3,29.5" fill="#171510" stroke="rgba(232,197,108,0.13)" stroke-width="0.6"/><polygon points="254.3,23.8 295,23.8 294.6,29.5 253.3,29.5" fill="#171510" stroke="rgba(232,197,108,0.13)" stroke-width="0.6"/><polygon points="299.7,23.8 340.3,23.8 340.7,29.5 299.3,29.5" fill="#171510" stroke="rgba(232,197,108,0.13)" stroke-width="0.6"/><polygon points="345,23.8 385.7,23.8 386.7,29.5 345.4,29.5" fill="#171510" stroke="rgba(232,197,108,0.13)" stroke-width="0.6"/><polygon points="390.3,23.8 431,23.8 432.7,29.5 391.4,29.5" fill="#171510" stroke="rgba(232,197,108,0.13)" stroke-width="0.6"/><polygon points="435.7,23.8 476.3,23.8 478.8,29.5 437.4,29.5" fill="#171510" stroke="rgba(232,197,108,0.13)" stroke-width="0.6"/><polygon points="481,23.8 521.7,23.8 524.8,29.5 483.5,29.5" fill="#171510" stroke="rgba(232,197,108,0.13)" stroke-width="0.6"/><polygon points="526.3,23.8 567,23.8 570.8,29.5 529.5,29.5" fill="#171510" stroke="rgba(232,197,108,0.13)" stroke-width="0.6"/><polygon points="68.1,31 112.3,31 109.2,36.8 64.3,36.8" fill="#171510" stroke="rgba(232,197,108,0.13)" stroke-width="0.6"/><polygon points="117.1,31 161.3,31 158.9,36.8 114,36.8" fill="#171510" stroke="rgba(232,197,108,0.13)" stroke-width="0.6"/><polygon points="166,31 215.8,31 214.2,36.8 163.7,36.8" fill="#171510" stroke="rgba(232,197,108,0.13)" stroke-width="0.6"/><polygon points="220.5,31 419.5,31 421,36.8 219,36.8" fill="#171510" stroke="rgba(232,197,108,0.13)" stroke-width="0.6"/><polygon points="424.2,31 474,31 476.3,36.8 425.8,36.8" fill="#171510" stroke="rgba(232,197,108,0.13)" stroke-width="0.6"/><polygon points="478.7,31 522.9,31 526,36.8 481.1,36.8" fill="#171510" stroke="rgba(232,197,108,0.13)" stroke-width="0.6"/><polygon points="527.7,31 571.9,31 575.7,36.8 530.8,36.8" fill="#171510" stroke="rgba(232,197,108,0.13)" stroke-width="0.6"/>
+          <polygon points="234.7,41.4 405.3,41.4 407.8,52.9 232.2,52.9" fill="rgba(232,197,108,0.06)" stroke="rgba(232,197,108,0.18)" stroke-width="0.8"/>
+          <path d="M 4 56 L 636 56 L 636 61 Q 636 67 626 67 L 14 67 Q 4 67 4 61 Z" fill="url(#lcLipG)" stroke="rgba(232,197,108,0.22)" stroke-width="0.8"/>
+          <path d="M 284 56 L 356 56 L 353 60 Q 352 61 350 61 L 290 61 Q 288 61 287 60 Z" fill="#0b0a08" stroke="rgba(232,197,108,0.16)" stroke-width="0.6"/>
+        </svg>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint__line"></div>
+        <div class="checkpoint__badge">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h4"/><path d="M7 13h6"/><circle cx="16.5" cy="11.5" r="2"/></svg>
+          3D-марки городов
+        </div>
+        <div class="checkpoint__line"></div>
+      </div>
+
+      <p class="article__h1">Коллекционные марки городов с гербами и внимание к мелочам</p>
+      <p>Внимание к мелочам — то, что сразу отделяет авторский продукт от шаблонного лендинга. Специально для Lacar я проработал серию коллекционных почтовых марок для ключевых городов отправления и прибытия — Варшавы, Берлина, Киева, Одессы, Кракова, Бухареста, Львова, Софии и Гданьска. На каждой марке не просто иллюстрация знаковой архитектуры, а аккуратно вписанный герб соответствующего города или страны, зубчатая перфорация по контуру и штемпель.</p>
+      <p>На самом сайте эти марки встроены в 3D-сцену по бокам от контента и сопровождают скролл, а здесь они собраны в единую коллекционную раскладку на планшете, чтобы можно было спокойно рассмотреть детали каждой карточки.</p>
+
+      <div class="mse-ipad-frame lc-device" id="lcStampsFrame">
+        <div class="mse-mobile-frame-bar"><img src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/31a84ffdfe125dd9756dadd19d72da85ce18bd6a/EdelFav.svg" alt=""><span>Иллюстрации · Коллекция марок городов с гербами</span></div>
+        <span class="mse-ipad-btn-t1" aria-hidden="true"></span>
+        <span class="mse-ipad-btn-t2" aria-hidden="true"></span>
+        <span class="mse-ipad-btn-r" aria-hidden="true"></span>
+        <div class="mse-ipad-cam"><img src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/31a84ffdfe125dd9756dadd19d72da85ce18bd6a/EdelFav.svg" alt=""></div>
+        <div class="mse-ipad-screen lc-screen--stamps">
+          <div class="lc-stamps-stage" id="lcStampsStage">
+            <div class="lc-stamps-head">
+              <div class="lc-lcd-title">Марки напрямків</div>
+              <span class="lc-stamps-sub">Авторські поштові марки з гербами та архітектурою міст Європи</span>
+            </div>
+            <div class="lc-stamps-grid">
+              <div class="lc-stamp-card" style="--tilt:-2.2deg;"><img decoding="async" src="https://raw.githubusercontent.com/CakeBoxDeveloper/lacar/main/WEBPWarsaw.webp" alt="Марка Варшава с гербом"><span class="lc-stamp-city">Warszawa</span></div>
+              <div class="lc-stamp-card" style="--tilt:1.8deg;"><img decoding="async" src="https://raw.githubusercontent.com/CakeBoxDeveloper/lacar/main/WEBPBerlin.webp" alt="Марка Берлин с гербом"><span class="lc-stamp-city">Berlin</span></div>
+              <div class="lc-stamp-card" style="--tilt:-1.4deg;"><img decoding="async" src="https://raw.githubusercontent.com/CakeBoxDeveloper/lacar/main/WEBPKyiv.webp" alt="Марка Киев с гербом"><span class="lc-stamp-city">Kyiv</span></div>
+              <div class="lc-stamp-card" style="--tilt:1.6deg;"><img decoding="async" src="https://raw.githubusercontent.com/CakeBoxDeveloper/lacar/main/WEBPOdessa.webp" alt="Марка Одесса с гербом"><span class="lc-stamp-city">Odesa</span></div>
+              <div class="lc-stamp-card" style="--tilt:-1.9deg;"><img decoding="async" src="https://raw.githubusercontent.com/CakeBoxDeveloper/lacar/main/WEBPKrakiv.webp" alt="Марка Краков с гербом"><span class="lc-stamp-city">Kraków</span></div>
+              <div class="lc-stamp-card" style="--tilt:2.1deg;"><img decoding="async" src="https://raw.githubusercontent.com/CakeBoxDeveloper/lacar/main/WEBPBuharest.webp" alt="Марка Бухарест с гербом"><span class="lc-stamp-city">București</span></div>
+              <div class="lc-stamp-card" style="--tilt:-1.6deg;"><img decoding="async" src="https://raw.githubusercontent.com/CakeBoxDeveloper/lacar/main/WEBPLviv.webp" alt="Марка Львов с гербом"><span class="lc-stamp-city">Lviv</span></div>
+              <div class="lc-stamp-card" style="--tilt:1.5deg;"><img decoding="async" src="https://raw.githubusercontent.com/CakeBoxDeveloper/lacar/main/WEBPSofia.webp" alt="Марка София с гербом"><span class="lc-stamp-city">Sofia</span></div>
+              <div class="lc-stamp-card" style="--tilt:-2.0deg;"><img decoding="async" src="https://raw.githubusercontent.com/CakeBoxDeveloper/lacar/main/WEBPGdansk.webp" alt="Марка Гданьск с гербом"><span class="lc-stamp-city">Gdańsk</span></div>
+            </div>
+            <div class="lc-stamps-hint">9 ключевых городов · у каждой марки собственный герб и штемпель</div>
+          </div>
+        </div>
+        <div class="mse-ipad-chin"><span>EdElWEI.CC</span></div>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint__line"></div>
+        <div class="checkpoint__badge">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          Маршрутная сетка и SEO
+        </div>
+        <div class="checkpoint__line"></div>
+      </div>
+
+      <p class="article__h1">Гео-подсветка направлений и посадочные узлы под поиск</p>
+      <p>В международных перевозках основной поисковый спрос формируется вокруг конкретных пар городов и аэропортовых хабов — прежде всего рейсов через аэропорт Кишинёва (KIV), Варшаву, Краков, Бухарест и Берлин. Поэтому каждое из 18 приоритетных направлений развёрнуто в отдельный двуязычный посадочный узел с интерактивной картой маршрута, прозрачным временем в пути, фиксированным стартовым тарифом и микроразметкой Schema.org (OfferCatalog и FAQPage).</p>
+      <p>Дополнительно на клиенте работает ненавязчивая гео-персонализация: платформа определяет город или страну пользователя и автоматически подсвечивает золотым контуром релевантные рейсы из его региона. Человек сразу видит актуальные выезды из своего города без ручного поиска по списку.</p>
+
+      <div class="mse-ipad-frame lc-device" id="lcRoutesFrame">
+        <div class="mse-mobile-frame-bar"><img src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/31a84ffdfe125dd9756dadd19d72da85ce18bd6a/EdelFav.svg" alt=""><span>Интерактивный элемент · Популярные маршруты</span></div>
+        <span class="mse-ipad-btn-t1" aria-hidden="true"></span>
+        <span class="mse-ipad-btn-t2" aria-hidden="true"></span>
+        <span class="mse-ipad-btn-r" aria-hidden="true"></span>
+        <div class="mse-ipad-cam"><img src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/31a84ffdfe125dd9756dadd19d72da85ce18bd6a/EdelFav.svg" alt=""></div>
+        <div class="mse-ipad-screen lc-screen--routes">
+          <div class="lc-routes-stage">
+            <div class="lc-lcd-title">Популярні маршрути</div>
+            <div class="lc-routes-viewport">
+              <div class="lc-routes-track">
+                <div class="lc-route-chip lc-route-chip--geo"><span class="lc-route-from"><span class="lc-flag lc-flag--ua"></span>Київ</span><span class="lc-route-mid">~14 год · від 880€</span><span class="lc-route-to">Варшава<span class="lc-flag lc-flag--pl"></span></span></div>
+                <div class="lc-route-chip"><span class="lc-route-from"><span class="lc-flag lc-flag--ua"></span>Київ</span><span class="lc-route-mid">~13 год · від 740€</span><span class="lc-route-to">Краків<span class="lc-flag lc-flag--pl"></span></span></div>
+                <div class="lc-route-chip"><span class="lc-route-from"><span class="lc-flag lc-flag--ua"></span>Київ</span><span class="lc-route-mid">~16 год · від 1050€</span><span class="lc-route-to">Бухарест<span class="lc-flag lc-flag--ro"></span></span></div>
+                <div class="lc-route-chip"><span class="lc-route-from"><span class="lc-flag lc-flag--ua"></span>Київ</span><span class="lc-route-mid">~8 год · від 470€</span><span class="lc-route-to">Кишинів<span class="lc-flag lc-flag--md"></span></span></div>
+                <div class="lc-route-chip"><span class="lc-route-from"><span class="lc-flag lc-flag--ua"></span>Одеса</span><span class="lc-route-mid">~18 год · від 1200€</span><span class="lc-route-to">Варшава<span class="lc-flag lc-flag--pl"></span></span></div>
+                <div class="lc-route-chip"><span class="lc-route-from"><span class="lc-flag lc-flag--ua"></span>Київ</span><span class="lc-route-mid">~22 год · від 1480€</span><span class="lc-route-to">Софія<span class="lc-flag lc-flag--bg"></span></span></div>
+                <div class="lc-route-chip"><span class="lc-route-from"><span class="lc-flag lc-flag--ua"></span>Львів</span><span class="lc-route-mid">~8 год · від 540€</span><span class="lc-route-to">Варшава<span class="lc-flag lc-flag--pl"></span></span></div>
+                <div class="lc-route-chip"><span class="lc-route-from"><span class="lc-flag lc-flag--ua"></span>Київ</span><span class="lc-route-mid">~16 год · від 990€</span><span class="lc-route-to">Вроцлав<span class="lc-flag lc-flag--pl"></span></span></div>
+                <div class="lc-route-chip"><span class="lc-route-from"><span class="lc-flag lc-flag--ua"></span>Київ</span><span class="lc-route-mid">~18 год · від 1150€</span><span class="lc-route-to">Гданськ<span class="lc-flag lc-flag--pl"></span></span></div>
+                <div class="lc-route-chip"><span class="lc-route-from"><span class="lc-flag lc-flag--ua"></span>Київ</span><span class="lc-route-mid">~24 год · від 1580€</span><span class="lc-route-to">Берлін<span class="lc-flag lc-flag--de"></span></span></div>
+                <div class="lc-route-chip lc-route-chip--geo"><span class="lc-route-from"><span class="lc-flag lc-flag--ua"></span>Одеса</span><span class="lc-route-mid">~3 год · від 150€</span><span class="lc-route-to">Кишинів<span class="lc-flag lc-flag--md"></span></span></div>
+                <div class="lc-route-chip"><span class="lc-route-from"><span class="lc-flag lc-flag--md"></span>Кишинів</span><span class="lc-route-mid">~3 год · від 150€</span><span class="lc-route-to">Одеса<span class="lc-flag lc-flag--ua"></span></span></div>
+                <div class="lc-route-chip"><span class="lc-route-from"><span class="lc-flag lc-flag--ua"></span>Одеса</span><span class="lc-route-mid">~3 год · від 180€</span><span class="lc-route-to">Аеропорт KIV<span class="lc-flag lc-flag--md"></span></span></div>
+                <div class="lc-route-chip"><span class="lc-route-from"><span class="lc-flag lc-flag--ua"></span>Миколаїв</span><span class="lc-route-mid">~5 год · від 310€</span><span class="lc-route-to">Кишинів<span class="lc-flag lc-flag--md"></span></span></div>
+                <div class="lc-route-chip"><span class="lc-route-from"><span class="lc-flag lc-flag--ua"></span>Харків</span><span class="lc-route-mid">~11 год · від 730€</span><span class="lc-route-to">Кишинів<span class="lc-flag lc-flag--md"></span></span></div>
+                <div class="lc-route-chip"><span class="lc-route-from"><span class="lc-flag lc-flag--ua"></span>Дніпро</span><span class="lc-route-mid">~9 год · від 610€</span><span class="lc-route-to">Кишинів<span class="lc-flag lc-flag--md"></span></span></div>
+                <!-- Seamless loop duplicate -->
+                <div class="lc-route-chip lc-route-chip--geo" aria-hidden="true"><span class="lc-route-from"><span class="lc-flag lc-flag--ua"></span>Київ</span><span class="lc-route-mid">~14 год · від 880€</span><span class="lc-route-to">Варшава<span class="lc-flag lc-flag--pl"></span></span></div>
+                <div class="lc-route-chip" aria-hidden="true"><span class="lc-route-from"><span class="lc-flag lc-flag--ua"></span>Київ</span><span class="lc-route-mid">~13 год · від 740€</span><span class="lc-route-to">Краків<span class="lc-flag lc-flag--pl"></span></span></div>
+                <div class="lc-route-chip" aria-hidden="true"><span class="lc-route-from"><span class="lc-flag lc-flag--ua"></span>Київ</span><span class="lc-route-mid">~16 год · від 1050€</span><span class="lc-route-to">Бухарест<span class="lc-flag lc-flag--ro"></span></span></div>
+                <div class="lc-route-chip" aria-hidden="true"><span class="lc-route-from"><span class="lc-flag lc-flag--ua"></span>Київ</span><span class="lc-route-mid">~8 год · від 470€</span><span class="lc-route-to">Кишинів<span class="lc-flag lc-flag--md"></span></span></div>
+                <div class="lc-route-chip" aria-hidden="true"><span class="lc-route-from"><span class="lc-flag lc-flag--ua"></span>Одеса</span><span class="lc-route-mid">~18 год · від 1200€</span><span class="lc-route-to">Варшава<span class="lc-flag lc-flag--pl"></span></span></div>
+                <div class="lc-route-chip" aria-hidden="true"><span class="lc-route-from"><span class="lc-flag lc-flag--ua"></span>Київ</span><span class="lc-route-mid">~22 год · від 1480€</span><span class="lc-route-to">Софія<span class="lc-flag lc-flag--bg"></span></span></div>
+                <div class="lc-route-chip" aria-hidden="true"><span class="lc-route-from"><span class="lc-flag lc-flag--ua"></span>Львів</span><span class="lc-route-mid">~8 год · від 540€</span><span class="lc-route-to">Варшава<span class="lc-flag lc-flag--pl"></span></span></div>
+                <div class="lc-route-chip" aria-hidden="true"><span class="lc-route-from"><span class="lc-flag lc-flag--ua"></span>Київ</span><span class="lc-route-mid">~16 год · від 990€</span><span class="lc-route-to">Вроцлав<span class="lc-flag lc-flag--pl"></span></span></div>
+                <div class="lc-route-chip" aria-hidden="true"><span class="lc-route-from"><span class="lc-flag lc-flag--ua"></span>Київ</span><span class="lc-route-mid">~18 год · від 1150€</span><span class="lc-route-to">Гданськ<span class="lc-flag lc-flag--pl"></span></span></div>
+                <div class="lc-route-chip" aria-hidden="true"><span class="lc-route-from"><span class="lc-flag lc-flag--ua"></span>Київ</span><span class="lc-route-mid">~24 год · від 1580€</span><span class="lc-route-to">Берлін<span class="lc-flag lc-flag--de"></span></span></div>
+                <div class="lc-route-chip lc-route-chip--geo" aria-hidden="true"><span class="lc-route-from"><span class="lc-flag lc-flag--ua"></span>Одеса</span><span class="lc-route-mid">~3 год · від 150€</span><span class="lc-route-to">Кишинів<span class="lc-flag lc-flag--md"></span></span></div>
+                <div class="lc-route-chip" aria-hidden="true"><span class="lc-route-from"><span class="lc-flag lc-flag--md"></span>Кишинів</span><span class="lc-route-mid">~3 год · від 150€</span><span class="lc-route-to">Одеса<span class="lc-flag lc-flag--ua"></span></span></div>
+                <div class="lc-route-chip" aria-hidden="true"><span class="lc-route-from"><span class="lc-flag lc-flag--ua"></span>Одеса</span><span class="lc-route-mid">~3 год · від 180€</span><span class="lc-route-to">Аеропорт KIV<span class="lc-flag lc-flag--md"></span></span></div>
+                <div class="lc-route-chip" aria-hidden="true"><span class="lc-route-from"><span class="lc-flag lc-flag--ua"></span>Миколаїв</span><span class="lc-route-mid">~5 год · від 310€</span><span class="lc-route-to">Кишинів<span class="lc-flag lc-flag--md"></span></span></div>
+                <div class="lc-route-chip" aria-hidden="true"><span class="lc-route-from"><span class="lc-flag lc-flag--ua"></span>Харків</span><span class="lc-route-mid">~11 год · від 730€</span><span class="lc-route-to">Кишинів<span class="lc-flag lc-flag--md"></span></span></div>
+                <div class="lc-route-chip" aria-hidden="true"><span class="lc-route-from"><span class="lc-flag lc-flag--ua"></span>Дніпро</span><span class="lc-route-mid">~9 год · від 610€</span><span class="lc-route-to">Кишинів<span class="lc-flag lc-flag--md"></span></span></div>
+              </div>
+            </div>
+            <div class="lc-routes-more">Потрібен інший маршрут? Напишіть нам у Telegram</div>
+          </div>
+        </div>
+        <div class="mse-ipad-chin"><span>EdElWEI.CC</span></div>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint__line"></div>
+        <div class="checkpoint__badge">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>
+          Автопарк бизнес-класса
+        </div>
+        <div class="checkpoint__line"></div>
+      </div>
+
+      <p class="article__h1">3D-карусель реального автопарка без тяжёлых библиотек</p>
+      <p>При заказе индивидуального трансфера на 800–1500 километров пассажиру критично понимать, на каком автомобиле он проведёт дорогу с семьёй и багажом. Вместо абстрактных классов «Стандарт / Комфорт» на сайте показан реальный парк машин компании — электромобили Denza N7 и BYD Song L, седаны Mercedes и KIA K5, а также кроссоверы Nissan X-Trail с точной вместимостью и комплектацией.</p>
+      <p>Витрина собрана на чистом CSS perspective и аппаратных трансформациях без внешних слайдеров: активный автомобиль выдвигается на передний план, а соседние плавно отходят в глубину с мягким приглушением контраста, реагируя как на автоматический цикл показа, так и на клики или свайпы на смартфонах.</p>
+
+      <div class="mse-ipad-frame lc-device" id="lcFleetFrame">
+        <div class="mse-mobile-frame-bar"><img src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/31a84ffdfe125dd9756dadd19d72da85ce18bd6a/EdelFav.svg" alt=""><span>Интерактивный элемент · Автопарк</span></div>
+        <span class="mse-ipad-btn-t1" aria-hidden="true"></span>
+        <span class="mse-ipad-btn-t2" aria-hidden="true"></span>
+        <span class="mse-ipad-btn-r" aria-hidden="true"></span>
+        <div class="mse-ipad-cam"><img src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/31a84ffdfe125dd9756dadd19d72da85ce18bd6a/EdelFav.svg" alt=""></div>
+        <div class="mse-ipad-screen lc-screen--fleet">
+          <div class="lc-fleet-stage">
+            <div class="lc-lcd-title">Наш автопарк</div>
+            <div class="lc-cars-carousel" id="lcCars3d">
+              <div class="lc-car-slide" data-pos="0">
+                <div class="lc-car-top">Denza N7</div>
+                <img class="lc-car-img" decoding="async" src="https://raw.githubusercontent.com/CakeBoxDeveloper/lacar/main/cars/WEBPCar1.webp" alt="Denza N7">
+                <div class="lc-car-bot">до 4 пасажирів · електромобіль · преміум</div>
+              </div>
+              <div class="lc-car-slide" data-pos="1">
+                <div class="lc-car-top">Mercedes</div>
+                <img class="lc-car-img" decoding="async" src="https://raw.githubusercontent.com/CakeBoxDeveloper/lacar/main/cars/WEBPCar2.webp" alt="Mercedes">
+                <div class="lc-car-bot">до 4 пасажирів · бізнес клас · комфорт</div>
+              </div>
+              <div class="lc-car-slide" data-pos="hide">
+                <div class="lc-car-top">BYD Song L</div>
+                <img class="lc-car-img" decoding="async" src="https://raw.githubusercontent.com/CakeBoxDeveloper/lacar/main/cars/WEBPCar3.webp" alt="BYD Song L">
+                <div class="lc-car-bot">до 5 пасажирів · електромобіль · багажник</div>
+              </div>
+              <div class="lc-car-slide" data-pos="hide">
+                <div class="lc-car-top">Nissan X-Trail</div>
+                <img class="lc-car-img" decoding="async" src="https://raw.githubusercontent.com/CakeBoxDeveloper/lacar/main/cars/WEBPCar4.webp" alt="Nissan X-Trail">
+                <div class="lc-car-bot">до 4 пасажирів · кросовер · кондиціонер</div>
+              </div>
+              <div class="lc-car-slide" data-pos="-1">
+                <div class="lc-car-top">KIA K5</div>
+                <img class="lc-car-img" decoding="async" src="https://raw.githubusercontent.com/CakeBoxDeveloper/lacar/main/cars/WEBPCar5.webp" alt="KIA K5">
+                <div class="lc-car-bot">до 4 пасажирів · шкіряний салон · бізнес</div>
+              </div>
+            </div>
+            <div class="lc-fleet-hint">Автоматическая 3D-карусель · можно переключить кликом или свайпом</div>
+          </div>
+        </div>
+        <div class="mse-ipad-chin"><span>EdElWEI.CC</span></div>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint__line"></div>
+        <div class="checkpoint__badge">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          Отзывы и доверие
+        </div>
+        <div class="checkpoint__line"></div>
+      </div>
+
+      <p class="article__h1">Живая лента отзывов с верификацией через Telegram</p>
+      <p>Анонимным текстовым отзывам на лендингах давно никто не верит — особенно в нише кросс-граничных поездок с высоким средним чеком. Поэтому блок социального доказательства в Lacar напрямую связан с живым Telegram-сообществом перевозчика: каждая карточка указывает конкретный маршрут поездки (например, ночная встреча в аэропорту Кишинёва после задержки рейса или семейный переезд в Варшаву) и ведёт к первоисточнику в мессенджере.</p>
+      <p>Карточки собраны в бесшовную автопрокручивающуюся ленту с мягким градиентным растворением справа и паузой при касании или наведении курсора, а нижний стек с анимированными реакциями и счётчиком +85 мотивирует перейти в канал и убедиться в репутации сервиса лично.</p>
+
+      <div class="mse-ipad-frame lc-device" id="lcReviewsFrame">
+        <div class="mse-mobile-frame-bar"><img src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/31a84ffdfe125dd9756dadd19d72da85ce18bd6a/EdelFav.svg" alt=""><span>Интерактивный элемент · Отзывы пассажиров</span></div>
+        <span class="mse-ipad-btn-t1" aria-hidden="true"></span>
+        <span class="mse-ipad-btn-t2" aria-hidden="true"></span>
+        <span class="mse-ipad-btn-r" aria-hidden="true"></span>
+        <div class="mse-ipad-cam"><img src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/31a84ffdfe125dd9756dadd19d72da85ce18bd6a/EdelFav.svg" alt=""></div>
+        <div class="mse-ipad-screen lc-screen--reviews">
+          <div class="lc-reviews-stage">
+            <div class="lc-lcd-title">Відгуки клієнтів</div>
+            <div class="lc-reviews-slider" id="lcReviewsSlider">
+              <div class="lc-review-card">
+                <div class="lc-review-top"><span class="lc-review-author">@olena_od</span><span class="lc-review-stars">★★★★★</span></div>
+                <p class="lc-review-text">Їхали Одеса — аеропорт Кишинева з дитиною та двома валізами. Водій забрав прямо від дому, кордон пройшли швидко, встигли на рейс із запасом.</p>
+                <div class="lc-review-foot"><span>Одеса → Кишинів (KIV)</span><span class="lc-review-tg">Telegram →</span></div>
+              </div>
+              <div class="lc-review-card">
+                <div class="lc-review-top"><span class="lc-review-author">Ihor</span><span class="lc-review-stars">★★★★★</span></div>
+                <p class="lc-review-text">Замовляв трансфер Київ — Варшава. Машина чиста, в дорозі робили зручні зупинки, водій допоміг на кордоні. Без пересадок набагато легше, ніж автобусом.</p>
+                <div class="lc-review-foot"><span>Київ → Варшава</span><span class="lc-review-tg">Telegram →</span></div>
+              </div>
+              <div class="lc-review-card">
+                <div class="lc-review-top"><span class="lc-review-author">@anya_kiv</span><span class="lc-review-stars">★★★★★</span></div>
+                <p class="lc-review-text">Зустріли вночі в аеропорту Кишинева після затримки рейсу, дочекалися без доплат і довезли до самого під'їзду в Одесі. Дуже вдячна!</p>
+                <div class="lc-review-foot"><span>Кишинів (KIV) → Одеса</span><span class="lc-review-tg">Telegram →</span></div>
+              </div>
+              <div class="lc-review-card">
+                <div class="lc-review-top"><span class="lc-review-author">Dmytro</span><span class="lc-review-stars">★★★★★</span></div>
+                <p class="lc-review-text">Їхали з Миколаєва до Кишинева на BYD, тихий і просторий салон. Подали вчасно, ціна як домовлялися в Telegram.</p>
+                <div class="lc-review-foot"><span>Миколаїв → Кишинів</span><span class="lc-review-tg">Telegram →</span></div>
+              </div>
+              <div class="lc-review-card">
+                <div class="lc-review-top"><span class="lc-review-author">@marina_kyiv</span><span class="lc-review-stars">★★★★★</span></div>
+                <p class="lc-review-text">Користувалися вже втретє — цього разу Київ — Кишинів. Все чітко, акуратне водіння, кондиціонер і зарядки в салоні.</p>
+                <div class="lc-review-foot"><span>Київ → Кишинів</span><span class="lc-review-tg">Telegram →</span></div>
+              </div>
+            </div>
+            <div class="lc-reviews-head">
+              <div class="lc-avatar-stack" aria-label="Відгуки пасажирів у Telegram">
+                <span class="lc-avatar-item" style="background:#262118"><img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Telegram-Animated-Emojis/main/People/Thumbs%20Up.webp" alt="" loading="lazy"></span>
+                <span class="lc-avatar-item" style="background:#1c252c"><img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Telegram-Animated-Emojis/main/Symbols/Red%20Heart.webp" alt="" loading="lazy"></span>
+                <span class="lc-avatar-item" style="background:#251d28"><img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Telegram-Animated-Emojis/main/People/Clapping%20Hands.webp" alt="" loading="lazy"></span>
+                <span class="lc-avatar-item" style="background:#1d261f"><img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Telegram-Animated-Emojis/main/Symbols/Sparkling%20Heart.webp" alt="" loading="lazy"></span>
+                <span class="lc-avatar-more">+85</span>
+              </div>
+              <span class="lc-reviews-btn">Більше в Telegram</span>
+            </div>
+          </div>
+        </div>
+        <div class="mse-ipad-chin"><span>EdElWEI.CC</span></div>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint__line"></div>
+        <div class="checkpoint__badge">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 10h10"/><path d="M7 14h6"/></svg>
+          Калькулятор-билет
+        </div>
+        <div class="checkpoint__line"></div>
+      </div>
+
+      <p class="article__h1">Посадочный талон с мгновенным расчётом и прямыми заявками</p>
+      <p>Главный конверсионный узел платформы стилизован под авиационный посадочный талон с полукруглыми перфорированными вырезами по бокам. Пассажиру достаточно указать пункт отправления, город назначения, дату и число мест: клиентская матрица расстояний и тарифов за доли секунды выводит километраж, расчётное время в дороге с учётом прохождения границы и ориентировочную цену поездки — без звонков оператору и ожидания обратного отклика.</p>
+      <p>Встроенная валидация номеров распознаёт телефонные форматы Украины (+380), Молдовы (+373), Польши (+48) и других европейских стран, после чего готовая карточка заказа мгновенно уходит диспетчеру. За счёт отказа от многошаговых анкет путь от первого визита до отправленной заявки занимает меньше пятнадцати секунд.</p>
+
+      <div class="mse-iphone14-frame mse-iphone14-frame--solo lc-device lc-iphone--calc" id="lcCalcFrame">
+        <div class="mse-mobile-frame-bar"><img src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/31a84ffdfe125dd9756dadd19d72da85ce18bd6a/EdelFav.svg" alt=""><span>Интерактивный элемент · Калькулятор-билет</span></div>
+        <span class="mse-iphone14-btn-l1" aria-hidden="true"></span>
+        <span class="mse-iphone14-btn-l2" aria-hidden="true"></span>
+        <span class="mse-iphone14-btn-l3" aria-hidden="true"></span>
+        <span class="mse-iphone14-btn-r" aria-hidden="true"></span>
+        <div class="mse-iphone14-screen lc-screen--calc">
+          <div class="mse-iphone14-island">
+            <img src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/31a84ffdfe125dd9756dadd19d72da85ce18bd6a/EdelFav.svg" alt="" class="mse-iphone14-island-fav">
+            <span class="mse-iphone14-island-url">EdElWEI.CC</span>
+          </div>
+          <div class="lc-calc-stage">
+            <div class="lc-lcd-title" style="font-size:15px;">Розрахувати поїздку</div>
+            <div class="lc-ticket">
+              <div class="lc-t-row">
+                <div class="lc-t-field">
+                  <label class="lc-t-lbl" for="lcFrom">Звідки</label>
+                  <select id="lcFrom" class="lc-t-ctrl">
+                    <option value="Київ" selected>Київ</option>
+                    <option value="Одеса">Одеса</option>
+                    <option value="Львів">Львів</option>
+                    <option value="Миколаїв">Миколаїв</option>
+                    <option value="Харків">Харків</option>
+                    <option value="Дніпро">Дніпро</option>
+                  </select>
+                </div>
+                <div class="lc-t-field">
+                  <label class="lc-t-lbl" for="lcTo">Куди</label>
+                  <select id="lcTo" class="lc-t-ctrl">
+                    <option value="Варшава" selected>Варшава</option>
+                    <option value="Кишинів">Кишинів</option>
+                    <option value="Аеропорт Кишинева (KIV)">Аеропорт KIV</option>
+                    <option value="Краків">Краків</option>
+                    <option value="Бухарест">Бухарест</option>
+                    <option value="Софія">Софія</option>
+                    <option value="Берлін">Берлін</option>
+                  </select>
+                </div>
+              </div>
+              <div class="lc-t-row">
+                <div class="lc-t-field">
+                  <label class="lc-t-lbl" for="lcDate">Дата</label>
+                  <input id="lcDate" class="lc-t-ctrl" type="text" value="15.05.2027" maxlength="10">
+                </div>
+                <div class="lc-t-field">
+                  <label class="lc-t-lbl" for="lcPax">Пасажири</label>
+                  <input id="lcPax" class="lc-t-ctrl" type="number" min="1" max="8" value="2">
+                </div>
+              </div>
+              <div class="lc-t-result">
+                <div class="lc-t-res-row"><span>Відстань</span><strong id="lcResDist">~780 км</strong></div>
+                <div class="lc-t-res-row"><span>Час у дорозі</span><strong id="lcResTime">~14 год</strong></div>
+                <div class="lc-t-res-row lc-t-res-row--price"><span>Орієнтовна ціна</span><strong id="lcResPrice">880 €</strong></div>
+              </div>
+              <button type="button" class="lc-t-order-btn" id="lcOrderBtn">Замовити поїздку</button>
+              <div class="lc-t-phone-box" id="lcPhoneBox">
+                <input id="lcPhoneInput" class="lc-t-ctrl" type="tel" value="" placeholder="+380 / +373 / +48 — телефон" readonly>
+              </div>
+              <div class="lc-t-status" id="lcOrderStatus"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint__line"></div>
+        <div class="checkpoint__badge">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 9l-5 5-4-4-3 3"/></svg>
+          Статистика и результаты
+        </div>
+        <div class="checkpoint__line"></div>
+      </div>
+
+      <p class="article__h1">Показатели трафика, конверсии и распределения заявок</p>
+      <p>После запуска и индексации маршрутной сетки платформа вышла на стабильный поток органических и рекламных обращений. Наибольшую долю трафика приносят целевые запросы по трансферам в аэропорт Кишинёва и прямым индивидуальным рейсам в Польшу и Германию, где прозрачный расчёт цены сразу на экране закрывает главное возражение клиента до перехода в диалог с диспетчером.</p>
+
+      <div class="lc-stats-grid">
+        <div class="lc-stat-cell">
+          <span class="lc-stat-num">4 850+</span>
+          <span class="lc-stat-lbl">Визитов в месяц</span>
+          <span class="lc-stat-sub">Целевой поиск и локальные кампании UA / EU</span>
+        </div>
+        <div class="lc-stat-cell">
+          <span class="lc-stat-num">318</span>
+          <span class="lc-stat-lbl">Заявок ежемесячно</span>
+          <span class="lc-stat-sub">Калькулятор-билет + прямые переходы в чаты</span>
+        </div>
+        <div class="lc-stat-cell">
+          <span class="lc-stat-num">11.4%</span>
+          <span class="lc-stat-lbl">Конверсия расчёта</span>
+          <span class="lc-stat-sub">Из взаимодействия с билетом в отправку контакта</span>
+        </div>
+        <div class="lc-stat-cell">
+          <span class="lc-stat-num">78%</span>
+          <span class="lc-stat-lbl">Мобильный трафик</span>
+          <span class="lc-stat-sub">Бронирование со смартфона в дороге и роуминге</span>
+        </div>
+        <div class="lc-stat-cell">
+          <span class="lc-stat-num">14 сек</span>
+          <span class="lc-stat-lbl">Средний расчёт</span>
+          <span class="lc-stat-sub">От выбора городов до готовой стоимости рейса</span>
+        </div>
+        <div class="lc-stat-cell">
+          <span class="lc-stat-num">71%</span>
+          <span class="lc-stat-lbl">Органика по маршрутам</span>
+          <span class="lc-stat-sub">Вклад двуязычных SEO-узлов по парам городов</span>
+        </div>
+      </div>
+
+      <table class="lc-channels-table">
+        <thead>
+          <tr>
+            <th>Канал обращения</th>
+            <th>Доля лидов</th>
+            <th>Основной сценарий клиента</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Telegram</strong></td>
+            <td><strong>58%</strong> (~184 заявки/мес)</td>
+            <td>Быстрый заказ после расчёта в калькуляторе и переходы из блока отзывов</td>
+          </tr>
+          <tr>
+            <td><strong>Форма билета</strong></td>
+            <td><strong>21%</strong> (~67 заявок/мес)</td>
+            <td>Мгновенная отправка маршрута, даты и телефона напрямую диспетчеру</td>
+          </tr>
+          <tr>
+            <td><strong>WhatsApp</strong></td>
+            <td><strong>13%</strong> (~41 заявка/мес)</td>
+            <td>Обращения пассажиров из Польши, Германии, Румынии и роуминга ЕС</td>
+          </tr>
+          <tr>
+            <td><strong>Viber</strong></td>
+            <td><strong>8%</strong> (~26 заявок/мес)</td>
+            <td>Семейные поездки и регулярные рейсы Одесса / Николаев ↔ Кишинёв (KIV)</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p>Более трети заказов на коротком плече Юг Украины ↔ аэропорт Кишинёва приходится на повторных пассажиров, которые сохраняют контакт после первой поездки. На дальних европейских маршрутах (Варшава, Краков, Вроцлав, Берлин) ключевым фактором конверсии стала связка из наглядной 3D-витрины конкретного автомобиля и моментального расчёта фиксированного бюджета без скрытых доплат на границе.</p>
+
+      <div class="article__callout">
+        <img loading="lazy" decoding="async" class="article__callout-icon" src="https://raw.githubusercontent.com/CakeBoxDeveloper/examples/5be0ebe96952423e33590c003c2c07aefb0927bf/bulb-on-svgrepo-com.svg" alt="">
+        <p>Сочетание запоминающейся 3D-айдентики, прозрачного калькулятора в формате посадочного талона и разветвлённой сетки маршрутных страниц превратило Lacar из имиджевой витрины в полноценный инструмент ежедневной генерации заявок.</p>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint__line"></div>
+        <div class="checkpoint__badge">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          Модули платформы
+        </div>
+        <div class="checkpoint__line"></div>
+      </div>
+
+      <div class="file-tree">
+        <div class="file-tree__group">
+          <div class="file-tree__item--folder"><span class="file-tree__roman">I</span>Визуальная система и 3D-сцена<span class="file-tree__badge">Сделано</span></div>
+          <div class="file-tree__children">
+            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Металлическая 3D-эмблема с PBR-золотом и частицами на Canvas</div>
+            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Серия из 14 левитирующих 3D-марок городов с антиколлизией</div>
+            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Объёмная 3D-карусель реального автопарка со свайпами</div>
+          </div>
+        </div>
+        <div class="file-tree__group">
+          <div class="file-tree__item--folder"><span class="file-tree__roman">II</span>Маршрутная сетка и генерация лидов<span class="file-tree__badge">Сделано</span></div>
+          <div class="file-tree__children">
+            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Калькулятор-билет с матрицей расстояний, времени и тарифов</div>
+            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Автоматическая гео-подсветка направлений и двуязычная SEO-структура</div>
+            <div class="file-tree__item--child"><span class="file-tree__connector"></span>Верифицированная лента отзывов и прямая передача заявок в мессенджеры</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </article>
+
+  <script>
+  /* ── Rays ── */
+  (function() {
+    const canvas = document.getElementById('holoRaysCanvas'), wrap = document.getElementById('holowrap');
+    if (!canvas || !wrap) return;
+    const ctx = canvas.getContext('2d');
+    const R = 232, G = 197, B = 108, RAY_COUNT = 18;
+    let t = 0, lastTs = 0, raysVisible = true, raysRaf = null;
+    function positionCanvas() {
+      const rect = wrap.getBoundingClientRect(), heroRect = wrap.closest('.hero').getBoundingClientRect();
+      const MOBILE = window.matchMedia('(max-width: 860px)').matches;
+      const size = Math.max(rect.width, rect.height) * (MOBILE ? 3.6 : 2.4);
+      const cx = rect.left - heroRect.left + rect.width / 2, cy = rect.top - heroRect.top + rect.height / 2;
+      canvas.style.width = size + 'px'; canvas.style.height = size + 'px';
+      canvas.style.left = (cx - size / 2) + 'px'; canvas.style.top = (cy - size / 2) + 'px';
+      const dpr = MOBILE ? 1 : (window.devicePixelRatio || 1);
+      const w = Math.round(size * dpr), h = Math.round(size * dpr);
+      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', positionCanvas);
+    window.addEventListener('load', positionCanvas);
+    if ('ResizeObserver' in window) { const ro = new ResizeObserver(positionCanvas); ro.observe(wrap); ro.observe(wrap.closest('.hero')); }
+    positionCanvas();
+    function draw(ts) {
+      raysRaf = null;
+      if (!raysVisible || document.hidden) { lastTs = 0; return; }
+      const dt = lastTs ? Math.min(ts - lastTs, 50) : 16; lastTs = ts; t += dt * 0.001;
+      const size = parseFloat(canvas.style.width) || canvas.offsetWidth;
+      if (size) {
+        ctx.clearRect(0, 0, size, size);
+        const cx = size / 2, cy = size / 2;
+        for (let i = 0; i < RAY_COUNT; i++) {
+          const angle = (i / RAY_COUNT) * Math.PI * 2 + 0.04 * Math.sin(t * 0.9 + i * 1.3);
+          const pulse = 0.5 + 0.5 * Math.sin(t * 1.4 + i * 0.8);
+          const len = (0.21 + 0.05 * pulse) * size;
+          const halfW = (6.24 + 12.48 * Math.sin(Math.PI * i / RAY_COUNT)) * (0.7 + 0.3 * pulse);
+          const ex = cx + Math.cos(angle) * len, ey = cy + Math.sin(angle) * len;
+          const nx = Math.sin(angle), ny = -Math.cos(angle), alpha = (0.22 + 0.15 * pulse) * 0.14;
+          const grad = ctx.createLinearGradient(cx, cy, ex, ey);
+          grad.addColorStop(0, `rgba(${R},${G},${B},0)`); grad.addColorStop(0.2, `rgba(${R},${G},${B},${(alpha * 0.5).toFixed(3)})`);
+          grad.addColorStop(0.55, `rgba(${R},${G},${B},${alpha.toFixed(3)})`); grad.addColorStop(1, `rgba(${R},${G},${B},0)`);
+          ctx.beginPath(); ctx.moveTo(cx + nx, cy + ny); ctx.lineTo(ex + nx * halfW, ey + ny * halfW);
+          ctx.lineTo(ex - nx * halfW, ey - ny * halfW); ctx.lineTo(cx - nx, cy - ny);
+          ctx.closePath(); ctx.fillStyle = grad; ctx.fill();
+        }
+      }
+      raysRaf = requestAnimationFrame(draw);
+    }
+    function syncRays() {
+      if (raysVisible && !document.hidden) { if (!raysRaf) { lastTs = 0; raysRaf = requestAnimationFrame(draw); } }
+      else if (raysRaf) { cancelAnimationFrame(raysRaf); raysRaf = null; }
+    }
+    if ('IntersectionObserver' in window) new IntersectionObserver((e) => { raysVisible = !!(e[0] && e[0].isIntersecting); syncRays(); }, { threshold: 0.01 }).observe(document.querySelector('.hero'));
+    document.addEventListener('visibilitychange', syncRays);
+    syncRays();
+  })();
+
+  /* ── 3D Holocard (1:1 portfolio engine, Yellow LC.svg) ── */
+  (function() {
+    function init() {
+      const wrap = document.getElementById('holowrap');
+      if (!wrap || typeof THREE === 'undefined') return;
+      const W = wrap.offsetWidth, H = wrap.offsetHeight;
+      if (!W || !H) { requestAnimationFrame(init); return; }
+
+      const hueShiftDeg = 45;
+      let shimmerOffset = -1.0;
+
+      function getHarmonicColor(baseHue, sat, lig, offset = 0) {
+        const c = new THREE.Color();
+        const h = (((baseHue + offset) % 360) + 360) % 360;
+        c.setHSL(h / 360, sat, lig);
+        return '#' + c.getHexString();
+      }
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(45, W / H, 0.1, 1000);
+      camera.position.z = 6.5;
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(W, H);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.innerWidth <= 860 ? 1.25 : 2));
+      wrap.appendChild(renderer.domElement);
+
+      scene.add(new THREE.AmbientLight(0xffffff, 1.2));
+      const mainL = new THREE.DirectionalLight(0xffffff, 2.0); mainL.position.set(5, 5, 8); scene.add(mainL);
+      const sideL = new THREE.DirectionalLight(0xffe7aa, 1.0); sideL.position.set(-5, -3, 4); scene.add(sideL);
+
+      const cvs = document.createElement('canvas'); cvs.width = 1024; cvs.height = 1365;
+      const ctx = cvs.getContext('2d');
+      const holoCvs = document.createElement('canvas'); holoCvs.width = 1024; holoCvs.height = 1365;
+      const holoCtx = holoCvs.getContext('2d');
+      const patCvs = document.createElement('canvas'); patCvs.width = 1024; patCvs.height = 1365;
+      const patCtx = patCvs.getContext('2d');
+      const spCvs = document.createElement('canvas'); spCvs.width = 1024; spCvs.height = 1365;
+      const spCtx = spCvs.getContext('2d');
+      const wvCvs = document.createElement('canvas'); wvCvs.width = 1024; wvCvs.height = 1365;
+      const wvCtx = wvCvs.getContext('2d');
+
+      const tex = new THREE.CanvasTexture(cvs); tex.anisotropy = 16;
+      const holoTex = new THREE.CanvasTexture(holoCvs); holoTex.anisotropy = 16;
+
+      const svgUrl = 'https://raw.githubusercontent.com/CakeBoxDeveloper/lacar/main/LC.svg';
+      const img = new Image(); img.crossOrigin = 'Anonymous'; img.src = svgUrl;
+      let svgLoaded = false, patternReady = false;
+
+      const manualPatternExclusionZone = { x: 230, y: 300, width: 564, height: 750 };
+      function isPatternItemMasked(x, y, w, h) {
+        const zone = manualPatternExclusionZone;
+        return x < zone.x + zone.width && x + w > zone.x && y < zone.y + zone.height && y + h > zone.y;
+      }
+
+      class Sparkle {
+        constructor() { this.reset(); }
+        reset() {
+          const pad = 60;
+          this.x = pad + Math.random() * (cvs.width - pad * 2);
+          this.y = pad + Math.random() * (cvs.height - pad * 2);
+          this.maxR = 8 + Math.random() * 10;
+          this.progress = 0; this.speed = 0.008 + Math.random() * 0.01;
+          this.rotation = Math.random() * Math.PI; this.rotSpeed = (Math.random() - 0.5) * 0.015;
+          this.delay = Math.random() * 180;
+        }
+        update() { if (this.delay > 0) { this.delay--; return; } this.progress += this.speed; this.rotation += this.rotSpeed; if (this.progress >= 1) this.reset(); }
+        draw(ctx) {
+          if (this.delay > 0 || this.progress <= 0) return;
+          const scale = Math.sin(this.progress * Math.PI), r = this.maxR * scale, ir = r * 0.22;
+          ctx.save(); ctx.translate(this.x, this.y); ctx.rotate(this.rotation);
+          ctx.beginPath(); ctx.moveTo(0,-r); ctx.quadraticCurveTo(0,-ir,r,0); ctx.quadraticCurveTo(0,ir,0,r); ctx.quadraticCurveTo(0,ir,-r,0); ctx.quadraticCurveTo(0,-ir,0,-r); ctx.closePath();
+          ctx.fillStyle = getHarmonicColor(hueShiftDeg, 1.0, 0.68); ctx.fill();
+          ctx.beginPath(); ctx.arc(0,0,ir*0.7,0,Math.PI*2);
+          ctx.fillStyle = getHarmonicColor(hueShiftDeg, 1.0, 0.85); ctx.fill();
+          ctx.restore();
+        }
+      }
+      const sparkles = Array.from({length: 5}, () => new Sparkle());
+
+      function drawBase() {
+        if (!patternReady) return;
+        const w = cvs.width, h = cvs.height;
+        ctx.fillStyle = getHarmonicColor(hueShiftDeg, 0.35, 0.12); ctx.fillRect(0, 0, w, h);
+        ctx.save(); ctx.globalAlpha = 0.08; ctx.drawImage(patCvs, 0, 0); ctx.restore();
+        ctx.save();
+        const cr = 30; ctx.beginPath();
+        ctx.moveTo(cr,0); ctx.lineTo(w-cr,0); ctx.quadraticCurveTo(w,0,w,cr);
+        ctx.lineTo(w,h-cr); ctx.quadraticCurveTo(w,h,w-cr,h);
+        ctx.lineTo(cr,h); ctx.quadraticCurveTo(0,h,0,h-cr);
+        ctx.lineTo(0,cr); ctx.quadraticCurveTo(0,0,cr,0);
+        ctx.closePath(); ctx.clip();
+        ctx.translate(0, h); ctx.rotate(-30 * Math.PI / 180);
+        const sW = w * 3, cur = shimmerOffset * w * 3;
+        const sg = ctx.createLinearGradient(cur - sW / 2, 0, cur + sW / 2, 0);
+        sg.addColorStop(0,'rgba(255,255,255,0)'); sg.addColorStop(0.5,'rgba(255,240,190,0.05)'); sg.addColorStop(1,'rgba(255,255,255,0)');
+        ctx.fillStyle = sg; ctx.fillRect(-w*3,-h*3,w*7,h*7); ctx.restore();
+        sparkles.forEach(s => { s.update(); s.draw(ctx); }); tex.needsUpdate = true;
+      }
+
+      function updateHolo(rX, rY) {
+        if (!svgLoaded) return;
+        const w = holoCvs.width, h = holoCvs.height; holoCtx.clearRect(0, 0, w, h);
+        if (Math.hypot(rX, rY) < 0.001) { holoTex.needsUpdate = true; return; }
+        spCtx.globalCompositeOperation = 'source-over';
+        spCtx.clearRect(0, 0, w, h);
+        spCtx.drawImage(patCvs, 0, 0);
+        const shift = (rX * 0.5) % 1;
+        const lg = spCtx.createLinearGradient(0, 0, w, h);
+        [0,45,90,135,180].forEach((o,i) => { lg.addColorStop(i/4, getHarmonicColor(hueShiftDeg, 0.82, 0.64, ((shift*360+o)%360))); });
+        spCtx.globalCompositeOperation = 'source-in'; spCtx.fillStyle = lg; spCtx.fillRect(0, 0, w, h);
+
+        wvCtx.globalCompositeOperation = 'source-over';
+        wvCtx.clearRect(0, 0, w, h);
+        wvCtx.save(); wvCtx.translate(w/2, h/2); wvCtx.rotate(45 * Math.PI / 180);
+        wvCtx.strokeStyle = '#ffffff'; wvCtx.lineWidth = 2.5;
+        const wSpc = 20, rX2 = w * 2.5, rY2 = h * 2.5;
+        for (let yp = -rY2; yp < rY2; yp += wSpc) {
+          wvCtx.beginPath();
+          for (let xp = -rX2; xp < rX2; xp += 15) {
+            const yo = Math.sin((xp/30) + rX * 3) * 8;
+            if (xp === -rX2) wvCtx.moveTo(xp, yp + yo); else wvCtx.lineTo(xp, yp + yo);
+          }
+          wvCtx.stroke();
+        }
+        wvCtx.restore();
+        const waveShift = (-rY * 0.6) % 1;
+        const wg = wvCtx.createLinearGradient(w, 0, 0, h);
+        [[0,0],[0.3,40],[0.6,90],[1.0,140]].forEach(([s,o]) => { const dyn = (((waveShift+o/360)%1+1)%1)*360; wg.addColorStop(s, getHarmonicColor(hueShiftDeg, 0.85, 0.58, 60+dyn)); });
+        wvCtx.globalCompositeOperation = 'source-in'; wvCtx.fillStyle = wg; wvCtx.fillRect(0, 0, w, h);
+
+        holoCtx.save(); holoCtx.globalAlpha = 0.25; holoCtx.drawImage(wvCvs, 0, 0); holoCtx.restore();
+        holoCtx.save(); holoCtx.globalAlpha = 0.7; holoCtx.drawImage(spCvs, 0, 0); holoCtx.restore();
+        holoCtx.drawImage(spCvs, 0, 0);
+
+        const lx = w * (0.5 + rX * 0.55), ly = h * (0.5 + rY * 0.55);
+        const rg = holoCtx.createRadialGradient(lx, ly, 0, lx, ly, w * 1.15);
+        rg.addColorStop(0,'rgba(255,255,255,1)'); rg.addColorStop(0.3,'rgba(255,255,255,0.7)'); rg.addColorStop(0.6,'rgba(255,255,255,0.3)'); rg.addColorStop(1,'rgba(255,255,255,0)');
+        holoCtx.globalCompositeOperation = 'destination-in'; holoCtx.fillStyle = rg; holoCtx.fillRect(0, 0, w, h);
+
+        const cr = 30; holoCtx.globalCompositeOperation = 'destination-in'; holoCtx.beginPath();
+        holoCtx.moveTo(cr,0); holoCtx.lineTo(w-cr,0); holoCtx.quadraticCurveTo(w,0,w,cr);
+        holoCtx.lineTo(w,h-cr); holoCtx.quadraticCurveTo(w,h,w-cr,h);
+        holoCtx.lineTo(cr,h); holoCtx.quadraticCurveTo(0,h,0,h-cr);
+        holoCtx.lineTo(0,cr); holoCtx.quadraticCurveTo(0,0,cr,0);
+        holoCtx.closePath(); holoCtx.fill(); holoCtx.globalCompositeOperation = 'source-over'; holoTex.needsUpdate = true;
+      }
+
+      const cW = 2.4, cH = 3.2, depth = 0.08, cr = 0.08;
+      const shape = new THREE.Shape(); const [sx, sy] = [-cW/2, -cH/2];
+      shape.moveTo(sx+cr,sy); shape.lineTo(sx+cW-cr,sy); shape.quadraticCurveTo(sx+cW,sy,sx+cW,sy+cr);
+      shape.lineTo(sx+cW,sy+cH-cr); shape.quadraticCurveTo(sx+cW,sy+cH,sx+cW-cr,sy+cH);
+      shape.lineTo(sx+cr,sy+cH); shape.quadraticCurveTo(sx,sy+cH,sx,sy+cH-cr);
+      shape.lineTo(sx,sy+cr); shape.quadraticCurveTo(sx,sy,sx+cr,sy);
+      const geo = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelSegments: 5, steps: 1, bevelSize: 0.015, bevelThickness: 0.015 });
+      geo.center(); geo.computeBoundingBox();
+      const bbox = geo.boundingBox, pos = geo.attributes.position, uvs = new Float32Array(pos.count * 2);
+      for (let i = 0; i < pos.count; i++) { uvs[i*2] = (pos.getX(i)-bbox.min.x)/(bbox.max.x-bbox.min.x); uvs[i*2+1] = (pos.getY(i)-bbox.min.y)/(bbox.max.y-bbox.min.y); }
+      geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+      const baseMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(getHarmonicColor(hueShiftDeg, 0.35, 0.12)), roughness: 0.6, metalness: 0.1 });
+      const frontMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9, metalness: 0.0 });
+      const card = new THREE.Mesh(geo, [frontMat, baseMat]); scene.add(card);
+      const holoGeo = new THREE.PlaneGeometry(cW + 0.03, cH + 0.03);
+      const holoMat = new THREE.MeshBasicMaterial({ map: holoTex, transparent: true, blending: THREE.NormalBlending, depthWrite: false });
+      const holoMesh = new THREE.Mesh(holoGeo, holoMat); holoMesh.position.z = depth / 2 + 0.016; card.add(holoMesh);
+
+      img.onload = function() {
+        svgLoaded = true;
+        const w = patCvs.width, h = patCvs.height;
+        patCtx.clearRect(0, 0, w, h); patCtx.save();
+        patCtx.translate(w/2, h/2); patCtx.rotate(-30 * Math.PI / 180);
+        const cell = 180, nw = img.naturalWidth || cell, nh = img.naturalHeight || cell, ratio = nw / nh;
+        const iW = ratio >= 1 ? cell : cell * ratio, iH = ratio >= 1 ? cell / ratio : cell, gX = 280, gY = 280;
+        for (let r = -15; r < 15; r++) for (let c = -12; c < 12; c++) {
+          const offX = (r % 2 !== 0) ? gX / 2 : 0;
+          const drawX = c * gX + offX - iW / 2, drawY = r * gY - iH / 2;
+          if (isPatternItemMasked(w / 2 + drawX, h / 2 + drawY, iW, iH)) continue;
+          patCtx.drawImage(img, drawX, drawY, iW, iH);
+        }
+        patCtx.restore();
+        patCtx.globalCompositeOperation = 'source-in'; patCtx.fillStyle = '#e8c56c'; patCtx.fillRect(0, 0, w, h);
+        patCtx.globalCompositeOperation = 'source-over';
+        patternReady = true; drawBase();
+
+        new THREE.SVGLoader().load(svgUrl, (data) => {
+          const logoGroup = new THREE.Group();
+          const logoMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(getHarmonicColor(hueShiftDeg, 0.72, 0.68)), metalness: 0.75, roughness: 0.2, side: THREE.DoubleSide });
+          data.paths.forEach(path => { THREE.SVGLoader.createShapes(path).forEach(s => { const g = new THREE.ExtrudeGeometry(s, { depth: 40, bevelEnabled: true, bevelSegments: 4, steps: 2, bevelSize: 3, bevelThickness: 3 }); g.computeVertexNormals(); logoGroup.add(new THREE.Mesh(g, logoMat)); }); });
+          const box = new THREE.Box3().setFromObject(logoGroup), center = box.getCenter(new THREE.Vector3()), size = new THREE.Vector3();
+          logoGroup.children.forEach(c => c.geometry.translate(-center.x, -center.y, -center.z));
+          box.getSize(size);
+          const maxDim = Math.max(size.x, size.y) || 1, s = 1.1 / maxDim;
+          logoGroup.scale.set(s, -s, s); logoGroup.position.set(0, 0.12, depth / 2 + 0.04); logoGroup.rotation.z = 30 * Math.PI / 180; card.add(logoGroup);
+        });
+      };
+
+      const MAX_ROT = 0.75; let isDrag = false, tRX = 0, tRY = 0, cRX = 0, cRY = 0, idle = 0;
+      function onDown() { isDrag = true; }
+      function onMove(e) {
+        if (!isDrag) return;
+        const cx = e.clientX || (e.touches && e.touches[0].clientX), cy = e.clientY || (e.touches && e.touches[0].clientY);
+        const rect = wrap.getBoundingClientRect();
+        if (cx !== undefined) {
+          tRY = Math.max(-MAX_ROT, Math.min(MAX_ROT, ((cx - rect.left) / rect.width - 0.5) * 2 * 1.0));
+          tRX = Math.max(-MAX_ROT, Math.min(MAX_ROT, ((cy - rect.top) / rect.height - 0.5) * 2 * 0.9));
+        }
+      }
+      function onUp() { isDrag = false; tRX = 0; tRY = 0; }
+      wrap.addEventListener('mousedown', onDown); window.addEventListener('mousemove', onMove); window.addEventListener('mouseup', onUp);
+      wrap.addEventListener('touchstart', onDown, { passive: true }); window.addEventListener('touchmove', onMove, { passive: true }); window.addEventListener('touchend', onUp);
+
+      let isCardVisible = true, cardRaf = null;
+      function animate() {
+        cardRaf = null;
+        if (!isCardVisible || document.hidden) return;
+        shimmerOffset += 0.012; if (shimmerOffset > 2.0) shimmerOffset = -1.0;
+        drawBase(); baseMat.color.set(getHarmonicColor(hueShiftDeg, 0.35, 0.12)); idle += 0.015;
+        const atX = isDrag ? tRX : Math.sin(idle * 0.8) * 0.12, atY = isDrag ? tRY : Math.cos(idle * 0.6) * 0.18, lf = isDrag ? 0.15 : 0.05;
+        cRX += (atX - cRX) * lf; cRY += (atY - cRY) * lf;
+        cRX = Math.max(-MAX_ROT, Math.min(MAX_ROT, cRX)); cRY = Math.max(-MAX_ROT, Math.min(MAX_ROT, cRY));
+        card.rotation.x = cRX; card.rotation.y = cRY; updateHolo(cRY / 1.0, cRX / 0.9); renderer.render(scene, camera);
+        cardRaf = requestAnimationFrame(animate);
+      }
+      function syncCard() {
+        if (isCardVisible && !document.hidden) { if (!cardRaf) cardRaf = requestAnimationFrame(animate); }
+        else if (cardRaf) { cancelAnimationFrame(cardRaf); cardRaf = null; }
+      }
+      new IntersectionObserver((entries) => { isCardVisible = !!(entries[0] && entries[0].isIntersecting); syncCard(); }, { threshold: 0 }).observe(wrap);
+      document.addEventListener('visibilitychange', syncCard);
+      syncCard();
+    }
+    requestAnimationFrame(init);
+  })();
+
+  /* ── 3D Background + Foreground Tiles (1:1 portfolio engine, Yellow LC.svg) ── */
+  (function() {
+    if (typeof THREE === 'undefined') return;
+    const canvas = document.getElementById('tilesCanvas');
+    const fgCanvas = document.getElementById('fgTilesCanvas');
+    if (window.matchMedia('(max-width: 860px)').matches) {
+      if (canvas) canvas.style.display = 'none';
+      if (fgCanvas) fgCanvas.style.display = 'none';
+      return;
+    }
+    const hero = document.querySelector('.hero');
+    const holowrap = document.getElementById('holowrap');
+    const FG_PAD_TOP = 180, FG_PAD_EXTRA = 380;
+    let holoCY = 70, holoW = 300, holoH = 400;
+    let viewW = hero.offsetWidth, viewH = hero.offsetHeight, fgH = viewH + FG_PAD_EXTRA;
+
+    function updateHoloMetrics() {
+      if (!hero || !holowrap) return;
+      const hRect = hero.getBoundingClientRect(), wRect = holowrap.getBoundingClientRect();
+      if (hRect.height && wRect.height) {
+        holoW = wRect.width; holoH = wRect.height;
+        holoCY = (hRect.height / 2) - ((wRect.top - hRect.top) + wRect.height / 2);
+      }
+    }
+
+    const scene = new THREE.Scene(), camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 1000);
+    camera.position.z = 500;
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    scene.add(new THREE.AmbientLight(0xffffff, 0.8));
+    const dir = new THREE.DirectionalLight(0xffffff, 1.6); dir.position.set(200, 300, 400); scene.add(dir);
+    const rim = new THREE.DirectionalLight(0xffe7aa, 0.35); rim.position.set(-200, -100, 100); scene.add(rim);
+
+    let fgScene = null, fgCamera = null, fgRenderer = null;
+    if (fgCanvas) {
+      fgScene = new THREE.Scene(); fgCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 1200); fgCamera.position.z = 600;
+      fgRenderer = new THREE.WebGLRenderer({ canvas: fgCanvas, alpha: true, antialias: true });
+      fgRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
+      fgScene.add(new THREE.AmbientLight(0xffffff, 0.85));
+      const fgDir = new THREE.DirectionalLight(0xffffff, 1.7); fgDir.position.set(220, 320, 450); fgScene.add(fgDir);
+      const fgRim = new THREE.DirectionalLight(0xffe7aa, 0.38); fgRim.position.set(-220, -120, 140); fgScene.add(fgRim);
+    }
+
+    function resize() {
+      viewW = hero.offsetWidth; viewH = hero.offsetHeight;
+      camera.left = -viewW / 2; camera.right = viewW / 2; camera.top = viewH / 2; camera.bottom = -viewH / 2;
+      camera.updateProjectionMatrix(); renderer.setSize(viewW, viewH, false);
+      if (fgRenderer && fgCamera) {
+        fgH = viewH + FG_PAD_EXTRA;
+        fgCamera.left = -viewW / 2; fgCamera.right = viewW / 2; fgCamera.top = fgH / 2; fgCamera.bottom = -fgH / 2;
+        fgCamera.updateProjectionMatrix(); fgRenderer.setSize(viewW, fgH, false);
+      }
+      updateHoloMetrics();
+    }
+    resize();
+    window.addEventListener('resize', resize);
+    window.addEventListener('load', updateHoloMetrics);
+    if ('ResizeObserver' in window && holowrap) { const ro = new ResizeObserver(updateHoloMetrics); ro.observe(holowrap); ro.observe(hero); }
+
+    function harmColor(h, s, l) { const c = new THREE.Color(); c.setHSL(((h % 360) + 360) / 360, s, l); return c; }
+    const TILE_S = 70, DEPTH = 8;
+    function makeTileGeo(size, r, d) {
+      const hw = size / 2, shape = new THREE.Shape();
+      shape.moveTo(-hw + r, -hw); shape.lineTo(hw - r, -hw); shape.quadraticCurveTo(hw, -hw, hw, -hw + r);
+      shape.lineTo(hw, hw - r); shape.quadraticCurveTo(hw, hw, hw - r, hw);
+      shape.lineTo(-hw + r, hw); shape.quadraticCurveTo(-hw, hw, -hw, hw - r);
+      shape.lineTo(-hw, -hw + r); shape.quadraticCurveTo(-hw, -hw, -hw + r, -hw);
+      return new THREE.ExtrudeGeometry(shape, { depth: d, bevelEnabled: true, bevelSegments: 3, steps: 1, bevelSize: 1.5, bevelThickness: 1.5 });
+    }
+    const tileGeo = makeTileGeo(TILE_S, 10, DEPTH);
+    const tileMat = new THREE.MeshStandardMaterial({ color: harmColor(45, 0.35, 0.11), roughness: 0.5, metalness: 0.15 });
+    const logoMat = new THREE.MeshStandardMaterial({ color: harmColor(45, 0.72, 0.68), metalness: 0.65, roughness: 0.2, side: THREE.DoubleSide });
+    const svgUrl = 'https://raw.githubusercontent.com/CakeBoxDeveloper/lacar/main/LC.svg';
+    const fgTileGeo = fgScene ? makeTileGeo(TILE_S, 10, DEPTH) : null;
+    const fgTileMat = fgScene ? tileMat.clone() : null;
+    const fgLogoMat = fgScene ? logoMat.clone() : null;
+
+    let logoTemplate = null, fgLogoTemplate = null;
+    function buildLogoGroup(data, mat) {
+      const grp = new THREE.Group();
+      data.paths.forEach(path => { THREE.SVGLoader.createShapes(path).forEach(shape => { const g = new THREE.ExtrudeGeometry(shape, { depth: 12, bevelEnabled: true, bevelSegments: 2, steps: 1, bevelSize: 2, bevelThickness: 2 }); g.computeVertexNormals(); grp.add(new THREE.Mesh(g, mat)); }); });
+      const box = new THREE.Box3().setFromObject(grp), ctr = box.getCenter(new THREE.Vector3()), sz = new THREE.Vector3();
+      box.getSize(sz); grp.children.forEach(c => c.geometry.translate(-ctr.x, -ctr.y, -ctr.z));
+      const maxD = Math.max(sz.x, sz.y) || 1, s = (TILE_S * 0.6) / maxD;
+      grp.scale.set(s, -s, s); grp.position.z = DEPTH + 2;
+      return grp;
+    }
+
+    const tiles = [], fgTiles = [];
+    new THREE.SVGLoader().load(svgUrl, (data) => {
+      logoTemplate = buildLogoGroup(data, logoMat);
+      if (fgScene) fgLogoTemplate = buildLogoGroup(data, fgLogoMat);
+      const cols = 3, rows = 3;
+      [-1, 1].forEach(side => {
+        for (let row = 0; row < rows; row++) for (let col = 0; col < cols; col++) {
+          const tile = new THREE.Group();
+          tile.add(new THREE.Mesh(tileGeo, tileMat));
+          if (logoTemplate) tile.add(logoTemplate.clone());
+          tile.scale.setScalar(0.84 + Math.random() * 0.26);
+          tile.userData = { side, col, row, cols, rows, jitterX: (Math.random() - 0.5) * 96, jitterY: (Math.random() - 0.5) * 88, phase: Math.random() * 6.28, swayPhase: Math.random() * 6.28, tiltX: Math.random() * 6.28, tiltY: Math.random() * 6.28, orbitDir: Math.random() < 0.5 ? 1 : -1, z: 0.3 + Math.random() * 0.7 };
+          scene.add(tile); tiles.push(tile);
+        }
+      });
+      if (fgScene) {
+        [
+          { side: -1, edgeOffset:  6, yFrac: 0.11, scale: 2.08, parallax: 0.44, rotZ:  0.34, tiltBiasX:  0.35, tiltBiasY:  0.42 },
+          { side: -1, edgeOffset: 16, yFrac: 0.80, scale: 3.33, parallax: 0.58, rotZ: -0.46, tiltBiasX: -0.28, tiltBiasY:  0.38 },
+          { side:  1, edgeOffset: 14, yFrac: 0.22, scale: 3.16, parallax: 0.50, rotZ: -0.32, tiltBiasX:  0.30, tiltBiasY: -0.44 },
+          { side:  1, edgeOffset:  4, yFrac: 0.74, scale: 2.02, parallax: 0.42, rotZ:  0.50, tiltBiasX: -0.34, tiltBiasY: -0.36 }
+        ].forEach(spec => {
+          const tile = new THREE.Group(); tile.add(new THREE.Mesh(fgTileGeo, fgTileMat));
+          if (fgLogoTemplate) tile.add(fgLogoTemplate.clone());
+          tile.scale.setScalar(spec.scale);
+          tile.userData = Object.assign({}, spec, { phase: Math.random() * 6.28, swayPhase: Math.random() * 6.28, tiltX: Math.random() * 6.28, tiltY: Math.random() * 6.28, orbitDir: Math.random() < 0.5 ? 1 : -1 });
+          fgScene.add(tile); fgTiles.push(tile);
+        });
+      }
+    });
+
+    let targetScrollY = window.scrollY || 0, smoothScrollY = targetScrollY;
+    window.addEventListener('scroll', () => { targetScrollY = window.scrollY || 0; }, { passive: true });
+    const ORBIT_R = 14, ORBIT_SPD = 0.00035, SWAY_AMP = 38 * Math.PI / 180, SWAY_SPD = 0.0006, TILT_AMP = 48 * Math.PI / 180, TILT_SPD = 0.00042;
+    let tilesVisible = true, last = 0, tilesRaf = null;
+    function animate(ts) {
+      tilesRaf = null;
+      if (!tilesVisible || document.hidden) { last = 0; return; }
+      if (!last) last = ts;
+      const dt = Math.min(ts - last, 50); last = ts;
+      smoothScrollY += (targetScrollY - smoothScrollY) * Math.min(1, dt * 0.014);
+      const W = viewW, H = viewH, SAFE_X = TILE_S * 0.8 + ORBIT_R + 22, SAFE_Y = TILE_S * 0.8 + ORBIT_R + 18;
+      const cardSafe = Math.max(holoW * 0.5 + 88, 265), wingRight = Math.max(cardSafe + 160, W / 2 - SAFE_X - 24);
+      const topLimit = H / 2 - SAFE_Y, bottomLimit = Math.max(-H / 2 + SAFE_Y, holoCY - holoH * 0.54);
+      const availH = Math.max(180, topLimit - bottomLimit) * 0.70, gridTopY = (topLimit + bottomLimit) * 0.5 + availH * 0.5;
+
+      tiles.forEach(tile => {
+        const d = tile.userData;
+        d.phase += ORBIT_SPD * dt * d.orbitDir; d.swayPhase += SWAY_SPD * dt; d.tiltX += TILT_SPD * dt; d.tiltY += TILT_SPD * 0.9 * dt;
+        const rowFrac = d.rows > 1 ? d.row / (d.rows - 1) : 0.5, colFrac = d.cols > 1 ? d.col / (d.cols - 1) : 0.5;
+        const stepY = d.rows > 1 ? availH / (d.rows - 1) : availH, staggerY = (d.col % 2 === 1 ? -0.20 : 0.18) * stepY * 0.5;
+        const cy = Math.max(bottomLimit, Math.min(topLimit, gridTopY - rowFrac * availH + staggerY + d.jitterY));
+        const cx = Math.max(-W / 2 + SAFE_X, Math.min(W / 2 - SAFE_X, d.side * (cardSafe + colFrac * Math.max(80, wingRight - cardSafe)) + d.jitterX));
+        const bgParallax = d.col === 0 ? -smoothScrollY * 0.06 : d.col === 1 ? smoothScrollY * 0.05 : smoothScrollY * 0.12;
+        const r = ORBIT_R * (0.6 + d.z * 0.7);
+        tile.position.set(cx + Math.cos(d.phase) * r, cy + bgParallax + Math.sin(d.phase) * r, d.z * 20 - 10);
+        tile.rotation.set(Math.sin(d.tiltX) * TILT_AMP, Math.sin(d.tiltY) * TILT_AMP, Math.sin(d.swayPhase) * SWAY_AMP);
+      });
+      const MIN_DIST = TILE_S * 1.48;
+      for (let i = 0; i < tiles.length; i++) for (let j = i + 1; j < tiles.length; j++) {
+        const a = tiles[i].position, b = tiles[j].position, dx = b.x - a.x, dy = b.y - a.y, dist = Math.hypot(dx, dy);
+        if (dist > 0.001 && dist < MIN_DIST) { const push = (MIN_DIST - dist) * 0.5, nx = dx / dist, ny = dy / dist; a.x -= nx * push; a.y -= ny * push; b.x += nx * push; b.y += ny * push; }
+      }
+      renderer.render(scene, camera);
+
+      if (fgRenderer && fgScene && fgCamera && fgTiles.length) {
+        const visH = Math.min(H, window.innerHeight || H), heroTopInFg = fgH / 2 - FG_PAD_TOP;
+        fgTiles.forEach(tile => {
+          const d = tile.userData;
+          d.phase += ORBIT_SPD * 0.75 * dt * d.orbitDir; d.swayPhase += SWAY_SPD * 0.65 * dt; d.tiltX += TILT_SPD * 0.65 * dt; d.tiltY += TILT_SPD * 0.6 * dt;
+          const baseX = d.side === -1 ? (-W / 2 + d.edgeOffset) : (W / 2 - d.edgeOffset), baseY = heroTopInFg - visH * d.yFrac;
+          tile.position.set(baseX + Math.cos(d.phase) * 16, baseY + smoothScrollY * d.parallax + Math.sin(d.phase) * 18, 40);
+          tile.rotation.set(d.tiltBiasX + Math.sin(d.tiltX) * (TILT_AMP * 0.55), d.tiltBiasY + Math.sin(d.tiltY) * (TILT_AMP * 0.55), d.rotZ + Math.sin(d.swayPhase) * (SWAY_AMP * 0.55));
+        });
+        fgRenderer.render(fgScene, fgCamera);
+      }
+      tilesRaf = requestAnimationFrame(animate);
+    }
+    function syncTiles() {
+      if (tilesVisible && !document.hidden) { if (!tilesRaf) { last = 0; tilesRaf = requestAnimationFrame(animate); } }
+      else if (tilesRaf) { cancelAnimationFrame(tilesRaf); tilesRaf = null; }
+    }
+    if ('IntersectionObserver' in window) new IntersectionObserver((e) => { tilesVisible = !!(e[0] && e[0].isIntersecting); syncTiles(); }, { rootMargin: '220px 0px', threshold: 0.01 }).observe(hero);
+    document.addEventListener('visibilitychange', syncTiles);
+    syncTiles();
+  })();
+
+  /* ── Lacar Interactive Demos & Off-Screen Optimization ── */
+  (function() {
+    /* 0. Pause CSS animations (.timeline-status, #lcRoutesFrame) when off-screen */
+    const cssTargets = [document.querySelector('.timeline-status'), document.getElementById('lcRoutesFrame')].filter(Boolean);
+    if ('IntersectionObserver' in window && cssTargets.length) {
+      const cssObs = new IntersectionObserver(entries => {
+        entries.forEach(e => { e.target.classList.toggle('is-offscreen', !e.isIntersecting); });
+      }, { threshold: 0.02 });
+      cssTargets.forEach(el => cssObs.observe(el));
+    }
+
+    /* 0b. Single Shared Scoreboard Shimmer Timer (runs only for visible titles) */
+    const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const lcdEntries = [];
+    document.querySelectorAll('.lc-lcd-title').forEach(title => {
+      const plain = title.textContent.replace(/\s+/g, ' ').trim();
+      if (plain && !title.getAttribute('aria-label')) title.setAttribute('aria-label', plain);
+      const spans = [];
+      function splitNode(node) {
+        if (node.nodeType === Node.TEXT_NODE) {
+          const frag = document.createDocumentFragment();
+          for (const ch of node.textContent) {
+            if (ch === ' ' || ch === '\n' || ch === '\t') {
+              frag.appendChild(document.createTextNode(ch));
+            } else {
+              const sp = document.createElement('span');
+              sp.textContent = ch;
+              sp.setAttribute('aria-hidden', 'true');
+              sp.style.display = 'inline-block';
+              sp.style.transition = 'color 0.18s ease';
+              frag.appendChild(sp);
+              spans.push(sp);
+            }
+          }
+          node.parentNode.replaceChild(frag, node);
+        } else if (node.nodeType === Node.ELEMENT_NODE) {
+          Array.from(node.childNodes).forEach(splitNode);
+        }
+      }
+      Array.from(title.childNodes).forEach(splitNode);
+      if (spans.length && !prefersReduced) {
+        lcdEntries.push({ el: title, spans, idx: 0, visible: false });
+      }
+    });
+    if (lcdEntries.length) {
+      let lcdTimer = null;
+      function syncLcdTimer() {
+        const anyVis = !document.hidden && lcdEntries.some(x => x.visible);
+        if (anyVis && !lcdTimer) {
+          lcdTimer = setInterval(() => {
+            if (document.hidden) return;
+            lcdEntries.forEach(item => {
+              if (!item.visible) return;
+              const { spans } = item;
+              for (let i = 0; i < spans.length; i++) {
+                if (i === item.idx) {
+                  spans[i].style.color = '#ffffff';
+                  spans[i].style.textShadow = '0 0 12px #ffffff, 0 0 22px rgba(255,224,130,0.9)';
+                } else if (i === (item.idx - 1 + spans.length) % spans.length) {
+                  spans[i].style.color = '#ffe599';
+                  spans[i].style.textShadow = '0 0 8px rgba(232,197,108,0.55)';
+                } else {
+                  spans[i].style.color = '#9a7a30';
+                  spans[i].style.textShadow = 'none';
+                }
+              }
+              item.idx = (item.idx + 1) % spans.length;
+            });
+          }, 180);
+        } else if (!anyVis && lcdTimer) {
+          clearInterval(lcdTimer);
+          lcdTimer = null;
+        }
+      }
+      if ('IntersectionObserver' in window) {
+        const lcdObs = new IntersectionObserver(entries => {
+          entries.forEach(e => {
+            const found = lcdEntries.find(x => x.el === e.target);
+            if (found) found.visible = e.isIntersecting;
+          });
+          syncLcdTimer();
+        }, { threshold: 0.05 });
+        lcdEntries.forEach(x => lcdObs.observe(x.el));
+      } else {
+        lcdEntries.forEach(x => { x.visible = true; });
+        syncLcdTimer();
+      }
+      document.addEventListener('visibilitychange', syncLcdTimer);
+    }
+
+    /* 1. Hero 3D Model PBR Gold Material, Swing & Particles (strict rAF start/stop) */
+    const mv = document.getElementById('lcHeroModel'), pCanvas = document.getElementById('lcHeroParticles');
+    if (mv && pCanvas) {
+      let swingT = 0, goldT = 0, vis = false, isDragging = false, heroRaf = null;
+      const ctx = pCanvas.getContext('2d');
+      const parts = Array.from({ length: 28 }, () => ({
+        x: Math.random(), y: Math.random(), vx: (Math.random() - 0.5) * 0.0008, vy: -0.0006 - Math.random() * 0.001,
+        r: 0.9 + Math.random() * 1.6, a: 0.2 + Math.random() * 0.55
+      }));
+      mv.addEventListener('load', () => {
+        if (mv.model && mv.model.materials) {
+          mv.model.materials.forEach(mat => {
+            if (mat.pbrMetallicRoughness) {
+              mat.pbrMetallicRoughness.setBaseColorFactor([1.0, 0.78, 0.22, 1.0]);
+              mat.pbrMetallicRoughness.setMetallicFactor(1.0);
+              mat.pbrMetallicRoughness.setRoughnessFactor(0.15);
+            }
+          });
+        }
+      });
+      mv.addEventListener('mousedown', () => { isDragging = true; });
+      mv.addEventListener('touchstart', () => { isDragging = true; }, { passive: true });
+      window.addEventListener('mouseup', () => { isDragging = false; });
+      window.addEventListener('touchend', () => { isDragging = false; });
+
+      function loop() {
+        heroRaf = null;
+        if (!vis || document.hidden) return;
+        if (!isDragging) {
+          swingT += 0.014;
+          goldT += 0.022;
+          const theta = (Math.sin(swingT) * 18).toFixed(1);
+          const phi = (90 + Math.sin(swingT * 0.5) * 7).toFixed(1);
+          mv.cameraOrbit = `${theta}deg ${phi}deg 105%`;
+          mv.exposure = 2.8 + Math.sin(goldT) * 0.85;
+        }
+        const w = pCanvas.parentElement.clientWidth, h = pCanvas.parentElement.clientHeight;
+        if (pCanvas.width !== w || pCanvas.height !== h) { pCanvas.width = w; pCanvas.height = h; }
+        ctx.clearRect(0, 0, w, h);
+        parts.forEach(p => {
+          p.x += p.vx; p.y += p.vy;
+          if (p.y < -0.05) { p.y = 1.05; p.x = Math.random(); }
+          ctx.fillStyle = `rgba(232,197,108,${p.a})`;
+          ctx.beginPath(); ctx.arc(p.x * w, p.y * h, p.r, 0, Math.PI * 2); ctx.fill();
+        });
+        heroRaf = requestAnimationFrame(loop);
+      }
+      function syncHero() {
+        if (vis && !document.hidden) { if (!heroRaf) heroRaf = requestAnimationFrame(loop); }
+        else if (heroRaf) { cancelAnimationFrame(heroRaf); heroRaf = null; }
+      }
+      if ('IntersectionObserver' in window) new IntersectionObserver((e) => { vis = !!(e[0] && e[0].isIntersecting); syncHero(); }, { threshold: 0.05 }).observe(pCanvas);
+      else { vis = true; syncHero(); }
+      document.addEventListener('visibilitychange', syncHero);
+    }
+
+    /* 2. Cars 3D Carousel (smooth GPU-only infinite auto-swipe, pauses off-screen) */
+    const carWrap = document.getElementById('lcCars3d');
+    const fleetFrame = document.getElementById('lcFleetFrame');
+    if (carWrap) {
+      const slides = Array.from(carWrap.querySelectorAll('.lc-car-slide'));
+      let active = 0, fleetVis = false, fleetPaused = false, fleetTimer = null;
+      function updateCars() {
+        const n = slides.length;
+        slides.forEach((s, i) => {
+          let d = i - active;
+          if (d > n / 2) d -= n;
+          if (d < -n / 2) d += n;
+          s.dataset.pos = d === 0 ? '0' : d === 1 ? '1' : d === -1 ? '-1' : 'hide';
+        });
+      }
+      function syncFleetTimer() {
+        if (fleetVis && !fleetPaused && !document.hidden) {
+          if (!fleetTimer) {
+            fleetTimer = setInterval(() => {
+              active = (active + 1) % slides.length;
+              updateCars();
+            }, 2800);
+          }
+        } else if (fleetTimer) {
+          clearInterval(fleetTimer);
+          fleetTimer = null;
+        }
+      }
+      slides.forEach((s, i) => s.addEventListener('click', () => {
+        active = i; updateCars();
+        if (fleetTimer) { clearInterval(fleetTimer); fleetTimer = null; syncFleetTimer(); }
+      }));
+      let sx = 0;
+      carWrap.addEventListener('mouseenter', () => { fleetPaused = true; syncFleetTimer(); });
+      carWrap.addEventListener('mouseleave', () => { fleetPaused = false; syncFleetTimer(); });
+      carWrap.addEventListener('touchstart', e => { sx = e.touches[0].clientX; fleetPaused = true; syncFleetTimer(); }, { passive: true });
+      carWrap.addEventListener('touchend', e => {
+        const dx = sx - e.changedTouches[0].clientX;
+        if (Math.abs(dx) > 36) { active = (active + (dx > 0 ? 1 : -1) + slides.length) % slides.length; updateCars(); }
+        fleetPaused = false; syncFleetTimer();
+      });
+      if ('IntersectionObserver' in window && fleetFrame) {
+        new IntersectionObserver(entries => {
+          fleetVis = !!(entries[0] && entries[0].isIntersecting);
+          syncFleetTimer();
+        }, { threshold: 0.08 }).observe(fleetFrame);
+      } else { fleetVis = true; syncFleetTimer(); }
+      document.addEventListener('visibilitychange', syncFleetTimer);
+      updateCars();
+    }
+
+    /* 2b. Reviews Seamless Auto-Carousel (runs only when visible) */
+    const revSlider = document.getElementById('lcReviewsSlider');
+    if (revSlider) {
+      const origCards = Array.from(revSlider.querySelectorAll('.lc-review-card'));
+      const origCount = origCards.length;
+      if (origCount) {
+        origCards.forEach(c => revSlider.appendChild(c.cloneNode(true)));
+        const allCards = Array.from(revSlider.querySelectorAll('.lc-review-card'));
+        let current = 0, paused = false, revVisible = false, revTimer = null;
+        function goTo(idx) {
+          const target = allCards[idx];
+          if (!target) return;
+          revSlider.scrollTo({ left: target.offsetLeft - revSlider.offsetLeft, behavior: 'smooth' });
+          current = ((idx % origCount) + origCount) % origCount;
+          if (idx >= origCount) {
+            setTimeout(() => {
+              const resetTarget = allCards[idx % origCount];
+              if (resetTarget) revSlider.scrollTo({ left: resetTarget.offsetLeft - revSlider.offsetLeft, behavior: 'auto' });
+            }, 480);
+          }
+        }
+        function syncRevTimer() {
+          if (!paused && revVisible && !document.hidden) {
+            if (!revTimer) revTimer = setInterval(() => goTo(current + 1), 3400);
+          } else if (revTimer) {
+            clearInterval(revTimer); revTimer = null;
+          }
+        }
+        revSlider.addEventListener('mouseenter', () => { paused = true; syncRevTimer(); });
+        revSlider.addEventListener('mouseleave', () => { paused = false; syncRevTimer(); });
+        revSlider.addEventListener('touchstart', () => { paused = true; syncRevTimer(); }, { passive: true });
+        revSlider.addEventListener('touchend', () => { setTimeout(() => { paused = false; syncRevTimer(); }, 2200); }, { passive: true });
+        if ('IntersectionObserver' in window) {
+          new IntersectionObserver(entries => { revVisible = !!(entries[0] && entries[0].isIntersecting); syncRevTimer(); }, { threshold: 0.05 }).observe(revSlider);
+        } else { revVisible = true; syncRevTimer(); }
+        document.addEventListener('visibilitychange', syncRevTimer);
+      }
+    }
+
+    /* 3. Scripted Ticket Calculator Animation (non-clickable loop) */
+    const fromEl = document.getElementById('lcFrom'), toEl = document.getElementById('lcTo');
+    const dateEl = document.getElementById('lcDate'), paxEl = document.getElementById('lcPax');
+    const distEl = document.getElementById('lcResDist'), timeEl = document.getElementById('lcResTime'), priceEl = document.getElementById('lcResPrice');
+    const orderBtn = document.getElementById('lcOrderBtn'), phoneBox = document.getElementById('lcPhoneBox'), phoneInput = document.getElementById('lcPhoneInput'), statusEl = document.getElementById('lcOrderStatus');
+    const calcFrame = document.getElementById('lcCalcFrame');
+
+    const scenarios = [
+      { from: 'Київ', to: 'Варшава', date: '15.05.2027', pax: '2', dist: '~780 км', time: '~14 год', price: '880 €', phone: '+380 99 086 84 41' },
+      { from: 'Одеса', to: 'Кишинів', date: '22.05.2027', pax: '3', dist: '~180 км', time: '~3 год', price: '150 €', phone: '+380 67 412 09 18' },
+      { from: 'Львів', to: 'Варшава', date: '04.06.2027', pax: '1', dist: '~540 км', time: '~8 год', price: '540 €', phone: '+48 512 340 890' },
+      { from: 'Київ', to: 'Берлін', date: '19.06.2027', pax: '4', dist: '~1580 км', time: '~24 год', price: '1580 €', phone: '+380 93 771 54 02' }
+    ];
+
+    if (calcFrame && fromEl && toEl) {
+      let calcVisible = false, loopStarted = false, idx = 0, wakeCalc = null;
+      const waitVis = (ms) => new Promise(res => {
+        function scheduleNext() {
+          if (!calcVisible || document.hidden) {
+            wakeCalc = scheduleNext;
+            return;
+          }
+          setTimeout(() => {
+            if (!calcVisible || document.hidden) { wakeCalc = res; return; }
+            res();
+          }, ms);
+        }
+        scheduleNext();
+      });
+      function syncCalc() {
+        if (calcVisible && !document.hidden) {
+          if (!loopStarted) runCalcLoop();
+          else if (wakeCalc) { const fn = wakeCalc; wakeCalc = null; fn(); }
+        }
+      }
+
+      async function runCalcLoop() {
+        if (loopStarted) return;
+        loopStarted = true;
+        while (true) {
+          const sc = scenarios[idx];
+          if (phoneBox) phoneBox.classList.remove('is-open');
+          if (phoneInput) phoneInput.value = '';
+          if (statusEl) statusEl.textContent = '';
+
+          fromEl.classList.add('is-active');
+          fromEl.value = sc.from;
+          await waitVis(420);
+          fromEl.classList.remove('is-active');
+
+          toEl.classList.add('is-active');
+          toEl.value = sc.to;
+          await waitVis(420);
+          toEl.classList.remove('is-active');
+
+          if (dateEl) dateEl.value = sc.date;
+          if (paxEl) paxEl.value = sc.pax;
+          distEl.textContent = sc.dist;
+          timeEl.textContent = sc.time;
+          priceEl.textContent = sc.price;
+          await waitVis(900);
+
+          if (orderBtn) orderBtn.classList.add('is-sim-tap');
+          await waitVis(190);
+          if (orderBtn) orderBtn.classList.remove('is-sim-tap');
+
+          if (phoneBox) phoneBox.classList.add('is-open');
+          await waitVis(320);
+          if (phoneInput) {
+            phoneInput.value = '';
+            for (let c = 0; c < sc.phone.length; c++) {
+              phoneInput.value += sc.phone[c];
+              await waitVis(42);
+            }
+          }
+          if (statusEl) statusEl.textContent = 'Заявку відправлено · ' + sc.from + ' → ' + sc.to;
+          await waitVis(2400);
+          idx = (idx + 1) % scenarios.length;
+        }
+      }
+
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver((entries) => {
+          calcVisible = !!(entries[0] && entries[0].isIntersecting);
+          syncCalc();
+        }, { threshold: 0.1 }).observe(calcFrame);
+      } else {
+        calcVisible = true;
+        syncCalc();
+      }
+      document.addEventListener('visibilitychange', syncCalc);
+    }
+  })();
+
+  /* ── Lottie & Topbar Hide (pause hidden Lottie to save CPU) ── */
+  (function() {
+    let topbarAnim = null, loaderAnim = null;
+    if (typeof lottie !== 'undefined') {
+      topbarAnim = lottie.loadAnimation({ container: document.getElementById('topbarLottie'), renderer: 'svg', loop: true, autoplay: true, path: 'https://raw.githubusercontent.com/CakeBoxDeveloper/examples/main/Edelweiss.json' });
+      loaderAnim = lottie.loadAnimation({ container: document.getElementById('loaderLottie'), renderer: 'svg', loop: true, autoplay: true, path: 'https://raw.githubusercontent.com/CakeBoxDeveloper/examples/main/Edelweiss.json' });
+    }
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        const loader = document.getElementById('pageLoader');
+        if (loader) loader.classList.add('is-hidden');
+        if (loaderAnim) { setTimeout(() => { try { loaderAnim.destroy(); } catch (e) {} }, 500); }
+      }, 420);
+    });
+    const topbar = document.getElementById('topbar'); let lastY = 0;
+    window.addEventListener('scroll', () => {
+      const y = window.scrollY;
+      const hidden = y > lastY && y > 60;
+      topbar.classList.toggle('is-hidden', hidden);
+      if (topbarAnim) { if (hidden) topbarAnim.pause(); else topbarAnim.play(); }
+      lastY = y;
+    }, { passive: true });
+  })();
+  </script>
+</body>
+</html>
